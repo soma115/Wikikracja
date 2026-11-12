@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-10 21:21+0100\n"
+"POT-Creation-Date: 2026-11-12 11:36+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -74,7 +74,7 @@ msgstr "Dodaj własną opcję"
 msgid "Enter an option."
 msgstr "Wprowadź opcję."
 
-#: .\ankiety\forms.py:118 .\ankiety\views.py:93
+#: .\ankiety\forms.py:118 .\ankiety\views.py:97
 msgid "This option already exists."
 msgstr "Ta opcja już istnieje."
 
@@ -90,7 +90,7 @@ msgstr "Ta opcja już istnieje."
 msgid "Title"
 msgstr "Tytuł"
 
-#: .\ankiety\models.py:13 .\ankiety\templates\ankiety\survey_detail.html:19
+#: .\ankiety\models.py:13 .\ankiety\templates\ankiety\survey_detail.html:18
 #: .\ankiety\templates\ankiety\survey_form.html:35 .\bookkeeping\forms.py:81
 #: .\bookkeeping\models.py:17 .\bookkeeping\models.py:55
 #: .\bookkeeping\templates\bookkeeping\category_detail.html:18
@@ -263,13 +263,13 @@ msgstr "Głosy"
 
 #: .\ankiety\templates\ankiety\_survey_detail_meta.html:14
 #: .\ankiety\templates\ankiety\_survey_detail_meta.html:17
-#: .\ankiety\templates\ankiety\survey_list.html:53 .\ankiety\views.py:121
+#: .\ankiety\templates\ankiety\survey_list.html:53 .\ankiety\views.py:125
 msgid "Ongoing"
 msgstr "Trwające"
 
 #: .\ankiety\templates\ankiety\_survey_detail_meta.html:14
 #: .\ankiety\templates\ankiety\_survey_detail_meta.html:17
-#: .\ankiety\templates\ankiety\survey_list.html:55 .\ankiety\views.py:122
+#: .\ankiety\templates\ankiety\survey_list.html:55 .\ankiety\views.py:126
 #: .\tasks\templatetags\tasks_extras.py:44
 msgid "Finished"
 msgstr "Zakończone"
@@ -289,13 +289,17 @@ msgstr "Zakończone"
 msgid "Status"
 msgstr "Status"
 
-#: .\ankiety\templates\ankiety\_survey_results.html:8
-#: .\ankiety\templates\ankiety\survey_detail.html:53
+#: .\ankiety\templates\ankiety\_survey_results.html:9
+#: .\ankiety\templates\ankiety\survey_detail.html:52
 #: .\ankiety\templates\ankiety\survey_list.html:90
 msgid "Added by a participant"
 msgstr "Dodane przez uczestnika"
 
-#: .\ankiety\templates\ankiety\_survey_results.html:20
+#: .\ankiety\templates\ankiety\_survey_results.html:21
+msgid "Voters"
+msgstr "Głosujący"
+
+#: .\ankiety\templates\ankiety\_survey_results.html:32
 #: .\ankiety\templates\ankiety\survey_list.html:97
 msgid "No options"
 msgstr "Brak opcji."
@@ -312,45 +316,41 @@ msgstr "Brak opcji."
 msgid "Search"
 msgstr "Szukaj"
 
-#: .\ankiety\templates\ankiety\survey_detail.html:33
+#: .\ankiety\templates\ankiety\survey_detail.html:32
 #: .\ankiety\templates\ankiety\survey_list.html:121
 msgid "You can change your vote."
 msgstr "Możesz zmienić swój głos."
 
-#: .\ankiety\templates\ankiety\survey_detail.html:38
-#: .\ankiety\templates\ankiety\survey_detail.html:65
+#: .\ankiety\templates\ankiety\survey_detail.html:37
+#: .\ankiety\templates\ankiety\survey_detail.html:64
 #: .\ankiety\templates\ankiety\survey_list.html:113
 msgid "Save vote"
 msgstr "Zapisz głos"
 
-#: .\ankiety\templates\ankiety\survey_detail.html:41
+#: .\ankiety\templates\ankiety\survey_detail.html:40
 #: .\ankiety\templates\ankiety\survey_list.html:126
 msgid "You can select more than one option."
 msgstr "Możesz wybrać więcej niż jedną opcję."
 
-#: .\ankiety\templates\ankiety\survey_detail.html:75
+#: .\ankiety\templates\ankiety\survey_detail.html:73
 #: .\glosowania\templates\glosowania\szczegoly.html:79
 msgid "Results"
 msgstr "Wyniki"
 
-#: .\ankiety\templates\ankiety\survey_detail.html:81
+#: .\ankiety\templates\ankiety\survey_detail.html:79
 msgid "Total votes"
 msgstr "Wszystkich głosów"
 
-#: .\ankiety\templates\ankiety\survey_detail.html:84
+#: .\ankiety\templates\ankiety\survey_detail.html:82
 msgid "No options."
 msgstr "Brak opcji."
-
-#: .\ankiety\templates\ankiety\survey_detail.html:94
-msgid "Voters"
-msgstr "Głosujący"
 
 #: .\ankiety\templates\ankiety\survey_form.html:13
 msgid "Edit survey"
 msgstr "Edytuj ankietę"
 
-#: .\ankiety\templates\ankiety\survey_form.html:13 .\ankiety\views.py:126
-#: .\ankiety\views.py:127
+#: .\ankiety\templates\ankiety\survey_form.html:13 .\ankiety\views.py:130
+#: .\ankiety\views.py:131
 msgid "Add survey"
 msgstr "Dodaj ankietę"
 
@@ -407,43 +407,43 @@ msgstr "Brak ukończonych ankiet."
 msgid "Add the first survey"
 msgstr "Stwórz pierwszą ankietę"
 
-#: .\ankiety\views.py:35
+#: .\ankiety\views.py:39
 msgid "The survey is closed and votes cannot be cast."
 msgstr "Ankieta jest zamknięta, nie można już głosować."
 
-#: .\ankiety\views.py:49 .\ankiety\views.py:63
+#: .\ankiety\views.py:53 .\ankiety\views.py:67
 msgid "Invalid option selected."
 msgstr "Wybrana opcja jest nieprawidłowa."
 
-#: .\ankiety\views.py:56
+#: .\ankiety\views.py:60
 msgid "Your vote has been withdrawn."
 msgstr "Twój głos został wycofany."
 
-#: .\ankiety\views.py:58
+#: .\ankiety\views.py:62
 msgid "You have not voted in this survey yet."
 msgstr "Jeszcze nie głosowałeś w tej ankicie."
 
-#: .\ankiety\views.py:69
+#: .\ankiety\views.py:73
 msgid "Your vote has been saved."
 msgstr "Twój głos został zapisany."
 
-#: .\ankiety\views.py:201
+#: .\ankiety\views.py:206
 msgid "The survey has been created."
 msgstr "Ankieta została utworzona."
 
-#: .\ankiety\views.py:214
+#: .\ankiety\views.py:219
 msgid "The survey is closed and cannot be edited."
 msgstr "Ankieta jest zamknięta i nie może być edytowana."
 
-#: .\ankiety\views.py:224
+#: .\ankiety\views.py:229
 msgid "The survey has been updated."
 msgstr "Ankieta została zaktualizowana."
 
-#: .\ankiety\views.py:298
+#: .\ankiety\views.py:306
 msgid "Only the author can delete this survey."
 msgstr "Tylko autor może usunąć tę ankietę."
 
-#: .\ankiety\views.py:301
+#: .\ankiety\views.py:309
 msgid "The survey has been deleted."
 msgstr "Ankieta została usunięta."
 
