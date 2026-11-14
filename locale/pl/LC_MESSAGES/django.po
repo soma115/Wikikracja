@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-14 21:51+0100\n"
+"POT-Creation-Date: 2026-11-14 22:59+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -119,7 +119,7 @@ msgstr "Po tym czasie ankieta zostanie zamknięta."
 #: .\ankiety\templates\ankiety\_survey_detail_meta.html:21 .\board\models.py:47
 #: .\board\templates\board\_post_detail_meta.html:5
 #: .\board\templates\board\_post_detail_meta.html:7 .\bookkeeping\models.py:69
-#: .\bookkeeping\models.py:206
+#: .\bookkeeping\models.py:212
 #: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:17
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:61
 #: .\glosowania\models.py:143
@@ -183,7 +183,7 @@ msgstr "Opcje ankiety"
 msgid "Survey options"
 msgstr "Opcje ankiety"
 
-#: .\ankiety\models.py:61 .\obywatele\management\commands\count_citizens.py:245
+#: .\ankiety\models.py:61 .\obywatele\management\commands\count_citizens.py:246
 #: .\obywatele\models.py:255
 msgid "User"
 msgstr "Użytkownik"
@@ -275,7 +275,7 @@ msgid "Finished"
 msgstr "Zakończone"
 
 #: .\ankiety\templates\ankiety\_survey_detail_meta.html:16
-#: .\bookkeeping\models.py:195
+#: .\bookkeeping\models.py:200
 #: .\bookkeeping\templates\bookkeeping\_resource_search.html:42
 #: .\bookkeeping\templates\bookkeeping\payment_due_detail.html:12
 #: .\bookkeeping\templates\bookkeeping\payment_plan_detail.html:12
@@ -565,7 +565,7 @@ msgstr "Zaktualizowane przez"
 #: .\board\models.py:49 .\board\models.py:169
 #: .\board\templates\board\_post_detail_meta.html:36
 #: .\board\templates\board\_post_detail_meta.html:38 .\bookkeeping\models.py:70
-#: .\bookkeeping\models.py:106 .\bookkeeping\models.py:197
+#: .\bookkeeping\models.py:108 .\bookkeeping\models.py:202
 #: .\events\templates\events\event_detail.html:83
 #: .\glosowania\templates\glosowania\_detail_meta.html:14
 #: .\glosowania\templates\glosowania\_detail_meta.html:33
@@ -587,7 +587,7 @@ msgstr "Zaktualizowane"
 #: .\board\templates\board\_post_detail_meta.html:47
 #: .\board\templates\board\_post_detail_meta.html:49 .\bookkeeping\forms.py:183
 #: .\bookkeeping\models.py:59 .\bookkeeping\models.py:98
-#: .\bookkeeping\models.py:202
+#: .\bookkeeping\models.py:207
 #: .\bookkeeping\templates\bookkeeping\_category_card.html:15
 #: .\bookkeeping\templates\bookkeeping\_category_card.html:18
 #: .\bookkeeping\templates\bookkeeping\_report_pivot.html:23
@@ -930,7 +930,7 @@ msgid "Saved."
 msgstr "Zapisane."
 
 #: .\bookkeeping\feed.py:16 .\bookkeeping\forms.py:175
-#: .\bookkeeping\models.py:46 .\bookkeeping\models.py:193
+#: .\bookkeeping\models.py:46 .\bookkeeping\models.py:198
 #: .\bookkeeping\templates\bookkeeping\_payment_due_card.html:34
 #: .\bookkeeping\templates\bookkeeping\_transaction_card.html:30
 #: .\bookkeeping\templates\bookkeeping\confirm_delete.html:38
@@ -940,7 +940,7 @@ msgid "Incoming"
 msgstr "Przychodzący"
 
 #: .\bookkeeping\feed.py:16 .\bookkeeping\forms.py:175
-#: .\bookkeeping\models.py:47 .\bookkeeping\models.py:193
+#: .\bookkeeping\models.py:47 .\bookkeeping\models.py:198
 #: .\bookkeeping\templates\bookkeeping\_payment_due_card.html:36
 #: .\bookkeeping\templates\bookkeeping\_transaction_card.html:32
 #: .\bookkeeping\templates\bookkeeping\confirm_delete.html:40
@@ -972,7 +972,7 @@ msgid "Select type"
 msgstr "Wybierz typ"
 
 #: .\bookkeeping\forms.py:79 .\bookkeeping\forms.py:177
-#: .\bookkeeping\models.py:194
+#: .\bookkeeping\models.py:199
 #: .\bookkeeping\templates\bookkeeping\confirm_delete.html:25
 #: .\bookkeeping\templates\bookkeeping\transaction_confirm_delete.html:7
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:26
@@ -1066,7 +1066,7 @@ msgstr "Wybierz przypisanie."
 msgid "This item is already assigned with this type."
 msgstr "Ten zasób jest już przypisany z tym typem."
 
-#: .\bookkeeping\forms.py:179 .\bookkeeping\models.py:201
+#: .\bookkeeping\forms.py:179 .\bookkeeping\models.py:206
 #: .\bookkeeping\templates\bookkeeping\_asset_card.html:21
 #: .\bookkeeping\templates\bookkeeping\_asset_card.html:28
 #: .\bookkeeping\templates\bookkeeping\transaction_confirm_delete.html:15
@@ -1075,7 +1075,7 @@ msgstr "Ten zasób jest już przypisany z tym typem."
 msgid "Asset"
 msgstr "Aktywo"
 
-#: .\bookkeeping\forms.py:181 .\bookkeeping\models.py:203
+#: .\bookkeeping\forms.py:181 .\bookkeeping\models.py:208
 #: .\bookkeeping\templates\bookkeeping\_partner_card.html:19
 #: .\bookkeeping\templates\bookkeeping\asset_confirm_delete.html:6
 #: .\bookkeeping\templates\bookkeeping\category_confirm_delete.html:6
@@ -1090,7 +1090,7 @@ msgid "Select partner"
 msgstr "Wybierz partnera"
 
 #: .\bookkeeping\forms.py:185 .\bookkeeping\models.py:57
-#: .\bookkeeping\models.py:96 .\bookkeeping\models.py:204
+#: .\bookkeeping\models.py:96 .\bookkeeping\models.py:209
 #: .\bookkeeping\templates\bookkeeping\confirm_delete.html:27
 #: .\bookkeeping\templates\bookkeeping\payment_due_detail.html:26
 #: .\bookkeeping\templates\bookkeeping\payment_plan_detail.html:16
@@ -1099,11 +1099,11 @@ msgstr "Wybierz partnera"
 msgid "Amount"
 msgstr "Kwota"
 
-#: .\bookkeeping\forms.py:187 .\bookkeeping\models.py:199
+#: .\bookkeeping\forms.py:187 .\bookkeeping\models.py:204
 msgid "Payment received date"
 msgstr "Data otrzymania płatności"
 
-#: .\bookkeeping\forms.py:189 .\bookkeeping\models.py:205
+#: .\bookkeeping\forms.py:189 .\bookkeeping\models.py:210
 #: .\bookkeeping\templates\bookkeeping\_transaction_card.html:46
 #: .\bookkeeping\templates\bookkeeping\confirm_delete.html:28
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:71
@@ -1128,7 +1128,7 @@ msgid "Hold Shift and click another option to select a range."
 msgstr "Przytrzymaj Shift i kliknij inną pozycję, aby zaznaczyć zakres."
 
 #: .\bookkeeping\forms.py:228 .\bookkeeping\models.py:67
-#: .\bookkeeping\models.py:103
+#: .\bookkeeping\models.py:105
 #: .\bookkeeping\templates\bookkeeping\payment_due_detail.html:41
 #: .\bookkeeping\templates\bookkeeping\payment_plan_detail.html:33
 msgid "Treasurer"
@@ -1241,12 +1241,12 @@ msgstr "Ostatnio wygenerowany okres"
 msgid "Active"
 msgstr "Aktywne"
 
-#: .\bookkeeping\models.py:71 .\bookkeeping\models.py:107
-#: .\bookkeeping\models.py:198
+#: .\bookkeeping\models.py:71 .\bookkeeping\models.py:109
+#: .\bookkeeping\models.py:203
 msgid "Last updated"
 msgstr "Ostatnia aktualizacja"
 
-#: .\bookkeeping\models.py:86 .\bookkeeping\models.py:232
+#: .\bookkeeping\models.py:86 .\bookkeeping\models.py:238
 msgid "Select a financial asset."
 msgstr "Wybierz aktywo finansowe."
 
@@ -1267,74 +1267,78 @@ msgstr "Termin płatności"
 msgid "Member"
 msgstr "Członek"
 
-#: .\bookkeeping\models.py:102
+#: .\bookkeeping\models.py:102 .\bookkeeping\models.py:211
+msgid "Payer initials"
+msgstr ""
+
+#: .\bookkeeping\models.py:104
 msgid "Partner who pays"
 msgstr "Partner płacący"
 
-#: .\bookkeeping\models.py:104
+#: .\bookkeeping\models.py:106
 msgid "Cancelled at"
 msgstr "Anulowano"
 
-#: .\bookkeeping\models.py:105
+#: .\bookkeeping\models.py:107
 #: .\bookkeeping\templates\bookkeeping\payment_due_detail.html:56
 msgid "Cancelled by"
 msgstr "Anulował(a)"
 
-#: .\bookkeeping\models.py:163
+#: .\bookkeeping\models.py:168
 msgid "E-mail"
 msgstr "E-mail"
 
-#: .\bookkeeping\models.py:164
+#: .\bookkeeping\models.py:169
 msgid "Push"
 msgstr "Push"
 
-#: .\bookkeeping\models.py:167 .\tasks\templates\tasks\task_detail.html:234
+#: .\bookkeeping\models.py:172 .\tasks\templates\tasks\task_detail.html:234
 #: .\tasks\templates\tasks\task_detail.html:373
 #: .\tasks\templates\tasks\task_help.html:20
 msgid "Pending"
 msgstr "Oczekujące"
 
-#: .\bookkeeping\models.py:168
+#: .\bookkeeping\models.py:173
 msgid "Sending"
 msgstr "Wysyłanie"
 
-#: .\bookkeeping\models.py:169
+#: .\bookkeeping\models.py:174
 msgid "Sent"
 msgstr "Wysłano"
 
-#: .\bookkeeping\models.py:170
+#: .\bookkeeping\models.py:175
 msgid "Skipped"
 msgstr "Pominięto"
 
-#: .\bookkeeping\models.py:188
+#: .\bookkeeping\models.py:193
 #: .\bookkeeping\templates\bookkeeping\_transaction_card.html:27
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:20
 msgid "Planned"
 msgstr "Planowana"
 
-#: .\bookkeeping\models.py:189
+#: .\bookkeeping\models.py:194
 msgid "Posted"
 msgstr "Zaksięgowana"
 
-#: .\bookkeeping\models.py:207 .\bookkeeping\services.py:379
+#: .\bookkeeping\models.py:213 .\bookkeeping\services.py:381
 #: .\bookkeeping\views.py:644
 msgid "Payment due"
 msgstr "Należność"
 
-#: .\bookkeeping\models.py:218
+#: .\bookkeeping\models.py:224
 msgid "A planned transaction must have a payment due."
 msgstr "Planowana transakcja musi mieć przypisany termin płatności."
 
-#: .\bookkeeping\models.py:222 .\bookkeeping\models.py:236
-#: .\bookkeeping\services.py:318
+#: .\bookkeeping\models.py:228 .\bookkeeping\models.py:242
+#: .\bookkeeping\services.py:319
 msgid "Transaction direction must match the payment due."
 msgstr "Kierunek transakcji musi być zgodny z kierunkiem należności."
 
-#: .\bookkeeping\models.py:224 .\bookkeeping\models.py:238
+#: .\bookkeeping\models.py:230 .\bookkeeping\models.py:244
 msgid "A planned transaction date must match its payment due date."
 msgstr "Data planowanej transakcji musi być zgodna z terminem płatności."
 
-#: .\bookkeeping\models.py:242
+#: .\bookkeeping\models.py:248
 #: .\bookkeeping\templates\bookkeeping\_transaction_card.html:12
 #: .\bookkeeping\templates\bookkeeping\payment_due_detail.html:49
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:11
@@ -1342,11 +1346,11 @@ msgstr "Data planowanej transakcji musi być zgodna z terminem płatności."
 msgid "Transaction"
 msgstr "Transakcja"
 
-#: .\bookkeeping\services.py:316
+#: .\bookkeeping\services.py:317
 msgid "This payment due has been cancelled."
 msgstr "Ta należność została anulowana."
 
-#: .\bookkeeping\services.py:347
+#: .\bookkeeping\services.py:349
 msgid "A paid payment due cannot be cancelled."
 msgstr "Opłaconej należności nie można anulować."
 
@@ -4937,11 +4941,11 @@ msgstr "Użyj bezpiecznego linku do profilu z wybranego serwisu."
 msgid "Your candidacy is still in the queue. Please wait for verification."
 msgstr "Twoja kandydatura nadal czeka na zatwierdzenie. Poprosimy jeszcze o trochę cierpliwości."
 
-#: .\obywatele\management\commands\count_citizens.py:170
+#: .\obywatele\management\commands\count_citizens.py:171
 msgid "Candidate has been accepted as a citizen"
 msgstr "Kandydat został zaakceptowany"
 
-#: .\obywatele\management\commands\count_citizens.py:194
+#: .\obywatele\management\commands\count_citizens.py:195
 #, python-format
 msgid ""
 "Set your password now using the one-time link below:\n"
@@ -4954,24 +4958,24 @@ msgstr ""
 "\n"
 "Link można wykorzystać tylko raz i wygasa automatycznie."
 
-#: .\obywatele\management\commands\count_citizens.py:232
+#: .\obywatele\management\commands\count_citizens.py:233
 msgid "Your account has been blocked"
 msgstr "Twoje konto zostało zablokowane"
 
-#: .\obywatele\management\commands\count_citizens.py:234
+#: .\obywatele\management\commands\count_citizens.py:235
 msgid "Welcome"
 msgstr "Witaj"
 
-#: .\obywatele\management\commands\count_citizens.py:235
+#: .\obywatele\management\commands\count_citizens.py:236
 msgid "Your account on"
 msgstr "Twoje konto na"
 
-#: .\obywatele\management\commands\count_citizens.py:235
-#: .\obywatele\management\commands\count_citizens.py:245
+#: .\obywatele\management\commands\count_citizens.py:236
+#: .\obywatele\management\commands\count_citizens.py:246
 msgid "has been blocked"
 msgstr "został zablokowany"
 
-#: .\obywatele\management\commands\count_citizens.py:244
+#: .\obywatele\management\commands\count_citizens.py:245
 msgid "Citizen has been banned"
 msgstr "Ta osoba została zbanowana"
 
