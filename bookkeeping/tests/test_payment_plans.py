@@ -91,12 +91,32 @@ class PaymentPlanServiceTests(TestCase):
     def test_existing_generated_due_without_transaction_is_backfilled(self):
         due_date = date(2026, 11, 13)
         plan = self.make_plan(first_due_date=due_date, next_due_date=date(2027, 11, 13), last_generated_date=due_date)
-        due = PaymentDue.objects.create(plan=plan, name=plan.name, direction=plan.direction, amount=plan.amount, entity=self.asset, category=self.category, due_date=due_date, debtor=self.user)
+        due = PaymentDue.objects.create(
+            plan=plan, name=plan.name, direction=plan.direction, amount=plan.amount, entity=self.asset, category=self.category, due_date=due_date, debtor=self.user, debtor_initials='AL'
+        )
 
         process_payment_reminders(today=date(2026, 11, 7))
 
         transaction = Transaction.objects.get(payment_due=due)
         self.assertEqual((transaction.status, transaction.payment_received_date), (Transaction.Status.PLANNED, due_date))
+        self.assertEqual(transaction.debtor_initials, 'AL')
+
+    def test_plan_edit_preserves_anonymized_member_dues(self):
+        plan = self.make_plan(first_due_date=date(2027, 1, 15), next_due_date=date(2027, 1, 15))
+        plan.debtors.add(self.user, self.inactive_user)
+        anonymous_due = PaymentDue.objects.create(
+            plan=plan, name=plan.name, direction=plan.direction, amount=plan.amount, entity=self.asset, category=self.category, due_date=date(2027, 1, 15), debtor=self.inactive_user
+        )
+        selected_due = PaymentDue.objects.create(plan=plan, name=plan.name, direction=plan.direction, amount=plan.amount, entity=self.asset, category=self.category, due_date=date(2027, 1, 15), debtor=self.user)
+        self.inactive_user.delete()
+
+        update_next_payment_period(plan, today=date(2027, 1, 1))
+
+        anonymous_due.refresh_from_db()
+        self.assertIsNone(anonymous_due.debtor_id)
+        self.assertIsNotNone(anonymous_due.debtor_key)
+        self.assertTrue(PaymentDue.objects.filter(pk=anonymous_due.pk).exists())
+        self.assertTrue(PaymentDue.objects.filter(pk=selected_due.pk).exists())
 
     def test_yearly_leap_day_returns_to_february_29_in_a_leap_year(self):
         plan = self.make_plan(first_due_date=date(2024, 2, 29), next_due_date=date(2024, 2, 29))

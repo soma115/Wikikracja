@@ -99,6 +99,8 @@ class PaymentDue(models.Model):
     partner = models.ForeignKey(Partner, on_delete=models.SET_NULL, null=True, blank=True, related_name='payment_dues', verbose_name=_('Recipient'))
     due_date = models.DateField(verbose_name=pgettext_lazy('payment due', 'Due date'))
     debtor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='payment_dues', verbose_name=_('Member'))
+    debtor_initials = models.CharField(max_length=2, blank=True, default='', verbose_name=_('Payer initials'))
+    debtor_key = models.UUIDField(null=True, blank=True, editable=False)
     debtor_partner = models.ForeignKey(Partner, on_delete=models.SET_NULL, null=True, blank=True, related_name='payment_dues_as_debtor', verbose_name=_('Partner who pays'))
     treasurer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='treasurer_payment_dues', verbose_name=_('Treasurer'))
     cancelled_at = models.DateTimeField(null=True, blank=True, verbose_name=_('Cancelled at'))
@@ -112,7 +114,10 @@ class PaymentDue(models.Model):
             models.CheckConstraint(condition=Q(direction__in=('I', 'O')), name='payment_due_known_direction'),
             models.UniqueConstraint(fields=('plan', 'due_date', 'debtor'), condition=Q(debtor__isnull=False), name='payment_due_member_period_unique'),
             models.UniqueConstraint(fields=('plan', 'due_date', 'debtor_partner'), condition=Q(debtor_partner__isnull=False), name='payment_due_partner_period_unique'),
-            models.UniqueConstraint(fields=('plan', 'due_date'), condition=Q(debtor__isnull=True, debtor_partner__isnull=True), name='payment_due_shared_period_unique'),
+            models.UniqueConstraint(fields=('plan', 'due_date'), condition=Q(debtor__isnull=True, debtor_partner__isnull=True, debtor_key__isnull=True), name='payment_due_shared_period_unique'),
+            models.UniqueConstraint(
+                fields=('plan', 'due_date', 'debtor_key'), condition=Q(debtor__isnull=True, debtor_partner__isnull=True, debtor_key__isnull=False), name='payment_due_anonymized_period_unique'
+            ),
         ]
 
     @property
@@ -203,6 +208,7 @@ class Transaction(models.Model):
     partner = models.ForeignKey(Partner, on_delete=models.CASCADE, null=True, blank=True, verbose_name=_("Partner"))
     amount = models.DecimalField(max_digits=20, decimal_places=8, null=True, blank=False, verbose_name=_("Amount"))
     note = models.CharField(max_length=100, null=True, blank=True, verbose_name=_("Note"))
+    debtor_initials = models.CharField(max_length=2, blank=True, default='', verbose_name=_('Payer initials'))
     author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, verbose_name=_("Author"), related_name='transactions')
     payment_due = models.OneToOneField(PaymentDue, on_delete=models.PROTECT, null=True, blank=True, related_name='payment_transaction', verbose_name=_('Payment due'))
 

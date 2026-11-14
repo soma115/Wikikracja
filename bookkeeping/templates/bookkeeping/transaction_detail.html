@@ -38,9 +38,9 @@
         <dt class="tw-col-span-12 sm:tw-col-span-3">{% trans 'Partner' %}</dt>
         <dd class="tw-col-span-12 sm:tw-col-span-9">{% if transaction.partner %}<a href="{% url 'bookkeeping:partner_detail' transaction.partner.pk %}">{{ transaction.partner }}</a>{% else %}—{% endif %}</dd>
 
-        {% if transaction.payment_due.debtor or transaction.payment_due.debtor_partner %}
+        {% if transaction.payment_due.debtor or transaction.payment_due.debtor_partner or transaction.debtor_initials or transaction.payment_due.debtor_initials %}
         <dt class="tw-col-span-12 sm:tw-col-span-3">{% trans 'Payer' %}</dt>
-        <dd class="tw-col-span-12 sm:tw-col-span-9">{% if transaction.payment_due.debtor %}{{ transaction.payment_due.debtor.get_full_name|default:transaction.payment_due.debtor.username }}{% else %}{{ transaction.payment_due.debtor_partner.name }}{% endif %}</dd>
+        <dd class="tw-col-span-12 sm:tw-col-span-9">{% if transaction.payment_due.debtor %}{{ transaction.payment_due.debtor.get_full_name|default:transaction.payment_due.debtor.username }}{% elif transaction.payment_due.debtor_partner %}{{ transaction.payment_due.debtor_partner.name }}{% else %}{{ transaction.debtor_initials|default:transaction.payment_due.debtor_initials }}{% endif %}</dd>
         {% endif %}
 
         <dt class="tw-col-span-12 sm:tw-col-span-3">{% trans 'Category' %}</dt>

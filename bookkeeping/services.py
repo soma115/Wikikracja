@@ -184,6 +184,7 @@ def _ensure_planned_transaction(due, plan):
             'amount': due.amount,
             'payment_received_date': due.due_date,
             'note': due.name,
+            'debtor_initials': due.debtor_initials,
             'author': plan.author,
         },
     )[0]
@@ -223,7 +224,7 @@ def ensure_next_payment_periods(plan_id, today=None):
                     due = PaymentDue.objects.get_or_create(plan=plan, due_date=due_date, debtor_partner_id=partner_id, defaults=defaults)[0]
                     _ensure_planned_transaction(due, plan)
             else:
-                due = PaymentDue.objects.get_or_create(plan=plan, due_date=due_date, debtor=None, defaults=defaults)[0]
+                due = PaymentDue.objects.get_or_create(plan=plan, due_date=due_date, debtor=None, debtor_partner=None, debtor_key=None, defaults=defaults)[0]
                 _ensure_planned_transaction(due, plan)
 
             plan.last_generated_date = due_date
@@ -258,7 +259,7 @@ def update_next_payment_period(plan, today=None):
             if has_explicit_selection:
                 selected_payers = {(member_id, None) for member_id in member_ids} | {(None, partner_id) for partner_id in partner_ids}
                 for due in next_dues.select_related('debtor', 'debtor_partner', 'payment_transaction'):
-                    if (due.debtor_id, due.debtor_partner_id) not in selected_payers:
+                    if due.debtor_key is None and (due.debtor_id, due.debtor_partner_id) not in selected_payers:
                         if due.transaction:
                             due.transaction.delete()
                         due.delete()
@@ -326,6 +327,7 @@ def confirm_payment_due(due_id, values, user):
         transaction.amount = values['amount']
         transaction.payment_received_date = values['payment_received_date']
         transaction.note = values['note']
+        transaction.debtor_initials = due.debtor_initials
         transaction.author = user
         try:
             with db_transaction.atomic():

@@ -32,12 +32,12 @@
         <dt class="tw-col-span-12 sm:tw-col-span-3">{% trans "Recipient" %}</dt>
         <dd class="tw-col-span-12 sm:tw-col-span-9">{{ payment_due.partner.name|default:"—" }}</dd>
 
-        {% if payment_due.debtor or payment_due.debtor_partner %}
+        {% if payment_due.debtor or payment_due.debtor_partner or payment_due.debtor_initials %}
         <dt class="tw-col-span-12 sm:tw-col-span-3">{% trans "Payer" %}</dt>
-        <dd class="tw-col-span-12 sm:tw-col-span-9">{% if payment_due.debtor %}{{ payment_due.debtor.get_full_name|default:payment_due.debtor.username }}{% else %}{{ payment_due.debtor_partner.name }}{% endif %}</dd>
+        <dd class="tw-col-span-12 sm:tw-col-span-9">{% if payment_due.debtor %}{{ payment_due.debtor.get_full_name|default:payment_due.debtor.username }}{% elif payment_due.debtor_partner %}{{ payment_due.debtor_partner.name }}{% else %}{{ payment_due.debtor_initials }}{% endif %}</dd>
         {% endif %}
 
-        {% if not payment_due.debtor and not payment_due.debtor_partner %}
+        {% if not payment_due.debtor and not payment_due.debtor_partner and not payment_due.debtor_initials %}
         <dt class="tw-col-span-12 sm:tw-col-span-3">{% trans "Treasurer" %}</dt>
         <dd class="tw-col-span-12 sm:tw-col-span-9">{{ payment_due.treasurer.get_full_name|default:payment_due.treasurer.username|default:"—" }}</dd>
         {% endif %}

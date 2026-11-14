@@ -5,6 +5,7 @@ zbudować ten flow w ORM i że unique_together(kandydat, obywatel) zabezpiecza p
 """
 
 from datetime import timedelta
+from decimal import Decimal
 from types import SimpleNamespace
 from unittest.mock import patch
 from urllib.parse import urlsplit
@@ -13,12 +14,12 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import default_token_generator
 from django.db import IntegrityError
 from django.test import TestCase
-from django.urls import resolve
+from django.urls import resolve, reverse
 from django.utils import timezone
 from django.utils.http import urlsafe_base64_decode
 
 from board.models import Post
-from bookkeeping.models import Category, Partner, Transaction
+from bookkeeping.models import Category, Partner, PaymentDue, PaymentPlan, Transaction
 from obywatele.management.commands.count_citizens import Command as CountCitizensCommand
 from obywatele.models import Rate, Uzytkownik
 from obywatele.services import release_blocked_user_resources
@@ -207,3 +208,68 @@ class ReputationBlockedGracePeriodTest(TestCase):
         self.assertTrue(User.objects.filter(pk=user.pk).exists())
         self.assertGreaterEqual(profile.reputation_blocked_at, timezone.now() - timedelta(minutes=1))
         deleted_signal.assert_not_called()
+
+    def test_inactive_user_deletion_preserves_payment_identity_and_allows_cancellation(self):
+        blocked_at = timezone.now() - timedelta(days=31)
+        user = self.make_inactive_user('payment-debtor', blocked_at=blocked_at, accepted=True)
+        user.first_name = 'Ada'
+        user.last_name = 'Lovelace'
+        user.save(update_fields=['first_name', 'last_name'])
+        treasurer = User.objects.create_user(username='payment-treasurer')
+        asset = Entity.objects.create(entity_type=Entity.Type.FINANCIAL_ASSET, code='DEL', name='Deletion test asset', symbol='D')
+        category = Category.objects.create(name='Deletion test category')
+        due_date = timezone.localdate()
+        plan = PaymentPlan.objects.create(
+            name='Deletion test plan',
+            direction=PaymentPlan.Direction.INCOMING,
+            amount=Decimal('10'),
+            entity=asset,
+            category=category,
+            recurrence=PaymentPlan.Recurrence.ONCE,
+            first_due_date=due_date,
+            treasurer=treasurer,
+        )
+        member_due = PaymentDue.objects.create(plan=plan, name=plan.name, direction=plan.direction, amount=plan.amount, entity=asset, category=category, due_date=due_date, debtor=user, treasurer=treasurer)
+        shared_due = PaymentDue.objects.create(plan=plan, name=plan.name, direction=plan.direction, amount=plan.amount, entity=asset, category=category, due_date=due_date)
+        transaction = Transaction.objects.create(
+            type=Transaction.INCOMING, status=Transaction.Status.PLANNED, entity=asset, category=category, amount=plan.amount, payment_received_date=due_date, payment_due=member_due, author=user
+        )
+
+        with patch('site_settings.params.get_param', return_value=30), patch('obywatele.management.commands.count_citizens.citizen_deleted.send'):
+            CountCitizensCommand().delete_inactive_users()
+
+        member_due.refresh_from_db()
+        shared_due.refresh_from_db()
+        transaction.refresh_from_db()
+        self.assertFalse(User.objects.filter(pk=user.pk).exists())
+        self.assertFalse(Uzytkownik.objects.filter(uid_id=user.pk).exists())
+        self.assertIsNone(member_due.debtor_id)
+        self.assertEqual(member_due.debtor_initials, 'AL')
+        self.assertIsNotNone(member_due.debtor_key)
+        self.assertEqual(transaction.debtor_initials, 'AL')
+        self.assertIsNone(shared_due.debtor_key)
+
+        self.client.force_login(treasurer)
+        self.assertContains(self.client.get(reverse('bookkeeping:transaction_list')), 'AL')
+        self.assertContains(self.client.get(reverse('bookkeeping:transaction_detail', args=[transaction.pk])), 'AL')
+        self.assertContains(self.client.get(reverse('bookkeeping:payment_due_detail', args=[member_due.pk])), 'AL')
+        response = self.client.post(reverse('bookkeeping:payment_due_cancel', args=[member_due.pk]))
+
+        member_due.refresh_from_db()
+        self.assertRedirects(response, reverse('bookkeeping:payment_due_detail', args=[member_due.pk]))
+        self.assertIsNotNone(member_due.cancelled_at)
+        self.assertEqual(member_due.debtor_initials, 'AL')
+        self.assertFalse(Transaction.objects.filter(pk=transaction.pk).exists())
+
+    def test_failed_inactive_user_deletion_rolls_back_profile_deletion(self):
+        user = self.make_inactive_user('failed-delete', blocked_at=timezone.now() - timedelta(days=31), accepted=True)
+
+        with (
+            patch('site_settings.params.get_param', return_value=30),
+            patch('obywatele.management.commands.count_citizens.citizen_deleted.send'),
+            patch.object(User, 'delete', side_effect=RuntimeError('delete failed')),
+        ):
+            CountCitizensCommand().delete_inactive_users()
+
+        self.assertTrue(User.objects.filter(pk=user.pk).exists())
+        self.assertTrue(Uzytkownik.objects.filter(uid_id=user.pk).exists())

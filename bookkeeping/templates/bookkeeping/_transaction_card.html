@@ -9,7 +9,7 @@
        tabindex="0">
     <div class="tw-content-card-title-row">
       <span class="tw-proposal-card-num">#{{ transaction.id }}</span>
-      <span class="tw-content-card-title">{% if transaction.payment_due %}{{ transaction.payment_due.name }}{% if transaction.payment_due.debtor %} — {{ transaction.payment_due.debtor.get_full_name|default:transaction.payment_due.debtor.username }}{% elif transaction.payment_due.debtor_partner %} — {{ transaction.payment_due.debtor_partner.name }}{% endif %}{% else %}{{ transaction.partner|default:_('Transaction') }}{% endif %}</span>
+      <span class="tw-content-card-title">{% if transaction.payment_due %}{{ transaction.payment_due.name }}{% if transaction.payment_due.debtor %} — {{ transaction.payment_due.debtor.get_full_name|default:transaction.payment_due.debtor.username }}{% elif transaction.payment_due.debtor_partner %} — {{ transaction.payment_due.debtor_partner.name }}{% elif transaction.debtor_initials or transaction.payment_due.debtor_initials %} — {{ transaction.debtor_initials|default:transaction.payment_due.debtor_initials }}{% endif %}{% else %}{{ transaction.partner|default:_('Transaction') }}{% if transaction.debtor_initials %} — {{ transaction.debtor_initials }}{% endif %}{% endif %}</span>
     </div>
 
     <div class="tw-content-card-meta tw-flex-nowrap">

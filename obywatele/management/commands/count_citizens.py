@@ -7,6 +7,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth.tokens import default_token_generator
 from django.core.management.base import BaseCommand
 from django.db import IntegrityError
+from django.db import transaction as db_transaction
 from django.db.models import Sum
 from django.urls import reverse
 from django.utils.encoding import force_bytes
@@ -57,6 +58,16 @@ class Command(BaseCommand):
         ts = now().strftime('%Y-%m-%d %H:%M:%S%z')
         log.info('[%s] Successfully processed citizens', ts)
 
+    def _delete_user_account(self, user):
+        with db_transaction.atomic():
+            citizen_deleted.send(sender='count_citizens', user=user)
+            # Delete associated profile if exists
+            profile = getattr(user, 'uzytkownik', None)
+            if profile:
+                profile.delete()
+            # Delete the user
+            user.delete()
+
     def cleanup_duplicate_users(self):
         """Remove duplicate users with the same email before processing"""
         # Find all users grouped by email (case-insensitive)
@@ -82,18 +93,8 @@ class Command(BaseCommand):
                     log.info(f'Deleting duplicate user {user.username} (id={user.id}, active={user.is_active})')
 
                     # Notify chat cleanup receivers and delete profile/user
-                    citizen_deleted.send(sender='count_citizens', user=user)
-
-                    # Delete associated profile if exists
                     try:
-                        if hasattr(user, 'uzytkownik'):
-                            user.uzytkownik.delete()
-                    except Exception as e:
-                        log.error(f'Error deleting profile for user {user.id}: {e}')
-
-                    # Delete the user
-                    try:
-                        user.delete()
+                        self._delete_user_account(user)
                     except Exception as e:
                         log.error(f'Error deleting user {user.id}: {e}')
 
@@ -262,12 +263,8 @@ class Command(BaseCommand):
             publish_after_deletion = dr.publish_after_deletion
             publish_anonymously = dr.publish_anonymously
             log.info(f'Processing deletion request for user {username} (id={user.id})')
-            citizen_deleted.send(sender='count_citizens', user=user)
             try:
-                if hasattr(user, 'uzytkownik'):
-                    user.uzytkownik.delete()
-
-                user.delete()
+                self._delete_user_account(user)
                 if reason and publish_after_deletion:
                     publish_deletion_feedback(reason, anonymous=publish_anonymously, author_name=author_name)
                 log.info(f'Deleted account (user-requested): {username}')
@@ -297,13 +294,9 @@ class Command(BaseCommand):
                 inactive_since = user.last_login
 
             if inactive_since < inactive_cutoff:
-                citizen_deleted.send(sender='count_citizens', user=user)
                 try:
-                    if hasattr(user, 'uzytkownik'):
-                        user.uzytkownik.delete()
-
                     # Finally delete the user (chat cleanup is handled by citizen_deleted receivers)
-                    user.delete()
+                    self._delete_user_account(user)
                     log.info(f'Deleted inactive user: {user.username}')
                 except Exception as e:
                     log.exception(f'Failed to delete user {user.id}: {str(e)}')
