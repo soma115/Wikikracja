@@ -7,6 +7,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth.tokens import default_token_generator
 from django.core.management.base import BaseCommand
 from django.db import IntegrityError
+from django.db import connection as db_connection
 from django.db import transaction as db_transaction
 from django.db.models import Sum
 from django.urls import reverse
@@ -67,6 +68,8 @@ class Command(BaseCommand):
                 profile.delete()
             # Delete the user
             user.delete()
+            if db_connection.vendor == 'sqlite':
+                db_connection.check_constraints()
 
     def cleanup_duplicate_users(self):
         """Remove duplicate users with the same email before processing"""
