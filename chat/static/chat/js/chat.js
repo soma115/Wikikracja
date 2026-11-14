@@ -415,7 +415,6 @@ function applyChatRoute(route, { initial = false, preserveCategory = false } = {
                 navigateToRoom(roomId, null, { initial: true, preserveCategory: true });
                 ViewState.panel = 'list';
                 renderChatView();
-                scheduleInitialRoomPreviewHide();
             } else {
                 navigateToRoom(roomId, null, { initial: true, preserveCategory: true });
             }
@@ -968,10 +967,11 @@ export async function onRoomTryJoin(room_id, { preserveView = false, preserveCat
     room_id = parseInt(room_id);
     if (room_id === CurrentRoomId) {
         // Już dołączony — upewnij się tylko, że panel pokoju jest widoczny.
-        ViewState.panel = 'room';
+        if (!initialRoomPreviewActive) ViewState.panel = 'room';
         ViewState.requestedRoomId = room_id;
         hideRoomPlaceholder();
         renderChatView();
+        scheduleInitialRoomPreviewHide();
         return;
     }
     const generation = ++JoinGeneration;
@@ -997,6 +997,7 @@ export async function onRoomTryJoin(room_id, { preserveView = false, preserveCat
         RoomLock.unlock();
         if (showConnectingSpinner) joiningRoomLink?.classList.remove("tw-room-link--connecting");
         joiningRoomLink?.classList.remove("tw-room-link--joined");
+        cancelInitialRoomPreview();
         ViewState.joinStatus = 'error';
         if (error === 'ROOM_INVALID' || error === 'ACCESS_DENIED') {
             delete localStorage.lastUsedRoomID;
@@ -1046,6 +1047,7 @@ export async function onRoomTryJoin(room_id, { preserveView = false, preserveCat
         hideRoomPlaceholder();
     }
     renderChatView();
+    scheduleInitialRoomPreviewHide();
 
     // Restore draft after DOM is fully updated
     requestAnimationFrame(() => restoreDraft(room_id));

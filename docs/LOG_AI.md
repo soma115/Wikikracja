@@ -1,3 +1,11 @@
+## 2026-11-14: Stabilizacja mobilnego podglądu listy pokoi
+
+- **Zmienione obszary:** inicjalne dołączanie do pokoju w mobilnym czacie.
+- **Co się zmieniło:** dwusekundowe odliczanie podglądu listy rozpoczyna się po pomyślnym dołączeniu do pokoju, a nie w trakcie oczekiwania na odpowiedź WebSocket. Nieudane dołączenie anuluje stan podglądu.
+- **Uzasadnienie:** przy wolniejszym połączeniu timer kończył się przed dołączeniem do pokoju; gdy pokój stawał się aktywny, lista była już ukryta.
+- **Weryfikacja:** pełny `scripts/run_tests.py` przeszedł: Ruff, kontrole UI/Tailwind, Django check, kompilację tłumaczeń, collectstatic, 1584 testy pytest, 336 testów Jest oraz 38 testów Playwright (17 pominiętych przez warunki projektów). Playwright działał na odizolowanej, tymczasowej bazie; lokalna baza i konto oczekujące na akceptację nie zostały zmienione. `npm run build:css`, `regression_scan.py` i `ui_guard.py` również przeszły.
+- **Spodziewany efekt:** mobilna lista pozostaje widoczna przez pełne dwie sekundy po załadowaniu pokoju, także przy opóźnionej odpowiedzi WebSocket.
+
 ## 2026-11-12: Zawijanie długich treści na małych ekranach
 
 - **Zmienione obszary:** wspólny arkusz Tailwind i standardy UI.
