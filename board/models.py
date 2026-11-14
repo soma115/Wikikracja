@@ -1,7 +1,9 @@
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.core.files import File
 from django.db import models, transaction
 from django.db.models import Q
+from django.utils import timezone
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 
@@ -78,12 +80,12 @@ class Post(ChatRoomModel, models.Model):
             self._save_with_chat(*args, **kwargs)
 
     def _save_with_chat(self, *args, **kwargs):
-        original = type(self).objects.filter(pk=self.pk).values('system_key', 'category_id', 'visibility', 'is_important').first() if self.pk else None
-        self._previous_visibility = original['visibility'] if original else None
-        self._previous_is_important = original['is_important'] if original else None
-        if original and original['system_key']:
-            self.system_key = original['system_key']
-            self.visibility = original['visibility']
+        original = type(self).objects.select_for_update().select_related('category').filter(pk=self.pk).first() if self.pk else None
+        self._previous_visibility = original.visibility if original else None
+        self._previous_is_important = original.is_important if original else None
+        if original and original.system_key:
+            self.system_key = original.system_key
+            self.visibility = original.visibility
             self.is_important = True
         if self.system_key:
             if self.system_key in self.SYSTEM_TITLES:
@@ -99,7 +101,29 @@ class Post(ChatRoomModel, models.Model):
                 update_fields = set(update_fields)
                 update_fields.update(('category', 'title'))
                 kwargs['update_fields'] = tuple(update_fields)
+        if original and self._has_document_changes(original, kwargs.get('update_fields')):
+            PostVersion.capture(original, self.updated_by)
         return super().save(*args, **kwargs)
+
+    def _has_document_changes(self, original, update_fields=None):
+        fields = {
+            'title': self.title != original.title,
+            'subtitle': self.subtitle != original.subtitle,
+            'text': self.text != original.text,
+            'category': self.category_id != original.category_id,
+            'visibility': self.visibility != original.visibility,
+            'is_important': self.is_important != original.is_important,
+            'featured_image': self._featured_image_changed(original),
+            'slug': self.slug != original.slug,
+        }
+        if update_fields is not None:
+            fields = {name: changed for name, changed in fields.items() if name in update_fields or (name == 'category' and 'category_id' in update_fields)}
+        return any(fields.values())
+
+    def _featured_image_changed(self, original):
+        if getattr(self.featured_image, '_committed', True) is False:
+            return True
+        return getattr(self.featured_image, 'name', None) != getattr(original.featured_image, 'name', None)
 
     def delete(self, *args, **kwargs):
         if self.system_key:
@@ -137,6 +161,69 @@ class PostAttachment(models.Model):
         verbose_name = _("Post Attachment")
         verbose_name_plural = _("Post Attachments")
         ordering = ['-uploaded_at']
+
+
+class PostVersion(models.Model):
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='versions', verbose_name=_("Post"))
+    version_date = models.DateField(default=timezone.localdate, verbose_name=_("Version date"))
+    created_at = models.DateTimeField(default=timezone.now, verbose_name=_("Created"))
+    updated_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="board_post_versions", verbose_name=_("Updated by"))
+    title = models.CharField(max_length=200, verbose_name=_("Title"))
+    subtitle = models.CharField(max_length=200, null=True, blank=True, verbose_name=_("Subtitle"))
+    text = models.TextField(verbose_name=_("Text"))
+    category_name = models.CharField(max_length=255, blank=True, verbose_name=_("Category"))
+    visibility = models.CharField(max_length=10, choices=Post.Visibility.choices, default=Post.Visibility.GROUP, verbose_name=_("Visibility"))
+    is_important = models.BooleanField(default=False, verbose_name=_("Important"))
+    featured_image = models.FileField(upload_to='board/versions/featured/', blank=True, verbose_name=_("Featured Image"))
+    featured_image_name = models.CharField(max_length=255, blank=True, verbose_name=_("Featured Image"))
+    slug = models.SlugField(max_length=200, null=True, blank=True, verbose_name=_("Link Alias"))
+
+    class Meta:
+        ordering = ['-created_at', '-pk']
+        constraints = [models.UniqueConstraint(fields=('post', 'version_date'), name='board_post_version_daily_uniq')]
+
+    @classmethod
+    def capture(cls, post, actor=None):
+        with transaction.atomic():
+            current = Post.objects.select_for_update().select_related('category').get(pk=post.pk)
+            version, created = cls.objects.get_or_create(
+                post=current,
+                version_date=timezone.localdate(),
+                defaults={
+                    'updated_by': actor,
+                    'title': current.title,
+                    'subtitle': current.subtitle,
+                    'text': current.text,
+                    'category_name': current.category.name if current.category_id else '',
+                    'visibility': current.visibility,
+                    'is_important': current.is_important,
+                    'featured_image_name': current.featured_image.name if current.featured_image else '',
+                    'slug': current.slug,
+                },
+            )
+            if not created:
+                return version
+
+            if current.featured_image:
+                with current.featured_image.open('rb') as source:
+                    version.featured_image.save(current.featured_image.name.rsplit('/', 1)[-1], File(source), save=False)
+                version.save(update_fields=('featured_image',))
+
+            for attachment in current.attachments.all():
+                version_attachment = PostVersionAttachment.objects.create(version=version, filename=attachment.filename, uploaded_at=attachment.uploaded_at)
+                with attachment.file.open('rb') as source:
+                    version_attachment.file.save(attachment.file.name.rsplit('/', 1)[-1], File(source), save=True)
+            return version
+
+
+class PostVersionAttachment(models.Model):
+    version = models.ForeignKey(PostVersion, on_delete=models.CASCADE, related_name='attachments', verbose_name=_("Version"))
+    file = models.FileField(upload_to='board/versions/attachments/', verbose_name=_("File"))
+    filename = models.CharField(max_length=255, verbose_name=_("Filename"))
+    uploaded_at = models.DateTimeField(verbose_name=_("Uploaded At"))
+
+    class Meta:
+        ordering = ['uploaded_at', 'pk']
 
     def __str__(self):
         return self.filename

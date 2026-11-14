@@ -22,5 +22,8 @@
       <div class="tw-post-content">{{ post.text|tinymce_content }}</div>
     </div>
   </article>
+  {% if post.versions.exists %}
+  <a href="{% url 'board:view_post' post.pk %}?versions=1#version-history" class="tw-btn tw-btn-secondary tw-mt-4">{% trans 'Version history' %}</a>
+  {% endif %}
 </div>
 {% endblock %}

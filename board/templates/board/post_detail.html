@@ -7,26 +7,33 @@
 {% block content %}
 {% if request.user.is_authenticated %}{% include 'home/includes/stepper.html' with stepper=stepper %}{% endif %}
 <div class="tw-container tw-my-4">
-{% include 'home/includes/detail_header.html' with title=post.get_display_title navigation_include='home/includes/detail_navigation.html' actions_include='board/_post_detail_actions.html' meta_include='board/_post_detail_meta.html' %}
+{% include 'home/includes/detail_header.html' with title=document_title navigation_include='home/includes/detail_navigation.html' actions_include='board/_post_detail_actions.html' meta_include='board/_post_detail_meta.html' %}
 
 <div class="tw-card tw-mb-4">
   <div class="tw-card-body">
-    {% if post.subtitle %}
+    {% if selected_version %}
+    <div class="tw-text-meta tw-mb-3">
+      {% trans 'Saved version' %}: {{ selected_version.version_date|date:"Y-m-d" }} {{ selected_version.created_at|time:"H:i" }}
+      {% if selected_version.updated_by %}{% trans 'by' %} {{ selected_version.updated_by|display_name }}{% endif %}
+    </div>
+    {% endif %}
+
+    {% if document.subtitle %}
     <div class="tw-detail-subsection">
       <div class="tw-detail-section-label">
         <i class="fas fa-file-lines fa-fw"></i> {% trans 'Subtitle' %}
       </div>
-      <div class="tw-detail-section-text tw-post-subtitle">{{ post.subtitle }}</div>
+      <div class="tw-detail-section-text tw-post-subtitle">{{ document.subtitle }}</div>
     </div>
     {% endif %}
 
-    {% if post.featured_image %}
+    {% if document.featured_image %}
     <div class="tw-detail-subsection">
       <div class="tw-detail-section-label">
         <i class="fas fa-image fa-fw"></i> {% trans 'Featured Image' %}
       </div>
       <div class="tw-post-featured-image">
-        <img src="{{ post.featured_image.url }}" alt="{{ post.get_display_title }}">
+        <img src="{{ document_featured_image_url }}" alt="{{ document.title }}">
       </div>
     </div>
     {% endif %}
@@ -35,16 +42,16 @@
       <div class="tw-detail-section-label">
         <i class="fas fa-file-lines fa-fw"></i> {% trans 'Content' %}
       </div>
-      <div class="tw-detail-section-text tw-post-content">{{ post.text|tinymce_content }}</div>
+      <div class="tw-detail-section-text tw-post-content">{{ document.text|tinymce_content }}</div>
     </div>
 
-    {% if post.attachments.exists %}
+    {% if document_attachments %}
     <div class="tw-detail-subsection tw-post-attachments">
       <div class="tw-detail-section-label">
         <i class="fas fa-paperclip fa-fw"></i> {% trans 'Attachments' %}
       </div>
-      <ul class="tw-list-group">{% for attachment in post.attachments.all %}<li class="tw-list-group-item">
-        <a href="{{ attachment.file.url }}" download="{{ attachment.filename }}">
+      <ul class="tw-list-group">{% for attachment in document_attachments %}<li class="tw-list-group-item">
+        <a href="{{ attachment.url }}" download="{{ attachment.filename }}">
           <i class="fas fa-paperclip tw-me-2"></i>{{ attachment.filename }}
         </a>
         <span class="tw-text-muted tw-attachment-uploaded-at">{{ attachment.uploaded_at|date:"Y-m-d H:i" }}</span>
@@ -53,6 +60,27 @@
     {% endif %}
   </div>
 </div>
+
+{% if versions %}
+<details id="version-history" class="tw-card tw-mb-4" {% if selected_version or request.GET.versions %}open{% endif %}>
+  <summary class="tw-card-header tw-cursor-pointer">{% trans 'Version history' %} ({{ versions|length }})</summary>
+  <div class="tw-card-body">
+    {% if selected_version %}
+    <a href="{% url 'board:view_post' post.pk %}#version-history" class="tw-btn tw-btn-secondary tw-mb-3">{% trans 'Back to current document' %}</a>
+    {% endif %}
+    <ul class="tw-list-group">
+      {% for version in versions %}
+      <li class="tw-list-group-item">
+        <a href="{% url 'board:view_post' post.pk %}?version={{ version.pk }}#version-history">
+          {{ version.version_date|date:"Y-m-d" }} {{ version.created_at|time:"H:i" }}
+          {% if version.updated_by %}{% trans 'by' %} {{ version.updated_by|display_name }}{% endif %}
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</details>
+{% endif %}
 
   {% with chat_room=chat_room %}
     {% include 'chat/_embedded_chat.html' %}

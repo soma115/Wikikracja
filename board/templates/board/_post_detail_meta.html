@@ -15,7 +15,15 @@
         {% endif %}
       </strong>
     </span>
-    {% if post.updated_by %}
+    {% if selected_version %}
+      <span class="tw-detail-meta-item" title="{% trans 'Updated by' %}">
+        <i class="fas fa-user-pen tw-detail-meta-icon" aria-hidden="true"></i>
+        <span class="tw-detail-meta-label">{% trans 'Updated by' %}</span>
+        <strong class="tw-detail-meta-value tw-flex tw-items-center tw-gap-1">
+          {% if selected_version.updated_by %}{% include "home/_user_avatar.html" with user=selected_version.updated_by size="xs" %}{{ selected_version.updated_by|display_name }}{% else %}—{% endif %}
+        </strong>
+      </span>
+    {% elif post.updated_by %}
       <span class="tw-detail-meta-item" title="{% trans 'Updated by' %}">
         <i class="fas fa-user-pen tw-detail-meta-icon" aria-hidden="true"></i>
         <span class="tw-detail-meta-label">{% trans 'Updated by' %}</span>
@@ -33,19 +41,31 @@
   <span class="tw-detail-meta-item" title="{% trans 'Updated' %}">
     <i class="fas fa-calendar-check tw-detail-meta-icon" aria-hidden="true"></i>
     <span class="tw-detail-meta-label">{% trans 'Updated' %}</span>
-    <strong class="tw-detail-meta-value">{{ post.updated|date:"Y-m-d" }}</strong>
+    <strong class="tw-detail-meta-value">{% if selected_version %}{{ selected_version.created_at|date:"Y-m-d" }}{% else %}{{ post.updated|date:"Y-m-d" }}{% endif %}</strong>
   </span>
-  {% if post.visibility == 'public' %}
+  {% if selected_version and selected_version.category_name %}
+    <span class="tw-detail-meta-item" title="{% trans 'Category' %}">
+      <i class="fas fa-tag tw-detail-meta-icon" aria-hidden="true"></i>
+      <span class="tw-detail-meta-label">{% trans 'Category' %}</span>
+      <strong class="tw-detail-meta-value">{{ selected_version.category_name }}</strong>
+    </span>
+  {% endif %}
+  {% if selected_version and selected_version.is_important %}
+    <span class="tw-detail-meta-item" title="{% trans 'Important' %}">
+      <span class="tw-detail-meta-label">{% trans 'Important' %}</span>
+    </span>
+  {% endif %}
+  {% if selected_version.visibility == 'public' or not selected_version and post.visibility == 'public' %}
     <span class="tw-detail-meta-item" title="{% trans 'Public' %}">
       <i class="fas fa-globe tw-detail-meta-icon" aria-hidden="true"></i>
       <span class="tw-detail-meta-label">{% trans 'Public' %}</span>
     </span>
-  {% elif post.visibility == 'group' %}
+  {% elif selected_version.visibility == 'group' or not selected_version and post.visibility == 'group' %}
     <span class="tw-detail-meta-item" title="{% trans 'Group' %}">
       <i class="fas fa-users tw-detail-meta-icon" aria-hidden="true"></i>
       <span class="tw-detail-meta-label">{% trans 'Group' %}</span>
     </span>
-  {% elif post.visibility == 'archive' %}
+  {% elif selected_version.visibility == 'archive' or not selected_version and post.visibility == 'archive' %}
     <span class="tw-detail-meta-item" title="{% trans 'Archive' %}">
       <i class="fas fa-archive tw-detail-meta-icon" aria-hidden="true"></i>
       <span class="tw-detail-meta-label">{% trans 'Archive' %}</span>

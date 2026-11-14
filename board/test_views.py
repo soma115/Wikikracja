@@ -7,7 +7,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase
 from django.urls import reverse
 
-from board.models import Post, PostCategory
+from board.models import Post, PostCategory, PostVersion
 
 User = get_user_model()
 
@@ -78,6 +78,120 @@ class BoardDetailNavigationTests(TestCase):
         self.assertRedirects(response, reverse('board:view_post', args=[post.pk]))
         post.refresh_from_db()
         self.assertEqual(post.title, 'Updated document')
+
+    def test_post_edit_saves_one_daily_version_only_when_document_changes(self):
+        post = self._post('Initial title')
+        edit_url = reverse('board:edit_post', args=[post.pk])
+        base_data = {'subtitle': '', 'category': '', 'visibility': Post.Visibility.PUBLIC, 'is_important': '', 'slug': ''}
+
+        self.client.post(edit_url, {**base_data, 'title': 'First update', 'text': 'First update text'})
+        self.client.post(edit_url, {**base_data, 'title': 'Second update', 'text': 'Second update text'})
+
+        versions = list(post.versions.all())
+        self.assertEqual(len(versions), 1)
+        self.assertEqual(versions[0].title, 'Initial title')
+        self.assertEqual(versions[0].text, 'Initial title text')
+        self.assertEqual(versions[0].updated_by, self.user)
+
+        response = self.client.get(reverse('board:view_post', args=[post.pk]), {'version': versions[0].pk})
+        self.assertContains(response, 'Initial title text')
+        self.assertContains(response, 'Historia wersji')
+        self.assertContains(response, 'Wróć do aktualnego dokumentu')
+
+    def test_unchanged_post_edit_does_not_save_a_version(self):
+        post = self._post('Unchanged')
+
+        self.client.post(reverse('board:edit_post', args=[post.pk]), {'title': post.title, 'subtitle': '', 'category': '', 'text': post.text, 'visibility': post.visibility, 'is_important': '', 'slug': ''})
+
+        self.assertFalse(PostVersion.objects.filter(post=post).exists())
+
+    def test_post_version_keeps_previous_attachments(self):
+        post = self._post('With attachment')
+        attachment = post.attachments.create(file=SimpleUploadedFile('notes.txt', b'old attachment'), filename='notes.txt')
+
+        self.client.post(
+            reverse('board:edit_post', args=[post.pk]),
+            {'title': 'Updated with attachment', 'subtitle': '', 'category': '', 'text': 'Updated text', 'visibility': post.visibility, 'is_important': '', 'slug': ''},
+        )
+
+        version = post.versions.get()
+        saved_attachment = version.attachments.get(filename=attachment.filename)
+        with saved_attachment.file.open('rb') as saved_file:
+            self.assertEqual(saved_file.read(), b'old attachment')
+
+    def test_version_preserves_document_metadata_and_public_history_link(self):
+        post = Post.objects.create(title='Internal', text='Internal text', author=self.user, category=self.category, visibility=Post.Visibility.GROUP, is_important=True)
+        post.title = 'Public'
+        post.text = 'Public text'
+        post.visibility = Post.Visibility.PUBLIC
+        post.updated_by = self.user
+        post.save()
+        version = post.versions.get()
+
+        response = self.client.get(reverse('board:view_post', args=[post.pk]), {'version': version.pk})
+        self.assertContains(response, 'Documents')
+        self.assertContains(response, 'Grupa')
+        self.assertContains(response, 'Ważne')
+
+        public_response = self.client.get(reverse('board:public_view_post', args=[post.pk]))
+        self.assertContains(public_response, '?versions=1#version-history')
+
+    def test_adding_attachment_saves_previous_document_once(self):
+        post = self._post('Attachment change')
+        data = {
+            'title': post.title,
+            'subtitle': '',
+            'category': '',
+            'text': post.text,
+            'visibility': post.visibility,
+            'is_important': '',
+            'slug': '',
+            'attachments': SimpleUploadedFile('new.txt', b'new attachment'),
+        }
+
+        self.client.post(reverse('board:edit_post', args=[post.pk]), data)
+
+        version = post.versions.get()
+        self.assertFalse(version.attachments.exists())
+        self.assertEqual(post.attachments.get().filename, 'new.txt')
+
+    def test_deleting_attachment_saves_the_previous_document(self):
+        post = self._post('With attachment')
+        attachment = post.attachments.create(file=SimpleUploadedFile('notes.txt', b'old attachment'), filename='notes.txt')
+
+        response = self.client.post(reverse('board:delete_attachment', args=[post.pk, attachment.pk]))
+
+        self.assertRedirects(response, reverse('board:edit_post', args=[post.pk]))
+        version = post.versions.get()
+        saved_attachment = version.attachments.get()
+        self.assertEqual(saved_attachment.filename, 'notes.txt')
+        download = self.client.get(reverse('board:serve_version_attachment', args=[saved_attachment.pk]))
+        self.assertEqual(b''.join(download.streaming_content), b'old attachment')
+
+    def test_private_document_version_attachments_are_not_public(self):
+        post = self._post('Private attachment', visibility=Post.Visibility.GROUP)
+        post.attachments.create(file=SimpleUploadedFile('private.txt', b'private contents'), filename='private.txt')
+        post.text = 'Updated private document'
+        post.updated_by = self.user
+        post.save()
+        attachment = post.versions.get().attachments.get()
+        self.client.logout()
+
+        response = self.client.get(reverse('board:serve_version_attachment', args=[attachment.pk]))
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_deleting_featured_image_saves_its_previous_file(self):
+        post = Post(title='With image', text='Image document', author=self.user, visibility=Post.Visibility.PUBLIC)
+        post.featured_image = SimpleUploadedFile('cover.jpg', b'old image')
+        post.save()
+
+        response = self.client.post(reverse('board:delete_featured_image', args=[post.pk]))
+
+        self.assertRedirects(response, reverse('board:edit_post', args=[post.pk]))
+        version = post.versions.get()
+        with version.featured_image.open('rb') as saved_image:
+            self.assertEqual(saved_image.read(), b'old image')
 
     def test_post_edit_invalid_title_rerenders_form_without_saving(self):
         post = self._post('Editable')

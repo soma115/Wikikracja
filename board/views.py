@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import redirect_to_login
+from django.db import transaction
 from django.db.models import Q
 from django.http import FileResponse, Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -22,7 +23,7 @@ from chat.utils import get_upload_path
 from core.utils import build_detail_navigation, default_toolbar_views
 
 from .forms import PostForm
-from .models import Post, PostAttachment, PostCategory
+from .models import Post, PostAttachment, PostCategory, PostVersion, PostVersionAttachment
 
 
 class PostCategoryAPI(CategoryAPIBase):
@@ -299,14 +300,19 @@ class PostFormViewMixin(LoginRequiredMixin):
         return context
 
     def form_valid(self, form):
-        post = form.save(commit=False)
-        if not post.pk:
-            post.author = self.request.user
-        post.updated_by = self.request.user
-        post.save()
+        with transaction.atomic():
+            post = form.save(commit=False)
+            is_existing = post.pk is not None
+            attachments = self.request.FILES.getlist('attachments')
+            if not is_existing:
+                post.author = self.request.user
+            elif attachments:
+                PostVersion.capture(post, self.request.user)
+            post.updated_by = self.request.user
+            post.save()
 
-        for attachment in self.request.FILES.getlist('attachments'):
-            PostAttachment.objects.create(post=post, file=attachment, filename=attachment.name)
+            for attachment in attachments:
+                PostAttachment.objects.create(post=post, file=attachment, filename=attachment.name)
 
         detail_url = reverse('board:view_post', kwargs={'pk': post.pk})
         listing = _board_listing(self.request, include_chat_counts=False)
@@ -410,13 +416,15 @@ def serve_uploaded_media(request: HttpRequest, path: str):
         raise Http404
 
     include_archive = request.user.is_authenticated
-    visible_post_uses_image = Post.objects.filter(Post.visibility_filter_for_user(request.user, include_archive=include_archive), text__contains=path).exists()
+    visible_posts = Post.objects.filter(Post.visibility_filter_for_user(request.user, include_archive=include_archive))
+    visible_post_uses_image = visible_posts.filter(text__contains=path).exists()
+    visible_version_uses_image = PostVersion.objects.filter(post__in=visible_posts, text__contains=path).exists()
 
     accessible_message_uses_image = False
     if request.user.is_authenticated:
         accessible_message_uses_image = MessageAttachment.objects.filter(filename=path, type='images').filter(Q(message__room__public=True) | Q(message__room__allowed=request.user)).exists()
 
-    if not visible_post_uses_image and not accessible_message_uses_image:
+    if not visible_post_uses_image and not visible_version_uses_image and not accessible_message_uses_image:
         raise Http404
 
     try:
@@ -438,11 +446,48 @@ def serve_post_attachment(request: HttpRequest, path: str):
     return _board_file_response(attachment.file, filename=attachment.filename)
 
 
+def serve_version_featured_image(request: HttpRequest, version_id: int):
+    include_archive = request.user.is_authenticated
+    version = get_object_or_404(PostVersion.objects.filter(post__in=_post_queryset_for_user(request.user, include_archive=include_archive)), pk=version_id)
+    return _board_file_response(version.featured_image)
+
+
+def serve_version_attachment(request: HttpRequest, attachment_id: int):
+    include_archive = request.user.is_authenticated
+    attachment = get_object_or_404(PostVersionAttachment.objects.filter(version__post__in=_post_queryset_for_user(request.user, include_archive=include_archive)), pk=attachment_id)
+    return _board_file_response(attachment.file, filename=attachment.filename)
+
+
 def _post_detail_context(request: HttpRequest, post: Post):
     """Build common context for document detail views (including embedded chat)."""
     listing = _board_listing(request, include_chat_counts=False)
+    versions = post.versions.select_related('updated_by').prefetch_related('attachments')
+    version_id = request.GET.get('version')
+    try:
+        version_id = int(version_id) if version_id else None
+    except ValueError as error:
+        raise Http404 from error
+    selected_version = versions.filter(pk=version_id).first() if version_id else None
+    if version_id and selected_version is None:
+        raise Http404
+    document = selected_version or post
+    if selected_version:
+        featured_image_url = reverse('board:serve_version_featured_image', kwargs={'version_id': selected_version.pk}) if selected_version.featured_image else None
+        document_attachments = [
+            {'filename': attachment.filename, 'uploaded_at': attachment.uploaded_at, 'url': reverse('board:serve_version_attachment', kwargs={'attachment_id': attachment.pk})}
+            for attachment in selected_version.attachments.all()
+        ]
+    else:
+        featured_image_url = post.featured_image.url if post.featured_image else None
+        document_attachments = [{'filename': attachment.filename, 'uploaded_at': attachment.uploaded_at, 'url': attachment.file.url} for attachment in post.attachments.all()]
     context = {
         'post': post,
+        'document': document,
+        'document_title': selected_version.title if selected_version else post.get_display_title(),
+        'document_featured_image_url': featured_image_url,
+        'document_attachments': document_attachments,
+        'versions': versions,
+        'selected_version': selected_version,
         'chat_room': post.chat_room,
         'MESSAGE_MAX_LENGTH': settings.MESSAGE_MAX_LENGTH,
         'ec_translations': get_chat_translations(),
@@ -501,6 +546,7 @@ def restore_post(request: HttpRequest, pk: int):
 def delete_featured_image(request: HttpRequest, pk: int):
     post = get_object_or_404(Post.objects.filter(Post.editable_filter_for_user(request.user)), pk=pk)
     if request.method == 'POST' and post.featured_image:
+        PostVersion.capture(post, request.user)
         post.featured_image.delete(save=False)
         post.featured_image = None
         post.save(update_fields=('featured_image', 'updated'))
@@ -512,6 +558,8 @@ def delete_attachment(request: HttpRequest, pk: int, attachment_id: int):
     post = get_object_or_404(Post.objects.filter(Post.editable_filter_for_user(request.user)), pk=pk)
     attachment = get_object_or_404(PostAttachment, pk=attachment_id, post=post)
     if request.method == 'POST':
-        attachment.delete()
+        with transaction.atomic():
+            PostVersion.capture(post, request.user)
+            attachment.delete()
         return redirect('board:edit_post', pk=pk)
     return redirect('board:edit_post', pk=pk)

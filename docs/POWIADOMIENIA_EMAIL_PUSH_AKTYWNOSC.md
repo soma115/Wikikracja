@@ -18,6 +18,7 @@ Digest jest budowany ze wspólnego feedu i obejmuje wpisy z Działań, Ludzi, Do
 Obowiązujące szczegóły zakresu:
 
 - „Ludzie” oznacza zdarzenia członkowskie, takie jak propozycja, przyjęcie lub blokada. Zwykłe edycje profilu nie są aktywnością ani wpisem digestu.
+- Dokument zmodyfikowany w ostatnich 90 dniach pojawia się jako pojedynczy wpis z datą ostatniej aktualizacji; kolejne edycje aktualizują ten wpis zamiast tworzyć osobne zdarzenia. Wpis pokazuje autora dokumentu, niekoniecznie osobę, która go ostatnio edytowała. Dokumenty zarchiwizowane nie są uwzględniane.
 - Aktywność Głosowań obejmuje dodane argumenty Za/Przeciw; nie ujawnia wyboru ani kodu głosującego.
 - Aktywność Działań i digest uwzględniają głosy Pomogę/Blokuj.
 - Digest koordynatora zaczyna się od listy osób, które chcą dołączyć do jego zespołów, ale nie zostały jeszcze zatwierdzone. Każda pozycja prowadzi do działania i przypomina, że koordynator może zaakceptować tę osobę, jeśli chce.

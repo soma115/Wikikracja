@@ -7,6 +7,7 @@ node_modules/
 !/*/static/
 media/board/attachments/*
 media/board/featured/*
+media/board/versions/
 media/avatars/
 media/elibrary/*
 !media/elibrary/.gitkeep
