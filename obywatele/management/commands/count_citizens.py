@@ -91,12 +91,14 @@ class Command(BaseCommand):
 
                 for user in users_to_delete:
                     log.info(f'Deleting duplicate user {user.username} (id={user.id}, active={user.is_active})')
+                    user_id = user.pk
+                    username = user.username
 
                     # Notify chat cleanup receivers and delete profile/user
                     try:
                         self._delete_user_account(user)
                     except Exception as e:
-                        log.error(f'Error deleting user {user.id}: {e}')
+                        log.error(f'Error deleting user {username} (id={user_id}): {e}')
 
     def count_reputation(self):
         """Count everyone's reputation from Rate model and update the Uzytkownik model"""
@@ -257,19 +259,20 @@ class Command(BaseCommand):
         overdue = DeletionRequest.objects.filter(scheduled_for__lte=now()).select_related('user')
         for dr in overdue:
             user = dr.user
+            user_id = user.pk
             username = user.username
             author_name = user.get_full_name() or username
             reason = dr.reason.strip() if dr.reason else ''
             publish_after_deletion = dr.publish_after_deletion
             publish_anonymously = dr.publish_anonymously
-            log.info(f'Processing deletion request for user {username} (id={user.id})')
+            log.info(f'Processing deletion request for user {username} (id={user_id})')
             try:
                 self._delete_user_account(user)
                 if reason and publish_after_deletion:
                     publish_deletion_feedback(reason, anonymous=publish_anonymously, author_name=author_name)
                 log.info(f'Deleted account (user-requested): {username}')
             except Exception as e:
-                log.exception(f'Failed to delete user {username} (user-requested): {str(e)}')
+                log.exception(f'Failed to delete user {username} (id={user_id}, user-requested): {str(e)}')
 
     def delete_inactive_users(self):
         """Delete inactive users after the applicable grace period."""
@@ -279,6 +282,8 @@ class Command(BaseCommand):
 
         inactive_users = User.objects.filter(is_active=False).exclude(deletion_request__isnull=False)
         for user in inactive_users:
+            user_id = user.pk
+            username = user.username
             profile = getattr(user, 'uzytkownik', None)
             inactive_since = profile.reputation_blocked_at if profile else None
 
@@ -297,6 +302,6 @@ class Command(BaseCommand):
                 try:
                     # Finally delete the user (chat cleanup is handled by citizen_deleted receivers)
                     self._delete_user_account(user)
-                    log.info(f'Deleted inactive user: {user.username}')
+                    log.info(f'Deleted inactive user: {username} (id={user_id})')
                 except Exception as e:
-                    log.exception(f'Failed to delete user {user.id}: {str(e)}')
+                    log.exception(f'Failed to delete user {username} (id={user_id}): {str(e)}')

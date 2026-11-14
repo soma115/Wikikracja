@@ -20,6 +20,7 @@ from django.utils.http import urlsafe_base64_decode
 
 from board.models import Post
 from bookkeeping.models import Category, Partner, PaymentDue, PaymentPlan, Transaction
+from chat.models import Message, Room
 from obywatele.management.commands.count_citizens import Command as CountCitizensCommand
 from obywatele.models import Rate, Uzytkownik
 from obywatele.services import release_blocked_user_resources
@@ -234,8 +235,11 @@ class ReputationBlockedGracePeriodTest(TestCase):
         transaction = Transaction.objects.create(
             type=Transaction.INCOMING, status=Transaction.Status.PLANNED, entity=asset, category=category, amount=plan.amount, payment_received_date=due_date, payment_due=member_due, author=user
         )
+        private_room = Room.objects.create(title='Payment debtor deletion room', public=False)
+        private_room.allowed.add(user, treasurer)
+        Message.objects.create(sender=user, room=private_room, text='Test message')
 
-        with patch('site_settings.params.get_param', return_value=30), patch('obywatele.management.commands.count_citizens.citizen_deleted.send'):
+        with patch('site_settings.params.get_param', return_value=30):
             CountCitizensCommand().delete_inactive_users()
 
         member_due.refresh_from_db()
@@ -248,6 +252,7 @@ class ReputationBlockedGracePeriodTest(TestCase):
         self.assertIsNotNone(member_due.debtor_key)
         self.assertEqual(transaction.debtor_initials, 'AL')
         self.assertIsNone(shared_due.debtor_key)
+        self.assertFalse(Room.objects.filter(pk=private_room.pk).exists())
 
         self.client.force_login(treasurer)
         self.assertContains(self.client.get(reverse('bookkeeping:transaction_list')), 'AL')
