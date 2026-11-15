@@ -27,6 +27,16 @@ from obywatele.views import population, required_reputation
 log = logging.getLogger(__name__)
 
 
+def _delete_legacy_admin_log_entries(user_id):
+    table_name = 'django_admin_log'
+    with db_connection.cursor() as cursor:
+        if table_name not in db_connection.introspection.table_names(cursor):
+            return
+        column_names = {column.name for column in db_connection.introspection.get_table_description(cursor, table_name)}
+        if 'user_id' in column_names:
+            cursor.execute(f'DELETE FROM {db_connection.ops.quote_name(table_name)} WHERE {db_connection.ops.quote_name("user_id")} = %s', [user_id])
+
+
 # count_citizens command
 class Command(BaseCommand):
     help = 'Count citizens\' reputation and activate/deactivate users based on reputation thresholds'
@@ -66,6 +76,7 @@ class Command(BaseCommand):
             profile = getattr(user, 'uzytkownik', None)
             if profile:
                 profile.delete()
+            _delete_legacy_admin_log_entries(user.pk)
             # Delete the user
             user.delete()
             if db_connection.vendor == 'sqlite':

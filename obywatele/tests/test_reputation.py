@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import default_token_generator
-from django.db import IntegrityError
+from django.db import IntegrityError, connection
 from django.test import TestCase
 from django.urls import resolve, reverse
 from django.utils import timezone
@@ -216,6 +216,7 @@ class ReputationBlockedGracePeriodTest(TestCase):
         user.first_name = 'Ada'
         user.last_name = 'Lovelace'
         user.save(update_fields=['first_name', 'last_name'])
+        user_id = user.pk
         treasurer = User.objects.create_user(username='payment-treasurer')
         asset = Entity.objects.create(entity_type=Entity.Type.FINANCIAL_ASSET, code='DEL', name='Deletion test asset', symbol='D')
         category = Category.objects.create(name='Deletion test category')
@@ -238,6 +239,9 @@ class ReputationBlockedGracePeriodTest(TestCase):
         private_room = Room.objects.create(title='Payment debtor deletion room', public=False)
         private_room.allowed.add(user, treasurer)
         Message.objects.create(sender=user, room=private_room, text='Test message')
+        with connection.cursor() as cursor:
+            cursor.execute('CREATE TABLE django_admin_log (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES auth_user(id) DEFERRABLE INITIALLY DEFERRED)')
+            cursor.execute('INSERT INTO django_admin_log (id, user_id) VALUES (1, %s)', [user_id])
 
         with patch('site_settings.params.get_param', return_value=30):
             CountCitizensCommand().delete_inactive_users()
@@ -245,8 +249,11 @@ class ReputationBlockedGracePeriodTest(TestCase):
         member_due.refresh_from_db()
         shared_due.refresh_from_db()
         transaction.refresh_from_db()
-        self.assertFalse(User.objects.filter(pk=user.pk).exists())
-        self.assertFalse(Uzytkownik.objects.filter(uid_id=user.pk).exists())
+        self.assertFalse(User.objects.filter(pk=user_id).exists())
+        self.assertFalse(Uzytkownik.objects.filter(uid_id=user_id).exists())
+        with connection.cursor() as cursor:
+            cursor.execute('SELECT COUNT(*) FROM django_admin_log WHERE user_id = %s', [user_id])
+            self.assertEqual(cursor.fetchone()[0], 0)
         self.assertIsNone(member_due.debtor_id)
         self.assertEqual(member_due.debtor_initials, 'AL')
         self.assertIsNotNone(member_due.debtor_key)
