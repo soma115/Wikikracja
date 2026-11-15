@@ -199,6 +199,10 @@ def _payment_plan_payers(plan):
     return member_ids, partner_ids, has_explicit_selection
 
 
+def _payment_plan_treasurer(plan):
+    return plan.treasurer if plan.direction == PaymentPlan.Direction.OUTGOING else None
+
+
 def ensure_next_payment_periods(plan_id, today=None):
     today = today or timezone.localdate()
     generated = 0
@@ -214,7 +218,15 @@ def ensure_next_payment_periods(plan_id, today=None):
 
         while plan.is_active and plan.next_due_date and (plan.last_generated_date is None or plan.last_generated_date <= today):
             due_date = plan.next_due_date
-            defaults = {'name': plan.name, 'direction': plan.direction, 'amount': plan.amount, 'entity': plan.entity, 'category': plan.category, 'partner': plan.partner, 'treasurer': plan.treasurer}
+            defaults = {
+                'name': plan.name,
+                'direction': plan.direction,
+                'amount': plan.amount,
+                'entity': plan.entity,
+                'category': plan.category,
+                'partner': plan.partner,
+                'treasurer': _payment_plan_treasurer(plan),
+            }
             if plan.direction == PaymentPlan.Direction.INCOMING:
                 member_ids, partner_ids, _has_explicit_selection = _payment_plan_payers(plan)
                 for member_id in member_ids:
@@ -253,7 +265,7 @@ def update_next_payment_period(plan, today=None):
     next_due_date = dues.order_by('due_date').values_list('due_date', flat=True).first()
     if next_due_date:
         next_dues = dues.filter(due_date=next_due_date).select_related('payment_transaction')
-        next_dues.update(name=plan.name, amount=plan.amount, entity=plan.entity, category=plan.category, partner=plan.partner, treasurer=plan.treasurer, updated_at=timezone.now())
+        next_dues.update(name=plan.name, amount=plan.amount, entity=plan.entity, category=plan.category, partner=plan.partner, treasurer=_payment_plan_treasurer(plan), updated_at=timezone.now())
         if plan.direction == PaymentPlan.Direction.INCOMING:
             member_ids, partner_ids, has_explicit_selection = _payment_plan_payers(plan)
             if has_explicit_selection:
@@ -263,7 +275,15 @@ def update_next_payment_period(plan, today=None):
                         if due.transaction:
                             due.transaction.delete()
                         due.delete()
-                due_defaults = {'name': plan.name, 'direction': plan.direction, 'amount': plan.amount, 'entity': plan.entity, 'category': plan.category, 'partner': plan.partner, 'treasurer': plan.treasurer}
+                due_defaults = {
+                    'name': plan.name,
+                    'direction': plan.direction,
+                    'amount': plan.amount,
+                    'entity': plan.entity,
+                    'category': plan.category,
+                    'partner': plan.partner,
+                    'treasurer': _payment_plan_treasurer(plan),
+                }
                 for member_id in member_ids:
                     due = PaymentDue.objects.get_or_create(plan=plan, due_date=next_due_date, debtor_id=member_id, defaults=due_defaults)[0]
                     _ensure_planned_transaction(due, plan)

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-14 23:38+0100\n"
+"POT-Creation-Date: 2026-11-15 10:43+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -183,7 +183,7 @@ msgstr "Opcje ankiety"
 msgid "Survey options"
 msgstr "Opcje ankiety"
 
-#: .\ankiety\models.py:61 .\obywatele\management\commands\count_citizens.py:248
+#: .\ankiety\models.py:61 .\obywatele\management\commands\count_citizens.py:262
 #: .\obywatele\models.py:255
 msgid "User"
 msgstr "Użytkownik"
@@ -4941,11 +4941,11 @@ msgstr "Użyj bezpiecznego linku do profilu z wybranego serwisu."
 msgid "Your candidacy is still in the queue. Please wait for verification."
 msgstr "Twoja kandydatura nadal czeka na zatwierdzenie. Poprosimy jeszcze o trochę cierpliwości."
 
-#: .\obywatele\management\commands\count_citizens.py:173
+#: .\obywatele\management\commands\count_citizens.py:187
 msgid "Candidate has been accepted as a citizen"
 msgstr "Kandydat został zaakceptowany"
 
-#: .\obywatele\management\commands\count_citizens.py:197
+#: .\obywatele\management\commands\count_citizens.py:211
 #, python-format
 msgid ""
 "Set your password now using the one-time link below:\n"
@@ -4958,24 +4958,24 @@ msgstr ""
 "\n"
 "Link można wykorzystać tylko raz i wygasa automatycznie."
 
-#: .\obywatele\management\commands\count_citizens.py:235
+#: .\obywatele\management\commands\count_citizens.py:249
 msgid "Your account has been blocked"
 msgstr "Twoje konto zostało zablokowane"
 
-#: .\obywatele\management\commands\count_citizens.py:237
+#: .\obywatele\management\commands\count_citizens.py:251
 msgid "Welcome"
 msgstr "Witaj"
 
-#: .\obywatele\management\commands\count_citizens.py:238
+#: .\obywatele\management\commands\count_citizens.py:252
 msgid "Your account on"
 msgstr "Twoje konto na"
 
-#: .\obywatele\management\commands\count_citizens.py:238
-#: .\obywatele\management\commands\count_citizens.py:248
+#: .\obywatele\management\commands\count_citizens.py:252
+#: .\obywatele\management\commands\count_citizens.py:262
 msgid "has been blocked"
 msgstr "został zablokowany"
 
-#: .\obywatele\management\commands\count_citizens.py:247
+#: .\obywatele\management\commands\count_citizens.py:261
 msgid "Citizen has been banned"
 msgstr "Ta osoba została zbanowana"
 

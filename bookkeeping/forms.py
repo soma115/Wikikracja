@@ -278,7 +278,6 @@ class PaymentPlanForm(forms.ModelForm):
             cleaned_data['debtors'] = []
             cleaned_data['debtor_partners'] = []
         else:
-            cleaned_data['treasurer'] = None
             if not cleaned_data.get('debtors') and not cleaned_data.get('debtor_partners'):
                 self.add_error('debtors', _('Select at least one member or partner who will pay.'))
         return cleaned_data

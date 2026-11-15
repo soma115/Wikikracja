@@ -1204,7 +1204,9 @@ class TransactionDetailView(LoginRequiredMixin, DetailView):
     model = Transaction
 
     def get_queryset(self):
-        return Transaction.objects.select_related('author', 'partner', 'category', 'entity', 'payment_due', 'payment_due__plan', 'payment_due__debtor', 'payment_due__debtor_partner')
+        return Transaction.objects.select_related(
+            'author', 'partner', 'category', 'entity', 'payment_due', 'payment_due__treasurer', 'payment_due__plan', 'payment_due__plan__treasurer', 'payment_due__debtor', 'payment_due__debtor_partner'
+        )
 
     template_name = 'bookkeeping/transaction_detail.html'
     context_object_name = 'transaction'

@@ -29,10 +29,8 @@
         <dt class="tw-col-span-12 sm:tw-col-span-3">{% trans "Description" %}</dt>
         <dd class="tw-col-span-12 sm:tw-col-span-9 tw-whitespace-pre-wrap">{{ payment_plan.description }}</dd>
         {% endif %}
-        {% if payment_plan.direction == 'O' %}
         <dt class="tw-col-span-12 sm:tw-col-span-3">{% trans "Treasurer" %}</dt>
-        <dd class="tw-col-span-12 sm:tw-col-span-9">{{ payment_plan.treasurer.get_full_name|default:payment_plan.treasurer.username|default:"—" }}</dd>
-        {% endif %}
+        <dd class="tw-col-span-12 sm:tw-col-span-9">{% if payment_plan.treasurer %}{{ payment_plan.treasurer.get_full_name|default:payment_plan.treasurer.username }}{% else %}—{% endif %}</dd>
       </dl>
     </div>
   </div>

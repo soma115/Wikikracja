@@ -1,3 +1,27 @@
+## 2026-11-15: Skarbnik w szczegółach transakcji cyklicznej
+
+- **Zmienione obszary:** szczegóły transakcji, zapytanie widoku, test i dokumentacja płatności.
+- **Co się zmieniło:** transakcja powiązana z terminem pokazuje skarbnika terminu albo skarbnika planu jako wartość zapasową.
+- **Uzasadnienie:** skarbnik planu wpływów jest przechowywany na planie, a nie kopiowany do terminu, żeby zachować dotychczasowe zasady przypomnień.
+- **Weryfikacja:** test widoku transakcji powiązanej z płatnością cykliczną, `npm run build:css`, `regression_scan.py` i `ui_guard.py` przechodzą.
+- **Spodziewany efekt:** skarbnik jest widoczny również na stronie szczegółów powiązanej transakcji.
+
+## 2026-11-15: Zachowanie skarbnika w planie wpływów
+
+- **Zmienione obszary:** walidacja formularza planu, generowanie terminów, testy i dokumentacja płatności cyklicznych.
+- **Co się zmieniło:** wybór skarbnika jest zachowywany na planie wpływów i pokazywany w jego szczegółach. Skarbnik wpływu nie jest kopiowany do terminów, więc nie zmienia odbiorców przypomnień. Dodano test edycji istniejącego planu i weryfikację braku przypomnienia dla skarbnika.
+- **Uzasadnienie:** pole formularza było dostępne, ale walidacja po cichu odrzucała wybór dla wpływów; potrzebne było zachowanie go jako informacji planu bez zmiany reguł powiadomień.
+- **Weryfikacja:** 31 testów `bookkeeping/tests/test_payment_plans.py`, `npm run build:css`, `regression_scan.py` i `ui_guard.py` przechodzą.
+- **Spodziewany efekt:** po ponownym wybraniu i zapisaniu skarbnika plan wpływów pokazuje tę osobę, a terminy i przypomnienia zachowują dotychczasowe zasady.
+
+## 2026-11-15: Skarbnik w szczegółach planu płatności
+
+- **Zmienione obszary:** szczegóły planu płatności i test widoku.
+- **Co się zmieniło:** wiersz „Skarbnik” jest renderowany niezależnie od kierunku planu; brak przypisanej osoby wyświetla „—”. Dodano test potwierdzający pokazanie przypisanego skarbnika.
+- **Uzasadnienie:** szczegóły planu powinny prezentować skarbnika również poza planami wydatków.
+- **Weryfikacja:** `.venv\Scripts\python.exe scripts\run_tests.py` zaliczył lint, format, kontrole UI/Tailwind, Django check, kompilację tłumaczeń, collectstatic, 1585 testów pytest i 336 testów Jest. Playwright nie przeszedł konfiguracji logowania: dedykowane konto E2E trafiło na stronę rejestracji/onboardingu bez `#sidebar`; pozostałe 54 testy E2E nie zostały uruchomione.
+- **Spodziewany efekt:** skarbnik jest widoczny w szczegółach każdego planu; pusty wybór nie powoduje błędu renderowania.
+
 ## 2026-11-14: Stabilizacja mobilnego podglądu listy pokoi
 
 - **Zmienione obszary:** inicjalne dołączanie do pokoju w mobilnym czacie.

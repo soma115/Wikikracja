@@ -74,6 +74,10 @@
         {% if transaction.payment_due %}
         <dt class="tw-col-span-12 sm:tw-col-span-3">{% trans "Recurring payment" %}</dt>
         <dd class="tw-col-span-12 sm:tw-col-span-9"><a href="{% url 'bookkeeping:payment_due_detail' transaction.payment_due_id %}" class="tw-text-primary">{{ transaction.payment_due.plan.name }}</a></dd>
+        {% with treasurer=transaction.payment_due.treasurer|default:transaction.payment_due.plan.treasurer %}
+        <dt class="tw-col-span-12 sm:tw-col-span-3">{% trans "Treasurer" %}</dt>
+        <dd class="tw-col-span-12 sm:tw-col-span-9">{% if treasurer %}{{ treasurer.get_full_name|default:treasurer.username }}{% else %}—{% endif %}</dd>
+        {% endwith %}
         {% endif %}
       </dl>
 

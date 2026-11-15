@@ -396,6 +396,63 @@ class PaymentPlanViewTests(TestCase):
         self.assertEqual(self.client.get(reverse('bookkeeping:payment_plan_detail', args=[plan.pk])).status_code, 200)
         self.assertEqual(self.client.get(reverse('bookkeeping:payment_due_detail', args=[due.pk])).status_code, 200)
 
+    def test_payment_plan_detail_shows_treasurer(self):
+        treasurer = User.objects.create_user(username='payment-treasurer', password='x')
+        plan = PaymentPlan.objects.create(
+            name='Membership dues',
+            direction=PaymentPlan.Direction.INCOMING,
+            amount=Decimal('25'),
+            entity=self.asset,
+            category=self.category,
+            recurrence=PaymentPlan.Recurrence.MONTHLY,
+            first_due_date=timezone.localdate(),
+            treasurer=treasurer,
+        )
+
+        response = self.client.get(reverse('bookkeeping:payment_plan_detail', args=[plan.pk]))
+
+        self.assertContains(response, 'Skarbnik')
+        self.assertContains(response, 'payment-treasurer')
+
+    def test_incoming_plan_saves_treasurer_without_sending_treasurer_reminders(self):
+        today = timezone.localdate()
+        plan = PaymentPlan.objects.create(
+            name='Partner contributions',
+            direction=PaymentPlan.Direction.INCOMING,
+            amount=Decimal('25'),
+            entity=self.asset,
+            category=self.category,
+            recurrence=PaymentPlan.Recurrence.MONTHLY,
+            first_due_date=today,
+            next_due_date=today,
+        )
+        plan.debtor_partners.add(self.partner)
+        ensure_next_payment_periods(plan.pk, today=today)
+
+        response = self.client.post(
+            reverse('bookkeeping:payment_plan_update', args=[plan.pk]),
+            {
+                'name': plan.name,
+                'description': '',
+                'amount': '25',
+                'entity': self.asset.pk,
+                'category': self.category.pk,
+                'partner': '',
+                'debtors': [],
+                'debtor_partners': [self.partner.pk],
+                'treasurer': self.user.pk,
+            },
+        )
+
+        self.assertRedirects(response, reverse('bookkeeping:payment_plan_list'))
+        plan.refresh_from_db()
+        self.assertEqual(plan.treasurer, self.user)
+        self.assertContains(self.client.get(reverse('bookkeeping:payment_plan_detail', args=[plan.pk])), 'payment-viewer')
+        self.assertFalse(plan.dues.filter(treasurer=self.user).exists())
+        with patch('core.notifications.send_payment_due_push') as send_push:
+            process_payment_reminders(today=today)
+        send_push.assert_not_called()
+
     def test_incoming_plan_requires_at_least_one_payer(self):
         response = self.client.post(
             reverse('bookkeeping:payment_plan_create'),
@@ -433,19 +490,24 @@ class PaymentPlanViewTests(TestCase):
                 'debtor_partners': [self.partner.pk],
                 'recurrence': PaymentPlan.Recurrence.MONTHLY,
                 'first_due_date': timezone.localdate().isoformat(),
+                'treasurer': self.user.pk,
             },
         )
 
         self.assertRedirects(response, reverse('bookkeeping:payment_plan_list'))
         plan = PaymentPlan.objects.get(name='Partner dues')
         self.assertEqual(list(plan.debtor_partners.values_list('pk', flat=True)), [self.partner.pk])
+        self.assertEqual(plan.treasurer, self.user)
         edit_response = self.client.get(reverse('bookkeeping:payment_plan_update', args=[plan.pk]))
         self.assertRegex(edit_response.content.decode(), rf'<input[^>]*value="{self.partner.pk}"[^>]*checked')
         due = PaymentDue.objects.filter(plan__name='Partner dues', debtor_partner=self.partner).order_by('due_date').first()
+        self.assertIsNone(due.treasurer_id)
         transaction = Transaction.objects.get(payment_due=due)
         detail_response = self.client.get(reverse('bookkeeping:transaction_detail', args=[transaction.pk]))
         self.assertContains(detail_response, self.partner.name)
         self.assertContains(detail_response, 'Płatnik')
+        self.assertContains(detail_response, 'Skarbnik')
+        self.assertContains(detail_response, self.user.username)
 
     def test_deleting_plan_removes_unpaid_items_and_preserves_paid_transaction(self):
         plan = PaymentPlan.objects.create(
