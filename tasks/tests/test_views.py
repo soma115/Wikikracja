@@ -421,12 +421,13 @@ class TaskEditViewTest(TestCase):
         self.task.refresh_from_db()
         self.assertEqual(self.task.title, "Zmieniony tytuł")
 
-    def test_realization_edit_form_only_exposes_planning_metadata(self):
+    def test_realization_edit_form_exposes_notes_and_planning_metadata(self):
         self.task.phase = Task.Phase.REALIZATION
         self.task.save(update_fields=["phase"])
         self.client.force_login(self.owner)
         response = self.client.get(reverse("tasks:edit", kwargs={"pk": self.task.pk}))
-        self.assertEqual(set(response.context["form"].fields), {"due_date", "category"})
+        self.assertEqual(set(response.context["form"].fields), {"notes", "due_date", "category"})
+        self.assertContains(response, 'name="notes"')
 
     def test_realization_edit_only_updates_planning_details_without_resetting_votes(self):
         self.task.phase = Task.Phase.REALIZATION
@@ -434,14 +435,18 @@ class TaskEditViewTest(TestCase):
         TaskVote.objects.create(task=self.task, user=self.owner, value=TaskVote.Value.UP)
         TaskVote.objects.create(task=self.task, user=self.other, value=TaskVote.Value.UP)
         self.client.force_login(self.owner)
-        response = self.client.post(reverse("tasks:edit", kwargs={"pk": self.task.pk}), {"due_date": "2026-11-20", "category": "", "title": "Nie zmieniaj"})
+        notes = "Pierwsza notatka\nDruga notatka"
+        response = self.client.post(reverse("tasks:edit", kwargs={"pk": self.task.pk}), {"due_date": "2026-11-20", "category": "", "notes": notes, "title": "Nie zmieniaj"})
         self.assertEqual(response.status_code, 302, response.context["form"].errors if response.status_code == 200 else "")
         self.assertEqual(response.url, reverse("tasks:detail", kwargs={"pk": self.task.pk}))
         self.task.refresh_from_db()
         self.assertEqual(self.task.title, "Zadanie")
         self.assertEqual(self.task.phase, Task.Phase.REALIZATION)
         self.assertEqual(self.task.due_date, date(2026, 11, 20))
+        self.assertEqual(self.task.notes, notes)
         self.assertTrue(TaskVote.objects.filter(task=self.task, user=self.owner).exists())
+        detail_response = self.client.get(reverse("tasks:detail", kwargs={"pk": self.task.pk}))
+        self.assertContains(detail_response, "Pierwsza notatka<br>Druga notatka")
 
     def test_proposal_edit_does_not_reset_votes(self):
         TaskVote.objects.create(task=self.task, user=self.owner, value=TaskVote.Value.UP)

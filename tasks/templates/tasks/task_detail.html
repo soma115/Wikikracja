@@ -40,6 +40,15 @@
     </div>
   </section>
 
+  {% if task.notes %}
+    <section class="tw-card tw-mb-4" aria-labelledby="task-notes-heading">
+      <div class="tw-card-header">
+        <h2 id="task-notes-heading" class="tw-text-lg tw-font-semibold tw-mb-0">{% trans "Notes" %}</h2>
+      </div>
+      <div class="tw-card-body">{{ task.notes|linebreaksbr }}</div>
+    </section>
+  {% endif %}
+
   <section class="tw-card tw-mb-4" aria-labelledby="task-items-heading">
     <div class="tw-card-header">
       <h2 id="task-items-heading" class="tw-text-lg tw-font-semibold tw-mb-0">{% trans "Tasks" %}</h2>

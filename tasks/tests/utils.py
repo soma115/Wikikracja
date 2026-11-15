@@ -29,6 +29,7 @@ def task_form_data(**overrides):
         "required_people": "1",
         "requires_external_approval": "false",
         "success_criteria": "Osiągnięto cel.",
+        "notes": "",
         "due_date": "",
         "category": "",
     }

@@ -64,6 +64,7 @@ class Task(ChatRoomModel, models.Model):
 
     title = models.CharField(max_length=200)
     description = models.TextField()
+    notes = models.TextField(blank=True, default="", verbose_name=_("Notes"))
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.ACTIVE)
     phase = models.CharField(max_length=16, choices=Phase.choices, default=Phase.PROPOSAL)
     cost_estimate = models.CharField(max_length=255, blank=True, default="", verbose_name=_("Estimated cost and currency"))

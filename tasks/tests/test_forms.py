@@ -12,6 +12,12 @@ class TaskFormTest(TestCase):
         form = TaskForm(data=task_form_data())
         self.assertTrue(form.is_valid())
 
+    def test_notes_accept_multiple_lines(self):
+        notes = "Pierwsza linia\nDruga linia"
+        form = TaskForm(data=task_form_data(notes=notes))
+        self.assertTrue(form.is_valid())
+        self.assertEqual(form.save().notes, notes)
+
     def test_empty_title_invalid(self):
         form = TaskForm(data=task_form_data(title=""))
         self.assertFalse(form.is_valid())

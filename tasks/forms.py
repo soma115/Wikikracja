@@ -14,11 +14,12 @@ class TaskForm(forms.ModelForm):
     required_people = forms.IntegerField(min_value=1, max_value=32767, widget=forms.NumberInput(attrs={"class": "tw-form-control", "min": "1", "max": "32767", "step": "1"}))
     requires_external_approval = forms.TypedChoiceField(choices=(("true", _("Yes")), ("false", _("No"))), coerce=lambda value: value == "true", required=True, widget=forms.RadioSelect)
     success_criteria = forms.CharField(widget=forms.Textarea(attrs={"class": "tw-form-control", "rows": 3}))
+    notes = forms.CharField(required=False, label=_("Notes"), widget=forms.Textarea(attrs={"class": "tw-form-control", "rows": 5}))
     due_date = forms.DateField(required=False, widget=forms.DateInput(attrs={"class": "tw-form-control", "type": "date"}))
 
     class Meta:
         model = Task
-        fields = ["title", "description", "cost_estimate", "required_people", "requires_external_approval", "success_criteria", "due_date", "category"]
+        fields = ["title", "description", "cost_estimate", "required_people", "requires_external_approval", "success_criteria", "notes", "due_date", "category"]
         widgets = {"title": forms.TextInput(attrs={"class": "tw-form-control"}), "description": RichTextWidget(placeholder=_("Describe the activity. Ctrl+B / Ctrl+I / Ctrl+U for formatting."))}
 
     def __init__(self, *args, **kwargs):
@@ -32,7 +33,7 @@ class TaskForm(forms.ModelForm):
 
 class TaskMetadataForm(TaskForm):
     class Meta(TaskForm.Meta):
-        fields = ["due_date", "category"]
+        fields = ["notes", "due_date", "category"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

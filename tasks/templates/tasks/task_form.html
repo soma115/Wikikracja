@@ -99,6 +99,17 @@
           </div>
         </section>
 
+        <section class="tw-card tw-mb-4" aria-labelledby="task-notes-heading">
+          <div class="tw-card-header">
+            <h2 id="task-notes-heading" class="tw-text-lg tw-font-semibold tw-mb-0">{% trans "Notes" %}</h2>
+          </div>
+          <div class="tw-card-body">
+            <label class="tw-form-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+            {{ form.notes }}
+            {% if form.notes.errors %}<div class="tw-alert tw-alert-danger tw-mt-1" role="alert">{{ form.notes.errors }}</div>{% endif %}
+          </div>
+        </section>
+
       </form>
     </div>
   </div>
