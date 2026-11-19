@@ -19,17 +19,18 @@ const fs = require('fs');
 const path = require('path');
 const ejs = require('../ejs.min.js');
 
-const domSource = fs.readFileSync(path.join(__dirname, '..', 'domapi.js'), 'utf8')
-    .replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"];\s*/gm, '')
-    .replace('export default class DomApi', 'class DomApi');
-const DomApi = new Function('$', '$$', 'formatTime', `${domSource}; return DomApi;`)(
-    (selector, context = document) => context.querySelector(selector),
-    (selector, context = document) => context.querySelectorAll(selector),
-    ts => Number.isFinite(Number(ts)) ? `time-${ts}` : 'NaN:NaN'
-);
 const templateSource = fs.readFileSync(path.join(__dirname, '..', 'templates.js'), 'utf8')
     .replace(/^import[^\n]+\n/gm, '').replace(/export const /g, 'const ');
 const renderMessage = new Function('_', 'ejs', `${templateSource}; return Message;`)(text => text, ejs);
+const domSource = fs.readFileSync(path.join(__dirname, '..', 'domapi.js'), 'utf8')
+    .replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"];\s*/gm, '')
+    .replace('export default class DomApi', 'class DomApi');
+const DomApi = new Function('$', '$$', 'formatTime', 'Message', `${domSource}; return DomApi;`)(
+    (selector, context = document) => context.querySelector(selector),
+    (selector, context = document) => context.querySelectorAll(selector),
+    ts => Number.isFinite(Number(ts)) ? `time-${ts}` : 'NaN:NaN',
+    renderMessage
+);
 
 function loadEditingAttachments(previewContainer, previewDiv, attachments) {
     const api = new DomApi();
@@ -161,6 +162,26 @@ test('initial message template safely renders attachment filenames', () => {
         type: 'private', your_reactions: [], reactions: {}, read_by: [],
     });
     expectSafeImage(document.querySelector('.tw-attached-image'), unsafeFilename);
+    expect(document.querySelector('.tw-attached-image').getAttribute('loading')).toBe('lazy');
+});
+
+test('optimistic messages eagerly load newly uploaded images', () => {
+    document.body.innerHTML = '<div class="tw-chat-messages"></div>';
+    const api = new DomApi();
+    api.getMessagesDiv = () => document.querySelector('.tw-chat-messages');
+    api.getMessageDiv = messageId => document.querySelector(`[data-message-id="${messageId}"]`);
+    api.getVoteDiv = () => null;
+    api.formatMessage = text => text;
+    api.wrapExpandable = text => text;
+    api.getRoomType = () => 'private';
+
+    api.addMessage(
+        1, null, null, '', 'temp-1', 'user', '', 0, 0, null, true, false,
+        { images: ['uploaded.webp'] }, Date.now(), Date.now(),
+        null, null, [], [], null, null, 'temp-1'
+    );
+
+    expect(document.querySelector('.tw-attached-image').getAttribute('loading')).toBe('eager');
 });
 
 test('initial message template marks messages unread on entry with the accent class', () => {

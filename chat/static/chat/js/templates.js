@@ -121,7 +121,7 @@ const message_template = `
       <div class='tw-attachment-image-container'>
         <% if (attachments && attachments.images) { %>
           <% for (let filename of attachments.images) { %>
-            <img class='tw-attached-image' loading='lazy' src='/media/uploads/<%- encodeURIComponent(filename).replace(/'/g, '%27') %>'>
+            <img class='tw-attached-image' loading='<%- typeof eager_images !== "undefined" && eager_images ? "eager" : "lazy" %>' src='/media/uploads/<%- encodeURIComponent(filename).replace(/'/g, '%27') %>'>
           <% } %>
         <% } %>
       </div>

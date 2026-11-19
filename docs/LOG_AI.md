@@ -1047,6 +1047,14 @@
 - **Weryfikacja:** 13 ukierunkowanych testów pytest, `makemigrations --check`, Django check, Ruff, budowanie CSS, `regression_scan.py` i `ui_guard.py` przechodzą.
 - **Spodziewany efekt:** Formularz ma jedno źródło adresu, a potwierdzone lokalizacje uliczne częściej trafiają na dokładne współrzędne zamiast centrum miasta.
 
+## 2026-11-19: Natychmiastowe ładowanie nowych obrazów czatu
+
+- **Zmienione obszary:** renderowanie nowych i edytowanych załączników w czacie oraz test regresji frontendowej.
+- **Co się zmieniło:** Obrazy w optymistycznie wyświetlanych nowych wiadomościach i właśnie dodawane przy edycji są ładowane natychmiast; obrazy starszych wiadomości nadal korzystają z lazy loading.
+- **Uzasadnienie:** Odroczenie ładowania nowo dodanego obrazu mogło pozostawić placeholder do czasu ponownego renderowania po odświeżeniu strony.
+- **Weryfikacja:** 10 ukierunkowanych testów Jest, `npm run build:css`, `scripts/regression_scan.py`, `scripts/ui_guard.py` i `git diff --check` przechodzą.
+- **Spodziewany efekt:** Załącznik obrazkowy jest widoczny zaraz po wysłaniu wiadomości, bez pogarszania ładowania historii czatu.
+
 ## 2026-11-10: Precyzja kwot i nazwa modułu Zasoby
 
 - **Zmienione obszary:** aktywność finansowa, widoki transakcji i płatności, raporty, kafel podsumowania finansów, etykiety modułu oraz polskie tłumaczenia.

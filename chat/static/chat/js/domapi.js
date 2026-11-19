@@ -58,7 +58,7 @@ export default class DomApi {
         return room ? $('.tw-chat-messages', room) : null;
     }
 
-    buildMessageHtml(room_id, user_id, avatar_url, citizen_color_class, message_id, username, message, upvotes, downvotes, vote, own, edited, attachments, original_ts, latest_ts, reply_to = null, reactions = null, your_reactions = null, read_by = null, upvoters = null, downvoters = null, display_name = null, initials = null, unread_on_entry = false, presence_status = 'red', presence_source = '', presence_timestamp = null) {
+    buildMessageHtml(room_id, user_id, avatar_url, citizen_color_class, message_id, username, message, upvotes, downvotes, vote, own, edited, attachments, original_ts, latest_ts, reply_to = null, reactions = null, your_reactions = null, read_by = null, upvoters = null, downvoters = null, display_name = null, initials = null, unread_on_entry = false, presence_status = 'red', presence_source = '', presence_timestamp = null, eager_images = false) {
         const formatted = this.formatMessage(message);
         return Message({
             room_id, user_id, avatar_url, citizen_color_class, message_id, username, display_name, initials,
@@ -77,11 +77,12 @@ export default class DomApi {
             presence_source,
             presence_timestamp,
             unread_on_entry,
+            eager_images,
         });
     }
 
     addMessage(room_id, user_id, avatar_url, citizen_color_class, message_id, username, message, upvotes, downvotes, vote, own, edited, attachments, original_ts, latest_ts, reply_to = null, reactions = null, your_reactions = null, read_by = null, upvoters = null, downvoters = null, temp_id = null, display_name = null, initials = null, unread_on_entry = false, presence_status = 'red', presence_source = '', presence_timestamp = null) {
-        const html = this.buildMessageHtml(room_id, user_id, avatar_url, citizen_color_class, message_id, username, message, upvotes, downvotes, vote, own, edited, attachments, original_ts, latest_ts, reply_to, reactions, your_reactions, read_by, upvoters, downvoters, display_name, initials, unread_on_entry, presence_status, presence_source, presence_timestamp);
+        const html = this.buildMessageHtml(room_id, user_id, avatar_url, citizen_color_class, message_id, username, message, upvotes, downvotes, vote, own, edited, attachments, original_ts, latest_ts, reply_to, reactions, your_reactions, read_by, upvoters, downvoters, display_name, initials, unread_on_entry, presence_status, presence_source, presence_timestamp, Boolean(temp_id));
 
         const messagesDiv = this.getMessagesDiv();
         messagesDiv?.insertAdjacentHTML('beforeend', html);
@@ -192,7 +193,7 @@ export default class DomApi {
             for (const filename of attachments.images) {
                 const img = document.createElement('img');
                 img.className = 'tw-attached-image';
-                img.loading = 'lazy';
+                img.loading = 'eager';
                 img.src = `/media/uploads/${encodeAttachmentName(filename)}`;
                 attachment_container.appendChild(img);
             }
