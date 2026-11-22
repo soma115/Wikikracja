@@ -617,7 +617,7 @@ def historia(request: HttpRequest, pk: int):
     else:
         current_diffs = []
 
-    return render(request, 'glosowania/historia.html', {'decision': decision, 'entries': entries, 'current_diffs': current_diffs})
+    return render(request, 'glosowania/historia.html', {'decision': decision, 'entries': list(reversed(entries)), 'current_diffs': current_diffs})
 
 
 # proposition = 1

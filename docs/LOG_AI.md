@@ -1,3 +1,11 @@
+## 2026-11-22: Najnowsze zmiany przepisów na początku historii
+
+- **Zmienione obszary:** podgląd historii przepisów i test widoku.
+- **Co się zmieniło:** historia pokazuje bieżące niezapisane zmiany, a potem zapisane wersje od najnowszej do najstarszej; porównania nadal liczone są chronologicznie.
+- **Uzasadnienie:** najnowsze zmiany powinny być widoczne jako pierwsze bez zmiany treści porównań między wersjami.
+- **Weryfikacja:** test widoku historii przepisów.
+- **Spodziewany efekt:** najświeższa zmiana znajduje się na górze podglądu, a wcześniejsze wersje są poniżej w odwrotnej kolejności.
+
 ## 2026-11-15: Skarbnik w szczegółach transakcji cyklicznej
 
 - **Zmienione obszary:** szczegóły transakcji, zapytanie widoku, test i dokumentacja płatności.

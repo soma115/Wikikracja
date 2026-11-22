@@ -29,6 +29,23 @@
     </div>
   {% endif %}
 
+  {% if current_diffs %}
+  <div class="tw-card tw-border-approved">
+    <div class="tw-card-body tw-flex tw-flex-col tw-gap-2">
+      <div class="tw-flex tw-items-center tw-gap-2 tw-flex-wrap">
+        <span class="tw-historia-current-badge">{% trans 'Current version' %}</span>
+        <span class="tw-historia-meta">{% trans 'Changes since last saved version' %}</span>
+      </div>
+      {% for diff in current_diffs %}
+      <div>
+        <div class="tw-historia-meta tw-mb-1"><i class="fas fa-pen fa-fw"></i> {{ diff.label }}</div>
+        <div class="tw-diff-block">{{ diff.html|safe }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
   {% for entry in entries %}
   <div class="tw-card">
     <div class="tw-card-body tw-flex tw-flex-col tw-gap-2">
@@ -54,23 +71,6 @@
     </div>
   </div>
   {% endfor %}
-
-  {% if current_diffs %}
-  <div class="tw-card tw-border-approved">
-    <div class="tw-card-body tw-flex tw-flex-col tw-gap-2">
-      <div class="tw-flex tw-items-center tw-gap-2 tw-flex-wrap">
-        <span class="tw-historia-current-badge">{% trans 'Current version' %}</span>
-        <span class="tw-historia-meta">{% trans 'Changes since last saved version' %}</span>
-      </div>
-      {% for diff in current_diffs %}
-      <div>
-        <div class="tw-historia-meta tw-mb-1"><i class="fas fa-pen fa-fw"></i> {{ diff.label }}</div>
-        <div class="tw-diff-block">{{ diff.html|safe }}</div>
-      </div>
-      {% endfor %}
-    </div>
-  </div>
-  {% endif %}
 
 </div>
 {% endblock glosowania %}

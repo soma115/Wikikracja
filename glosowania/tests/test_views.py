@@ -333,6 +333,26 @@ def test_edit_proposal_updates_fields_and_creates_version(sample_users):
 
 
 @pytest.mark.django_db
+def test_proposal_history_shows_newest_changes_first(sample_users):
+    author = sample_users[0]
+    decision = Decyzja.objects.create(title='Current title', tresc='Text 4', status=Decyzja.Status.PROPOSITION, author=author)
+    for number in range(1, 4):
+        DecyzjaWersja.objects.create(decyzja=decision, modified_by=author, version_number=number, title=f'Title {number}', tresc=f'Text {number}', uzasadnienie='', kara='', znosi='')
+
+    client = Client()
+    client.force_login(author)
+    response = client.get(f'/glosowania/details/{decision.pk}/historia/')
+
+    assert [entry['version'].version_number for entry in response.context['entries']] == [3, 2, 1]
+    newest_saved_version_diffs = response.context['entries'][0]['diffs']
+    assert any('Text 2' in diff['html'] and 'Text 3' in diff['html'] for diff in newest_saved_version_diffs)
+
+    content = response.content.decode()
+    positions = [content.index('tw-historia-current-badge'), content.index('tw-historia-badge">v3'), content.index('tw-historia-badge">v2'), content.index('tw-historia-badge">v1')]
+    assert positions == sorted(positions)
+
+
+@pytest.mark.django_db
 def test_edit_proposal_rolls_back_version_when_decision_save_fails(sample_users):
     author = sample_users[0]
     decision = Decyzja.objects.create(title='Editable proposal', tresc='Old text', status=Decyzja.Status.PROPOSITION, author=author)
