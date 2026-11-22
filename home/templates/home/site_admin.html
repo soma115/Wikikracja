@@ -49,16 +49,20 @@
         </div>
         <div id="quick-links-list" class="tw-flex tw-flex-col tw-gap-2">
           {% for link in quick_links %}
-          <div class="tw-quick-link-item tw-flex tw-items-center tw-gap-2 tw-p-2" data-link-id="{{ link.id }}" draggable="true">
+          <div class="tw-quick-link-item tw-flex tw-items-start tw-gap-2 tw-p-2" data-link-id="{{ link.id }}" draggable="true">
             <i class="fas fa-grip-vertical tw-text-muted tw-text-xs tw-opacity-50"></i>
-            <span class="tw-quick-link-title">{{ link.title }}</span>
-            <span class="tw-quick-link-url">{{ link.url }}</span>
-            <button type="button" class="tw-btn tw-btn-sm tw-btn-outline-secondary tw-quick-link-edit" data-link-id="{{ link.id }}" data-title="{{ link.title }}" data-url="{{ link.url }}"><i class="fas fa-pen fa-fw tw-me-1"></i>{% trans "Edit" %}</button>
-            <form class="tw-inline" method="post">
-              {% csrf_token %}
-              <input type="hidden" name="delete_quick_link" value="{{ link.id }}">
-              <button type="submit" class="tw-btn tw-btn-sm tw-btn-outline-danger tw-badge-xs"><i class="fas fa-trash fa-fw tw-me-1"></i>{% trans "Delete" %}</button>
-            </form>
+            <div class="tw-flex tw-flex-1 tw-min-w-0 tw-flex-col tw-gap-1">
+              <span class="tw-quick-link-title" title="{{ link.title }}">{{ link.title }}</span>
+              <span class="tw-quick-link-url" title="{{ link.url }}">{{ link.url }}</span>
+              <div class="tw-flex tw-items-center tw-flex-nowrap tw-gap-2">
+                <button type="button" class="tw-btn tw-btn-sm tw-btn-outline-secondary tw-quick-link-edit tw-whitespace-nowrap" data-link-id="{{ link.id }}" data-title="{{ link.title }}" data-url="{{ link.url }}"><i class="fas fa-pen fa-fw tw-me-1"></i>{% trans "Edit" %}</button>
+                <form class="tw-inline tw-shrink-0" method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="delete_quick_link" value="{{ link.id }}">
+                  <button type="submit" class="tw-btn tw-btn-sm tw-btn-outline-danger tw-badge-xs tw-whitespace-nowrap"><i class="fas fa-trash fa-fw tw-me-1"></i>{% trans "Delete" %}</button>
+                </form>
+              </div>
+            </div>
           </div>
           {% endfor %}
         </div>

@@ -2534,10 +2534,13 @@
     border-radius: var(--radius-xs);
     cursor: move;
   }
-  .tw-quick-link-title,
+  .tw-quick-link-title {display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: .85rem;
+  }
   .tw-decision-link {flex: 1; font-size: .85rem;
   }
-  .tw-quick-link-url {font-size: .75rem; color: var(--text-muted); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  .tw-quick-link-url {display: block; width: 100%; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: .75rem; color: var(--text-muted);
   }
   .tw-quick-link-edit {font-size: .72rem; padding: 2px 8px;
   }

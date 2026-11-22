@@ -123,6 +123,9 @@ Playwright musi używać wyłącznie dedykowanego konta E2E skonfigurowanego prz
 
 - Na małych ekranach (mobile) preferujemy umieszczanie kluczowych elementów interaktywnych (przyciski, akcje, toggles) po prawej stronie i w dolnej części ekranu — zgodnie z naturalnym zasięgiem kciuka praworęcznej ręki przy jednoręcznej obsłudze telefonu.
 - Nie stosuj tej zasady bezwzględnie: tekst, nagłówki, nawigacja i komunikaty systemowe pozostają czytelne w klasycznym układzie, jeśli przesunięcie do prawej/dołu pogorszyłoby czytelność lub naruszyłoby konwencje projektowe.
+- W wąskich widokach upewnij się, że kolumny tekstowe w `flex`/`grid` mogą przyjąć przydzieloną szerokość (`min-width: 0`, `minmax(0, 1fr)`); gdy elementy się nie mieszczą, przenieś je do kolejnych wierszy zamiast ściskać tekst lub kontrolki. Sprawdź brak poziomego overflow.
+- Długie tytuły, URL-e i etykiety świadomie zawijaj w czytelnych miejscach albo skracaj wielokropkiem; nie wymuszaj łamania po pojedynczych znakach. Zachowaj dostęp do pełnej wartości.
+- `overflow-wrap: anywhere` traktuj jako zabezpieczenie przed poziomym overflow, nie jako zamiennik poprawnego ograniczenia szerokości i układu. Sprawdź widok na wąskim ekranie, zwłaszcza długie tytuły, URL-e, etykiety i przyciski.
 
 ### Utrzymanie unifikacji UI (guardrails)
 

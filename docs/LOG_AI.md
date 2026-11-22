@@ -1,3 +1,19 @@
+## 2026-11-22: Ogólna zasada układu długich treści na mobile
+
+- **Zmienione obszary:** zasady frontendowe w `AGENTS.md`.
+- **Co się zmieniło:** dodano wskazówki, by sprawdzać kurczenie flex/grid i overflow na wąskich ekranach, układać niepasujące elementy w kolejnych wierszach, świadomie skracać lub zawijać długie treści oraz nie łamać krótkich etykiet po pojedynczych znakach.
+- **Uzasadnienie:** ten sam problem z nieczytelnym układem długich treści może powtarzać się w różnych widokach.
+- **Weryfikacja:** przegląd diffu i `git diff --check`.
+- **Spodziewany efekt:** przyszłe zmiany UI będą od początku uwzględniać czytelny układ długiego tekstu na małych ekranach.
+
+## 2026-11-22: Czytelny układ szybkich linków na mobile
+
+- **Zmienione obszary:** lista szybkich linków w ustawieniach grupy i wspólny arkusz Tailwind.
+- **Co się zmieniło:** tytuł, adres i akcje Edytuj/Usuń są wyświetlane w osobnych wierszach; tytuł i adres są skracane wielokropkiem zamiast zawijać pojedyncze znaki. Pełne wartości tytułu i adresu pozostają dostępne po najechaniu.
+- **Uzasadnienie:** długie tytuły i adresy zwężały elementy flex do szerokości pojedynczych znaków na małym ekranie.
+- **Weryfikacja:** build CSS, regression scan, UI guard, Ruff, Django check, kompilacja tłumaczeń, collectstatic, 1592 testy pytest i 343 testy Jest przeszły. Pełny runner zakończył się przed Playwright, ponieważ nie ustawiono `E2E_BASE_URL`.
+- **Spodziewany efekt:** każdy szybki link pozostaje czytelny na wąskim ekranie, a długie elementy nie deformują układu.
+
 ## 2026-11-22: Kategorie reakcji w czacie
 
 - **Zmienione obszary:** menu reakcji w pełnym i osadzonym czacie, identyfikatory reakcji i ich liczniki, słownik ikon.
