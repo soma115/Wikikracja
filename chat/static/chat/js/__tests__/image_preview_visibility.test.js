@@ -22,14 +22,23 @@ const ejs = require('../ejs.min.js');
 const templateSource = fs.readFileSync(path.join(__dirname, '..', 'templates.js'), 'utf8')
     .replace(/^import[^\n]+\n/gm, '').replace(/export const /g, 'const ');
 const renderMessage = new Function('_', 'ejs', `${templateSource}; return Message;`)(text => text, ejs);
+const coreSource = fs.readFileSync(path.join(__dirname, '..', 'chat-core.js'), 'utf8');
+const reactionLabelSource = coreSource.match(/^export function fitReactionPickerLabel\([\s\S]*?^\}/m)[0].replace(/^export /, '');
+const reactionUiSource = coreSource.match(/^export function updateReactionUI\([\s\S]*?^\}/m)[0].replace(/^export /, '');
+const createReactionHelpers = new Function('observeReactionPickerLabels',
+    `${reactionLabelSource}; ${reactionUiSource}; return { fitReactionPickerLabel, updateReactionUI };`
+);
+const reactionHelpers = createReactionHelpers(() => {});
+const { fitReactionPickerLabel, updateReactionUI } = reactionHelpers;
 const domSource = fs.readFileSync(path.join(__dirname, '..', 'domapi.js'), 'utf8')
     .replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"];\s*/gm, '')
     .replace('export default class DomApi', 'class DomApi');
-const DomApi = new Function('$', '$$', 'formatTime', 'Message', `${domSource}; return DomApi;`)(
+const DomApi = new Function('$', '$$', 'formatTime', 'Message', 'fitReactionPickerLabel', `${domSource}; return DomApi;`)(
     (selector, context = document) => context.querySelector(selector),
     (selector, context = document) => context.querySelectorAll(selector),
     ts => Number.isFinite(Number(ts)) ? `time-${ts}` : 'NaN:NaN',
-    renderMessage
+    renderMessage,
+    fitReactionPickerLabel
 );
 
 function loadEditingAttachments(previewContainer, previewDiv, attachments) {
@@ -163,6 +172,158 @@ test('initial message template safely renders attachment filenames', () => {
     });
     expectSafeImage(document.querySelector('.tw-attached-image'), unsafeFilename);
     expect(document.querySelector('.tw-attached-image').getAttribute('loading')).toBe('lazy');
+});
+
+test('message template renders all reaction options and their counts in a dropdown', () => {
+    document.body.innerHTML = renderMessage({
+        own: false, message_id: 3, room_id: 1, reply_to: null,
+        attachments: {}, raw_message: '', message: 'Argument', username: 'user', latest_ts: '',
+        edited: false, upvotes: 0, downvotes: 0, type: 'public',
+        your_reactions: ['strawman'],
+        reactions: { solid_reasoning: 2, strawman: 1 },
+        read_by: [],
+    });
+
+    const options = [...document.querySelectorAll('.tw-dropdown-menu .tw-reaction-btn[data-reaction]')];
+    expect(options.map(option => option.dataset.reaction)).toEqual([
+        'solid_reasoning', 'changes_opinion', 'logical_fallacy', 'missing_evidence',
+        'emotional_manipulation', 'strawman', 'one_sided',
+    ]);
+    expect(options.map(option => option.querySelector('.tw-reaction-count').textContent)).toEqual(['2', '0', '0', '0', '0', '1', '0']);
+    expect(options.find(option => option.dataset.reaction === 'strawman').getAttribute('aria-pressed')).toBe('true');
+
+    const picker = document.querySelector('[data-reaction-controls] .tw-dropdown > button');
+    expect(picker.getAttribute('aria-label')).toBe('Reactions');
+    expect(picker.querySelector('[data-reaction-label]').textContent).toBe('Reactions');
+    expect([...picker.querySelectorAll('i')].map(icon => icon.classList[1])).toEqual(['fa-comment-dots', 'fa-chevron-down']);
+
+    const summaries = [...document.querySelectorAll('[data-reaction-summary] .tw-reaction-btn')];
+    expect(summaries.map(button => button.dataset.reaction)).toEqual(['solid_reasoning', 'strawman']);
+    expect(summaries[0].querySelector('i').classList.contains('fa-brain')).toBe(true);
+    expect(summaries[1].getAttribute('aria-pressed')).toBe('true');
+    const metadataRow = document.querySelector('.tw-msg-meta-row');
+    const metadataChildren = [...metadataRow.children];
+    const votesReadRow = metadataRow.querySelector('[data-votes-read-row]');
+    const reactionRow = metadataRow.querySelector('[data-reaction-controls]');
+    const voteControls = votesReadRow.firstElementChild;
+    const voteChildren = [...voteControls.children];
+    const reactionChildren = [...reactionRow.children];
+    const upvoteIndex = voteChildren.indexOf(voteControls.querySelector('[data-event-name="upvote"]'));
+    const downvoteIndex = voteChildren.indexOf(voteControls.querySelector('[data-event-name="downvote"]'));
+    const reactionSummaryIndex = reactionChildren.indexOf(reactionRow.querySelector('[data-reaction-summary]'));
+    const dropdownIndex = reactionChildren.indexOf(reactionRow.querySelector('.tw-dropdown'));
+    const readCount = votesReadRow.querySelector('.tw-read-by-toggle');
+    expect(upvoteIndex).toBe(0);
+    expect(downvoteIndex).toBe(1);
+    expect(metadataChildren[0]).toBe(votesReadRow);
+    expect(metadataChildren[1]).toBe(reactionRow);
+    expect(readCount.parentElement).toBe(votesReadRow);
+    expect(readCount.classList.contains('tw-ms-auto')).toBe(true);
+    expect(reactionSummaryIndex).toBe(0);
+    expect(reactionSummaryIndex).toBeLessThan(dropdownIndex);
+});
+
+test('reaction picker hides its label only when it wraps below the reaction icons', () => {
+    document.body.innerHTML = renderMessage({
+        own: false, message_id: 6, room_id: 1, reply_to: null,
+        attachments: {}, raw_message: '', message: 'Argument', username: 'user', latest_ts: '',
+        edited: false, upvotes: 0, downvotes: 0, type: 'public',
+        your_reactions: [], reactions: { solid_reasoning: 1, strawman: 1 }, read_by: [],
+    });
+    const message = document.querySelector('.tw-chat-message');
+    const summary = message.querySelector('[data-reaction-summary]');
+    const picker = message.querySelector('[data-reaction-controls] .tw-dropdown');
+    const label = picker.querySelector('[data-reaction-label]');
+    const reactionButtons = [...summary.querySelectorAll('.tw-reaction-btn[data-reaction]')];
+    const summaryRect = jest.spyOn(summary, 'getBoundingClientRect').mockReturnValue({
+        top: 100, bottom: 130, height: 30,
+    });
+    const pickerRect = jest.spyOn(picker, 'getBoundingClientRect').mockReturnValue({
+        top: 134, bottom: 164, height: 30,
+    });
+    const reactionRects = reactionButtons.map(button => jest.spyOn(button, 'getBoundingClientRect').mockReturnValue({
+        top: 100, bottom: 130, height: 30,
+    }));
+
+    fitReactionPickerLabel(message);
+    expect(label.classList.contains('tw-d-none')).toBe(true);
+    expect(picker.querySelector('button').getAttribute('aria-label')).toBe('Reactions');
+
+    pickerRect.mockReturnValue({ top: 100, bottom: 130, height: 30 });
+    reactionRects[1].mockReturnValue({ top: 134, bottom: 164, height: 30 });
+    fitReactionPickerLabel(message);
+    expect(label.classList.contains('tw-d-none')).toBe(true);
+
+    reactionRects[1].mockReturnValue({ top: 100, bottom: 130, height: 30 });
+    fitReactionPickerLabel(message);
+    expect(label.classList.contains('tw-d-none')).toBe(false);
+
+    summaryRect.mockRestore();
+    pickerRect.mockRestore();
+    reactionRects.forEach(rect => rect.mockRestore());
+});
+
+test('live reaction updates show and remove the separate reaction icon', () => {
+    document.body.innerHTML = renderMessage({
+        own: false, message_id: 4, room_id: 1, reply_to: null,
+        attachments: {}, raw_message: '', message: 'Argument', username: 'user', latest_ts: '',
+        edited: false, upvotes: 0, downvotes: 0, type: 'private',
+        your_reactions: [], reactions: {}, read_by: [],
+    });
+    const message = document.querySelector('.tw-chat-message');
+    const reactionMenu = message.querySelector('.tw-dropdown-menu');
+    document.body.appendChild(reactionMenu);
+
+    updateReactionUI(message, {
+        counts: { solid_reasoning: 1 },
+        your_reaction: 'solid_reasoning',
+        added: true,
+    });
+
+    const summary = message.querySelector('[data-reaction-summary]');
+    const iconButton = summary.querySelector('.tw-reaction-btn[data-reaction="solid_reasoning"]');
+    expect(iconButton).not.toBeNull();
+    expect(iconButton.querySelector('.tw-reaction-count').textContent).toBe('1');
+    expect(iconButton.classList.contains('tw-reaction-btn--active')).toBe(true);
+    expect(reactionMenu.querySelector('[data-reaction="solid_reasoning"] .tw-reaction-count').textContent).toBe('1');
+
+    updateReactionUI(message, {
+        counts: { solid_reasoning: 0 },
+        your_reaction: 'solid_reasoning',
+        added: false,
+    });
+
+    expect(summary.querySelector('.tw-reaction-btn[data-reaction="solid_reasoning"]')).toBeNull();
+    expect(reactionMenu.querySelector('[data-reaction="solid_reasoning"] .tw-reaction-count').textContent).toBe('0');
+});
+
+test('own messages show existing reactions read-only without a reaction menu', () => {
+    document.body.innerHTML = renderMessage({
+        own: true, message_id: 5, room_id: 1, reply_to: null,
+        attachments: {}, raw_message: '', message: 'My message', username: 'user', latest_ts: '',
+        edited: false, upvotes: 0, downvotes: 0, type: 'public',
+        your_reactions: [], reactions: { solid_reasoning: 2 }, read_by: [],
+    });
+    const message = document.querySelector('.tw-chat-message');
+    const picker = message.querySelector('.tw-dropdown');
+    const badge = message.querySelector('[data-reaction-summary] [data-reaction="solid_reasoning"]');
+
+    expect(picker.classList.contains('tw-d-none')).toBe(true);
+    expect(badge.tagName).toBe('SPAN');
+    expect(badge.getAttribute('aria-disabled')).toBe('true');
+    expect(badge.dataset.messageId).toBeUndefined();
+    expect(badge.querySelector('.tw-reaction-count').textContent).toBe('2');
+
+    updateReactionUI(message, {
+        counts: { solid_reasoning: 3, strawman: 1 },
+    });
+
+    expect(badge.querySelector('.tw-reaction-count').textContent).toBe('3');
+    const newBadge = message.querySelector('[data-reaction-summary] [data-reaction="strawman"]');
+    expect(newBadge.tagName).toBe('SPAN');
+    expect(newBadge.getAttribute('aria-disabled')).toBe('true');
+    expect(newBadge.dataset.messageId).toBeUndefined();
+    expect(newBadge.querySelector('.tw-reaction-count').textContent).toBe('1');
 });
 
 test('optimistic messages eagerly load newly uploaded images', () => {

@@ -29,18 +29,40 @@ class ChatReactionRepositoryTest(TestCase):
         self.assertIsNone(await self.repository.get_vote(self.message.id))
 
     async def test_reactions_toggle_and_return_current_counts(self):
-        self.assertTrue(await self.repository.toggle_reaction('bulb', self.message.id))
-        self.assertEqual(await self.repository.get_reaction_counts(self.message.id), {'bulb': 1, 'question': 0})
-        self.assertEqual(await self.repository.get_user_reactions(self.user.id, self.message.id), ['bulb'])
+        repository = ChatReactionRepository(self.other_user)
+        self.assertTrue(await repository.toggle_reaction('solid_reasoning', self.message.id))
+        self.assertEqual(
+            await repository.get_reaction_counts(self.message.id),
+            {'solid_reasoning': 1, 'changes_opinion': 0, 'logical_fallacy': 0, 'missing_evidence': 0, 'emotional_manipulation': 0, 'strawman': 0, 'one_sided': 0},
+        )
 
-        self.assertFalse(await self.repository.toggle_reaction('bulb', self.message.id))
-        self.assertEqual(await self.repository.get_user_reactions(self.user.id, self.message.id), [])
+        self.assertFalse(await repository.toggle_reaction('solid_reasoning', self.message.id))
+
+    async def test_message_sender_cannot_react_to_own_message(self):
+        with self.assertRaises(ClientError) as raised:
+            await self.repository.toggle_reaction('solid_reasoning', self.message.id)
+
+        await self.message.arefresh_from_db()
+        self.assertEqual(raised.exception.code, 'ACCESS_DENIED')
+        self.assertEqual(self.message.reactions, {})
+
+    async def test_legacy_reactions_are_preserved_but_not_counted(self):
+        self.message.reactions = {'bulb': [self.other_user.id], 'question': [self.user.id]}
+        await self.message.asave(update_fields=['reactions'])
+
+        counts = await self.repository.get_reaction_counts(self.message.id)
+        await self.message.arefresh_from_db()
+
+        self.assertEqual(set(counts.values()), {0})
+        self.assertEqual(self.message.reactions, {'bulb': [self.other_user.id], 'question': [self.user.id]})
 
     async def test_missing_message_preserves_empty_read_results(self):
         self.assertIsNone(await self.repository.get_vote(999999))
         self.assertEqual(await self.repository.get_vote_voters(999999), {'upvoters': [], 'downvoters': []})
-        self.assertEqual(await self.repository.get_reaction_counts(999999), {'bulb': 0, 'question': 0})
-        self.assertEqual(await self.repository.get_user_reactions(self.user.id, 999999), [])
+        self.assertEqual(
+            await self.repository.get_reaction_counts(999999),
+            {'solid_reasoning': 0, 'changes_opinion': 0, 'logical_fallacy': 0, 'missing_evidence': 0, 'emotional_manipulation': 0, 'strawman': 0, 'one_sided': 0},
+        )
 
     async def test_private_room_access_is_required(self):
         private_room = await Room.objects.acreate(title='Private reaction room', public=False)

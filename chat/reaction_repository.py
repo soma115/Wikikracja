@@ -2,7 +2,7 @@ from channels.db import database_sync_to_async
 
 from .exceptions import ClientError
 from .message_repository import ChatMessageRepository
-from .reactions import _reactions, _voter_lists, _voter_names_by_id
+from .reactions import _reactions, _voter_lists, _voter_names_by_id, reaction_counts
 
 
 class ChatReactionRepository:
@@ -94,6 +94,9 @@ class ChatReactionRepository:
     def toggle_reaction(self, reaction: str, message_id: int) -> bool:
         """Toggle reaction for current user. Returns True if added, False if removed."""
         message = self._get_accessible_message(message_id)
+        if message.sender_id == self.user.id:
+            raise ClientError('ACCESS_DENIED')
+
         reactions_dict = _reactions(message)
         user_id = self.user.id
 
@@ -118,17 +121,6 @@ class ChatReactionRepository:
             reactions_dict = _reactions(self._get_accessible_message(message_id))
         except ClientError as error:
             if error.code == "MESSAGE_INVALID":
-                return {'bulb': 0, 'question': 0}
+                return reaction_counts({})
             raise
-        return {'bulb': len(reactions_dict.get('bulb', [])), 'question': len(reactions_dict.get('question', []))}
-
-    @database_sync_to_async
-    def get_user_reactions(self, user_id: int, message_id: int) -> list:
-        """Return the reactions a user added to a message."""
-        try:
-            reactions_dict = _reactions(self._get_accessible_message(message_id))
-        except ClientError as error:
-            if error.code == "MESSAGE_INVALID":
-                return []
-            raise
-        return [reaction for reaction in ('bulb', 'question') if user_id in reactions_dict.get(reaction, [])]
+        return reaction_counts(reactions_dict)

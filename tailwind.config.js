@@ -64,7 +64,7 @@ module.exports = {
     'tw-d-none', 'tw-d-block', 'tw-d-inline', 'tw-d-inline-block', 'tw-d-flex', 'tw-d-inline-flex', 'tw-d-grid', 'tw-d-table', 'tw-d-table-cell', 'tw-d-table-row',
     'tw-disabled',
     'tw-modal', 'tw-modal-dialog', 'tw-modal-dialog-scrollable', 'tw-modal-content', 'tw-modal-header', 'tw-modal-title', 'tw-modal-body', 'tw-modal-footer', 'tw-modal-backdrop', 'tw-fade', 'tw-btn-close',
-    'tw-dropdown', 'tw-dropdown-menu', 'tw-dropdown-menu-end', 'tw-dropdown-item', 'tw-dropdown-divider',
+    'tw-dropdown', 'tw-dropdown-menu', 'tw-dropdown-menu--viewport-fit', 'tw-dropdown-menu-end', 'tw-dropdown-item', 'tw-dropdown-divider', 'tw-dropup',
     'tw-collapse', 'tw-show',
     // Chat dynamic state classes toggled by JS.
     // Active states on sort/vote/anonymous-toggle use the shared 'tw-active'.

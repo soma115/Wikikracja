@@ -25,7 +25,7 @@ describe('Tailwind UI components', () => {
       <!-- dropdown -->
       <div class="tw-dropdown" id="test-dropdown">
         <button type="button" data-tw-toggle="dropdown" id="dropdown-btn" aria-expanded="false">Menu</button>
-        <ul class="tw-dropdown-menu" id="dropdown-menu">
+        <ul class="tw-dropdown-menu tw-dropdown-menu-end tw-dropdown-menu--viewport-fit" id="dropdown-menu">
           <li><a class="tw-dropdown-item" href="#">Item</a></li>
         </ul>
       </div>
@@ -137,6 +137,86 @@ describe('Tailwind UI components', () => {
       btn.click();
       expect(menu.classList.contains('tw-show')).toBe(true);
       expect(btn.getAttribute('aria-expanded')).toBe('true');
+    });
+
+    test('keeps a fixed dropdown within the horizontal and vertical viewport edges', () => {
+      const btn = document.getElementById('dropdown-btn');
+      const menu = document.getElementById('dropdown-menu');
+      const originalParent = menu.parentElement;
+      const innerHeight = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+      const innerWidth = Object.getOwnPropertyDescriptor(window, 'innerWidth');
+      const buttonRect = jest.spyOn(btn, 'getBoundingClientRect').mockReturnValue({ left: 10, right: 70, top: 200, bottom: 230 });
+      const menuRect = jest.spyOn(menu, 'getBoundingClientRect').mockReturnValue({ width: 320, height: 250 });
+      window.TwDropdown.closeAll();
+      delete btn._twDropdown;
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: 400 });
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 800 });
+      btn.setAttribute('data-tw-dropdown-fixed', '');
+      btn.setAttribute('data-tw-dropdown-auto-flip', '');
+
+      try {
+        btn.click();
+        expect(menu.parentElement).toBe(document.body);
+        expect(menu.classList.contains('tw-dropdown-menu-end')).toBe(false);
+        expect(menu.classList.contains('tw-dropup')).toBe(true);
+        expect(menu.style.left).toBe('10px');
+        expect(menu.style.right).toBe('');
+        expect(menu.style.top).toBe('');
+        expect(menu.style.bottom).toBe('200px');
+        expect(menu.style.getPropertyValue('--tw-dropdown-available-height')).toBe('192px');
+
+        btn.click();
+        expect(menu.parentElement).toBe(originalParent);
+        expect(menu.style.getPropertyValue('--tw-dropdown-available-height')).toBe('');
+        buttonRect.mockReturnValue({ left: 700, right: 760, top: 100, bottom: 130 });
+        btn.click();
+        expect(menu.parentElement).toBe(document.body);
+        expect(menu.classList.contains('tw-dropdown-menu-end')).toBe(false);
+        expect(menu.classList.contains('tw-dropup')).toBe(false);
+        expect(menu.style.left).toBe('440px');
+        expect(menu.style.right).toBe('');
+        expect(menu.style.top).toBe('130px');
+
+        btn.click();
+        buttonRect.mockReturnValue({ left: 150, right: 200, top: 200, bottom: 230 });
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: 375 });
+        btn.click();
+        expect(menu.style.left).toBe('47px');
+        expect(menu.classList.contains('tw-dropdown-menu-end')).toBe(false);
+      } finally {
+        window.TwDropdown.closeAll();
+        buttonRect.mockRestore();
+        menuRect.mockRestore();
+        btn.removeAttribute('data-tw-dropdown-fixed');
+        btn.removeAttribute('data-tw-dropdown-auto-flip');
+        delete btn._twDropdown;
+        Object.defineProperty(window, 'innerHeight', innerHeight);
+        Object.defineProperty(window, 'innerWidth', innerWidth);
+      }
+    });
+
+    test('restores initial alignment for fixed dropdowns without auto-flip', () => {
+      const btn = document.getElementById('dropdown-btn');
+      const menu = document.getElementById('dropdown-menu');
+      const buttonRect = jest.spyOn(btn, 'getBoundingClientRect').mockReturnValue({ left: 120, right: 180, top: 40, bottom: 70 });
+      const menuRect = jest.spyOn(menu, 'getBoundingClientRect').mockReturnValue({ width: 160, height: 80 });
+      window.TwDropdown.closeAll();
+      delete btn._twDropdown;
+      btn.setAttribute('data-tw-dropdown-fixed', '');
+
+      try {
+        btn.click();
+        expect(menu.classList.contains('tw-dropdown-menu-end')).toBe(false);
+
+        btn.click();
+        expect(menu.classList.contains('tw-dropdown-menu-end')).toBe(true);
+      } finally {
+        window.TwDropdown.closeAll();
+        buttonRect.mockRestore();
+        menuRect.mockRestore();
+        btn.removeAttribute('data-tw-dropdown-fixed');
+        delete btn._twDropdown;
+      }
     });
 
     test('click outside closes menu', () => {

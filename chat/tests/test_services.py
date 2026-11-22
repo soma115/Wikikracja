@@ -667,7 +667,7 @@ class TaskRoomVoterNamesTest(TestCase):
         self.task = make_task(created_by=self.author)
         self.room = self.task.chat_room
         self.msg = Message.objects.create(room=self.room, sender=self.author, text="Propozycja")
-        self.msg.reactions = {'upvotes': [self.voter_up.id], 'downvotes': [self.voter_down.id]}
+        self.msg.reactions = {'upvotes': [self.voter_up.id], 'downvotes': [self.voter_down.id], 'solid_reasoning': [self.author.id], 'bulb': [self.author.id], 'question': [self.author.id]}
         self.msg.save(update_fields=['reactions'])
         self.repository = ChatMessageRepository(self.author)
         self.reaction_repo = ChatReactionRepository(self.author)
@@ -683,6 +683,11 @@ class TaskRoomVoterNamesTest(TestCase):
         msg = batch['messages'][-1]
         self.assertNotIn('upvoters', msg)
         self.assertNotIn('downvoters', msg)
+
+    async def test_batch_includes_reactions_for_current_user(self):
+        batch = await self.repository.get_recent_messages_batch(self.room.id)
+
+        self.assertEqual(batch['messages'][-1]['your_reactions'], ['solid_reasoning'])
 
     async def test_batch_marks_current_users_read_state(self):
         batch = await self.repository.get_recent_messages_batch(self.room.id)

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 14:37+0100\n"
+"POT-Creation-Date: 2026-11-22 17:02+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -2513,6 +2513,66 @@ msgstr "Brak wiadomości. Napisz pierwszy!"
 #: .\chat\i18n.py:82
 msgid "No access to this chat."
 msgstr "Brak dostępu do tego czatu."
+
+#: .\chat\i18n.py:83
+msgid "Reactions"
+msgstr "Reakcje"
+
+#: .\chat\i18n.py:84
+msgid "Solid reasoning"
+msgstr "Solidne rozumowanie"
+
+#: .\chat\i18n.py:85
+msgid "Reasoning is coherent and supported by arguments."
+msgstr "Wypowiedź zawiera spójne argumenty."
+
+#: .\chat\i18n.py:86
+msgid "Changes my view"
+msgstr "Zmienia mój pogląd"
+
+#: .\chat\i18n.py:87
+msgid "This argument makes me reconsider my view."
+msgstr "Ten argument skłania mnie do zmiany zdania."
+
+#: .\chat\i18n.py:88
+msgid "Logical fallacy"
+msgstr "Nielogiczne – błąd logiczny"
+
+#: .\chat\i18n.py:89
+msgid "Contains a logical error or fallacy."
+msgstr "Wskazuje na błąd w rozumowaniu."
+
+#: .\chat\i18n.py:90
+msgid "Missing evidence"
+msgstr "Brakuje dowodów"
+
+#: .\chat\i18n.py:91
+msgid "Claim is unsupported or selectively presented."
+msgstr "Twierdzenie bez podstaw lub cherry-picking."
+
+#: .\chat\i18n.py:92
+msgid "Emotional manipulation"
+msgstr "Manipulacja emocjami"
+
+#: .\chat\i18n.py:93
+msgid "Appeals to emotion instead of arguments."
+msgstr "Gra na emocjach zamiast argumentów."
+
+#: .\chat\i18n.py:94
+msgid "Strawman"
+msgstr "Strawman"
+
+#: .\chat\i18n.py:95
+msgid "Replaces the original argument with an easier one to attack."
+msgstr "Podmiana prawdziwego argumentu na łatwiejszy do zaatakowania."
+
+#: .\chat\i18n.py:96
+msgid "One-sided"
+msgstr "Jednostronne"
+
+#: .\chat\i18n.py:97
+msgid "Omits important context."
+msgstr "Pominięcie ważnego kontekstu."
 
 #: .\chat\models.py:80 .\chat\services.py:102
 #: .\obywatele\tests\test_views.py:1247 .\obywatele\tests\test_views.py:1248

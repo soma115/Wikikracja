@@ -177,6 +177,7 @@
       <ul class="rules">
         <li>Przycisk otwiera i zamyka dropdown kategorii.</li>
         <li>Wybranie kategorii aktualizuje etykietę, zaznaczenie i zamyka menu.</li>
+        <li>Dropdowny z <code>data-tw-dropdown-auto-flip</code> otwierają się w stronę z większą ilością miejsca, aby menu nie zostało ucięte przy krawędzi widoku.</li>
       </ul>
     </div>
 
@@ -539,7 +540,11 @@
           <tr><td><i class="fas fa-landmark"></i></td><td><code>fa-landmark</code></td><td>Głosowanie / Instytucja</td><td>kafelek głosowań, referendum</td></tr>
           <tr><td><i class="fas fa-clipboard-question"></i></td><td><code>fa-clipboard-question</code></td><td>Ankieta</td><td>kafelek i lista ankiet</td></tr>
           <tr><td><i class="fas fa-bullhorn"></i></td><td><code>fa-bullhorn</code></td><td>Ogłoszenie</td><td>sekcja dokumentów / board</td></tr>
-          <tr><td><i class="fas fa-brain"></i></td><td><code>fa-brain</code></td><td>Umiejętności</td><td>zasoby i umiejętności</td></tr>
+          <tr><td><i class="fas fa-brain"></i></td><td><code>fa-brain</code></td><td>Umiejętności / rozumowanie</td><td>zasoby, umiejętności, solidne argumenty</td></tr>
+          <tr><td><i class="fas fa-arrows-rotate"></i></td><td><code>fa-arrows-rotate</code></td><td>Zmiana / aktualizacja</td><td>zmiana poglądu lub stanu</td></tr>
+          <tr><td><i class="fas fa-heart-crack"></i></td><td><code>fa-heart-crack</code></td><td>Emocje</td><td>apel emocjonalny / manipulacja emocjami</td></tr>
+          <tr><td><i class="fas fa-mask"></i></td><td><code>fa-mask</code></td><td>Maskowanie / zniekształcenie</td><td>podmiana argumentu (strawman)</td></tr>
+          <tr><td><i class="fas fa-scale-unbalanced"></i></td><td><code>fa-scale-unbalanced</code></td><td>Nierównowaga</td><td>jednostronny argument lub pominięty kontekst</td></tr>
           <tr><td><i class="fas fa-book"></i></td><td><code>fa-book</code></td><td>Wiedza / Biblioteka</td><td>wiedza, książki, materiały</td></tr>
           <tr><td><i class="fas fa-gift"></i></td><td><code>fa-gift</code></td><td>Dar / Oddam</td><td>przedmioty do oddania</td></tr>
           <tr><td><i class="fas fa-cart-shopping"></i></td><td><code>fa-cart-shopping</code></td><td>Na sprzedaż</td><td>przedmioty na sprzedaż</td></tr>
@@ -673,6 +678,10 @@
     <div class="section">
       <ul class="rules">
         <li>Przed pierwszą wiadomością bez <code>MessageReadBy</code> dla bieżącego użytkownika w momencie wejścia do pokoju pokazujemy separator <code>.tw-chat-unread-divider</code> „Unread”. Wszystkie wiadomości poniżej, które były wtedy nieprzeczytane, otrzymują <code>.tw-chat-message--unread-on-entry</code>: tło akcentowe i lewy pasek bez zmiany układu. Oznaczenie pozostaje do opuszczenia lub ponownego załadowania pokoju.</li>
+        <li>W górnym wierszu metadanych głosy Plus/Minus są po lewej, a licznik przeczytanych po prawej. Reakcje mają osobny wiersz niżej: wybrane ikony poprzedzają menu, a cała grupa jest dosunięta do prawej.</li>
+        <li>Autor wiadomości nie może dodać do niej reakcji: nie widzi menu wyboru, a istniejące reakcje widzi jako nieinteraktywne liczniki.</li>
+        <li>Menu reakcji z <code>data-tw-dropdown-auto-flip</code> nie wychodzi poza widok ani kontener przewijania: otwiera się po stronie z większą ilością miejsca i ogranicza wysokość do dostępnej przestrzeni.</li>
+        <li>Przycisk menu reakcji pokazuje ikonę komentarza, szewron i napis „Reakcje”, gdy cała grupa mieści się w jednym wierszu. Jeśli ikony lub przycisk musiałyby się zawinąć, napis jest ukrywany i wraca po uzyskaniu miejsca; nazwę akcji zawsze zapewnia <code>aria-label</code>.</li>
         <li>Nagłówek każdego działu czatu pokazuje po prawej stronie nazwy sumę nieprzeczytanych wiadomości ze wszystkich aktywnych i archiwalnych pokoi tego działu. Używa statycznego wariantu <code>.tw-chat-count.tw-chat-count--section</code> i znika dla wartości zero.</li>
         <li>Kategorie pokoi w czacie mają delikatny akcent kolorystyczny sterowany zmienną <code>--chat-cat-accent</code>, ustawianą atrybutami <code>data-category</code> (na <code>.tw-chat-category</code>) i <code>data-room-kind</code> (na <code>.tw-room-link</code>). Akcent: kolor tytułu kategorii + pasek <code>border-left</code> pokoju. Kategoria zawierająca pokój z <code>aria-current="true"</code> otrzymuje niebieską ramkę <code>var(--accent)</code>, taką samą jak aktywny pokój.</li>
         <li>Mapowanie jest zgodne z <code>core/colors.py</code> (CATEGORY_COLORS): publiczne → <code>info</code>, działania → <code>warning</code>, głosowania → <code>danger</code>, dokumenty → <code>primary</code>, prywatne → <code>secondary</code>. Te same warianty <code>tw-alert-*</code> stosuje modal info czatu.</li>

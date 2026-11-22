@@ -438,7 +438,7 @@ class Message(models.Model):
     # ZMIANA 2 — cytowanie: opcjonalne odwołanie do wiadomości-rodzica
     reply_to = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL, related_name='replies')
 
-    # JSONField to store reactions: {upvotes: [user_ids], downvotes: [user_ids], bulb: [user_ids], question: [user_ids]}
+    # JSONField stores vote lists and chat reaction lists keyed by reaction type.
     reactions = models.JSONField(default=dict, null=True, blank=True)
 
     # Stable id used to make incoming federated messages idempotent.

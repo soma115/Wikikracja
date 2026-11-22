@@ -7,7 +7,7 @@
  *   <script type="module" src="{% static 'chat/js/chat-embedded.js' %}"></script>
  */
 
-import { clearReplyTarget, createEditHandler, createImageClickHandler, createQuoteJumpHandler, createReactionHandler, createReplyHandler, createVoteHandler, formatMessage, getInputHtml, handleEnterKey, initFormattingToolbar, initGlobalPasteImageHandler, initMentionSuggestion, insertPlainTextAtCaret, setReplyTarget, updateCounter, uploadFiles, voteButtonTitle } from './chat-core.js';
+import { clearReplyTarget, createEditHandler, createImageClickHandler, createQuoteJumpHandler, createReactionHandler, createReplyHandler, createVoteHandler, fitReactionPickerLabel, formatMessage, getInputHtml, handleEnterKey, initFormattingToolbar, initGlobalPasteImageHandler, initMentionSuggestion, insertPlainTextAtCaret, setReplyTarget, updateCounter, updateReactionUI, uploadFiles, voteButtonTitle } from './chat-core.js';
 import { Message } from './templates.js';
 import { _, dateBannerHtml, formatDate, formatTime, mobileMedia } from './utility.js';
 import { getSharedWebSocket } from './websocket-manager.js';
@@ -134,7 +134,7 @@ async function initEmbeddedChat(container) {
             latest_ts: formatTime(msg.latest_timestamp ?? msg.timestamp),
             type: "public",
             reply_to: msg.reply_to ?? null,
-            reactions: msg.reactions ?? { bulb: 0, question: 0 },
+            reactions: msg.reactions ?? {},
             your_reactions: msg.your_reactions ?? [],
             read_by: msg.read_by ?? [],
             upvoters: msg.upvoters ?? null,
@@ -144,8 +144,9 @@ async function initEmbeddedChat(container) {
             presence_timestamp: msg.presence_timestamp ?? null,
         });
         messagesEl.insertAdjacentHTML('beforeend', html);
+        const msgDiv = messagesEl.querySelector(`.tw-chat-message[data-message-id="${msg.message_id}"]`);
+        fitReactionPickerLabel(msgDiv);
         if (msg.your_vote) {
-            const msgDiv = messagesEl.querySelector(`.tw-chat-message[data-message-id="${msg.message_id}"]`);
             msgDiv?.querySelector(`.tw-msg-vote[data-event-name="${msg.your_vote}"]`)?.classList.add('tw-active');
         }
         if (msg.own) unlockSendBtn();
@@ -311,19 +312,7 @@ async function initEmbeddedChat(container) {
             const ev = data.update_reactions;
             const msgDiv = messagesEl.querySelector(`.tw-chat-message[data-message-id="${ev.message_id}"]`);
             if (!msgDiv) return;
-            for (const [key, count] of Object.entries(ev.counts || {})) {
-                const btn = msgDiv.querySelector(`.tw-reaction-btn[data-reaction="${key}"]`);
-                if (!btn) continue;
-                const countEl = btn.querySelector('.tw-reaction-count');
-                if (count > 0) {
-                    if (countEl) countEl.textContent = count;
-                    else btn.insertAdjacentHTML('beforeend', `<span class="tw-reaction-count">${count}</span>`);
-                } else if (countEl) countEl.remove();
-            }
-            if (ev.your_reaction != null) {
-                const btn = msgDiv.querySelector(`.tw-reaction-btn[data-reaction="${ev.your_reaction}"]`);
-                if (btn) btn.classList.toggle('tw-reaction-btn--active', ev.added ?? false);
-            }
+            updateReactionUI(msgDiv, ev);
         }
         if (data.update_votes) {
             const ev = data.update_votes;

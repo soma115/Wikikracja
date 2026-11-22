@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.db.models import Prefetch, Q
 
 from .models import Message, MessageAttachment, MessageHistory, MessageHistoryEntry, MessageReadBy
-from .reactions import _reactions, _voter_names_by_id
+from .reactions import CHAT_REACTION_TYPES, _reactions, _voter_names_by_id
 from .room_repository import ChatRoomRepository
 from .serializers import build_chat_message_event
 
@@ -161,6 +161,8 @@ class ChatMessageRepository:
         result = [build_chat_message_event(message, include_voters=include_voters, read_by=read_by_map.get(message.id, []), voter_names=voter_names) for message in messages]
         for item, message in zip(result, messages, strict=True):
             item['read_by_current_user'] = message.id in read_by_current_user_ids
+            reactions = _reactions(message)
+            item['your_reactions'] = [reaction for reaction in CHAT_REACTION_TYPES if self.user.id in reactions.get(reaction, [])]
 
         return {'messages': result, 'users': users, 'user_votes': user_votes}
 

@@ -179,57 +179,116 @@ const message_template = `
       const _barCls = _pct >= 60 ? 'tw-vote-bar--positive' : (_pct >= 40 ? 'tw-vote-bar--neutral' : 'tw-vote-bar--negative');
     %>
     <div class="tw-msg-meta-row">
-      <% if (type == "public") { %>
-        <button type='button' data-event-name='upvote' data-message-id="<%-message_id%>" class='tw-btn tw-btn-sm tw-message-btn tw-msg-vote' title='${_("Upvote")}<% if (typeof upvoters !== "undefined" && upvoters && upvoters.length) { %>: <%= upvoters.join(", ") %><% } %>'>
-          <i class='fas fa-thumbs-up'></i>
-          <span class='tw-msg-upvotes'><%-upvotes%></span>
-        </button>
-        <button type='button' data-event-name='downvote' data-message-id="<%-message_id%>" class='tw-btn tw-btn-sm tw-message-btn tw-msg-vote' title='${_("Downvote")}<% if (typeof downvoters !== "undefined" && downvoters && downvoters.length) { %>: <%= downvoters.join(", ") %><% } %>'>
-          <i class='fas fa-thumbs-down'></i>
-          <span class='tw-msg-downvotes'><%-downvotes%></span>
-        </button>
-      <% } %>
-
-      <% if (_totalVotes >= 3) { %>
-        <div class="tw-vote-bar-wrap">
-          <div class="tw-vote-bar-fill <%- _barCls %>" style="--vote-progress:<%- _pct %>%"></div>
-        </div>
-        <span class="tw-vote-bar-label"><%- _pct %>% popiera</span>
-      <% } %>
-
-      <span class="tw-msg-divider" aria-hidden="true"></span>
-
-      <% for (const [_key, _emoji, _label] of [['bulb','💡','Ciekawe'],['question','❓','Mam pytanie']]) { %>
-        <button class="tw-reaction-btn<% if ((your_reactions||[]).includes(_key)) { %> tw-reaction-btn--active<% } %>"
-                data-reaction="<%- _key %>" data-message-id="<%- message_id %>"
-                type="button" title="<%- _label %>">
-          <%- _emoji %><% if ((reactions[_key]||0) > 0) { %><span class="tw-reaction-count"><%- reactions[_key] %></span><% } %>
-        </button>
-      <% } %>
-
-      <button type="button" class="tw-reaction-btn tw-read-by-toggle" data-message-id="<%- message_id %>" title="<%- (read_by && read_by.length) ? read_by.length + ' osób przeczytało tę wiadomość' : 'Nikt jeszcze nie przeczytał' %>">
-        <i class="fas fa-eye"></i>
-        <% if (read_by && read_by.length) { %><span class="tw-read-by-count"><%- read_by.length %></span><% } %>
-      </button>
-      <div class="tw-read-by-dropdown tw-d-none" id="read-by-dropdown-<%- message_id %>">
-        <div class="tw-read-by-list">
-          <% if (read_by && read_by.length) { %>
-            <% for (const _u of read_by) { %>
-              <div class="tw-read-by-item">
-                <span class="tw-avatar-presence">
-                  <% if (_u.avatar_url) { %>
-                    <img class="tw-avatar tw-avatar-xl" src="<%- _u.avatar_url %>" alt="<%- _u.display_name || _u.username %>">
-                  <% } else { %>
-                    <span class="tw-avatar tw-avatar-xl tw-avatar-fallback<% if (_u.citizen_color_class) { %> <%- _u.citizen_color_class %><% } %>"><%= _u.initials || (_u.username || '').slice(0, 2).toUpperCase() %></span>
-                  <% } %>
-                  <span class="tw-presence-dot tw-presence-<%- _u.presence_status || 'red' %>" data-presence-user-id="<%- _u.user_id %>" data-presence-status="<%- _u.presence_status || 'red' %>" data-presence-source="<%- _u.presence_source || '' %>" data-presence-timestamp="<%- _u.presence_timestamp || '' %>" data-presence-green-minutes="<%- window.WK_PRESENCE_GREEN_MINUTES %>" data-presence-yellow-days="<%- window.WK_PRESENCE_YELLOW_DAYS %>"></span>
-                </span>
-                <span class="tw-read-by-username"><%- _u.display_name || _u.username %></span>
-              </div>
-            <% } %>
-          <% } else { %>
-            <div class="tw-read-by-item tw-read-by-empty">Nikt jeszcze nie przeczytał</div>
+      <% const _reactionOptions = [
+        ['solid_reasoning','brain','${_('Solid reasoning')}','${_('Reasoning is coherent and supported by arguments.')}'],
+        ['changes_opinion','arrows-rotate','${_('Changes my view')}','${_('This argument makes me reconsider my view.')}'],
+        ['logical_fallacy','triangle-exclamation','${_('Logical fallacy')}','${_('Contains a logical error or fallacy.')}'],
+        ['missing_evidence','magnifying-glass','${_('Missing evidence')}','${_('Claim is unsupported or selectively presented.')}'],
+        ['emotional_manipulation','heart-crack','${_('Emotional manipulation')}','${_('Appeals to emotion instead of arguments.')}'],
+        ['strawman','mask','${_('Strawman')}','${_('Replaces the original argument with an easier one to attack.')}'],
+        ['one_sided','scale-unbalanced','${_('One-sided')}','${_('Omits important context.')}']
+      ]; %>
+      <div class="tw-flex tw-items-center tw-gap-1 tw-w-full" data-votes-read-row>
+        <div class="tw-flex tw-items-center tw-gap-1 tw-flex-1 tw-min-w-0">
+          <% if (type == "public") { %>
+            <button type='button' data-event-name='upvote' data-message-id="<%-message_id%>" class='tw-btn tw-btn-sm tw-message-btn tw-msg-vote' title='${_("Upvote")}<% if (typeof upvoters !== "undefined" && upvoters && upvoters.length) { %>: <%= upvoters.join(", ") %><% } %>'>
+              <i class='fas fa-thumbs-up'></i>
+              <span class='tw-msg-upvotes'><%-upvotes%></span>
+            </button>
+            <button type='button' data-event-name='downvote' data-message-id="<%-message_id%>" class='tw-btn tw-btn-sm tw-message-btn tw-msg-vote' title='${_("Downvote")}<% if (typeof downvoters !== "undefined" && downvoters && downvoters.length) { %>: <%= downvoters.join(", ") %><% } %>'>
+              <i class='fas fa-thumbs-down'></i>
+              <span class='tw-msg-downvotes'><%-downvotes%></span>
+            </button>
           <% } %>
+
+          <% if (_totalVotes >= 3) { %>
+            <div class="tw-vote-bar-wrap">
+              <div class="tw-vote-bar-fill <%- _barCls %>" style="--vote-progress:<%- _pct %>%"></div>
+            </div>
+            <span class="tw-vote-bar-label"><%- _pct %>% popiera</span>
+          <% } %>
+        </div>
+
+        <button type="button" class="tw-reaction-btn tw-read-by-toggle tw-ms-auto" data-message-id="<%- message_id %>" title="<%- (read_by && read_by.length) ? read_by.length + ' osób przeczytało tę wiadomość' : 'Nikt jeszcze nie przeczytał' %>">
+          <i class="fas fa-eye"></i>
+          <% if (read_by && read_by.length) { %><span class="tw-read-by-count"><%- read_by.length %></span><% } %>
+        </button>
+        <div class="tw-read-by-dropdown tw-d-none" id="read-by-dropdown-<%- message_id %>">
+          <div class="tw-read-by-list">
+            <% if (read_by && read_by.length) { %>
+              <% for (const _u of read_by) { %>
+                <div class="tw-read-by-item">
+                  <span class="tw-avatar-presence">
+                    <% if (_u.avatar_url) { %>
+                      <img class="tw-avatar tw-avatar-xl" src="<%- _u.avatar_url %>" alt="<%- _u.display_name || _u.username %>">
+                    <% } else { %>
+                      <span class="tw-avatar tw-avatar-xl tw-avatar-fallback<% if (_u.citizen_color_class) { %> <%- _u.citizen_color_class %><% } %>"><%= _u.initials || (_u.username || '').slice(0, 2).toUpperCase() %></span>
+                    <% } %>
+                    <span class="tw-presence-dot tw-presence-<%- _u.presence_status || 'red' %>" data-presence-user-id="<%- _u.user_id %>" data-presence-status="<%- _u.presence_status || 'red' %>" data-presence-source="<%- _u.presence_source || '' %>" data-presence-timestamp="<%- _u.presence_timestamp || '' %>" data-presence-green-minutes="<%- window.WK_PRESENCE_GREEN_MINUTES %>" data-presence-yellow-days="<%- window.WK_PRESENCE_YELLOW_DAYS %>"></span>
+                  </span>
+                  <span class="tw-read-by-username"><%- _u.display_name || _u.username %></span>
+                </div>
+              <% } %>
+            <% } else { %>
+              <div class="tw-read-by-item tw-read-by-empty">Nikt jeszcze nie przeczytał</div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <div class="tw-flex tw-flex-wrap tw-items-center tw-justify-end tw-gap-1 tw-w-full" data-reaction-controls>
+        <div class="tw-flex tw-flex-wrap tw-items-center tw-justify-end tw-gap-1 tw-max-w-full" data-reaction-summary>
+          <% for (const [_key, _icon, _label, _description] of _reactionOptions) { %>
+            <% if ((reactions[_key] || 0) > 0) { %>
+              <% if (own) { %>
+                <span class="tw-reaction-btn tw-reaction-btn--readonly<% if ((your_reactions||[]).includes(_key)) { %> tw-reaction-btn--active<% } %>"
+                      data-reaction="<%- _key %>" aria-disabled="true"
+                      aria-label="<%- _label %>: <%- reactions[_key] %>"
+                      title="<%- _label %> — <%- _description %>">
+                  <i class="fas fa-<%- _icon %> fa-fw" aria-hidden="true"></i>
+                  <span class="tw-reaction-count"><%- reactions[_key] %></span>
+                </span>
+              <% } else { %>
+                <button class="tw-reaction-btn<% if ((your_reactions||[]).includes(_key)) { %> tw-reaction-btn--active<% } %>"
+                        data-reaction="<%- _key %>" data-message-id="<%- message_id %>"
+                        type="button" aria-pressed="<%- (your_reactions||[]).includes(_key) %>"
+                        aria-label="<%- _label %>: <%- reactions[_key] %>"
+                        title="<%- _label %> — <%- _description %>">
+                  <i class="fas fa-<%- _icon %> fa-fw" aria-hidden="true"></i>
+                  <span class="tw-reaction-count"><%- reactions[_key] %></span>
+                </button>
+              <% } %>
+            <% } %>
+          <% } %>
+        </div>
+
+        <div class="tw-dropdown<% if (own) { %> tw-d-none<% } %>">
+          <button class="tw-btn tw-btn-secondary tw-btn-sm" type="button"
+                  data-tw-toggle="dropdown" aria-expanded="false"
+                  data-tw-dropdown-fixed
+                  data-tw-dropdown-auto-flip
+                  aria-controls="message-reactions-<%- message_id %>"
+                  aria-label="${_('Reactions')}" title="${_('Reactions')}">
+            <i class="fas fa-comment-dots" aria-hidden="true"></i>
+            <span data-reaction-label>${_('Reactions')}</span>
+            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+          </button>
+          <div class="tw-dropdown-menu tw-dropdown-menu-end tw-dropdown-menu--viewport-fit tw-w-80 tw-max-w-[calc(100vw-2rem)] tw-max-h-72 tw-overflow-y-auto"
+               id="message-reactions-<%- message_id %>">
+            <% for (const [_key, _icon, _label, _description] of _reactionOptions) { %>
+              <button class="tw-dropdown-item tw-reaction-btn tw-flex tw-items-start tw-gap-2<% if ((your_reactions||[]).includes(_key)) { %> tw-reaction-btn--active<% } %>"
+                      data-reaction="<%- _key %>" data-message-id="<%- message_id %>"
+                      type="button" aria-pressed="<%- (your_reactions||[]).includes(_key) %>"
+                      title="<%- _description %>">
+                <i class="fas fa-<%- _icon %> fa-fw tw-mt-1" aria-hidden="true"></i>
+                <span class="tw-flex-1 tw-text-start">
+                  <span class="tw-block"><%- _label %></span>
+                  <span class="tw-block tw-text-xs tw-text-muted"><%- _description %></span>
+                </span>
+                <span class="tw-reaction-count"><%- reactions[_key] || 0 %></span>
+              </button>
+            <% } %>
+          </div>
         </div>
       </div>
     </div>

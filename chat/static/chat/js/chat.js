@@ -4,7 +4,7 @@
  * Coordinates between WebSocket API (WsApi) and DOM API (DomApi) to provide chat functionality.
  */
 
-import { clearReplyTarget as coreClearReplyTarget, initMentionSuggestion, setReplyTarget as coreSetReplyTarget, voteButtonTitle } from './chat-core.js';
+import { clearReplyTarget as coreClearReplyTarget, fitReactionPickerLabel, initMentionSuggestion, setReplyTarget as coreSetReplyTarget, updateReactionUI, voteButtonTitle } from './chat-core.js';
 import DomApi from './domapi.js';
 import { MessageHistory } from './templates.js';
 import { $, $$, _, dateBannerHtml, formatDate, formatDateTime, Lock, mobileMedia, parseParms } from './utility.js';
@@ -1135,7 +1135,7 @@ export async function onReceiveMessages(messages) {
             message.upvotes, message.downvotes, message.your_vote, message.own, message.edited,
             message.attachments, message.timestamp, message.latest_timestamp,
             message.reply_to ?? null,
-            message.reactions ?? { bulb: 0, question: 0 },
+            message.reactions ?? {},
             message.your_reactions ?? [],
             message.read_by ?? [],
             message.upvoters, message.downvoters,
@@ -1166,7 +1166,7 @@ export async function onReceiveMessages(messages) {
                 message.upvotes, message.downvotes, message.your_vote, message.own, message.edited,
                 message.attachments, message.timestamp, message.latest_timestamp,
                 message.reply_to ?? null,
-                message.reactions ?? { bulb: 0, question: 0 },
+                message.reactions ?? {},
                 message.your_reactions ?? [],
                 message.read_by ?? [],
                 message.upvoters, message.downvoters,
@@ -1179,6 +1179,7 @@ export async function onReceiveMessages(messages) {
         // Apply active vote states after batch insert
         for (const message of messages) {
             const messageDiv = DOM_API.getMessageDiv(message.message_id);
+            fitReactionPickerLabel(messageDiv);
             if (wasUnreadOnEntry(message)) {
                 messageDiv?.classList.add('tw-chat-message--unread-on-entry');
             }
@@ -1226,7 +1227,7 @@ export async function onReplaceMessages(messages, room_id) {
             message.upvotes, message.downvotes, message.your_vote, message.own, message.edited,
             message.attachments, message.timestamp, message.latest_timestamp,
             message.reply_to ?? null,
-            message.reactions ?? { bulb: 0, question: 0 },
+            message.reactions ?? {},
             message.your_reactions ?? [],
             message.read_by ?? [],
             message.upvoters, message.downvoters,
@@ -1280,28 +1281,7 @@ export async function onReceiveVotes(event) {
 export async function onReceiveReactions(event) {
     const msgDiv = DOM_API.getMessageDiv(event.message_id);
     if (!msgDiv) return;
-
-    // Update counts
-    for (const [key, count] of Object.entries(event.counts || {})) {
-        const countEl = $(`.tw-reaction-btn[data-reaction="${key}"] .tw-reaction-count`, msgDiv);
-        const btn = $(`.tw-reaction-btn[data-reaction="${key}"]`, msgDiv);
-        if (!btn) continue;
-        if (count > 0) {
-            if (countEl) {
-                countEl.textContent = count;
-            } else {
-                btn.insertAdjacentHTML('beforeend', `<span class="tw-reaction-count">${count}</span>`);
-            }
-        } else if (countEl) {
-            countEl.remove();
-        }
-    }
-
-    // Toggle active state if it was the current user
-    if (event.your_reaction !== undefined && event.your_reaction !== null) {
-        const btn = $(`.tw-reaction-btn[data-reaction="${event.your_reaction}"]`, msgDiv);
-        if (btn) btn.classList.toggle('tw-reaction-btn--active', event.added ?? false);
-    }
+    updateReactionUI(msgDiv, event);
 }
 
 /**
@@ -1555,7 +1535,7 @@ export async function onSubmitMessage(message, editing_message_id) {
             CurrentRoomId, null, ownAvatar, '', temp_id, ownUsername, message,
             0, 0, null, true, false,
             attachments, now, now,
-            reply_to, { bulb: 0, question: 0 }, [], [],
+            reply_to, {}, [], [],
             null, null, temp_id, ownUsername, ownInitials, false,
             ownPresence.status, ownPresence.source, ownPresence.timestamp
         );

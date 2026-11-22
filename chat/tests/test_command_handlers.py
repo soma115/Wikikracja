@@ -44,7 +44,7 @@ class ChatCommandHandlersTest(SimpleTestCase):
             add_vote=AsyncMock(return_value=(2, 1)),
             remove_vote=AsyncMock(return_value=(1, 1)),
             toggle_reaction=AsyncMock(return_value=True),
-            get_reaction_counts=AsyncMock(return_value={'bulb': 1, 'question': 0}),
+            get_reaction_counts=AsyncMock(return_value={'solid_reasoning': 1}),
             get_vote_voters=AsyncMock(return_value={'upvoters': ['voter'], 'downvoters': []}),
         )
         self.rooms = MagicMock()

@@ -3,7 +3,7 @@ from core.richtext import strip_tags
 from core.utils import citizen_color_class, user_display_name, user_initials
 
 from .models import Message
-from .reactions import _reactions, _voter_lists, _voter_names_by_id
+from .reactions import _reactions, _voter_lists, _voter_names_by_id, reaction_counts
 
 
 def _reply_snippet(text, max_len=240):
@@ -108,7 +108,7 @@ def build_chat_message_event(message: Message, *, new: bool = False, temp_id: st
         'latest_timestamp': int(message.time.timestamp()) * 1000,
         'attachments': attachments,
         'reply_to': reply_to_data,
-        'reactions': {'bulb': len(reactions_dict.get('bulb', [])), 'question': len(reactions_dict.get('question', []))},
+        'reactions': reaction_counts(reactions_dict),
         'read_by': read_by_data,
         'temp_id': temp_id,
     }
@@ -127,7 +127,14 @@ def build_chat_message_payloads(batch_data, current_user, avatar_url_for_user):
     users = batch_data['users']
     votes = batch_data['user_votes']
     return [
-        build_chat_message_payload(event, user=users.get(event['user_id']), vote_value=votes.get(event['message_id']), current_user=current_user, avatar_url=avatar_url_for_user(users.get(event['user_id'])))
+        build_chat_message_payload(
+            event,
+            user=users.get(event['user_id']),
+            vote_value=votes.get(event['message_id']),
+            current_user=current_user,
+            your_reactions=event.get('your_reactions'),
+            avatar_url=avatar_url_for_user(users.get(event['user_id'])),
+        )
         for event in batch_data['messages']
     ]
 
@@ -160,12 +167,7 @@ def build_chat_message_payload(event, *, user, vote_value, current_user, your_re
     payload["own"] = current_user == user
 
     reactions = event.get("reactions", {})
-    if isinstance(reactions, dict):
-        payload["bulb_count"] = reactions.get("bulb", 0)
-        payload["question_count"] = reactions.get("question", 0)
-    else:
-        payload["bulb_count"] = event.get("bulb_count", 0)
-        payload["question_count"] = event.get("question_count", 0)
+    payload["reactions"] = reactions if isinstance(reactions, dict) else {}
 
     if your_reactions is not None:
         payload["your_reactions"] = your_reactions

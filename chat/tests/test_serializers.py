@@ -72,25 +72,23 @@ class BuildChatMessagePayloadTest(TestCase):
         payload = build_chat_message_payload(self.base_event, user=self.sender, vote_value=None, current_user=self.viewer)
         self.assertIsNone(payload["your_vote"])
 
-    def test_reactions_dict_extracts_bulb_and_question_counts(self):
-        event = {**self.base_event, "reactions": {"bulb": 3, "question": 7}}
+    def test_reactions_dict_extracts_the_new_reaction_counts(self):
+        event = {**self.base_event, "reactions": {"solid_reasoning": 3, "strawman": 7}}
         payload = build_chat_message_payload(event, user=self.sender, vote_value=None, current_user=self.viewer)
-        self.assertEqual(payload["bulb_count"], 3)
-        self.assertEqual(payload["question_count"], 7)
+        self.assertEqual(payload["reactions"], {"solid_reasoning": 3, "strawman": 7})
 
-    def test_reactions_non_dict_falls_back_to_event_counts(self):
-        event = {**self.base_event, "reactions": None, "bulb_count": 2, "question_count": 5}
+    def test_reactions_non_dict_defaults_to_empty_counts(self):
+        event = {**self.base_event, "reactions": None}
         payload = build_chat_message_payload(event, user=self.sender, vote_value=None, current_user=self.viewer)
-        self.assertEqual(payload["bulb_count"], 2)
-        self.assertEqual(payload["question_count"], 5)
+        self.assertEqual(payload["reactions"], {})
 
     def test_your_reactions_omitted_when_none(self):
         payload = build_chat_message_payload(self.base_event, user=self.sender, vote_value=None, current_user=self.viewer)
         self.assertNotIn("your_reactions", payload)
 
     def test_your_reactions_included_when_list(self):
-        payload = build_chat_message_payload(self.base_event, user=self.sender, vote_value=None, current_user=self.viewer, your_reactions=["bulb"])
-        self.assertEqual(payload["your_reactions"], ["bulb"])
+        payload = build_chat_message_payload(self.base_event, user=self.sender, vote_value=None, current_user=self.viewer, your_reactions=["solid_reasoning"])
+        self.assertEqual(payload["your_reactions"], ["solid_reasoning"])
 
     def test_payload_preserves_unread_entry_state(self):
         event = {**self.base_event, "read_by_current_user": False}

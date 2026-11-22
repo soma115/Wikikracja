@@ -2734,7 +2734,9 @@
   .tw-reaction-btn--active {background: var(--accent-muted);
     border: 1px solid var(--accent);
   }
-  .tw-reaction-btn:hover:not(.tw-reaction-btn--active) {background: var(--color-surface-dynamic);
+  .tw-reaction-btn--readonly {cursor: default;
+  }
+  .tw-reaction-btn:hover:not(.tw-reaction-btn--active):not(.tw-reaction-btn--readonly) {background: var(--color-surface-dynamic);
   }
   .tw-reaction-count,
   .tw-read-by-count {font-size: .72rem;
@@ -5907,9 +5909,18 @@
   .tw-dropdown-menu.tw-show {
     display: block;
   }
+  .tw-dropdown-menu.tw-dropdown-menu--viewport-fit.tw-show {
+    max-height: min(18rem, var(--tw-dropdown-available-height, 18rem));
+  }
   .tw-dropdown-menu-end {
     right: 0;
     left: auto;
+  }
+  .tw-dropdown-menu.tw-dropup {
+    top: auto;
+    bottom: 100%;
+    margin-top: 0;
+    margin-bottom: 0.125rem;
   }
   .tw-dropdown-item {
     display: block;
@@ -6637,26 +6648,13 @@ body.tw-chat-page .tw-main-area {
 /* ============================================================ */
 .tw-msg-meta-row {
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: stretch;
     gap: .2rem;
     margin-top: .4rem;
     padding-top: .3rem;
     border-top: 1px solid var(--border);
     position: relative;
-}
-.tw-msg-vote[data-event-name="upvote"] {
-    margin-left: auto;
-}
-/* Separator between voting and reactions */
-.tw-msg-divider {
-    display: inline-block;
-    width: 1px;
-    height: 16px;
-    background: var(--border);
-    align-self: center;
-    margin: 0 .2rem;
-    flex-shrink: 0;
 }
 /* Read by dropdown */
 .tw-read-by-dropdown {

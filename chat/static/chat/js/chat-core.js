@@ -168,6 +168,135 @@ export function createReactionHandler(sendReaction) {
     };
 }
 
+export function fitReactionPickerLabel(messageElement) {
+    if (!messageElement) return;
+    observeReactionPickerLabels(messageElement.closest('.tw-chat-messages'));
+
+    const controls = messageElement.querySelector('[data-reaction-controls]');
+    const summary = controls?.querySelector('[data-reaction-summary]');
+    const picker = controls?.querySelector('[data-tw-toggle="dropdown"]');
+    const label = picker?.querySelector('[data-reaction-label]');
+    const dropdown = picker?.closest('.tw-dropdown');
+
+    if (!controls || !summary || !picker || !label || !dropdown || dropdown.classList.contains('tw-d-none')) return;
+
+    label.classList.remove('tw-d-none');
+    const summaryRect = summary.getBoundingClientRect();
+    const pickerRect = dropdown.getBoundingClientRect();
+    const reactionRows = new Set(
+        [...summary.querySelectorAll('.tw-reaction-btn[data-reaction]')]
+            .map(reaction => Math.round(reaction.getBoundingClientRect().top))
+    );
+    const reactionsWrapped = reactionRows.size > 1;
+    const pickerWrapped = summaryRect.height > 0 && pickerRect.top > summaryRect.bottom + 1;
+    label.classList.toggle('tw-d-none', reactionsWrapped || pickerWrapped);
+}
+
+let reactionPickerResizeObserver = null;
+const observedReactionContainers = new WeakSet();
+let reactionPickerResizeFallbackInstalled = false;
+
+function observeReactionPickerLabels(messagesContainer) {
+    if (!messagesContainer) return;
+
+    if (typeof ResizeObserver === 'function') {
+        if (!reactionPickerResizeObserver) {
+            reactionPickerResizeObserver = new ResizeObserver(entries => {
+                for (const { target } of entries) {
+                    target.querySelectorAll('.tw-chat-message').forEach(fitReactionPickerLabel);
+                }
+            });
+        }
+        if (!observedReactionContainers.has(messagesContainer)) {
+            reactionPickerResizeObserver.observe(messagesContainer);
+            observedReactionContainers.add(messagesContainer);
+        }
+        return;
+    }
+
+    if (!reactionPickerResizeFallbackInstalled) {
+        window.addEventListener('resize', () => {
+            document.querySelectorAll('.tw-chat-messages .tw-chat-message').forEach(fitReactionPickerLabel);
+        });
+        reactionPickerResizeFallbackInstalled = true;
+    }
+}
+
+/**
+ * Update reaction counts and visible summary buttons for a chat message.
+ * @param {HTMLElement} messageElement - Rendered chat message
+ * @param {Object} event - Reaction counts and optional current-user toggle state
+ */
+export function updateReactionUI(messageElement, event) {
+    if (!messageElement) return;
+
+    const summary = messageElement.querySelector('[data-reaction-summary]');
+    const menuId = messageElement.querySelector('[data-tw-toggle="dropdown"][aria-controls]')?.getAttribute('aria-controls');
+    const menu = (menuId && document.getElementById(menuId)) || messageElement.querySelector('.tw-dropdown-menu');
+    const menuButtons = menu?.querySelectorAll('.tw-reaction-btn[data-reaction]') || [];
+    const isOwnMessage = messageElement.classList.contains('tw-chat-message--own');
+
+    for (const [key, value] of Object.entries(event.counts || {})) {
+        const count = Number(value) || 0;
+        const option = [...menuButtons].find(button => button.dataset.reaction === key);
+        if (!option) continue;
+
+        const optionCount = option.querySelector('.tw-reaction-count');
+        if (optionCount) optionCount.textContent = count;
+
+        let summaryButton = [...(summary?.querySelectorAll('.tw-reaction-btn[data-reaction]') || [])]
+            .find(button => button.dataset.reaction === key);
+
+        if (count > 0 && summary && !summaryButton) {
+            summaryButton = document.createElement(isOwnMessage ? 'span' : 'button');
+            summaryButton.className = isOwnMessage ? 'tw-reaction-btn tw-reaction-btn--readonly' : 'tw-reaction-btn';
+            summaryButton.dataset.reaction = key;
+            if (isOwnMessage) {
+                summaryButton.setAttribute('aria-disabled', 'true');
+            } else {
+                summaryButton.type = 'button';
+                summaryButton.dataset.messageId = option.dataset.messageId;
+            }
+
+            const icon = option.querySelector('i');
+            if (icon) {
+                const iconCopy = icon.cloneNode(true);
+                iconCopy.classList.remove('tw-mt-1');
+                summaryButton.appendChild(iconCopy);
+            }
+
+            const countElement = document.createElement('span');
+            countElement.className = 'tw-reaction-count';
+            summaryButton.appendChild(countElement);
+            summaryButton.classList.toggle('tw-reaction-btn--active', option.classList.contains('tw-reaction-btn--active'));
+            if (!isOwnMessage) {
+                summaryButton.setAttribute('aria-pressed', option.getAttribute('aria-pressed') || 'false');
+            }
+            summary.appendChild(summaryButton);
+        }
+
+        if (count === 0) {
+            summaryButton?.remove();
+        } else if (summaryButton) {
+            const label = option.querySelector('.tw-flex-1 > .tw-block')?.textContent.trim() || key;
+            summaryButton.querySelector('.tw-reaction-count').textContent = count;
+            summaryButton.title = `${label} — ${option.title}`;
+            summaryButton.setAttribute('aria-label', `${label}: ${count}`);
+        }
+    }
+
+    if (event.your_reaction != null && !isOwnMessage) {
+        const active = event.added ?? false;
+        messageElement.querySelectorAll('.tw-reaction-btn[data-reaction]').forEach(button => {
+            if (button.dataset.reaction !== event.your_reaction) return;
+            button.classList.toggle('tw-reaction-btn--active', active);
+            button.setAttribute('aria-pressed', String(active));
+        });
+    }
+
+    fitReactionPickerLabel(messageElement);
+}
+
 /**
  * Create a delegated reply handler for reply buttons
  * @param {Function} setReplyTarget - (messageId, username, snippet, previewEl, previewTextEl) => void

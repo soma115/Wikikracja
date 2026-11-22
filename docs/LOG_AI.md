@@ -1,3 +1,14 @@
+## 2026-11-22: Kategorie reakcji w czacie
+
+- **Zmienione obszary:** menu reakcji w pełnym i osadzonym czacie, identyfikatory reakcji i ich liczniki, słownik ikon.
+- **Co się zmieniło:** zastąpiono „Ciekawe” i „Mam pytanie” siedmioma kategoriami argumentacji w rozwijanym menu; napis „Reakcje” pozostaje widoczny, gdy mieści się obok ikon, i znika, jeśli ikony lub przycisk musiałyby się zawinąć do kolejnego wiersza. Nazwę akcji zawsze zapewnia `aria-label`. W górnym wierszu Plus/Minus są po lewej, a licznik przeczytanych po prawej. Ikony wybranych reakcji i menu są w osobnym wierszu niżej i dosunięte do prawej. Autor nie może reagować na własną wiadomość, ale nadal widzi liczniki cudzych reakcji. Otwarte menu jest przenoszone poza przewijany kontener i dopasowuje położenie oraz wysokość do widoku.
+- **Uzasadnienie:** umożliwić bardziej precyzyjną ocenę cudzych argumentów bez samodzielnego oceniania własnych wypowiedzi.
+- **Przegląd i uproszczenia:** współdzielone dopasowanie napisu reaguje na rzeczywiste zawijanie i zmianę szerokości w obu wariantach czatu; osadzony czat ponownie wykorzystuje wyszukany element wiadomości. Dropdown przywraca pierwotne wyrównanie także bez auto-flip. Usunięto nieużywaną metodę `get_user_reactions`; payload historii wyznacza wybory użytkownika zbiorczo.
+- **Dane historyczne:** istniejące reakcje `bulb` i `question` pozostają w bazie bez migracji, ale nie są już liczone ani wyświetlane.
+- **Federacja:** nowe typy działają lokalnie; federacyjny kontrakt reakcji pozostaje bez zmian zgodnie z uzgodnionym zakresem.
+- **Weryfikacja:** full runner (`--no-playwright --no-jest`) zaliczył Ruff, skany i guardy UI, kontrolę Django, kompilację tłumaczeń, collectstatic oraz 1590 testów pytest. Dla reguły reakcji własnych: 18 testów pytest i pełny Jest (341 testów); dla korekty położenia dropdownu: 30 testów w dwóch zestawach Jest; dla układu licznika przeczytanych: 13 testów; dla adaptacyjnego napisu: 14 testów szablonu. W końcowym przeglądzie: 36 testów pytest i 32 testy Jest. Build CSS, regression scan i UI guard przechodzą. Playwright pominięto, bo nie skonfigurowano `E2E_BASE_URL`.
+- **Spodziewany efekt:** oba interfejsy czatu pokazują nowe kategorie i aktualne liczniki na żywo.
+
 ## 2026-11-22: Najnowsze zmiany przepisów na początku historii
 
 - **Zmienione obszary:** podgląd historii przepisów i test widoku.

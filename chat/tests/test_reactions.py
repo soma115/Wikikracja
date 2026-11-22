@@ -14,7 +14,7 @@ class ChatReactionServiceTest(SimpleTestCase):
             add_vote=AsyncMock(return_value=(2, 1)),
             remove_vote=AsyncMock(return_value=(1, 1)),
             toggle_reaction=AsyncMock(return_value=True),
-            get_reaction_counts=AsyncMock(return_value={'bulb': 1, 'question': 0}),
+            get_reaction_counts=AsyncMock(return_value={'solid_reasoning': 1}),
         )
         self.service = ChatReactionService(self.repository)
 
@@ -44,5 +44,5 @@ class ChatReactionServiceTest(SimpleTestCase):
         self.repository.toggle_reaction.assert_not_awaited()
 
     async def test_toggle_reaction_returns_state_and_counts(self):
-        result = await self.service.toggle_reaction('bulb', 4)
-        self.assertEqual(result, (True, {'bulb': 1, 'question': 0}))
+        result = await self.service.toggle_reaction('solid_reasoning', 4)
+        self.assertEqual(result, (True, {'solid_reasoning': 1}))

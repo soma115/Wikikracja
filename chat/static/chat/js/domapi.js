@@ -5,7 +5,12 @@
  */
 
 import { Message, Room } from './templates.js';
-import { openBigImage as _openBigImage } from './chat-core.js';
+import {
+    fitReactionPickerLabel,
+    openBigImage as _openBigImage,
+    formatMessage as coreFormatMessage,
+    getInputHtml
+} from './chat-core.js';
 import {
     $,
     $$,
@@ -16,7 +21,6 @@ import {
     removeNotification,
     setCaretPosition
 } from './utility.js';
-import { formatMessage as coreFormatMessage, getInputHtml } from './chat-core.js';
 
 function encodeAttachmentName(filename) {
     return encodeURIComponent(filename).replace(/'/g, '%27');
@@ -68,7 +72,7 @@ export default class DomApi {
             original_ts, latest_ts: formatTime(latest_ts),
             type: this.getRoomType(room_id),
             reply_to,
-            reactions: reactions ?? { bulb: 0, question: 0 },
+            reactions: reactions ?? {},
             your_reactions: your_reactions ?? [],
             read_by: read_by ?? [],
             upvoters: upvoters ?? [],
@@ -92,6 +96,7 @@ export default class DomApi {
             msgDiv.dataset.tempId = temp_id;
             msgDiv.classList.add('tw-chat-message--pending');
         }
+        fitReactionPickerLabel(msgDiv);
     }
 
     confirmMessage(temp_id, real_id) {

@@ -146,7 +146,7 @@ async def test_private_message_commands_as_nonmember_are_denied(private_room_wit
 
     for command in (
         {"command": "get-message-history", "message_id": message.id},
-        {"command": "message-react", "reaction": "bulb", "message_id": message.id},
+        {"command": "message-react", "reaction": "solid_reasoning", "message_id": message.id},
         {"command": "message-add-vote", "vote": "upvote", "message_id": message.id},
         {"command": "message-mark-read", "message_id": message.id},
         {"command": "messages-mark-read-bulk", "message_ids": [message.id], "room_id": room.id},
@@ -217,6 +217,25 @@ async def test_invalid_reaction_rejected(public_room_with_user):
 
     assert response.get('error') == 'INVALID_REACTION'
 
+    await communicator.disconnect()
+
+
+@pytest.mark.django_db(transaction=True)
+async def test_user_cannot_react_to_own_message(public_room_with_user):
+    user, room = public_room_with_user
+    message = await sync_to_async(Message.objects.create)(sender=user, text='Own message', room=room)
+    communicator = WebsocketCommunicator(application, "/chat/stream/")
+    communicator.scope['user'] = user
+    connected, _ = await communicator.connect()
+    assert connected is True
+    await _consume_initial(communicator)
+
+    await communicator.send_json_to({"command": "message-react", "reaction": "solid_reasoning", "message_id": message.id})
+    response = await communicator.receive_json_from()
+
+    assert response.get('error') == 'ACCESS_DENIED'
+    reactions = await sync_to_async(lambda: Message.objects.get(pk=message.id).reactions)()
+    assert reactions == {}
     await communicator.disconnect()
 
 
