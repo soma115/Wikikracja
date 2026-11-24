@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 17:02+0100\n"
+"POT-Creation-Date: 2026-11-24 17:46+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -219,7 +219,7 @@ msgstr "Ankiety"
 #: .\glosowania\templates\glosowania\_detail_actions.html:5
 #: .\home\templates\home\includes\confirm_delete_buttons.html:17
 #: .\home\templates\home\includes\delete_modal.html:20
-#: .\home\templates\home\site_admin.html:60
+#: .\home\templates\home\site_admin.html:62
 msgid "Delete"
 msgstr "Usuń"
 
@@ -237,7 +237,7 @@ msgstr "Usuń"
 #: .\events\templates\events\_event_detail_actions.html:7
 #: .\glosowania\templates\glosowania\_argument_actions.html:21
 #: .\glosowania\templates\glosowania\_detail_actions.html:8
-#: .\home\templates\home\site_admin.html:56
+#: .\home\templates\home\site_admin.html:58
 #: .\obywatele\templates\obywatele\_citizen_detail_actions.html:4
 #: .\obywatele\templates\obywatele\my_profile.html:224
 msgid "Edit"
@@ -364,7 +364,7 @@ msgstr "Dodaj ankietę"
 #: .\glosowania\templates\glosowania\edit.html:18
 #: .\glosowania\templates\glosowania\parameters_propose.html:56
 #: .\home\templates\home\haslo.html:20
-#: .\home\templates\home\site_admin.html:170
+#: .\home\templates\home\site_admin.html:174
 #: .\obywatele\templates\obywatele\candidate_edit.html:27
 #: .\obywatele\templates\obywatele\candidate_edit.html:28
 #: .\obywatele\templates\obywatele\change_email.html:22
@@ -523,7 +523,7 @@ msgstr "Publiczne"
 #: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:8
 #: .\bookkeeping\templates\bookkeeping\resource_list.html:74
 #: .\bookkeeping\templates\bookkeeping\resource_list.html:108
-#: .\home\templates\home\site_admin.html:107 .\resources\models.py:36
+#: .\home\templates\home\site_admin.html:111 .\resources\models.py:36
 msgid "Archive"
 msgstr "Archiwum"
 
@@ -2061,7 +2061,7 @@ msgstr "Dodaj aktywo"
 #: .\glosowania\templates\glosowania\szczegoly.html:217
 #: .\glosowania\templatetags\glosowania_stepper.py:53
 #: .\home\templates\home\site_admin.html:38
-#: .\home\templates\home\site_admin.html:182
+#: .\home\templates\home\site_admin.html:186
 #: .\tasks\templates\tasks\task_detail.html:297
 #: .\tasks\templates\tasks\task_detail.html:307
 msgid "Add"
@@ -2477,7 +2477,7 @@ msgstr "Żaden pokój nie pasuje do wyszukiwania."
 msgid "Existing rooms matching this name:"
 msgstr "Istniejące pokoje pasujące do tej nazwy:"
 
-#: .\chat\i18n.py:74 .\home\templates\home\site_admin.html:103
+#: .\chat\i18n.py:74 .\home\templates\home\site_admin.html:107
 msgid "Archived"
 msgstr "Zarchiwizowane"
 
@@ -2653,7 +2653,7 @@ msgstr "Szukaj pokoi"
 msgid "None"
 msgstr "Brak"
 
-#: .\chat\templates\chat\chat.html:109 .\home\templates\home\site_admin.html:74
+#: .\chat\templates\chat\chat.html:109 .\home\templates\home\site_admin.html:78
 msgid "Other Wikikracja groups"
 msgstr "Inne grupy Wikikracji"
 
@@ -4700,7 +4700,7 @@ msgid "Quick links"
 msgstr "Pierwsze kroki"
 
 #: .\home\templates\home\site_admin.html:33
-#: .\home\templates\home\site_admin.html:181
+#: .\home\templates\home\site_admin.html:185
 msgid "Add new link"
 msgstr "Dodaj nowy link"
 
@@ -4712,92 +4712,92 @@ msgstr "URL"
 msgid "Existing links"
 msgstr "Istniejące linki"
 
-#: .\home\templates\home\site_admin.html:88
+#: .\home\templates\home\site_admin.html:92
 msgid "The other group has added this instance"
 msgstr "Druga grupa dodała tę instancję"
 
-#: .\home\templates\home\site_admin.html:88
+#: .\home\templates\home\site_admin.html:92
 msgid "Mutual connection"
 msgstr "Połączenie obustronne"
 
-#: .\home\templates\home\site_admin.html:90
+#: .\home\templates\home\site_admin.html:94
 msgid "The other group has not added this instance"
 msgstr "Druga grupa nie dodała tej instancji"
 
-#: .\home\templates\home\site_admin.html:90
+#: .\home\templates\home\site_admin.html:94
 msgid "Waiting for the other group"
 msgstr "Oczekiwanie na drugą grupę"
 
-#: .\home\templates\home\site_admin.html:92
-#: .\home\templates\home\site_admin.html:101
+#: .\home\templates\home\site_admin.html:96
+#: .\home\templates\home\site_admin.html:105
 msgid "Not checked"
 msgstr "Nie sprawdzono"
 
-#: .\home\templates\home\site_admin.html:94
+#: .\home\templates\home\site_admin.html:98
 msgid "Outgoing secret ready"
 msgstr "Sekret wychodzący gotowy"
 
-#: .\home\templates\home\site_admin.html:95
+#: .\home\templates\home\site_admin.html:99
 msgid "Peer secret received"
 msgstr "Sekret peera zapisany"
 
-#: .\home\templates\home\site_admin.html:97
+#: .\home\templates\home\site_admin.html:101
 msgid "The last status check succeeded"
 msgstr "Ostatnie sprawdzenie statusu zakończyło się powodzeniem"
 
-#: .\home\templates\home\site_admin.html:97
+#: .\home\templates\home\site_admin.html:101
 msgid "Communication works"
 msgstr "Komunikacja działa"
 
-#: .\home\templates\home\site_admin.html:99
+#: .\home\templates\home\site_admin.html:103
 msgid "The last status check failed"
 msgstr "Ostatnie sprawdzenie statusu nie powiodło się"
 
-#: .\home\templates\home\site_admin.html:99
+#: .\home\templates\home\site_admin.html:103
 msgid "No communication"
 msgstr "Brak komunikacji"
 
-#: .\home\templates\home\site_admin.html:114
+#: .\home\templates\home\site_admin.html:118
 msgid "Secret to share with this group"
 msgstr "Sekret do przekazania drugiej grupie"
 
-#: .\home\templates\home\site_admin.html:120
+#: .\home\templates\home\site_admin.html:124
 msgid "Regenerate secret"
 msgstr "Wygeneruj nowy sekret"
 
-#: .\home\templates\home\site_admin.html:120
+#: .\home\templates\home\site_admin.html:124
 msgid "Generate secret"
 msgstr "Wygeneruj sekret"
 
-#: .\home\templates\home\site_admin.html:124
+#: .\home\templates\home\site_admin.html:128
 msgid "Share this value securely. Generating a new secret invalidates the current one."
 msgstr "Przekaż tę wartość drugiej grupie bezpiecznym kanałem. Wygenerowanie nowego sekretu unieważni obecny."
 
-#: .\home\templates\home\site_admin.html:129
+#: .\home\templates\home\site_admin.html:133
 msgid "Secret received from peer"
 msgstr "Sekret otrzymany od drugiej grupy"
 
-#: .\home\templates\home\site_admin.html:132
+#: .\home\templates\home\site_admin.html:136
 msgid "Save secret"
 msgstr "Zapisz sekret"
 
-#: .\home\templates\home\site_admin.html:134
+#: .\home\templates\home\site_admin.html:138
 msgid "Enter the secret provided by the other group to use the same key on both instances."
 msgstr "Wprowadź sekret otrzymany od drugiej grupy, aby obie instancje używały tego samego klucza."
 
-#: .\home\templates\home\site_admin.html:143
+#: .\home\templates\home\site_admin.html:147
 msgid "Add address of a new group"
 msgstr "Dodaj adres nowej grupy"
 
-#: .\home\templates\home\site_admin.html:145
+#: .\home\templates\home\site_admin.html:149
 msgid "Add the HTTPS address of another Wikikracja instance. The other group must add this instance as well."
 msgstr "Dodaj adres HTTPS innej instancji Wikikracji. Druga grupa również musi dodać tę instancję."
 
-#: .\home\templates\home\site_admin.html:150
+#: .\home\templates\home\site_admin.html:154
 msgid "Add group"
 msgstr "Dodaj grupę"
 
-#: .\home\templates\home\site_admin.html:169
+#: .\home\templates\home\site_admin.html:173
 msgid "Edit link"
 msgstr "Edytuj link"
 

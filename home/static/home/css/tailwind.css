@@ -6397,6 +6397,9 @@ body.tw-chat-page .tw-main-area {
 }
 .tw-chat-message .tw-chat-message-content .tw-msg-body .tw-attachment-image-container {
     cursor: pointer;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
     width: fit-content;
     max-width: 100%;
 }
@@ -6406,6 +6409,7 @@ body.tw-chat-page .tw-main-area {
     max-width: 100%;
     width: auto;
     object-fit: contain;
+    border-radius: .375rem;
 }
 .tw-chat-message .tw-chat-message-content .tw-msg-body .tw-msg-text {
     overflow-wrap: break-word;
