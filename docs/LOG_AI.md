@@ -1138,6 +1138,14 @@
 - **Weryfikacja:** 5 testów Jest dla mapy oraz `build:css`, `regression_scan.py` i `ui_guard.py` przechodzą.
 - **Spodziewany efekt:** Pojedynczy klik pokazuje informacje; ponowny klik lub dwuklik przybliża mapę z klikniętym znacznikiem w centrum.
 
+## 2026-11-25: Horyzont spotkań w codziennym mailu
+
+- **Zmienione obszary:** filtr nadchodzących spotkań w digescie oraz test maila.
+- **Co się zmieniło:** Skrócono zakres uwzględniania nadchodzących spotkań z 3 do 2 dni; test sprawdza spotkanie poza nowym zakresem.
+- **Uzasadnienie:** Użytkownik poprosił o zmianę powiadomienia w codziennym mailu na 2 dni przed terminem.
+- **Weryfikacja:** Ukierunkowany test digestu.
+- **Spodziewany efekt:** Codzienny mail pokazuje jako nadchodzące spotkania rozpoczynające się w ciągu najbliższych 2 dni.
+
 ## 2026-11-09: Odległość od adresu profilu
 
 - **Zmienione obszary:** payload mapy dla aktywnego członka, obliczenia frontendowe, dymki znaczników i tłumaczenie.
