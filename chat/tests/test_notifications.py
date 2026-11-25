@@ -17,7 +17,7 @@ from chat.notification_queue import (
 )
 from chat.notifications import ChatNotificationService
 from chat.tests.utils import make_user
-from core.services.feed import generate_feed_items
+from core.services.feed import generate_feed_items, get_unread_count
 
 
 class MemoryLock:
@@ -108,17 +108,21 @@ class ChatNotificationUnreadStateTest(TestCase):
         reader = make_user('offline-reader')
         sender = make_user('offline-reader-message-sender')
         room = Room.objects.create(title='Offline reader room', public=True)
-        old_message = Message.objects.create(room=room, sender=sender, text='Previously read')
+        old_messages = [Message.objects.create(room=room, sender=sender, text=f'Previously read {index}') for index in range(10)]
         room.seen_by.add(reader)
+        unread_count_before = get_unread_count(reader)
         new_message = Message.objects.create(room=room, sender=sender, text='New message')
 
         ChatNotificationService._clear_unread_state(room.id, [reader.id], new_message.id)
 
-        self.assertTrue(MessageReadBy.objects.filter(message=old_message, user=reader).exists())
-        self.assertFalse(MessageReadBy.objects.filter(message=new_message, user=reader).exists())
+        read_message_ids = set(MessageReadBy.objects.filter(message__room=room, user=reader).values_list('message_id', flat=True))
+        self.assertEqual(read_message_ids, {message.id for message in old_messages})
         self.assertFalse(room.seen_by.filter(pk=reader.id).exists())
         states = {item['object_id']: item['is_read'] for item in generate_feed_items(reader) if item['content_type'] == 'room_messages' and item['room_id'] == room.id}
-        self.assertEqual(states, {old_message.id: True, new_message.id: False})
+        self.assertTrue(all(states[message.id] for message in old_messages))
+        self.assertFalse(states[new_message.id])
+        self.assertEqual(len(states), 11)
+        self.assertEqual(get_unread_count(reader), unread_count_before + 1)
 
     def test_unseeing_room_for_new_message_preserves_prior_read_messages(self):
         reader = make_user('online-reader')

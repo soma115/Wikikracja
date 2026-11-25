@@ -1,10 +1,11 @@
+from django.db.models import Q
 from django.utils import timezone
 
 from core.feed_registry import DIGEST_GROUP_ID
 from core.richtext import plain_text
 from core.utils import user_display_name
 
-from .models import Message, MessageReadBy, Room
+from .models import Message, Room
 from .room_repository import ChatRoomRepository
 from .services import extract_mentions
 
@@ -60,7 +61,7 @@ def prepare_items(items, user) -> list[dict | None]:
         return []
 
     message_ids = [item['object_id'] for item in items]
-    read_message_ids = set(MessageReadBy.objects.filter(user=user, message_id__in=message_ids).values_list('message_id', flat=True))
+    read_message_ids = set(Message.objects.filter(id__in=message_ids).filter(Q(sender_id=user.id) | Q(read_by__user_id=user.id)).values_list('id', flat=True))
     seen_room_ids = set(user.seen_rooms.values_list('id', flat=True))
 
     prepared_items = []

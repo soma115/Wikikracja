@@ -1138,6 +1138,14 @@
 - **Weryfikacja:** 5 testów Jest dla mapy oraz `build:css`, `regression_scan.py` i `ui_guard.py` przechodzą.
 - **Spodziewany efekt:** Pojedynczy klik pokazuje informacje; ponowny klik lub dwuklik przybliża mapę z klikniętym znacznikiem w centrum.
 
+## 2026-11-25: Własne wiadomości czatu a licznik aktywności
+
+- **Zmienione obszary:** przygotowanie wpisów czatu do feedu aktywności oraz test licznika.
+- **Co się zmieniło:** Feed traktuje wiadomość wysłaną przez bieżącego użytkownika jako przeczytaną, nawet gdy nie ma rekordu `MessageReadBy`; ustala to jednym zapytaniem obejmującym własne wiadomości i zapisane potwierdzenia odczytu.
+- **Uzasadnienie:** Lokalna baza pokazała, że jedna nowa wiadomość przychodząca dawała licznik `2`, ponieważ feed doliczał również wcześniejszą wiadomość napisaną przez odbiorcę.
+- **Weryfikacja:** Test sprawdza, że własna wiadomość nie zwiększa licznika, a jedna nowa wiadomość przychodząca zwiększa go dokładnie o jeden.
+- **Spodziewany efekt:** Licznik dzwonka jest zgodny z logiką czatu i nie traktuje własnych wiadomości jako nieprzeczytanych.
+
 ## 2026-11-25: Horyzont spotkań w codziennym mailu
 
 - **Zmienione obszary:** filtr nadchodzących spotkań w digescie oraz test maila.

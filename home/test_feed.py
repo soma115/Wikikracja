@@ -178,6 +178,25 @@ def test_get_unread_count_uses_readstatus(feed_user):
 
 
 @pytest.mark.django_db
+def test_get_unread_count_ignores_self_authored_chat_messages(feed_user, another_user):
+    cache.delete(FEED_CACHE_KEY)
+    room = Room.objects.create(title='Own message and reply', public=False)
+    room.allowed.add(feed_user)
+    before = get_unread_count(feed_user)
+
+    own_message = Message.objects.create(room=room, sender=feed_user, text='My earlier message')
+    assert get_unread_count(feed_user) == before
+
+    incoming_message = Message.objects.create(room=room, sender=another_user, text='One new reply')
+    items = generate_feed_items(feed_user)
+    chat_items = {item['object_id']: item for item in items if item['content_type'] == 'room_messages' and item['room_id'] == room.id}
+
+    assert chat_items[own_message.id]['is_read'] is True
+    assert chat_items[incoming_message.id]['is_read'] is False
+    assert get_unread_count(feed_user) == before + 1
+
+
+@pytest.mark.django_db
 def test_mark_feed_item_as_read_and_unread_for_post(feed_user):
     cache.delete(FEED_CACHE_KEY)
     category = PostCategoryFactory()
@@ -243,7 +262,7 @@ def test_private_chat_personalization_does_not_leak_through_shared_cache(feed_us
         assert len(items) == 1
         assert items[0]['object_id'] == message.pk
         assert items[0]['title'] == (another_user.username if user == feed_user else feed_user.username)
-        assert items[0]['is_read'] is (user == feed_user)
+        assert items[0]['is_read'] is True
         assert items[0]['url'] == f'/chat/#room_id={room.pk}&message_id={message.pk}'
         assert items[0]['message_count'] == 1
 
@@ -283,7 +302,7 @@ def test_chat_read_state_combines_message_and_room_flags_per_user(feed_user, ano
 
     for user in (feed_user, another_user):
         item = next(item for item in generate_feed_items(user) if item['content_type'] == 'room_messages' and item['object_id'] == message.pk)
-        assert item['is_read'] is (user == feed_user and (message_read or room_seen))
+        assert item['is_read'] is (user == another_user or (message_read or room_seen))
 
 
 @pytest.mark.django_db

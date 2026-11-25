@@ -157,7 +157,7 @@ def test_chat_hooks_batch_queries_and_preserve_raw(chat_batch, django_assert_num
             expected.append(prepared if count else None)
         else:
             read_id = messages[viewer_index].pk
-            prepared.update(message_count=1, is_read=item['object_id'] == read_id or (viewer == user and item['room_id'] == public.id))
+            prepared.update(message_count=1, is_read=item.get('author') == viewer or item['object_id'] == read_id or (viewer == user and item['room_id'] == public.id))
             expected.append(prepared)
     provider = get_provider('room_messages')
     with django_assert_num_queries(1 if digest else 2):
