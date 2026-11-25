@@ -35,6 +35,7 @@ class PostCategory(AbstractCategory):
 
 class Post(ChatRoomModel, models.Model):
     SYSTEM_TITLES = {'start': {'en': 'Start page', 'pl': 'Strona startowa'}, 'footer': {'en': 'Page footer', 'pl': 'Stopka strony'}, 'welcome_email': {'en': 'Welcome email', 'pl': 'Email powitalny'}}
+    ARCHIVE_RETENTION_DAYS = 180
 
     class Visibility(models.TextChoices):
         GROUP = 'group', _('Group')

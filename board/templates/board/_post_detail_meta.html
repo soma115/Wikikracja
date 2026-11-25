@@ -66,9 +66,9 @@
       <span class="tw-detail-meta-label">{% trans 'Group' %}</span>
     </span>
   {% elif selected_version.visibility == 'archive' or not selected_version and post.visibility == 'archive' %}
-    <span class="tw-detail-meta-item" title="{% trans 'Archive' %}">
-      <i class="fas fa-archive tw-detail-meta-icon" aria-hidden="true"></i>
-      <span class="tw-detail-meta-label">{% trans 'Archive' %}</span>
+    <span class="tw-detail-meta-item" title="{% trans 'Trash' %}">
+      <i class="fas fa-trash tw-detail-meta-icon" aria-hidden="true"></i>
+      <span class="tw-detail-meta-label">{% trans 'Trash' %}</span>
     </span>
   {% endif %}
 </div>

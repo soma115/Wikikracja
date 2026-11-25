@@ -6,7 +6,6 @@ na tej samej zasadzie co tasks i glosowania.
 """
 
 from datetime import timedelta
-from unittest.mock import patch
 
 import pytest
 from django.contrib.messages import SUCCESS, get_messages
@@ -21,6 +20,7 @@ from django.utils.translation import gettext, override
 
 from board.models import Post, PostAttachment
 from chat.models import Message, MessageAttachment, MessageReadBy, Room
+from site_settings.models import SiteParameters
 from tests.factories import PostCategoryFactory, PostFactory, UserFactory
 
 
@@ -120,9 +120,10 @@ def test_delete_archived_posts_command_removes_only_expired_archived_documents()
     Post.objects.filter(pk=old_archived.pk).update(visibility=Post.Visibility.ARCHIVE, updated=cutoff - timedelta(seconds=1))
     Post.objects.filter(pk=recent_archived.pk).update(visibility=Post.Visibility.ARCHIVE, updated=cutoff + timedelta(seconds=1))
     Post.objects.filter(pk=old_active.pk).update(updated=cutoff - timedelta(days=1))
+    SiteParameters.get()
+    SiteParameters.objects.update(delete_archived_document_after=1)
 
-    with patch('board.management.commands.delete_archived_posts.get_param', return_value=180):
-        call_command('delete_archived_posts')
+    call_command('delete_archived_posts')
 
     assert not Post.objects.filter(pk=old_archived.pk).exists()
     assert not Room.objects.filter(pk=room_id).exists()
@@ -136,8 +137,7 @@ def test_delete_archived_posts_command_preserves_system_documents():
     cutoff = timezone.now() - timedelta(days=181)
     Post.objects.filter(pk=post.pk).update(visibility=Post.Visibility.ARCHIVE, updated=cutoff)
 
-    with patch('board.management.commands.delete_archived_posts.get_param', return_value=180):
-        call_command('delete_archived_posts')
+    call_command('delete_archived_posts')
 
     assert Post.objects.filter(pk=post.pk).exists()
 
@@ -206,6 +206,17 @@ def test_board_list_renders_chat_link(authenticated_client):
     content = res.content.decode()
     assert post.chat_room_url in content
     assert 'tw-chat-link' in content
+
+
+@pytest.mark.django_db
+def test_board_trash_shows_fixed_retention_period(authenticated_client):
+    client, _ = authenticated_client
+
+    response = client.get(reverse('board:start'), {'tab': 'archive'})
+
+    assert response.status_code == 200
+    assert response.context['archive_retention_days'] == Post.ARCHIVE_RETENTION_DAYS == 180
+    assert 'po upływie 180 dni od ostatniej aktualizacji' in response.content.decode()
 
 
 @pytest.mark.django_db

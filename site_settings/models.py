@@ -10,9 +10,9 @@ from site_settings.validators import validate_brand_mark_dimensions, validate_br
 class SiteParameters(models.Model):
     """Singleton holding all database-backed site configuration.
 
-    Parameter values are seeded from ``django.conf.settings`` on first access
-    and can be changed through referendum. Branding is stored here as well
-    because logo changes use the same referendum flow.
+    Voteable parameter values are seeded from ``django.conf.settings`` on first
+    access and can be changed through referendum. Branding is stored here as
+    well because logo changes use the same referendum flow.
     """
 
     brand_mark = models.ImageField(
@@ -39,6 +39,7 @@ class SiteParameters(models.Model):
     group_is_public = models.BooleanField(default=True, verbose_name=_('Group is public'))
     # Site identity
     site_name = models.CharField(max_length=255, blank=True, default='', verbose_name=_('Site name'))
+    # Legacy column retained for existing databases; archive cleanup uses a fixed value.
     delete_archived_document_after = models.PositiveIntegerField(default=180, verbose_name=_('Delete archived document after (days)'))
 
     updated_at = models.DateTimeField(auto_now=True, null=True)

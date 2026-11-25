@@ -225,7 +225,7 @@ def _board_stepper(request: HttpRequest, listing):
                 'count': listing['board_tab_counts']['important'],
                 'active': listing['current_tab'] == 'important',
             },
-            {'url': tab_url('archive'), 'tab': 'archive', 'icon': 'archive', 'label': gettext_lazy('Archive'), 'count': listing['board_tab_counts']['archive'], 'active': listing['current_tab'] == 'archive'},
+            {'url': tab_url('archive'), 'tab': 'archive', 'icon': 'trash', 'label': gettext_lazy('Trash'), 'count': listing['board_tab_counts']['archive'], 'active': listing['current_tab'] == 'archive'},
         ],
         'css_class': 'tw-board-stepper',
     }
@@ -275,7 +275,16 @@ def board(request: HttpRequest) -> HttpResponse:
         if listing['detail_query']:
             post.detail_url = f"{post.detail_url}?{listing['detail_query']}"
 
-    listing.update({'current_sort': sort, 'current_order': order, 'toolbar_sort_items': toolbar_sort_items, 'toolbar_views': default_toolbar_views(), 'stepper': _board_stepper(request, listing)})
+    listing.update(
+        {
+            'current_sort': sort,
+            'current_order': order,
+            'toolbar_sort_items': toolbar_sort_items,
+            'toolbar_views': default_toolbar_views(),
+            'stepper': _board_stepper(request, listing),
+            'archive_retention_days': Post.ARCHIVE_RETENTION_DAYS if listing['current_tab'] == 'archive' else None,
+        }
+    )
     return render(request, 'board/board.html', listing)
 
 

@@ -102,10 +102,10 @@ def test_parameters_proposal_accepts_png_logo():
 
 
 @pytest.mark.django_db
-def test_archived_document_retention_is_available_in_parameter_proposals():
+def test_archived_document_retention_is_not_voteable():
     form = ParametersProposalForm()
 
-    assert form.fields['delete_archived_document_after'].initial == 180
+    assert 'delete_archived_document_after' not in form.fields
 
 
 @pytest.mark.django_db

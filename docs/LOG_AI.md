@@ -1,3 +1,20 @@
+## 2026-11-25: Stała retencja dokumentów w Koszu
+
+- **Zmienione obszary:** rejestr parametrów głosowanych, logika usuwania dokumentów, informacja w Koszu i testy.
+- **Co się zmieniło:** usunięto okres usuwania dokumentów z formularzy i zmian przez referendum. Okres 180 dni jest jedną stałą używaną przez zadanie usuwające i widok Kosza; usunięto link do parametrów.
+- **Uzasadnienie:** okres retencji ma być stałą zasadą systemu, a nie parametrem zmienianym w głosowaniu.
+- **Dane istniejące:** pole pozostaje w modelu i migracji bez użycia, aby nie zmieniać schematu bazy bez osobnej zgody.
+- **Weryfikacja:** 172 ukierunkowane testy pytest przeszły. Full runner bez pytest/Jest/Playwright zaliczył Ruff, kontrolę Django, kompilację tłumaczeń, collectstatic, regression scan i UI guard; build CSS również przeszedł. Playwright pominięto, ponieważ w `.env.local` nie ustawiono `E2E_BASE_URL`.
+- **Spodziewany efekt:** wszystkie dokumenty w Koszu są usuwane po 180 dniach od ostatniej aktualizacji, a okresu nie można już zmienić przez referendum.
+
+## 2026-11-25: Kosz na dokumenty
+
+- **Zmienione obszary:** zakładka dokumentów, etykiety statusu, informacja o retencji, tłumaczenia i słownik ikon UI.
+- **Co się zmieniło:** nazwę Archiwum zastąpiono Koszem. W Koszu wyświetlany jest czas do usunięcia liczony od ostatniej aktualizacji oraz link do parametrów systemowych, gdzie można zaproponować zmianę tej wartości.
+- **Uzasadnienie:** ułatwić rozpoznanie dokumentów przeznaczonych do usunięcia i pokazać użytkownikom zasady retencji w kontekście.
+- **Weryfikacja:** `npm run build:css` oraz full runner bez Playwright; Ruff, kontrola Django, kompilacja tłumaczeń, collectstatic, 1593 testy pytest, 343 testy Jest, regression scan i UI guard przeszły. Playwright pominięto, ponieważ w `.env.local` nie ustawiono `E2E_BASE_URL`.
+- **Spodziewany efekt:** członkowie widzą w Koszu okres retencji i mogą przejść do parametrów, aby zaproponować jego zmianę.
+
 ## 2026-11-22: Ogólna zasada układu długich treści na mobile
 
 - **Zmienione obszary:** zasady frontendowe w `AGENTS.md`.

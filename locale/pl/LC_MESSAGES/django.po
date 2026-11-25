@@ -527,6 +527,9 @@ msgstr "Publiczne"
 msgid "Archive"
 msgstr "Archiwum"
 
+msgid "Trash"
+msgstr "Kosz"
+
 #: .\board\migrations\0020_post_visibility.py:47 .\board\models.py:52
 #: .\board\models.py:175
 msgid "Visibility"
@@ -6302,10 +6305,6 @@ msgstr "Pierwsze kroki"
 msgid "Chat settings"
 msgstr "Ustawienia czatu"
 
-#: .\site_settings\params.py:32
-msgid "Document settings"
-msgstr "Ustawienia dokumentów"
-
 #: .\site_settings\params.py:33
 msgid "Citizens settings"
 msgstr "Ustawienia członkostwa"
@@ -6362,13 +6361,12 @@ msgstr "Skasuj publiczny pokój po upływie"
 msgid "Public chat rooms are deleted after this many days without activity."
 msgstr "Publiczne pokoje bez aktywności są kasowane po upływie tylu dni."
 
-#: .\site_settings\params.py:95
-msgid "Delete archived document after"
-msgstr "Usuń zarchiwizowany dokument po upływie"
-
-#: .\site_settings\params.py:95
-msgid "Archived documents are deleted after this many days."
-msgstr "Zarchiwizowane dokumenty są usuwane po upływie tylu dni."
+msgid "Documents in the trash are deleted %(days)s day after their last update."
+msgid_plural "Documents in the trash are deleted %(days)s days after their last update."
+msgstr[0] "Dokumenty w koszu są usuwane po upływie %(days)s dnia od ostatniej aktualizacji."
+msgstr[1] "Dokumenty w koszu są usuwane po upływie %(days)s dni od ostatniej aktualizacji."
+msgstr[2] "Dokumenty w koszu są usuwane po upływie %(days)s dni od ostatniej aktualizacji."
+msgstr[3] "Dokumenty w koszu są usuwane po upływie %(days)s dni od ostatniej aktualizacji."
 
 #: .\site_settings\params.py:98
 msgid "Reputation threshold for accepting new members and protecting existing ones."
