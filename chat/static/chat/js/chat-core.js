@@ -578,7 +578,7 @@ export function initMentionSuggestion(inputEl, getRoomId) {
     if (!inputEl) return;
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'tw-dropdown-item tw-d-none';
+    button.className = 'tw-dropdown-item tw-border tw-border-solid tw-border-subtle tw-rounded-card tw-d-none';
     inputEl.after(button);
     let suggestedUser = null;
     let timer;

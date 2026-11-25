@@ -67,6 +67,9 @@ describe('single mention suggestion', () => {
         expect(global.fetch).toHaveBeenCalledWith('/chat/api/room/4/mention/?q=Ann');
         expect(button.textContent).toBe('Anna Nowak (@anna)');
         expect(button.classList.contains('tw-d-none')).toBe(false);
+        expect(button.classList.contains('tw-border')).toBe(true);
+        expect(button.classList.contains('tw-border-solid')).toBe(true);
+        expect(button.classList.contains('tw-border-subtle')).toBe(true);
         const key = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
         input.dispatchEvent(key);
         expect(key.defaultPrevented).toBe(true);

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 17:46+0100\n"
+"POT-Creation-Date: 2026-11-26 00:28+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -79,14 +79,14 @@ msgid "This option already exists."
 msgstr "Ta opcja już istnieje."
 
 #: .\ankiety\models.py:12 .\ankiety\templates\ankiety\survey_form.html:25
-#: .\board\models.py:44 .\board\models.py:171 .\chat\i18n.py:28
+#: .\board\models.py:45 .\board\models.py:172 .\chat\i18n.py:28
 #: .\events\models.py:19 .\glosowania\models.py:36 .\glosowania\views.py:590
 #: .\home\templates\home\site_admin.html:36
 #: .\obywatele\templates\obywatele\_citizen_aktywnosc_partial.html:7
 #: .\obywatele\templates\obywatele\_citizen_zadania_partial.html:7
 #: .\obywatele\templates\obywatele\_citizen_zalozono_partial.html:7
 #: .\obywatele\templates\obywatele\citizen_zadania.html:29
-#: .\site_settings\models.py:105 .\tasks\templates\tasks\task_form.html:33
+#: .\site_settings\models.py:106 .\tasks\templates\tasks\task_form.html:33
 msgid "Title"
 msgstr "Tytuł"
 
@@ -116,7 +116,7 @@ msgstr "Po tym czasie ankieta zostanie zamknięta."
 
 #: .\ankiety\models.py:15
 #: .\ankiety\templates\ankiety\_survey_detail_meta.html:19
-#: .\ankiety\templates\ankiety\_survey_detail_meta.html:21 .\board\models.py:47
+#: .\ankiety\templates\ankiety\_survey_detail_meta.html:21 .\board\models.py:48
 #: .\board\templates\board\_post_detail_meta.html:5
 #: .\board\templates\board\_post_detail_meta.html:7 .\bookkeeping\models.py:69
 #: .\bookkeeping\models.py:212
@@ -171,7 +171,7 @@ msgid "Added by"
 msgstr "Dodano przez"
 
 #: .\ankiety\models.py:48 .\bookkeeping\models.py:19
-#: .\site_settings\models.py:107
+#: .\site_settings\models.py:108
 msgid "Order"
 msgstr "Kolejność"
 
@@ -447,7 +447,7 @@ msgstr "Tylko autor może usunąć tę ankietę."
 msgid "The survey has been deleted."
 msgstr "Ankieta została usunięta."
 
-#: .\board\forms.py:16 .\board\models.py:46 .\board\models.py:173
+#: .\board\forms.py:16 .\board\models.py:47 .\board\models.py:174
 msgid "Text"
 msgstr "Treść"
 
@@ -498,28 +498,24 @@ msgstr "Plik '%(filename)s' jest za duży (maks. %(max_size)s MB)."
 msgid "Only me"
 msgstr "Tylko ja"
 
-#: .\board\migrations\0020_post_visibility.py:44 .\board\models.py:40
+#: .\board\migrations\0020_post_visibility.py:44 .\board\models.py:41
 #: .\board\templates\board\_post_detail_meta.html:64
 #: .\board\templates\board\_post_detail_meta.html:66
-#: .\board\templates\board\board.html:67 .\board\templates\board\board.html:91
+#: .\board\templates\board\board.html:73 .\board\templates\board\board.html:97
 #: .\board\views.py:218
 msgid "Group"
 msgstr "Grupa"
 
-#: .\board\migrations\0020_post_visibility.py:44 .\board\models.py:41
+#: .\board\migrations\0020_post_visibility.py:44 .\board\models.py:42
 #: .\board\templates\board\_post_detail_meta.html:59
 #: .\board\templates\board\_post_detail_meta.html:61
-#: .\board\templates\board\board.html:66 .\board\templates\board\board.html:90
+#: .\board\templates\board\board.html:72 .\board\templates\board\board.html:96
 #: .\board\views.py:219 .\chat\templates\chat\chat.html:82
 #: .\events\models.py:31 .\events\templates\events\_event_detail_badges.html:15
 msgid "Public"
 msgstr "Publiczne"
 
-#: .\board\migrations\0020_post_visibility.py:44 .\board\models.py:42
-#: .\board\templates\board\_post_detail_meta.html:69
-#: .\board\templates\board\_post_detail_meta.html:71
-#: .\board\templates\board\board.html:68 .\board\templates\board\board.html:92
-#: .\board\views.py:228
+#: .\board\migrations\0020_post_visibility.py:44 .\board\models.py:43
 #: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:8
 #: .\bookkeeping\templates\bookkeeping\resource_list.html:74
 #: .\bookkeeping\templates\bookkeeping\resource_list.html:108
@@ -527,11 +523,8 @@ msgstr "Publiczne"
 msgid "Archive"
 msgstr "Archiwum"
 
-msgid "Trash"
-msgstr "Kosz"
-
-#: .\board\migrations\0020_post_visibility.py:47 .\board\models.py:52
-#: .\board\models.py:175
+#: .\board\migrations\0020_post_visibility.py:47 .\board\models.py:53
+#: .\board\models.py:176
 msgid "Visibility"
 msgstr "Widoczność"
 
@@ -552,12 +545,12 @@ msgstr "Kategoria"
 msgid "Post Categories"
 msgstr "Kategorie"
 
-#: .\board\models.py:45 .\board\models.py:172
+#: .\board\models.py:46 .\board\models.py:173
 #: .\board\templates\board\post_detail.html:24
 msgid "Subtitle"
 msgstr "Podtytuł"
 
-#: .\board\models.py:48 .\board\models.py:170
+#: .\board\models.py:49 .\board\models.py:171
 #: .\board\templates\board\_post_detail_meta.html:19
 #: .\board\templates\board\_post_detail_meta.html:21
 #: .\board\templates\board\_post_detail_meta.html:27
@@ -565,7 +558,7 @@ msgstr "Podtytuł"
 msgid "Updated by"
 msgstr "Zaktualizowane przez"
 
-#: .\board\models.py:49 .\board\models.py:169
+#: .\board\models.py:50 .\board\models.py:170
 #: .\board\templates\board\_post_detail_meta.html:36
 #: .\board\templates\board\_post_detail_meta.html:38 .\bookkeeping\models.py:70
 #: .\bookkeeping\models.py:108 .\bookkeeping\models.py:202
@@ -579,14 +572,14 @@ msgstr "Zaktualizowane przez"
 msgid "Created"
 msgstr "Utworzone"
 
-#: .\board\models.py:50 .\board\templates\board\_post_detail_meta.html:41
+#: .\board\models.py:51 .\board\templates\board\_post_detail_meta.html:41
 #: .\board\templates\board\_post_detail_meta.html:43
-#: .\board\templates\board\board.html:100
+#: .\board\templates\board\board.html:106
 #: .\events\templates\events\event_detail.html:85
 msgid "Updated"
 msgstr "Zaktualizowane"
 
-#: .\board\models.py:51 .\board\models.py:174
+#: .\board\models.py:52 .\board\models.py:175
 #: .\board\templates\board\_post_detail_meta.html:47
 #: .\board\templates\board\_post_detail_meta.html:49 .\bookkeeping\forms.py:183
 #: .\bookkeeping\models.py:59 .\bookkeeping\models.py:98
@@ -608,62 +601,62 @@ msgstr "Zaktualizowane"
 msgid "Category"
 msgstr "Kategoria"
 
-#: .\board\models.py:53 .\board\models.py:176
+#: .\board\models.py:54 .\board\models.py:177
 #: .\board\templates\board\_post_detail_meta.html:54
 #: .\board\templates\board\_post_detail_meta.html:55
-#: .\board\templates\board\board.html:69 .\board\templates\board\board.html:93
+#: .\board\templates\board\board.html:75 .\board\templates\board\board.html:99
 #: .\board\views.py:224 .\tasks\templates\tasks\_task_card.html:65
 #: .\tasks\views.py:82
 msgid "Important"
 msgstr "Ważne"
 
-#: .\board\models.py:54 .\board\models.py:177 .\board\models.py:178
+#: .\board\models.py:55 .\board\models.py:178 .\board\models.py:179
 #: .\board\templates\board\post_detail.html:33
 msgid "Featured Image"
 msgstr "Obrazek wyróżniający"
 
-#: .\board\models.py:55
+#: .\board\models.py:56
 msgid "System Key"
 msgstr "Klucz systemowy"
 
-#: .\board\models.py:56 .\board\models.py:179
+#: .\board\models.py:57 .\board\models.py:180
 msgid "Link Alias"
 msgstr "Alias linku"
 
-#: .\board\models.py:130 .\board\signals.py:122
+#: .\board\models.py:131 .\board\signals.py:122
 msgid "System posts cannot be deleted."
 msgstr "Dokumenty systemowe nie mogą być usunięte"
 
-#: .\board\models.py:155 .\board\models.py:167 .\board\search.py:17
+#: .\board\models.py:156 .\board\models.py:168 .\board\search.py:17
 #: .\core\models.py:13 .\home\models.py:13
 msgid "Post"
 msgstr "Dokument"
 
-#: .\board\models.py:156 .\board\models.py:221
+#: .\board\models.py:157 .\board\models.py:222
 msgid "File"
 msgstr "Plik"
 
-#: .\board\models.py:157 .\board\models.py:222
+#: .\board\models.py:158 .\board\models.py:223
 msgid "Filename"
 msgstr "Nazwa pliku"
 
-#: .\board\models.py:158 .\board\models.py:223
+#: .\board\models.py:159 .\board\models.py:224
 msgid "Uploaded At"
 msgstr "Przesłano"
 
-#: .\board\models.py:161
+#: .\board\models.py:162
 msgid "Post Attachment"
 msgstr "Załącznik"
 
-#: .\board\models.py:162
+#: .\board\models.py:163
 msgid "Post Attachments"
 msgstr "Załączniki"
 
-#: .\board\models.py:168
+#: .\board\models.py:169
 msgid "Version date"
 msgstr "Data wersji"
 
-#: .\board\models.py:220 .\glosowania\models.py:162
+#: .\board\models.py:221 .\glosowania\models.py:162
 msgid "Version"
 msgstr "Wersja"
 
@@ -672,17 +665,17 @@ msgstr "Wersja"
 msgid "New important document by %(username)s: %(link)s"
 msgstr "Nowy ważny dokument od %(username)s: %(link)s"
 
-#: .\board\signals.py:47 .\tests\test_board.py:933
+#: .\board\signals.py:47 .\tests\test_board.py:944
 #, python-format
 msgid "Document is no longer marked as important: %(link)s"
 msgstr "Dokument nie jest już oznaczony jako ważny: %(link)s"
 
-#: .\board\signals.py:49 .\tests\test_board.py:978
+#: .\board\signals.py:49 .\tests\test_board.py:989
 #, python-format
 msgid "Important document was archived: %(link)s"
 msgstr "Ważny dokument został zarchiwizowany: %(link)s"
 
-#: .\board\signals.py:51 .\tests\test_board.py:979
+#: .\board\signals.py:51 .\tests\test_board.py:990
 #, python-format
 msgid "Important document was made visible again: %(link)s"
 msgstr "Ważny dokument został ponownie udostępniony: %(link)s"
@@ -724,37 +717,53 @@ msgid "Back"
 msgstr "Wróć"
 
 #: .\board\templates\board\_post_detail_meta.html:12
-#: .\board\templates\board\board.html:70 .\board\templates\board\board.html:94
+#: .\board\templates\board\board.html:76 .\board\templates\board\board.html:100
 #: .\chat\search.py:25 .\chat\templates\chat\room_link.html:57
 #: .\core\notifications.py:741
 msgid "System"
 msgstr "System"
 
-#: .\board\templates\board\board.html:19
+#: .\board\templates\board\_post_detail_meta.html:69
+#: .\board\templates\board\_post_detail_meta.html:71
+#: .\board\templates\board\board.html:74 .\board\templates\board\board.html:98
+#: .\board\views.py:228
+msgid "Trash"
+msgstr "Kosz"
+
+#: .\board\templates\board\board.html:18
+#, python-format
+msgid "Documents in the trash are deleted %(days)s day after their last update."
+msgid_plural "Documents in the trash are deleted %(days)s days after their last update."
+msgstr[0] "Dokumenty w koszu są usuwane po upływie %(days)s dnia od ostatniej aktualizacji."
+msgstr[1] "Dokumenty w koszu są usuwane po upływie %(days)s dni od ostatniej aktualizacji."
+msgstr[2] "Dokumenty w koszu są usuwane po upływie %(days)s dni od ostatniej aktualizacji."
+msgstr[3] "Dokumenty w koszu są usuwane po upływie %(days)s dni od ostatniej aktualizacji."
+
+#: .\board\templates\board\board.html:25
 msgid "Create document"
 msgstr "Utwórz dokument"
 
-#: .\board\templates\board\board.html:32
+#: .\board\templates\board\board.html:38
 msgid "Uncategorized"
 msgstr "Bez kategorii"
 
-#: .\board\templates\board\board.html:36
+#: .\board\templates\board\board.html:42
 msgid "Create"
 msgstr "Utwórz"
 
-#: .\board\templates\board\board.html:120
+#: .\board\templates\board\board.html:126
 msgid "No documents yet."
 msgstr "Nie ma jeszcze dokumentów."
 
-#: .\board\templates\board\board.html:120
+#: .\board\templates\board\board.html:126
 msgid "Add the first document"
 msgstr "Dodaj pierwszy dokument"
 
-#: .\board\templates\board\board.html:135
+#: .\board\templates\board\board.html:141
 msgid "documents"
 msgstr "dokumenty"
 
-#: .\board\templates\board\board.html:136
+#: .\board\templates\board\board.html:142
 #, python-brace-format
 msgid "This category has {n} document(s). Deleting it will leave those documents without a category. Continue?"
 msgstr "Ta kategoria ma {n} dokument(ów). Usunięcie jej pozostawi te dokumenty bez kategorii. Kontynuować?"
@@ -926,7 +935,7 @@ msgstr "A-Z"
 msgid "Date"
 msgstr "Data"
 
-#: .\board\views.py:349 .\bookkeeping\views.py:126 .\bookkeeping\views.py:1289
+#: .\board\views.py:358 .\bookkeeping\views.py:126 .\bookkeeping\views.py:1289
 #: .\events\views.py:210 .\glosowania\views.py:151 .\glosowania\views.py:751
 #: .\obywatele\views.py:582 .\tasks\views.py:753
 msgid "Saved."
@@ -1646,7 +1655,7 @@ msgstr "Jest walutą"
 #: .\glosowania\templates\glosowania\parameters.html:43
 #: .\glosowania\templates\glosowania\szczegoly.html:62
 #: .\obywatele\templates\obywatele\szczegoly.html:67
-#: .\site_settings\params.py:144 .\tasks\forms.py:15
+#: .\site_settings\params.py:133 .\tasks\forms.py:15
 #: .\tasks\templates\tasks\task_detail.html:36
 msgid "Yes"
 msgstr "Tak"
@@ -1656,7 +1665,7 @@ msgstr "Tak"
 #: .\glosowania\templates\glosowania\parameters.html:43
 #: .\glosowania\templates\glosowania\szczegoly.html:63
 #: .\obywatele\templates\obywatele\szczegoly.html:67
-#: .\site_settings\params.py:144 .\tasks\forms.py:15
+#: .\site_settings\params.py:133 .\tasks\forms.py:15
 #: .\tasks\templates\tasks\task_detail.html:36
 msgid "No"
 msgstr "Nie"
@@ -3647,7 +3656,7 @@ msgid "There is no proposal with this status"
 msgstr "Nie ma propozycji o tym statusie"
 
 #: .\glosowania\templates\glosowania\parameters.html:10
-#: .\site_settings\params.py:30
+#: .\site_settings\params.py:28
 msgid "Voting parameters"
 msgstr "Parametry głosowań"
 
@@ -3674,10 +3683,9 @@ msgstr "Czas na dyskusję trwa"
 #: .\glosowania\templates\glosowania\parameters.html:21
 #: .\glosowania\templates\glosowania\parameters.html:24
 #: .\obywatele\templates\obywatele\parameters.html:21
-#: .\site_settings\params.py:67 .\site_settings\params.py:71
-#: .\site_settings\params.py:72 .\site_settings\params.py:80
-#: .\site_settings\params.py:90 .\site_settings\params.py:95
-#: .\site_settings\params.py:100
+#: .\site_settings\params.py:59 .\site_settings\params.py:63
+#: .\site_settings\params.py:64 .\site_settings\params.py:72
+#: .\site_settings\params.py:82 .\site_settings\params.py:89
 msgid "days"
 msgstr "dni"
 
@@ -4690,7 +4698,7 @@ msgstr "Brak wyników"
 msgid "No results for the specified phrase in the selected categories."
 msgstr "Brak wyników dla podanej frazy w wybranych kategoriach."
 
-#: .\home\templates\home\site_admin.html:9 .\site_settings\params.py:34
+#: .\home\templates\home\site_admin.html:9 .\site_settings\params.py:28
 msgid "Group settings"
 msgstr "Ustawienia grupy"
 
@@ -4698,7 +4706,7 @@ msgstr "Ustawienia grupy"
 msgid "UI reference"
 msgstr "Wzorce interfejsu"
 
-#: .\home\templates\home\site_admin.html:23 .\site_settings\models.py:112
+#: .\home\templates\home\site_admin.html:23 .\site_settings\models.py:113
 msgid "Quick links"
 msgstr "Pierwsze kroki"
 
@@ -4707,7 +4715,7 @@ msgstr "Pierwsze kroki"
 msgid "Add new link"
 msgstr "Dodaj nowy link"
 
-#: .\home\templates\home\site_admin.html:37 .\site_settings\models.py:106
+#: .\home\templates\home\site_admin.html:37 .\site_settings\models.py:107
 msgid "URL"
 msgstr "URL"
 
@@ -5836,7 +5844,7 @@ msgid "Population"
 msgstr "Populacja"
 
 #: .\obywatele\templates\obywatele\parameters.html:15
-#: .\site_settings\models.py:36 .\site_settings\params.py:98
+#: .\site_settings\models.py:36 .\site_settings\params.py:87
 msgid "Acceptance threshold"
 msgstr "Próg akceptacji"
 
@@ -6281,110 +6289,103 @@ msgstr "Usuń publiczny pokój czatu po upływie (dni)"
 msgid "Delete inactive user after (days)"
 msgstr "Usuń nieaktywnego użytkownika po upływie (dni)"
 
-#: .\site_settings\models.py:39 .\site_settings\params.py:103
+#: .\site_settings\models.py:39 .\site_settings\params.py:92
 msgid "Group is public"
 msgstr "Grupa jest publiczna"
 
-#: .\site_settings\models.py:41 .\site_settings\params.py:105
+#: .\site_settings\models.py:41 .\site_settings\params.py:94
 msgid "Site name"
 msgstr "Nazwa strony"
 
-#: .\site_settings\models.py:42
+#: .\site_settings\models.py:43
 msgid "Delete archived document after (days)"
 msgstr "Usuń zarchiwizowany dokument po upływie (dni)"
 
-#: .\site_settings\models.py:47 .\site_settings\models.py:48
+#: .\site_settings\models.py:48 .\site_settings\models.py:49
 msgid "Site settings"
 msgstr "Ustawienia witryny"
 
-#: .\site_settings\models.py:111
+#: .\site_settings\models.py:112
 msgid "Quick link"
 msgstr "Pierwsze kroki"
 
-#: .\site_settings\params.py:31
+#: .\site_settings\params.py:28
 msgid "Chat settings"
 msgstr "Ustawienia czatu"
 
-#: .\site_settings\params.py:33
+#: .\site_settings\params.py:28
 msgid "Citizens settings"
 msgstr "Ustawienia członkostwa"
 
-#: .\site_settings\params.py:35
+#: .\site_settings\params.py:28
 msgid "Site identity"
 msgstr "Tożsamość strony"
 
-#: .\site_settings\params.py:60
+#: .\site_settings\params.py:52
 msgid "Required signatures for referendum"
 msgstr "Wymaganych podpisów pod wnioskiem o referendum"
 
-#: .\site_settings\params.py:60
+#: .\site_settings\params.py:52
 msgid "Number of signatures a new proposal must gather to trigger a referendum."
 msgstr "Liczba podpisów, którą nowa propozycja musi zgromadzić, aby wywołać referendum."
 
-#: .\site_settings\params.py:65
+#: .\site_settings\params.py:57
 msgid "Time to gather signatures"
 msgstr "Maksymalny czas na zebranie podpisów"
 
-#: .\site_settings\params.py:66
+#: .\site_settings\params.py:58
 msgid "Maximum number of days to gather signatures before a proposal is rejected."
 msgstr "Maksymalna liczba dni na zebranie podpisów przed odrzuceniem propozycji."
 
-#: .\site_settings\params.py:71
+#: .\site_settings\params.py:63
 msgid "Discussion period"
 msgstr "Okres dyskusji"
 
-#: .\site_settings\params.py:71
+#: .\site_settings\params.py:63
 msgid "Number of days a proposal stays in queue/discussion before the referendum starts."
 msgstr "Liczba dni, przez które propozycja pozostaje w kolejce/dyskusji przed rozpoczęciem referendum."
 
-#: .\site_settings\params.py:72
+#: .\site_settings\params.py:64
 msgid "Referendum duration"
 msgstr "Czas trwania referendum"
 
-#: .\site_settings\params.py:72
+#: .\site_settings\params.py:64
 msgid "Number of days a referendum lasts."
 msgstr "Liczba dni, przez które referendum trwa."
 
-#: .\site_settings\params.py:78
+#: .\site_settings\params.py:70
 msgid "Archive public chat room after"
 msgstr "Archiwizuj publiczny pokój czatu po"
 
-#: .\site_settings\params.py:79
+#: .\site_settings\params.py:71
 msgid "Public chat rooms are archived after this many days without activity."
 msgstr "Publiczne pokoje czatu są archiwizowane po tej liczbie dni bez aktywności."
 
-#: .\site_settings\params.py:88
+#: .\site_settings\params.py:80
 msgid "Delete public chat room after"
 msgstr "Skasuj publiczny pokój po upływie"
 
-#: .\site_settings\params.py:89
+#: .\site_settings\params.py:81
 msgid "Public chat rooms are deleted after this many days without activity."
 msgstr "Publiczne pokoje bez aktywności są kasowane po upływie tylu dni."
 
-msgid "Documents in the trash are deleted %(days)s day after their last update."
-msgid_plural "Documents in the trash are deleted %(days)s days after their last update."
-msgstr[0] "Dokumenty w koszu są usuwane po upływie %(days)s dnia od ostatniej aktualizacji."
-msgstr[1] "Dokumenty w koszu są usuwane po upływie %(days)s dni od ostatniej aktualizacji."
-msgstr[2] "Dokumenty w koszu są usuwane po upływie %(days)s dni od ostatniej aktualizacji."
-msgstr[3] "Dokumenty w koszu są usuwane po upływie %(days)s dni od ostatniej aktualizacji."
-
-#: .\site_settings\params.py:98
+#: .\site_settings\params.py:87
 msgid "Reputation threshold for accepting new members and protecting existing ones."
 msgstr "Liczba punktów reputacji przy akceptowaniu nowych członków i usuwaniu istniejących."
 
-#: .\site_settings\params.py:100
+#: .\site_settings\params.py:89
 msgid "Delete inactive user after"
 msgstr "Usuń nieaktywnego użytkownika po upływie"
 
-#: .\site_settings\params.py:100
+#: .\site_settings\params.py:89
 msgid "Inactive/unconfirmed users are removed after this many days."
 msgstr "Nieaktywni i niezatwierdzenie użytkownicy są usuwani po upływie tylu dni."
 
-#: .\site_settings\params.py:103
+#: .\site_settings\params.py:92
 msgid "If enabled, anyone can register and the public inbox is available."
 msgstr "Zaznaczenie tej opcja pozwala każdemu zapisać się do grupy."
 
-#: .\site_settings\params.py:105
+#: .\site_settings\params.py:94
 msgid "Full name of the instance shown across the site."
 msgstr "Pełna nazwa instancji widoczna wszędzie w witrynie."
 

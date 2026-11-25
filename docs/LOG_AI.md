@@ -1,3 +1,11 @@
+## 2026-11-26: Ramka podpowiedzi wzmianki na czacie
+
+- **Zmienione obszary:** klasy wspólnego UI przycisku podpowiedzi @wzmianki.
+- **Co się zmieniło:** podpowiedź użytkownika otrzymała obramowanie w kolorze tokenu `border-subtle` i zaokrąglone rogi; jawny styl ciągły nadpisuje reset `border: none` wspólnego przycisku.
+- **Uzasadnienie:** podpowiedź lepiej wyróżnia się podczas wpisywania wzmianki na czacie.
+- **Weryfikacja:** kompilacja CSS, skany regresji i UI oraz ukierunkowane testy Jest czatu.
+- **Spodziewany efekt:** wynik podpowiedzi użytkownika ma widoczną ramkę w aktualnym motywie.
+
 ## 2026-11-25: Stała retencja dokumentów w Koszu
 
 - **Zmienione obszary:** rejestr parametrów głosowanych, logika usuwania dokumentów, informacja w Koszu i testy.

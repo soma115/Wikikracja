@@ -11695,6 +11695,10 @@ body.tw-chat-page .tw-main-area {
   border-top-width: 1px;
 }
 
+.tw-border-solid {
+  border-style: solid;
+}
+
 .tw-border-dashed {
   border-style: dashed;
 }
