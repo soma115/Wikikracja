@@ -4,6 +4,7 @@
 
 - Status: `active`, faza: `proposal`.
 - Przy utworzeniu autor zostaje koordynatorem i otrzymuje głos „Pomogę”.
+- Rezygnacja koordynatora pozostawia zadanie bez koordynatora; chętni do pomocy nie są awansowani automatycznie i mogą przejąć je samodzielnie.
 - Nowe zadanie wymaga tekstowego szacunku kosztu, liczby osób, odpowiedzi tak/nie o zgodzie spoza grupy oraz miary sukcesu. Liczba osób domyślnie wynosi `1`; termin jest opcjonalny.
 - Koordynator może edytować specyfikację w propozycji bez resetowania głosów.
 - Głosowanie pozostaje otwarte. Gdy głosów przeciw jest co najmniej o jeden więcej niż głosów „Pomogę”, status zmienia się automatycznie na `rejected`.
@@ -23,7 +24,7 @@ Starsze zadania bez liczby osób traktują koordynatora jako minimum jednego cz�
 
 - Status: `active`, faza: `realization`.
 - Głosowanie nadal jest otwarte; przewaga głosów przeciw o co najmniej jeden może ustawić status `rejected`.
-- Pól zasadniczej specyfikacji (tytułu, opisu, kosztu, liczby osób, zgody zewnętrznej i miary sukcesu) nie można edytować bezpośrednio. Jeśli bilans głosów spadnie poniżej `2`, zniknie koordynator albo zatwierdzony zespół będzie mniejszy od wymaganego, faza automatycznie wraca do `proposal`; głosy, koordynator i pozostali zatwierdzeni pomocnicy są zachowywani.
+- Pól zasadniczej specyfikacji (tytułu, opisu, kosztu, liczby osób, zgody zewnętrznej i miary sukcesu) nie można edytować bezpośrednio. Jeśli bilans głosów spadnie poniżej `2`, zniknie koordynator albo zatwierdzony zespół będzie mniejszy od wymaganego, faza automatycznie wraca do `proposal`; głosy, przypisany koordynator i pozostali zatwierdzeni pomocnicy są zachowywani.
 - Termin i kategorię koordynator może aktualizować również podczas realizacji; zmiany te nie resetują głosów.
 - Koordynator musi być przypisany, zanim zasadnicza specyfikacja będzie dostępna do edycji. Edycja w fazie propozycji nie zeruje głosów.
 - Koordynator i zatwierdzeni pomocnicy mogą dodawać, edytować, porządkować, odhaczać i usuwać zadania. Zadania mają jeden poziom zagnieżdżenia; ręczne przeciąganie między listą główną i zagnieżdżoną zmienia relację nadrzędne–podrzędne. Przeniesienie zadania nadrzędnego przesuwa cały blok zadań zagnieżdżonych.

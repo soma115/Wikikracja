@@ -1,3 +1,11 @@
+## 2026-11-26: Rezygnacja koordynatora zadania
+
+- **Zmienione obszary:** rezygnacja z koordynacji, testy modułu `tasks` i dokumentacja przepływu.
+- **Co się zmieniło:** po rezygnacji koordynator jest usuwany z przypisania bez automatycznego awansowania osoby głosującej „Pomogę”. Zadanie wraca do fazy propozycji; chętni mogą przejąć je samodzielnie.
+- **Uzasadnienie:** koordynatora powinien wyznaczać jawny wybór osoby przejmującej działanie, nie kolejność głosów.
+- **Weryfikacja:** 13 ukierunkowanych testów `TakeResignTaskTest` przeszło.
+- **Spodziewany efekt:** po rezygnacji zadanie pozostaje bez koordynatora do chwili dobrowolnego przejęcia.
+
 ## 2026-11-26: Ramka podpowiedzi wzmianki na czacie
 
 - **Zmienione obszary:** klasy wspólnego UI przycisku podpowiedzi @wzmianki.

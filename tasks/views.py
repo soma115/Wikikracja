@@ -656,14 +656,12 @@ def resign_task(request: HttpRequest, pk: int) -> HttpResponse:
                 return redirect(next_url)
             return redirect("tasks:detail", pk=pk)
 
-        successor_vote = TaskVote.objects.filter(task=task, value=TaskVote.Value.UP).exclude(user_id=request.user.id).select_related("user", "user__uzytkownik").order_by("updated_at", "id").first()
-        successor = successor_vote.user if successor_vote else None
-        task.assigned_to = successor
+        task.assigned_to = None
         task.save(update_fields=["assigned_to", "updated_at"])
         task.sync_realization_phase()
 
     if is_ajax:
-        return JsonResponse({"ok": True, "assigned_to": _serialize_user(successor) if successor else None, "is_coordinator": False, "in_team": task.is_user_approved(request.user), "phase": task.phase})
+        return JsonResponse({"ok": True, "assigned_to": None, "is_coordinator": False, "in_team": task.is_user_approved(request.user), "phase": task.phase})
     if next_url:
         return redirect(next_url)
     return redirect("tasks:list")

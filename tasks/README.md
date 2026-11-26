@@ -21,6 +21,7 @@ Moduł `tasks` obsługuje propozycje działań, ich realizację, checklisty zesp
 - Specyfikacja obejmuje tytuł, opis zasadniczy, tekstowy szacunek kosztu (w tym walutę), wymaganą liczbę osób, wymóg zgody spoza grupy, miarę sukcesu i opcjonalny termin.
 - Przy tworzeniu wymagane są wszystkie dane poza terminem; liczba osób domyślnie wynosi `1`. Starsze zadania bez tej liczby pozostają niezmienione, ale jej podanie jest wymagane podczas edycji; do czasu edycji minimalny skład takiego zadania to koordynator.
 - Autor nowego zadania zostaje koordynatorem i dostaje głos „Pomogę”.
+- Rezygnacja koordynatora pozostawia zadanie bez koordynatora. Głosy ani kolejność chętnych nie wyznaczają następcy; każda osoba może dobrowolnie przejąć zadanie.
 - Realizacja rozpoczyna się automatycznie, gdy bilans głosów osiągnie co najmniej `2`, koordynator jest przypisany, a zatwierdzony zespół osiągnie wymaganą liczebność. Koordynator wlicza się do zespołu.
 - Zasadnicza specyfikacja (tytuł, opis, koszt, liczba osób, zgoda zewnętrzna i miara sukcesu) jest edytowalna przez koordynatora w fazie propozycji; edycja w tej fazie nie resetuje głosów. Termin i kategorię można zmieniać również podczas realizacji, bez resetu głosów.
 - Jeśli wymagania realizacji przestaną być spełnione, faza automatycznie wraca do propozycji bez zerowania głosów ani usuwania koordynatora lub zatwierdzonych pomocników.
