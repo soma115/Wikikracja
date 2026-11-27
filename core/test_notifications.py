@@ -341,7 +341,7 @@ def test_domain_handlers_use_registered_push_event_keys():
     survey = SimpleNamespace(id=4, title='Survey')
     task = SimpleNamespace(id=5, title='Task', assigned_to_id=9, status='completed', get_status_display=lambda: 'Completed')
     transaction = SimpleNamespace(id=6, get_type_display=lambda: 'Incoming', amount='12', entity=SimpleNamespace(symbol='PLN'), partner='Partner')
-    helper = SimpleNamespace(id=8, username='helper', get_full_name=lambda: 'Helper')
+    helper = SimpleNamespace(id=8, username='helper', first_name='Help', last_name='Er', get_full_name=lambda: 'Help Er')
     decision = SimpleNamespace(id=10, title='Proposal')
     argument = SimpleNamespace(id=11, decyzja=decision, get_argument_type_display=lambda: 'Positive')
     cases = (
@@ -366,6 +366,18 @@ def test_domain_handlers_use_registered_push_event_keys():
         with patch.object(notify, '_dispatch_notification') as dispatch:
             handler()
         assert dispatch.call_args.kwargs['push_event'] == event_key
+
+
+def test_task_helper_notification_uses_initials_instead_of_full_name():
+    helper = SimpleNamespace(id=8, username='helper', first_name='Jan', last_name='Kowalski', get_full_name=lambda: 'Jan Kowalski')
+    task = SimpleNamespace(id=5, title='Naprawa placu')
+
+    with patch.object(notify, '_dispatch_notification') as dispatch:
+        notify.on_task_helper_joined(sender=None, task=task, helper=helper, coordinator_id=9)
+
+    body = dispatch.call_args.args[1]
+    assert body.splitlines()[0] == 'JK'
+    assert 'Jan Kowalski' not in body
 
 
 def test_event_starting_notification_converts_html_body_to_plain_text():

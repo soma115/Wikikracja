@@ -422,11 +422,13 @@ class TaskEditViewTest(TestCase):
 
     def test_realization_edit_form_exposes_notes_and_planning_metadata(self):
         self.task.phase = Task.Phase.REALIZATION
-        self.task.save(update_fields=["phase"])
+        self.task.due_date = date(2026, 11, 20)
+        self.task.save(update_fields=["phase", "due_date"])
         self.client.force_login(self.owner)
         response = self.client.get(reverse("tasks:edit", kwargs={"pk": self.task.pk}))
         self.assertEqual(set(response.context["form"].fields), {"notes", "due_date", "category"})
         self.assertContains(response, 'name="notes"')
+        self.assertContains(response, 'value="2026-11-20"')
 
     def test_realization_edit_only_updates_planning_details_without_resetting_votes(self):
         self.task.phase = Task.Phase.REALIZATION

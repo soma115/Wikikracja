@@ -15,7 +15,7 @@ class TaskForm(forms.ModelForm):
     requires_external_approval = forms.TypedChoiceField(choices=(("true", _("Yes")), ("false", _("No"))), coerce=lambda value: value == "true", required=True, widget=forms.RadioSelect)
     success_criteria = forms.CharField(widget=forms.Textarea(attrs={"class": "tw-form-control", "rows": 3}))
     notes = forms.CharField(required=False, label=_("Notes"), widget=forms.Textarea(attrs={"class": "tw-form-control", "rows": 5}))
-    due_date = forms.DateField(required=False, widget=forms.DateInput(attrs={"class": "tw-form-control", "type": "date"}))
+    due_date = forms.DateField(required=False, widget=forms.DateInput(format="%Y-%m-%d", attrs={"class": "tw-form-control", "type": "date"}))
 
     class Meta:
         model = Task

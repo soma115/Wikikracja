@@ -43,7 +43,7 @@ from core.signals import (
     vote_started,
     vote_state_changed,
 )
-from core.utils import build_site_url, get_site_domain, get_user_language
+from core.utils import build_site_url, get_site_domain, get_user_language, user_initials
 from site_settings.models import SiteParameters
 from site_settings.services import get_branding_version
 
@@ -682,7 +682,7 @@ def on_task_helper_joined(sender, task, helper, coordinator_id, **kwargs):
         return
     url = build_site_url(f'/tasks/{task.id}/')
     title = _('Someone wants to help with your activity')
-    body = f'{helper.get_full_name() or helper.username}\n{task.title}\n{url}'
+    body = f'{user_initials(helper)}\n{task.title}\n{url}'
     _dispatch_notification(
         title,
         body,

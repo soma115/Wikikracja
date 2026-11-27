@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 00:28+0100\n"
+"POT-Creation-Date: 2026-11-27 15:36+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -937,7 +937,7 @@ msgstr "Data"
 
 #: .\board\views.py:358 .\bookkeeping\views.py:126 .\bookkeeping\views.py:1289
 #: .\events\views.py:210 .\glosowania\views.py:151 .\glosowania\views.py:751
-#: .\obywatele\views.py:582 .\tasks\views.py:753
+#: .\obywatele\views.py:582 .\tasks\views.py:751
 msgid "Saved."
 msgstr "Zapisane."
 
@@ -2809,9 +2809,9 @@ msgid "Room actions"
 msgstr "Działania"
 
 #: .\chat\templates\chat\room_link.html:83
-#: .\home\templates\home\activity.html:92
-#: .\home\templates\home\activity.html:93
-#: .\home\templates\home\activity.html:94
+#: .\home\templates\home\activity.html:96
+#: .\home\templates\home\activity.html:97
+#: .\home\templates\home\activity.html:98
 msgid "Mark as unread"
 msgstr "Oznacz jako nieprzeczytane"
 
@@ -4260,25 +4260,25 @@ msgid "Bookmarks"
 msgstr "Zakładki"
 
 #: .\home\templates\home\activity.html:36
-#: .\home\templates\home\activity.html:91
-#: .\home\templates\home\activity.html:93
-#: .\home\templates\home\activity.html:94
+#: .\home\templates\home\activity.html:95
+#: .\home\templates\home\activity.html:97
+#: .\home\templates\home\activity.html:98
 msgid "Mark as read"
 msgstr "Oznacz jako przeczytane"
 
-#: .\home\templates\home\activity.html:78
-#: .\home\templates\home\activity.html:80
-#: .\home\templates\home\activity.html:81
+#: .\home\templates\home\activity.html:82
+#: .\home\templates\home\activity.html:84
+#: .\home\templates\home\activity.html:85
 msgid "Add bookmark"
 msgstr "Dodaj zakładkę"
 
-#: .\home\templates\home\activity.html:79
-#: .\home\templates\home\activity.html:80
-#: .\home\templates\home\activity.html:81
+#: .\home\templates\home\activity.html:83
+#: .\home\templates\home\activity.html:84
+#: .\home\templates\home\activity.html:85
 msgid "Remove bookmark"
 msgstr "Usuń zakładkę"
 
-#: .\home\templates\home\activity.html:109
+#: .\home\templates\home\activity.html:114
 msgid "No activity"
 msgstr "Brak aktywności"
 
@@ -4838,13 +4838,13 @@ msgid "Wants to help"
 msgstr "Chce pomóc"
 
 #: .\home\test_feed.py:78 .\tasks\activity.py:17
-#: .\tasks\templatetags\tasks_extras.py:42 .\tasks\tests\test_views.py:349
+#: .\tasks\templatetags\tasks_extras.py:42 .\tasks\tests\test_views.py:348
 msgid "Awaiting"
 msgstr "Oczekujące"
 
 #: .\home\test_feed.py:79 .\tasks\activity.py:16
 #: .\tasks\templates\tasks\task_help.html:29
-#: .\tasks\templatetags\tasks_extras.py:43 .\tasks\tests\test_views.py:362
+#: .\tasks\templatetags\tasks_extras.py:43 .\tasks\tests\test_views.py:361
 msgid "In progress"
 msgstr "W realizacji"
 
@@ -6445,7 +6445,7 @@ msgstr "Nieprawidłowy status zamknięcia."
 #: .\tasks\models.py:57 .\tasks\templates\tasks\_task_card.html:72
 #: .\tasks\templates\tasks\_task_list_partial.html:36
 #: .\tasks\templates\tasks\task_help.html:38
-#: .\tasks\templates\tasks\task_stats.html:71 .\tasks\tests\test_views.py:371
+#: .\tasks\templates\tasks\task_stats.html:71 .\tasks\tests\test_views.py:370
 msgid "Completed"
 msgstr "Ukończone"
 
@@ -6670,7 +6670,7 @@ msgstr "Specyfikacja zadania"
 msgid "What will be achieved? (measure of success)"
 msgstr "Co zostanie osiągnięte? (miara sukcesu)"
 
-#: .\tasks\templates\tasks\task_detail.html:54 .\tasks\tests\test_views.py:329
+#: .\tasks\templates\tasks\task_detail.html:54 .\tasks\tests\test_views.py:328
 msgid "Tasks"
 msgstr "Zadania"
 
@@ -6700,7 +6700,7 @@ msgstr "Dodaj zadanie"
 msgid "Team"
 msgstr "Zespół"
 
-#: .\tasks\templates\tasks\task_detail.html:165 .\tasks\tests\test_views.py:326
+#: .\tasks\templates\tasks\task_detail.html:165 .\tasks\tests\test_views.py:325
 #, python-format
 msgid "Realization starts automatically when the vote balance reaches %(threshold)s and the full team is assembled."
 msgstr "Realizacja rozpoczyna się automatycznie, gdy bilans głosów osiągnie %(threshold)s, a zespół będzie w pełnym składzie."
@@ -6713,7 +6713,7 @@ msgstr "Zrezygnuj z koordynacji — działanie wróci do puli oczekujących"
 msgid "Mark activity as completed or cancelled"
 msgstr "Oznacz działanie jako zakończone lub anulowane"
 
-#: .\tasks\templates\tasks\task_detail.html:212 .\tasks\tests\test_views.py:337
+#: .\tasks\templates\tasks\task_detail.html:212 .\tasks\tests\test_views.py:336
 msgid "The activity automatically returns to proposal if vote, coordinator, or team requirements are no longer met; votes and team are kept."
 msgstr "Działanie automatycznie wraca do propozycji, jeśli przestaną być spełnione wymagania dotyczące głosowania, koordynatora lub zespołu; głosy i zespół pozostają bez zmian."
 

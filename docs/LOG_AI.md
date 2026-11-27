@@ -1,3 +1,11 @@
+## 2026-11-27: Inicjały w powiadomieniu o chęci pomocy
+
+- **Zmienione obszary:** treść powiadomienia push o zgłoszeniu pomocy przy działaniu oraz test handlera.
+- **Co się zmieniło:** zamiast pełnego imienia i nazwiska helpera powiadomienie zawiera inicjały wyliczane wspólną funkcją `user_initials`.
+- **Uzasadnienie:** powiadomienie push nie powinno ujawniać pełnych danych osoby zgłaszającej chęć pomocy.
+- **Weryfikacja:** 97 testów powiadomień i Ruff przechodzą; test regresyjny sprawdza inicjały i brak pełnego imienia i nazwiska.
+- **Spodziewany efekt:** koordynator otrzymuje powiadomienie o chętnym bez ujawnienia pełnego imienia i nazwiska na ekranie blokady.
+
 ## 2026-11-27: Skrócony czas w wąskim feedzie aktywności
 
 - **Zmienione obszary:** timestamp w wierszach strony aktywności i test renderowania.
@@ -5,6 +13,14 @@
 - **Uzasadnienie:** Wąski wiersz feedu zawiera też tytuł, autora, status i akcje, które nie mieściły się obok pełnego timestampu.
 - **Weryfikacja:** Build CSS, skan regresji, UI guard, Ruff, Django check, collectstatic, 1594 testy pytest i 343 testy Jest przeszły. Playwright pominięto, ponieważ nie ustawiono `E2E_BASE_URL`.
 - **Spodziewany efekt:** Etykiety rekordów i akcje mają więcej miejsca na mobile bez utraty informacji o czasie.
+
+## 2026-11-27: Wartość terminu wykonania w edycji działania
+
+- **Zmienione obszary:** widżet pola terminu wykonania, test widoku edycji działania.
+- **Co się zmieniło:** Pole `input type="date"` renderuje zapisaną datę w wymaganym formacie ISO `YYYY-MM-DD`.
+- **Uzasadnienie:** Polski format lokalny (`DD.MM.YYYY`) jest nieprawidłową wartością dla HTML-owego pola daty, więc przeglądarka pokazywała je jako puste mimo poprawnej wartości w bazie.
+- **Weryfikacja:** Test regresyjny potwierdza, że widok edycji zwraca datę w formacie wymaganym przez przeglądarkę.
+- **Spodziewany efekt:** Zapisany termin wykonania jest widoczny w polu podczas edycji działania.
 
 ## 2026-11-26: Rezygnacja koordynatora zadania
 
