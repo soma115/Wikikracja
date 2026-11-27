@@ -1,3 +1,11 @@
+## 2026-11-27: Skrócony czas w wąskim feedzie aktywności
+
+- **Zmienione obszary:** timestamp w wierszach strony aktywności i test renderowania.
+- **Co się zmieniło:** Na ekranach poniżej breakpointu `sm` znika cały timestamp; pełny zapis `d.m H:i` pokazuje się na większych ekranach. Gwiazdka i oko tworzą niekurczącą się grupę, która może przejść do kolejnego wiersza bez przycięcia.
+- **Uzasadnienie:** Wąski wiersz feedu zawiera też tytuł, autora, status i akcje, które nie mieściły się obok pełnego timestampu.
+- **Weryfikacja:** Build CSS, skan regresji, UI guard, Ruff, Django check, collectstatic, 1594 testy pytest i 343 testy Jest przeszły. Playwright pominięto, ponieważ nie ustawiono `E2E_BASE_URL`.
+- **Spodziewany efekt:** Etykiety rekordów i akcje mają więcej miejsca na mobile bez utraty informacji o czasie.
+
 ## 2026-11-26: Rezygnacja koordynatora zadania
 
 - **Zmienione obszary:** rezygnacja z koordynacji, testy modułu `tasks` i dokumentacja przepływu.

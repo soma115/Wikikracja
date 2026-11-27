@@ -3462,9 +3462,10 @@ small,
 .tw-feed-title {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: .5rem;
   min-width: 0;
-  overflow: hidden;
+  overflow: visible;
   color: var(--text-primary);
   font-size: .875rem;
 }
@@ -11243,6 +11244,10 @@ body.tw-chat-page .tw-main-area {
   margin-left: 0.5rem;
 }
 
+.tw-ml-auto {
+  margin-left: auto;
+}
+
 .tw-ms-1 {
   margin-inline-start: 0.25rem;
 }
@@ -12004,6 +12009,10 @@ body.tw-chat-page .tw-main-area {
 
   .sm\:tw-block {
     display: block;
+  }
+
+  .sm\:tw-inline {
+    display: inline;
   }
 
   .sm\:tw-hidden {

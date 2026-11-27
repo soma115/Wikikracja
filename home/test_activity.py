@@ -348,7 +348,14 @@ def test_activity_finances_sort_and_display_by_last_modified_time(client, activi
 
     assert [item['object_id'] for item in feed_items] == [latest.pk, previous.pk]
     assert feed_items[0]['timestamp'] == latest_update
-    assert timezone.localtime(latest_update).strftime('%d.%m %H:%M') in content
+    timestamp = timezone.localtime(latest_update)
+    full_timestamp = timestamp.strftime('%d.%m.%Y %H:%M')
+    desktop_timestamp = timestamp.strftime('%d.%m %H:%M')
+    assert f'title="{full_timestamp}"' in content
+    assert f'aria-label="{full_timestamp}"' in content
+    assert 'class="tw-feed-timestamp tw-text-xs tw-text-muted tw-whitespace-nowrap tw-hidden sm:tw-inline"' in content
+    assert f'>{desktop_timestamp}</time>' in content
+    assert 'class="tw-inline-flex tw-shrink-0 tw-gap-1 tw-ml-auto"' in content
 
 
 @pytest.mark.django_db
@@ -427,6 +434,14 @@ def test_activity_row_is_div_with_data_url(client, activity_user):
     assert 'data-url="' in content
     assert f'data-object-id="{post.pk}"' in content
     assert '<a href="' in content
+    item = next(item for item in response.context["feed_items"] if item["object_id"] == post.pk)
+    timestamp = timezone.localtime(item["timestamp"])
+    full_timestamp = timestamp.strftime("%d.%m.%Y %H:%M")
+    desktop_timestamp = timestamp.strftime("%d.%m %H:%M")
+    assert f'title="{full_timestamp}"' in content
+    assert f'aria-label="{full_timestamp}"' in content
+    assert 'class="tw-feed-timestamp tw-text-xs tw-text-muted tw-whitespace-nowrap tw-hidden sm:tw-inline"' in content
+    assert f'>{desktop_timestamp}</time>' in content
 
 
 @pytest.mark.django_db

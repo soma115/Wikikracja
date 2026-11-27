@@ -51,7 +51,10 @@
         <div class="tw-min-w-0 tw-flex-1">
           <div class="tw-feed-title {% if not item.is_read %}tw-font-semibold{% endif %}">
             <a href="{{ item.url }}" class="tw-feed-title-text tw-text-primary-link">{{ item.title }}</a>
-            <time class="tw-feed-timestamp tw-text-xs tw-text-muted tw-whitespace-nowrap">{{ item.timestamp|date:"d.m H:i" }}</time>
+            <time class="tw-feed-timestamp tw-text-xs tw-text-muted tw-whitespace-nowrap tw-hidden sm:tw-inline"
+                  datetime="{{ item.timestamp|date:'c' }}"
+                  title="{{ item.timestamp|date:'d.m.Y H:i' }}"
+                  aria-label="{{ item.timestamp|date:'d.m.Y H:i' }}">{{ item.timestamp|date:"d.m H:i" }}</time>
             {% if item.author %}
             <span class="tw-feed-author tw-inline-flex tw-items-center tw-gap-1 tw-text-xs tw-text-muted">
               <span class="tw-feed-avatar">
@@ -66,33 +69,35 @@
             {% if item.category_label %}
             <span class="tw-badge-status tw-badge-secondary tw-badge-status-xs">{{ item.category_label }}</span>
             {% endif %}
-            <span class="tw-feed-toggle"
-                  role="button"
-                  tabindex="0"
-                  data-action="bookmark"
-                  data-content-type="{{ item.content_type }}"
-                  data-object-id="{{ item.object_id }}"
-                  data-bookmark-content-type="{{ item.bookmark_content_type|default:item.content_type }}"
-                  data-bookmark-object-id="{{ item.bookmark_object_id|default:item.object_id }}"
-                  data-is-bookmarked="{{ item.is_bookmarked|yesno:"true,false" }}"
-                  data-add-title="{% trans 'Add bookmark' %}"
-                  data-remove-title="{% trans 'Remove bookmark' %}"
-                  aria-label="{% if item.is_bookmarked %}{% trans 'Remove bookmark' %}{% else %}{% trans 'Add bookmark' %}{% endif %}"
-                  title="{% if item.is_bookmarked %}{% trans 'Remove bookmark' %}{% else %}{% trans 'Add bookmark' %}{% endif %}">
-              <i class="{% if item.is_bookmarked %}fas fa-star{% else %}far fa-star{% endif %}"></i>
-            </span>
-            <span class="tw-feed-toggle"
-                  role="button"
-                  tabindex="0"
-                  data-action="read"
-                  data-content-type="{{ item.content_type }}"
-                  data-object-id="{{ item.object_id }}"
-                  data-is-read="{{ item.is_read|yesno:"true,false" }}"
-                  data-mark-read-title="{% trans 'Mark as read' %}"
-                  data-mark-unread-title="{% trans 'Mark as unread' %}"
-                  aria-label="{% if item.is_read %}{% trans 'Mark as unread' %}{% else %}{% trans 'Mark as read' %}{% endif %}"
-                  title="{% if item.is_read %}{% trans 'Mark as unread' %}{% else %}{% trans 'Mark as read' %}{% endif %}">
-              <i class="fas {% if item.is_read %}fa-eye-slash{% else %}fa-eye{% endif %}"></i>
+            <span class="tw-inline-flex tw-shrink-0 tw-gap-1 tw-ml-auto">
+              <span class="tw-feed-toggle"
+                    role="button"
+                    tabindex="0"
+                    data-action="bookmark"
+                    data-content-type="{{ item.content_type }}"
+                    data-object-id="{{ item.object_id }}"
+                    data-bookmark-content-type="{{ item.bookmark_content_type|default:item.content_type }}"
+                    data-bookmark-object-id="{{ item.bookmark_object_id|default:item.object_id }}"
+                    data-is-bookmarked="{{ item.is_bookmarked|yesno:"true,false" }}"
+                    data-add-title="{% trans 'Add bookmark' %}"
+                    data-remove-title="{% trans 'Remove bookmark' %}"
+                    aria-label="{% if item.is_bookmarked %}{% trans 'Remove bookmark' %}{% else %}{% trans 'Add bookmark' %}{% endif %}"
+                    title="{% if item.is_bookmarked %}{% trans 'Remove bookmark' %}{% else %}{% trans 'Add bookmark' %}{% endif %}">
+                <i class="{% if item.is_bookmarked %}fas fa-star{% else %}far fa-star{% endif %}"></i>
+              </span>
+              <span class="tw-feed-toggle"
+                    role="button"
+                    tabindex="0"
+                    data-action="read"
+                    data-content-type="{{ item.content_type }}"
+                    data-object-id="{{ item.object_id }}"
+                    data-is-read="{{ item.is_read|yesno:"true,false" }}"
+                    data-mark-read-title="{% trans 'Mark as read' %}"
+                    data-mark-unread-title="{% trans 'Mark as unread' %}"
+                    aria-label="{% if item.is_read %}{% trans 'Mark as unread' %}{% else %}{% trans 'Mark as read' %}{% endif %}"
+                    title="{% if item.is_read %}{% trans 'Mark as unread' %}{% else %}{% trans 'Mark as read' %}{% endif %}">
+                <i class="fas {% if item.is_read %}fa-eye-slash{% else %}fa-eye{% endif %}"></i>
+              </span>
             </span>
           </div>
           {% if item.content_type == 'post' %}
