@@ -26,7 +26,24 @@ def _task_feed_item(task, *, timestamp, description, author, activity_kind, vote
     }
     if vote_id is not None:
         item['vote_id'] = vote_id
+        item['bookmark_content_type'] = 'task_vote'
+        item['bookmark_object_id'] = vote_id
     return item
+
+
+def _task_vote_feed_item(vote, task):
+    return _task_feed_item(task, timestamp=vote.updated_at, description=_('Wants to help') if vote.value == TaskVote.Value.UP else _('Opposes activity'), author=vote.user, activity_kind='vote', vote_id=vote.pk)
+
+
+def _get_task_vote_feed_items(votes):
+    task_ids = {vote.task_id for vote in votes}
+    tasks_by_id = {task.pk: task for task in Task.objects.with_metrics().filter(pk__in=task_ids).select_related('created_by', 'created_by__uzytkownik', 'assigned_to', 'assigned_to__uzytkownik', 'category')}
+    return [_task_vote_feed_item(vote, tasks_by_id[vote.task_id]) for vote in votes if vote.task_id in tasks_by_id]
+
+
+def get_vote_feed_items_by_ids(vote_ids):
+    votes = TaskVote.objects.filter(pk__in=vote_ids).select_related('user').order_by('-updated_at')
+    return _get_task_vote_feed_items(votes)
 
 
 def get_feed_items(since: timezone.datetime) -> list[dict]:
@@ -40,18 +57,5 @@ def get_feed_items(since: timezone.datetime) -> list[dict]:
     items = [_task_feed_item(task, timestamp=task.updated_at, description=plain_text(task.description, 125), author=task.created_by or task.assigned_to, activity_kind='task') for task in tasks]
 
     votes = list(TaskVote.objects.filter(updated_at__gte=since).select_related('task', 'user').order_by('-updated_at'))
-    task_ids = {vote.task_id for vote in votes}
-    tasks_by_id = {task.pk: task for task in Task.objects.with_metrics().filter(pk__in=task_ids).select_related('created_by', 'created_by__uzytkownik', 'assigned_to', 'assigned_to__uzytkownik', 'category')}
-    items.extend(
-        _task_feed_item(
-            tasks_by_id[vote.task_id],
-            timestamp=vote.updated_at,
-            description=_('Wants to help') if vote.value == TaskVote.Value.UP else _('Opposes activity'),
-            author=vote.user,
-            activity_kind='vote',
-            vote_id=vote.pk,
-        )
-        for vote in votes
-        if vote.task_id in tasks_by_id
-    )
+    items.extend(_get_task_vote_feed_items(votes))
     return items

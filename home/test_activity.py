@@ -10,6 +10,7 @@ from bookkeeping.models import Partner, Transaction
 from chat.models import Message, MessageReadBy, Room
 from core.models import FeedBookmark, ReadStatus
 from core.services.feed import FEED_CACHE_KEY, generate_feed_items, generate_feed_raw, get_bookmarked_items
+from events.models import Event
 from glosowania.models import Argument, Decyzja
 from resources.models import Entity
 from tasks.models import Task, TaskVote
@@ -142,7 +143,7 @@ def test_bookmarked_decision_without_modified_date_can_be_sorted(client, activit
 @pytest.mark.django_db
 def test_activity_includes_new_votes_on_actions_and_invalidates_feed_cache(client, activity_user):
     coordinator = UserFactory(username='activity_task_coordinator', email='activity-task-coordinator@example.com')
-    helper = UserFactory(username='activity_task_helper', email='activity-task-helper@example.com')
+    helper = UserFactory(username='activity_task_helper', email='activity-task-helper@example.com', first_name='Jan', last_name='Kowalski')
     task = Task.objects.create(title='Activity task vote', description='Description', created_by=coordinator, assigned_to=coordinator)
     cache.delete(FEED_CACHE_KEY)
     generate_feed_raw()
@@ -154,8 +155,112 @@ def test_activity_includes_new_votes_on_actions_and_invalidates_feed_cache(clien
     item = next(item for item in generate_feed_raw() if item['content_type'] == 'task' and item['object_id'] == task.pk and item.get('activity_kind') == 'vote')
     assert item['vote_id'] is not None
     assert item['author'] == helper
+    assert item['bookmark_content_type'] == 'task_vote'
+    assert item['bookmark_object_id'] == item['vote_id']
     assert response.status_code == 200
-    assert str(gettext('Wants to help')) in response.content.decode()
+    assert f"Jan Kowalski {gettext('Wants to help')}" in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_action_and_each_help_vote_have_independent_bookmarks(client, activity_user):
+    coordinator = UserFactory(username='bookmark_task_coordinator', email='bookmark-task-coordinator@example.com')
+    helper_one = UserFactory(username='bookmark_helper_one', email='bookmark-helper-one@example.com', first_name='Jan', last_name='Kowalski')
+    helper_two = UserFactory(username='bookmark_helper_two', email='bookmark-helper-two@example.com', first_name='Anna', last_name='Nowak')
+    task = Task.objects.create(title='Independently bookmarked activity', description='Description', created_by=coordinator)
+    Task.objects.filter(pk=task.pk).update(updated_at=timezone.now())
+    vote_one = TaskVote.objects.create(task=task, user=helper_one, value=TaskVote.Value.UP)
+    vote_two = TaskVote.objects.create(task=task, user=helper_two, value=TaskVote.Value.UP)
+    cache.delete(FEED_CACHE_KEY)
+    client.force_login(activity_user)
+
+    response = client.get(reverse('activity'))
+    assert response.status_code == 200
+    content = response.content.decode()
+    assert f"Jan Kowalski {gettext('Wants to help')}" in content
+    assert f"Anna Nowak {gettext('Wants to help')}" in content
+
+    response = client.post(reverse('toggle_bookmark'), {'content_type': 'task', 'object_id': task.pk})
+    assert response.json() == {'success': True, 'is_bookmarked': True}
+    response = client.post(reverse('toggle_bookmark'), {'content_type': 'task_vote', 'object_id': vote_one.pk})
+    assert response.json() == {'success': True, 'is_bookmarked': True}
+    response = client.post(reverse('toggle_bookmark'), {'content_type': 'task_vote', 'object_id': vote_two.pk})
+    assert response.json() == {'success': True, 'is_bookmarked': True}
+    response = client.post(reverse('toggle_bookmark'), {'content_type': 'task_vote', 'object_id': vote_one.pk})
+    assert response.json() == {'success': True, 'is_bookmarked': False}
+
+    items = generate_feed_items(activity_user)
+    task_item = next(item for item in items if item['object_id'] == task.pk and item.get('activity_kind') == 'task')
+    vote_items = {item['vote_id']: item for item in items if item.get('activity_kind') == 'vote' and item['object_id'] == task.pk}
+    assert task_item['is_bookmarked'] is True
+    assert vote_items[vote_one.pk]['is_bookmarked'] is False
+    assert vote_items[vote_two.pk]['is_bookmarked'] is True
+
+
+@pytest.mark.django_db
+def test_old_bookmarked_help_vote_remains_available(client, activity_user):
+    coordinator = UserFactory(username='old_bookmark_coordinator', email='old-bookmark-coordinator@example.com')
+    helper = UserFactory(username='old_bookmark_helper', email='old-bookmark-helper@example.com', first_name='Jan', last_name='Kowalski')
+    task = Task.objects.create(title='Old activity', description='Description', created_by=coordinator)
+    Task.objects.filter(pk=task.pk).update(updated_at=timezone.now() - timezone.timedelta(days=91))
+    vote = TaskVote.objects.create(task=task, user=helper, value=TaskVote.Value.UP)
+    TaskVote.objects.filter(pk=vote.pk).update(updated_at=timezone.now() - timezone.timedelta(days=91))
+    FeedBookmark.objects.create(user=activity_user, content_type='task_vote', object_id=vote.pk)
+    cache.delete(FEED_CACHE_KEY)
+
+    bookmarked_items = get_bookmarked_items(activity_user)
+
+    assert len(bookmarked_items) == 1
+    assert bookmarked_items[0]['activity_kind'] == 'vote'
+    assert bookmarked_items[0]['vote_id'] == vote.pk
+    assert bookmarked_items[0]['is_bookmarked'] is True
+
+
+@pytest.mark.django_db
+def test_event_change_and_upcoming_bookmarks_are_independent(client, activity_user):
+    event = Event.objects.create(title='Independently bookmarked event', start_date=timezone.now() + timezone.timedelta(days=2), frequency='once', is_active=True)
+    cache.delete(FEED_CACHE_KEY)
+    client.force_login(activity_user)
+
+    items = generate_feed_items(activity_user)
+    event_items = [item for item in items if item['content_type'] == 'event' and item['object_id'] == event.pk]
+    change_item = next(item for item in event_items if item['activity_kind'] == 'change')
+    upcoming_item = next(item for item in event_items if item['activity_kind'] == 'upcoming')
+    assert change_item['bookmark_content_type'] == 'event_change'
+    assert change_item['bookmark_object_id'] == event.pk
+    assert upcoming_item.get('bookmark_content_type', 'event') == 'event'
+
+    response = client.post(reverse('toggle_bookmark'), {'content_type': 'event_change', 'object_id': event.pk})
+    assert response.json() == {'success': True, 'is_bookmarked': True}
+    items = generate_feed_items(activity_user)
+    change_item = next(item for item in items if item['content_type'] == 'event' and item['object_id'] == event.pk and item['activity_kind'] == 'change')
+    upcoming_item = next(item for item in items if item['content_type'] == 'event' and item['object_id'] == event.pk and item['activity_kind'] == 'upcoming')
+    assert change_item['is_bookmarked'] is True
+    assert upcoming_item['is_bookmarked'] is False
+
+    response = client.post(reverse('toggle_bookmark'), {'content_type': 'event', 'object_id': event.pk})
+    assert response.json() == {'success': True, 'is_bookmarked': True}
+    response = client.post(reverse('toggle_bookmark'), {'content_type': 'event_change', 'object_id': event.pk})
+    assert response.json() == {'success': True, 'is_bookmarked': False}
+    items = generate_feed_items(activity_user)
+    change_item = next(item for item in items if item['content_type'] == 'event' and item['object_id'] == event.pk and item['activity_kind'] == 'change')
+    upcoming_item = next(item for item in items if item['content_type'] == 'event' and item['object_id'] == event.pk and item['activity_kind'] == 'upcoming')
+    assert change_item['is_bookmarked'] is False
+    assert upcoming_item['is_bookmarked'] is True
+
+
+@pytest.mark.django_db
+def test_old_bookmarked_event_change_remains_available(client, activity_user):
+    event = Event.objects.create(title='Old changed event', start_date=timezone.now() + timezone.timedelta(days=2), frequency='once', is_active=True)
+    Event.objects.filter(pk=event.pk).update(updated_at=timezone.now() - timezone.timedelta(days=91))
+    FeedBookmark.objects.create(user=activity_user, content_type='event_change', object_id=event.pk)
+    cache.delete(FEED_CACHE_KEY)
+
+    bookmarked_items = get_bookmarked_items(activity_user)
+
+    assert len(bookmarked_items) == 1
+    assert bookmarked_items[0]['activity_kind'] == 'change'
+    assert bookmarked_items[0]['object_id'] == event.pk
+    assert bookmarked_items[0]['is_bookmarked'] is True
 
 
 @pytest.mark.django_db

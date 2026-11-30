@@ -55,7 +55,7 @@
                   datetime="{{ item.timestamp|date:'c' }}"
                   title="{{ item.timestamp|date:'d.m.Y H:i' }}"
                   aria-label="{{ item.timestamp|date:'d.m.Y H:i' }}">{{ item.timestamp|date:"d.m H:i" }}</time>
-            {% if item.author %}
+            {% if item.author and item.activity_kind != 'vote' %}
             <span class="tw-feed-author tw-inline-flex tw-items-center tw-gap-1 tw-text-xs tw-text-muted">
               <span class="tw-feed-avatar">
                 {% include "home/_user_avatar.html" with user=item.author size="sm" %}
@@ -104,6 +104,8 @@
             {% if item.subtitle %}
             <div class="tw-feed-desc">{{ item.subtitle|activity_text }}</div>
             {% endif %}
+          {% elif item.activity_kind == 'vote' and item.author %}
+          <div class="tw-feed-desc">{{ item.author|display_name }} {{ item.description|activity_text }}</div>
           {% elif item.description and item.content_type != 'event' %}
           <div class="tw-feed-desc">{{ item.description|activity_text }}</div>
           {% endif %}

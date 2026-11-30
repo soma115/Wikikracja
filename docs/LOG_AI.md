@@ -1,3 +1,19 @@
+## 2026-11-30: Osobne gwiazdki wpisów kalendarza
+
+- **Zmienione obszary:** wpisy „zmieniono” i „nadchodzące” dla wydarzeń, identyfikatory zakładek, rejestr feedu i testy.
+- **Co się zmieniło:** wpis zmiany wydarzenia ma własny klucz zakładki; wpis „nadchodzące” zachowuje zakładkę wydarzenia. Starsze zakładki zmian można pobrać poza oknem feedu.
+- **Uzasadnienie:** te dwa wpisy odnoszą się do tego samego wydarzenia, ale opisują inne zdarzenia i powinny mieć niezależny stan gwiazdki.
+- **Weryfikacja:** testy niezależnego dodawania i usuwania gwiazdek oraz dostępności starszej zakładki zmiany.
+- **Spodziewany efekt:** odznaczenie zmiany wydarzenia nie odznacza jego wpisu „nadchodzące” i odwrotnie.
+
+## 2026-11-30: Osobne gwiazdki zgłoszeń chęci pomocy
+
+- **Zmienione obszary:** zdarzenia głosów w aktywności, identyfikatory zakładek, prezentacja osoby pomagającej i testy.
+- **Co się zmieniło:** gwiazdki wpisów „chcę pomóc” są przypisane do pojedynczego głosu zamiast całego działania; imię i nazwisko osoby pojawia się w treści zdarzenia.
+- **Uzasadnienie:** odznaczenie gwiazdki jednego zgłoszenia nie powinno zmieniać zakładki działania ani innych zgłoszeń. Starsze zakładki zgłoszeń nadal można odtworzyć.
+- **Weryfikacja:** testy feedu aktywności, niezależnego dodawania i usuwania gwiazdek oraz widoczności starszych zakładek; tekst używa istniejących tłumaczeń.
+- **Spodziewany efekt:** każde zgłoszenie pomocy można oznaczyć oddzielnie, a osoba zgłaszająca jest wskazana w aktywności.
+
 ## 2026-11-27: Inicjały w powiadomieniu o chęci pomocy
 
 - **Zmienione obszary:** treść powiadomienia push o zgłoszeniu pomocy przy działaniu oraz test handlera.
