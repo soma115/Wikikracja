@@ -835,11 +835,12 @@ def test_add_argument_is_blocked_until_discussion(sample_users):
     content = details.content.decode()
     assert 'form-for' not in content
     assert 'form-against' not in content
+    assert 'tw-args-grid' not in content
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize('status', [Decyzja.Status.DISCUSSION, Decyzja.Status.REFERENDUM])
-def test_add_argument_forms_are_available_after_discussion_starts(sample_users, status):
+@pytest.mark.parametrize('status', [Decyzja.Status.DISCUSSION, Decyzja.Status.REFERENDUM, Decyzja.Status.REJECTED, Decyzja.Status.APPROVED])
+def test_add_argument_forms_are_available_for_non_proposition_statuses(sample_users, status):
     author = sample_users[0]
     decision = Decyzja.objects.create(title='Argument proposal', tresc='Text', status=status, author=author)
     client = Client()
@@ -849,8 +850,24 @@ def test_add_argument_forms_are_available_after_discussion_starts(sample_users, 
 
     assert response.status_code == 200
     content = response.content.decode()
+    assert 'tw-args-grid' in content
     assert 'form-for' in content
     assert 'form-against' in content
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize('status', [Decyzja.Status.DISCUSSION, Decyzja.Status.REFERENDUM, Decyzja.Status.REJECTED, Decyzja.Status.APPROVED])
+def test_add_argument_is_allowed_for_non_proposition_statuses(sample_users, status):
+    author = sample_users[0]
+    decision = Decyzja.objects.create(title='Completed proposal', tresc='Text', status=status, author=author)
+    client = Client()
+    client.force_login(author)
+
+    with patch('glosowania.views.vote_argument_added.send'):
+        response = client.post(f'/glosowania/details/{decision.pk}/add-argument/', {'argument_type': 'FOR', 'content': 'After voting'})
+
+    assert response.status_code == 302
+    assert Argument.objects.filter(decyzja=decision, content='After voting').exists()
 
 
 @pytest.mark.django_db

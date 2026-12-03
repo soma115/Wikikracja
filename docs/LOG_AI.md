@@ -1,3 +1,17 @@
+## 2026-12-03: Argumenty dostępne po etapie propozycji
+
+- **Zmienione obszary:** reguła dodawania argumentów, widok szczegółów, komunikat walidacyjny i testy.
+- **Co się zmieniło:** argumenty można dodawać przy każdym statusie poza Propozycją, także po zatwierdzeniu lub odrzuceniu/zniesieniu. Sekcja argumentów jest widoczna we wszystkich tych statusach; dotychczasowe ograniczenia edycji i usuwania pozostają bez zmian.
+- **Uzasadnienie:** argumenty powinny pozostać otwarte również dla zakończonych i zniesionych przepisów.
+- **Spodziewany efekt:** propozycja nie przyjmuje argumentów, a każdy późniejszy status pozwala je dodawać i wyświetla całą sekcję Za/Przeciw.
+
+## 2026-12-03: Ukrycie sekcji argumentów przed dyskusją
+
+- **Zmienione obszary:** renderowanie argumentów w szczegółach głosowania oraz test widoku.
+- **Co się zmieniło:** przed etapem dyskusji ukryta jest cała sekcja Za/Przeciw, w tym nagłówki i puste stany, a nie tylko formularze dodawania. Po przejściu do dyskusji sekcja pozostaje widoczna również po zakończeniu głosowania.
+- **Uzasadnienie:** pusta sekcja sugerowała, że argumenty można dodawać jeszcze przed rozpoczęciem dyskusji.
+- **Spodziewany efekt:** sekcja argumentów pojawia się po rozpoczęciu dyskusji, bez utraty widoczności historycznych argumentów po zakończeniu.
+
 ## 2026-12-03: Argumenty dostępne od etapu dyskusji
 
 - **Zmienione obszary:** możliwość dodawania argumentów, maile o rozpoczęciu dyskusji i nowej propozycji, tłumaczenia oraz testy.

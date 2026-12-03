@@ -468,7 +468,7 @@ def add_argument(request: HttpRequest, pk: int):
     decyzja = get_object_or_404(Decyzja, pk=pk)
 
     if not decyzja.can_add_arguments:
-        messages.error(request, _("Arguments can be added only after discussion has started."))
+        messages.error(request, _("Arguments can be added only after the proposition stage."))
         return redirect('glosowania:details', pk)
 
     if request.method == 'POST':

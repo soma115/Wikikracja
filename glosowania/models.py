@@ -108,14 +108,13 @@ class Decyzja(ChatRoomModel, models.Model):
 
     @property
     def voting_has_ended(self):
-        """True once the decision has been rejected or approved (arguments
-        can no longer be added/edited/deleted)."""
+        """True once the decision has been rejected or approved."""
         return self.status in (self.Status.REJECTED, self.Status.APPROVED)
 
     @property
     def can_add_arguments(self):
-        """Arguments open once discussion starts and remain open during voting."""
-        return self.status in (self.Status.DISCUSSION, self.Status.REFERENDUM)
+        """Arguments are available for every status after the proposition stage."""
+        return self.status != self.Status.PROPOSITION
 
     @property
     def earliest_discussion_date(self):

@@ -138,6 +138,7 @@
 </div>
 
 {# Argumenty #}
+{% if id.can_add_arguments %}
 <div class="tw-args-grid">
 
   <div>
@@ -221,6 +222,7 @@
   </div>
 
 </div>
+{% endif %}
 
 {% with chat_room=chat_room %}
   {% include 'chat/_embedded_chat.html' %}
