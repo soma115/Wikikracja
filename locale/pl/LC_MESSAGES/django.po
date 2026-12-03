@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 15:36+0100\n"
+"POT-Creation-Date: 2026-12-03 13:14+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -362,7 +362,7 @@ msgstr "Dodaj ankietę"
 #: .\glosowania\templates\glosowania\_argument_actions.html:12
 #: .\glosowania\templates\glosowania\dodaj.html:27
 #: .\glosowania\templates\glosowania\edit.html:18
-#: .\glosowania\templates\glosowania\parameters_propose.html:56
+#: .\glosowania\templates\glosowania\parameters_propose.html:60
 #: .\home\templates\home\haslo.html:20
 #: .\home\templates\home\site_admin.html:174
 #: .\obywatele\templates\obywatele\candidate_edit.html:27
@@ -710,7 +710,7 @@ msgstr "Dokument"
 #: .\board\templates\board\_post_detail_back.html:3
 #: .\chat\templates\chat\add.html:16
 #: .\glosowania\templates\glosowania\historia.html:14
-#: .\glosowania\templates\glosowania\parameters_propose.html:57
+#: .\glosowania\templates\glosowania\parameters_propose.html:61
 #: .\home\templates\home\includes\detail_header.html:18
 #: .\obywatele\templates\obywatele\dodaj.html:84
 msgid "Back"
@@ -936,7 +936,7 @@ msgid "Date"
 msgstr "Data"
 
 #: .\board\views.py:358 .\bookkeeping\views.py:126 .\bookkeeping\views.py:1289
-#: .\events\views.py:210 .\glosowania\views.py:151 .\glosowania\views.py:751
+#: .\events\views.py:210 .\glosowania\views.py:151 .\glosowania\views.py:752
 #: .\obywatele\views.py:582 .\tasks\views.py:751
 msgid "Saved."
 msgstr "Zapisane."
@@ -3166,7 +3166,7 @@ msgstr "Propozycja głosowania"
 #: .\glosowania\templates\glosowania\_detail_meta.html:29
 #: .\glosowania\templates\glosowania\_detail_meta.html:43
 #: .\glosowania\templatetags\glosowania_stepper.py:44
-#: .\glosowania\tests\test_views.py:768 .\glosowania\views.py:490
+#: .\glosowania\tests\test_views.py:816 .\glosowania\views.py:490
 msgid "Referendum"
 msgstr "Referendum"
 
@@ -3189,35 +3189,35 @@ msgstr "Uzasadnienie"
 msgid "Why should these parameters change?"
 msgstr "Dlaczego te parametry powinny zostać zmienione?"
 
-#: .\glosowania\forms.py:42
+#: .\glosowania\forms.py:43
 msgid "New logo (optional)"
 msgstr "Nowe logo (opcjonalne)"
 
-#: .\glosowania\forms.py:43
+#: .\glosowania\forms.py:44
 msgid "PNG only, max 5 MB, any longest side 64-4096 px. Use a transparent background. Automatically resized to 1024×1024 px PNG and applied as the site logo if the referendum is approved."
 msgstr "Tylko PNG, maks. 5 MB, dowolny najdłuższy bok 64–4096 px. Użyj przezroczystego tła. Automatycznie skalowane do formatu PNG 1024×1024 px i stosowane jako logo witryny w przypadku zatwierdzenia referendum."
 
-#: .\glosowania\forms.py:47
+#: .\glosowania\forms.py:48
 msgid "Remove the proposed logo"
 msgstr "Usuń proponowane logo"
 
-#: .\glosowania\forms.py:47
+#: .\glosowania\forms.py:48
 msgid "This only removes the logo from this referendum; it does not change the current site logo."
 msgstr "Ta operacja usuwa logo tylko z referendum i nie zmienia obecnego logo witryny."
 
-#: .\glosowania\forms.py:69
+#: .\glosowania\forms.py:72
 msgid "allowed range"
 msgstr "dozwolony zakres"
 
-#: .\glosowania\forms.py:100
+#: .\glosowania\forms.py:103
 msgid "The logo must be a PNG file with a transparent background."
 msgstr "Logo musi być plikiem PNG z przezroczystym tłem."
 
-#: .\glosowania\forms.py:108
+#: .\glosowania\forms.py:111
 msgid "Upload a replacement logo or remove the current one, not both."
 msgstr "Prześlij nowe logo albo usuń obecne — nie możesz zrobić obu rzeczy jednocześnie."
 
-#: .\glosowania\forms.py:111
+#: .\glosowania\forms.py:116
 msgid "You did not change any parameter."
 msgstr "Nie zmieniłeś żadnych parametrów."
 
@@ -3778,16 +3778,16 @@ msgstr "Zmień parametry systemu"
 msgid "Adjust the values below. Only the parameters you change will be included in the referendum."
 msgstr "Dostosuj poniższe wartości. Tylko zmienione przez Ciebie parametry zostaną uwzględnione w referendum."
 
-#: .\glosowania\templates\glosowania\parameters_propose.html:38
+#: .\glosowania\templates\glosowania\parameters_propose.html:42
 #: .\glosowania\views.py:683
 msgid "Logo"
 msgstr "Logo"
 
-#: .\glosowania\templates\glosowania\parameters_propose.html:41
+#: .\glosowania\templates\glosowania\parameters_propose.html:45
 msgid "Currently proposed logo:"
 msgstr "Obecnie proponowane logo:"
 
-#: .\glosowania\templates\glosowania\parameters_propose.html:56
+#: .\glosowania\templates\glosowania\parameters_propose.html:60
 msgid "Create referendum"
 msgstr "Utwórz referendum"
 
@@ -3922,29 +3922,29 @@ msgstr "Propozycje"
 msgid "How do votes work?"
 msgstr "Jak działają głosowania?"
 
-#: .\glosowania\tests\test_views.py:745 .\glosowania\tests\test_views.py:766
+#: .\glosowania\tests\test_views.py:793 .\glosowania\tests\test_views.py:814
 #: .\glosowania\views.py:489
 msgid "A new argument was added to this referendum:"
 msgstr "Dodano nowy argument do tego głosowania:"
 
-#: .\glosowania\tests\test_views.py:1082 .\glosowania\views.py:234
+#: .\glosowania\tests\test_views.py:1130 .\glosowania\views.py:234
 msgid "You have already voted in this referendum. Your second vote was not saved."
 msgstr "Twój głos w tym referendum został już zapisany. Drugi głos nie został zapisany."
 
-#: .\glosowania\tests\test_views.py:1277 .\glosowania\views.py:106
+#: .\glosowania\tests\test_views.py:1325 .\glosowania\views.py:106
 msgid "Please correct the errors below."
 msgstr "Popraw poniższe błędy."
 
-#: .\glosowania\views.py:78 .\glosowania\views.py:729
+#: .\glosowania\views.py:78 .\glosowania\views.py:730
 msgid "New proposal has been saved."
 msgstr "Nowa propozycja została zapisana."
 
 #: .\glosowania\views.py:82 .\glosowania\views.py:90 .\glosowania\views.py:94
-#: .\glosowania\views.py:736 .\glosowania\views.py:740
+#: .\glosowania\views.py:737 .\glosowania\views.py:741
 msgid "New law proposal"
 msgstr "Nowa propozycja przepisu"
 
-#: .\glosowania\views.py:95 .\glosowania\views.py:741
+#: .\glosowania\views.py:95 .\glosowania\views.py:742
 #, python-brace-format
 msgid ""
 "{user} added new law proposal: \"{title}\"\n"
@@ -4278,7 +4278,7 @@ msgstr "Dodaj zakładkę"
 msgid "Remove bookmark"
 msgstr "Usuń zakładkę"
 
-#: .\home\templates\home\activity.html:114
+#: .\home\templates\home\activity.html:116
 msgid "No activity"
 msgstr "Brak aktywności"
 
@@ -4833,7 +4833,8 @@ msgstr "Ludzie"
 msgid "Membership"
 msgstr "Członkostwo"
 
-#: .\home\test_activity.py:158 .\home\test_feed.py:93 .\tasks\feed.py:49
+#: .\home\test_activity.py:161 .\home\test_activity.py:179
+#: .\home\test_activity.py:180 .\home\test_feed.py:93 .\tasks\feed.py:35
 msgid "Wants to help"
 msgstr "Chce pomóc"
 
@@ -6417,7 +6418,7 @@ msgstr "Najdłuższy bok logo może mieć maksymalnie %(max)d pikseli."
 msgid "Brand mark must be a PNG, JPEG, WebP or GIF file. Got %(fmt)s."
 msgstr "Znak marki musi być plikiem PNG, JPEG, WebP lub GIF. Otrzymano %(fmt)s."
 
-#: .\tasks\feed.py:49
+#: .\tasks\feed.py:35
 msgid "Opposes activity"
 msgstr "Jest przeciwko działaniu"
 

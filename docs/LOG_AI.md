@@ -1,3 +1,11 @@
+## 2026-12-03: Zastępowanie głosowań z propozycji parametrów
+
+- **Zmienione obszary:** formularz i widok propozycji parametrów systemu, szablon oraz testy.
+- **Co się zmieniło:** Dodano standardowe pole „Znosi” z walidacją numerów istniejących głosowań, umieszczone przed uzasadnieniem. Można je ustawiać przy tworzeniu i edycji; sama zmiana tego pola wystarcza do zapisania edycji, a poprzednia wartość pozostaje w wersji.
+- **Uzasadnienie:** Głosowanie parametrów powinno móc zastępować wcześniejsze głosowania tak samo jak zwykłe propozycje.
+- **Weryfikacja:** 69 testów widoków głosowań, Ruff, Django check, collectstatic, `build:css`, `regression_scan.py` i `ui_guard.py` przechodzą. Playwright nie był uruchamiany, ponieważ pełny runner może zmienić lokalny `.env` i czyścić `STATIC_ROOT`.
+- **Spodziewany efekt:** Głosowanie parametrów może wskazywać głosowania do zastąpienia, w tym inne głosowania parametrów.
+
 ## 2026-11-30: Osobne gwiazdki wpisów kalendarza
 
 - **Zmienione obszary:** wpisy „zmieniono” i „nadchodzące” dla wydarzeń, identyfikatory zakładek, rejestr feedu i testy.

@@ -708,6 +708,7 @@ def parameters_propose(request: HttpRequest, pk: int = None):
 
                     decyzja.tresc = tresc
                     decyzja.uzasadnienie = form.cleaned_data['uzasadnienie']
+                    decyzja.znosi = form.cleaned_data['znosi']
                     decyzja.proposed_parameters = changes
                     if new_logo:
                         decyzja.proposed_brand_mark.save(new_logo.name.rsplit('/', 1)[-1], new_logo, save=False)

@@ -36,6 +36,7 @@ class ParametersProposalForm(forms.Form):
     """
 
     uzasadnienie = forms.CharField(label=_('Reasoning'), help_text=_('Why should these parameters change?'), widget=CounterTextarea(attrs={'rows': 8}, max_length=4000), max_length=4000)
+    znosi = Decyzja._meta.get_field('znosi').formfield()
 
     brand_mark = forms.ImageField(
         required=False,
@@ -54,6 +55,8 @@ class ParametersProposalForm(forms.Form):
         super().__init__(*args, **kwargs)
         current = SiteParameters.get()
         proposed = (self.decyzja.proposed_parameters or {}) if self.decyzja else {}
+        if self.decyzja:
+            self.fields['znosi'].initial = self.decyzja.znosi
         if self.decyzja and self.decyzja.uzasadnienie:
             self.fields['uzasadnienie'].initial = self.decyzja.uzasadnienie
         for spec in PARAM_SPECS:
@@ -107,6 +110,8 @@ class ParametersProposalForm(forms.Form):
         if cleaned.get('brand_mark') and cleaned.get('remove_brand_mark'):
             self.add_error('remove_brand_mark', _('Upload a replacement logo or remove the current one, not both.'))
         removes_existing_logo = bool(self.decyzja and self.decyzja.proposed_brand_mark and cleaned.get('remove_brand_mark'))
-        if not self.errors and not self.changed_parameters() and not cleaned.get('brand_mark') and not removes_existing_logo:
+        current_abolitions = (self.decyzja.znosi or '') if self.decyzja else ''
+        changes_abolished_decisions = (cleaned.get('znosi') or '') != current_abolitions
+        if not self.errors and not self.changed_parameters() and not cleaned.get('brand_mark') and not removes_existing_logo and not changes_abolished_decisions:
             raise forms.ValidationError(_('You did not change any parameter.'))
         return cleaned

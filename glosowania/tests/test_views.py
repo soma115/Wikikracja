@@ -444,6 +444,47 @@ def test_edit_parameters_updates_fields_and_creates_version(sample_users):
     assert DecyzjaWersja.objects.filter(decyzja=decision, version_number=1).exists()
 
 
+@pytest.mark.django_db
+def test_edit_parameters_can_change_only_abolished_decisions(sample_users):
+    author = sample_users[0]
+    old_decision = Decyzja.objects.create(title='Old rule', tresc='Old text', author=author)
+    new_decision = Decyzja.objects.create(title='Another old rule', tresc='Other text', author=author)
+    decision = Decyzja.objects.create(
+        title='Parameter proposal', tresc='Old parameters', uzasadnienie='Old reason', znosi=str(old_decision.pk), status=Decyzja.Status.PROPOSITION, author=author, proposed_parameters={'acceptance': 10}
+    )
+    form = ParametersProposalForm(decyzja=decision)
+    data = _parameters_proposal_data(form, 'Updated reason')
+    data['znosi'] = str(new_decision.pk)
+    client = Client()
+    client.force_login(author)
+
+    response = client.post(f'/glosowania/parameters/propose/{decision.pk}/', data)
+
+    assert response.status_code == 302
+    decision.refresh_from_db()
+    assert decision.znosi == str(new_decision.pk)
+    version = DecyzjaWersja.objects.get(decyzja=decision, version_number=1)
+    assert version.znosi == str(old_decision.pk)
+
+
+@pytest.mark.django_db
+def test_new_parameters_proposal_can_abolish_existing_decision(sample_users):
+    author = sample_users[0]
+    old_decision = Decyzja.objects.create(title='Old rule', tresc='Old text', author=author)
+    form = ParametersProposalForm()
+    data = _parameters_proposal_data(form, 'Replace an existing rule')
+    data['znosi'] = str(old_decision.pk)
+    client = Client()
+    client.force_login(author)
+
+    with patch('glosowania.views._safe_send_vote_state_changed'):
+        response = client.post('/glosowania/parameters/propose/', data)
+
+    assert response.status_code == 302
+    proposal = Decyzja.objects.get(author=author, proposed_parameters__isnull=False)
+    assert proposal.znosi == str(old_decision.pk)
+
+
 @pytest.mark.django_db(transaction=True)
 def test_edit_parameters_snapshots_values_and_preserves_logo_without_upload(sample_users, settings, tmp_path):
     settings.MEDIA_ROOT = tmp_path
@@ -667,6 +708,8 @@ def test_edit_parameters_form_uses_responsive_actions(sample_users):
     content = response.content.decode()
     assert 'tw-flex tw-flex-wrap tw-gap-2' in content
     assert 'tw-btn tw-btn-primary tw-btn-sm' not in content
+    assert 'name="znosi"' in content
+    assert content.index('name="znosi"') < content.index('name="uzasadnienie"')
     assert '/glosowania/parameters/' in content
 
 

@@ -49,6 +49,10 @@
     </fieldset>
 
     <div class="tw-mb-3">
+      {{ form.znosi|as_crispy_field }}
+    </div>
+
+    <div class="tw-mb-3">
       {{ form.uzasadnienie|as_crispy_field }}
     </div>
 
@@ -61,4 +65,3 @@
   </div>
 </div>
 {% endblock glosowania %}
-
