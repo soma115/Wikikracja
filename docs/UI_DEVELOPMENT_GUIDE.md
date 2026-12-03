@@ -98,6 +98,7 @@ The partial standardizes the header only. It does **not** remove or replace modu
 - Use `tw-detail-meta` for a short, wrapping row of author, date, status and counters. Use `tw-detail-fields` for a multi-field label/value layout, typically on a semantic `<dl>`. Do not mix equivalent metadata variants without a domain reason.
 - Use `h1` for the page title, `h2` for major sections and `h3` for subsections. Label content sections with `tw-detail-section-label`, `tw-detail-section-text` and `tw-detail-subsection`.
 - Use `tw-card` for ordinary content and retain a domain-specific card or layout only when it improves understanding, for example argument columns, attachments, helper lists, profile fields or an embedded chat.
+- Keep voting arguments chronological; on approved decisions, use a subtle divider before the first argument added after approval.
 - Use shared empty states, form fields, buttons, badges and rich-text rendering. Do not hand-roll a module-specific replacement when an existing shared component expresses the same meaning.
 - If the page includes an embedded chat for the same object, do not render a second standalone chat link.
 - New detail pages must not introduce module-specific stylesheets, unprefixed visual classes, duplicate titles or duplicate back links.

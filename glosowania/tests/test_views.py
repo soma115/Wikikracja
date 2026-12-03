@@ -717,7 +717,7 @@ def test_edit_parameters_form_uses_responsive_actions(sample_users):
 @pytest.mark.django_db
 def test_edit_argument_uses_responsive_actions(sample_users):
     author = sample_users[0]
-    decision = Decyzja.objects.create(title='Argument proposal', tresc='Text', status=Decyzja.Status.PROPOSITION, author=author)
+    decision = Decyzja.objects.create(title='Argument proposal', tresc='Text', status=Decyzja.Status.DISCUSSION, author=author)
     argument = Argument.objects.create(decyzja=decision, author=author, argument_type='FOR', content='Argument text')
     client = Client()
     client.force_login(author)
@@ -744,7 +744,7 @@ def test_edit_argument_uses_responsive_actions(sample_users):
 @pytest.mark.django_db
 def test_arguments_are_displayed_oldest_first(sample_users):
     author = sample_users[0]
-    decision = Decyzja.objects.create(title='Argument ordering', tresc='Text', status=Decyzja.Status.PROPOSITION, author=author)
+    decision = Decyzja.objects.create(title='Argument ordering', tresc='Text', status=Decyzja.Status.DISCUSSION, author=author)
     arguments = {
         'for_new': Argument.objects.create(decyzja=decision, author=author, argument_type='FOR', content='FOR newer'),
         'against_old': Argument.objects.create(decyzja=decision, author=author, argument_type='AGAINST', content='AGAINST older and longer'),
@@ -763,6 +763,31 @@ def test_arguments_are_displayed_oldest_first(sample_users):
     content = response.content.decode()
     assert content.index('FOR older and longer') < content.index('FOR newer')
     assert content.index('AGAINST older and longer') < content.index('AGAINST newer')
+
+
+@pytest.mark.django_db
+def test_arguments_added_after_approval_are_separated(sample_users):
+    author = sample_users[0]
+    decision = Decyzja.objects.create(title='Approved decision', tresc='Text', status=Decyzja.Status.APPROVED, author=author)
+    approval_time = timezone.now() - timedelta(days=1)
+    Decyzja.objects.filter(pk=decision.pk).update(data_ostatniej_modyfikacji=approval_time)
+
+    for argument_type, label in (('FOR', 'FOR'), ('AGAINST', 'AGAINST')):
+        older = Argument.objects.create(decyzja=decision, author=author, argument_type=argument_type, content=f'{label} before approval')
+        newer = Argument.objects.create(decyzja=decision, author=author, argument_type=argument_type, content=f'{label} after approval')
+        Argument.objects.filter(pk=older.pk).update(created_at=approval_time - timedelta(minutes=1))
+        Argument.objects.filter(pk=newer.pk).update(created_at=approval_time + timedelta(minutes=1))
+
+    client = Client()
+    client.force_login(author)
+    response = client.get(f'/glosowania/details/{decision.pk}/')
+
+    assert response.status_code == 200
+    content = response.content.decode()
+    assert content.count('class="tw-arg-approval-divider"') == 2
+    assert content.index('FOR before approval') < content.index('class="tw-arg-approval-divider"') < content.index('FOR after approval')
+    second_divider = content.index('class="tw-arg-approval-divider"', content.index('class="tw-arg-approval-divider"') + 1)
+    assert content.index('AGAINST before approval') < second_divider < content.index('AGAINST after approval')
 
 
 @pytest.mark.django_db

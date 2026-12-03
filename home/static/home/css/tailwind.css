@@ -1207,6 +1207,11 @@
   }
   .tw-arg-card--against {border-left-color: var(--badge-rejected-color);
   }
+  .tw-arg-approval-divider {width: 2.5rem;
+    align-self: center;
+    border-top: 1px solid var(--border);
+    opacity: .7;
+  }
   .tw-arg-card:hover {box-shadow: 0 2px 12px rgba(0, 0, 0, .25);
   }
   .tw-arg-card-author {display: flex;

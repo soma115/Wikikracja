@@ -1,3 +1,11 @@
+## 2026-12-03: Poprawne etapy testów widoków argumentów
+
+- **Zmienione obszary:** konfiguracja dwóch testów widoku argumentów.
+- **Co się zmieniło:** Testy edycji i kolejności argumentów tworzą decyzję w etapie Dyskusji, w którym sekcja argumentów jest widoczna; nie zmieniono reguł ani kodu produkcyjnego.
+- **Uzasadnienie:** Oba testy korzystały z etapu Propozycji, w którym sekcja jest celowo ukryta, więc weryfikowały nieosiągalny stan UI.
+- **Weryfikacja:** Pełny runner przechodzi: Ruff, formatowanie, regression scan, UI guard, Tailwind, Django check, kompilacja tłumaczeń, collectstatic, 1610 testów pytest i 343 testy Jest. Playwright pominięty, bo `.env.local` nie zawiera `E2E_BASE_URL`.
+- **Spodziewany efekt:** Testy weryfikują renderowanie edycji i kolejności argumentów w prawidłowym stanie aplikacji.
+
 ## 2026-12-03: Argumenty dostępne po etapie propozycji
 
 - **Zmienione obszary:** reguła dodawania argumentów, widok szczegółów, komunikat walidacyjny i testy.

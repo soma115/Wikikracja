@@ -148,6 +148,7 @@
     {% if positive_arguments %}
       <div class="tw-flex tw-flex-col tw-gap-3">
       {% for arg in positive_arguments %}
+      {% if arg.is_post_approval and not forloop.first %}<div class="tw-arg-approval-divider" aria-hidden="true"></div>{% endif %}
       <div class="tw-arg-card tw-arg-card--for tw-mb-0">
         {% if arg.author %}<a href="{% url 'obywatele:obywatele_szczegoly' pk=arg.author.pk %}" class="tw-arg-card-author">{% else %}<span class="tw-arg-card-author">{% endif %}
           {% include "home/_user_avatar.html" with user=arg.author size="lg" %}
@@ -188,6 +189,7 @@
     {% if negative_arguments %}
       <div class="tw-flex tw-flex-col tw-gap-3">
       {% for arg in negative_arguments %}
+      {% if arg.is_post_approval and not forloop.first %}<div class="tw-arg-approval-divider" aria-hidden="true"></div>{% endif %}
       <div class="tw-arg-card tw-arg-card--against tw-mb-0">
         {% if arg.author %}<a href="{% url 'obywatele:obywatele_szczegoly' pk=arg.author.pk %}" class="tw-arg-card-author">{% else %}<span class="tw-arg-card-author">{% endif %}
           {% include "home/_user_avatar.html" with user=arg.author size="lg" %}

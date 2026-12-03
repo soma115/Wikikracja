@@ -425,6 +425,9 @@ def details(request: HttpRequest, pk: int):
 
     # Query arguments for this decision
     arguments = list(Argument.objects.filter(decyzja=pk).select_related('author').order_by('created_at', 'pk'))
+    approval_time = szczegoly.data_ostatniej_modyfikacji if szczegoly.status == Decyzja.Status.APPROVED else None
+    for argument in arguments:
+        argument.is_post_approval = bool(approval_time and argument.created_at > approval_time)
 
     # Separate into positive and negative
     positive_arguments = [arg for arg in arguments if arg.argument_type == 'FOR']
