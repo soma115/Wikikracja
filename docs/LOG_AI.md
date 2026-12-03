@@ -1,3 +1,10 @@
+## 2026-12-03: Białe tło przezroczystych obrazów czatu
+
+- **Zmienione obszary:** style miniaturek załączników czatu oraz powiększonego podglądu.
+- **Co się zmieniło:** Dodano białe tło pod załączonymi obrazami, również w lightboxie.
+- **Uzasadnienie:** Upload czatu konwertuje obrazy do WebP z zachowaniem przezroczystości, więc po wysłaniu nie można wiarygodnie rozpoznać oryginalnych PNG na podstawie rozszerzenia.
+- **Weryfikacja:** `npm run build:css`, regression scan, UI guard, 343 testy Jest i `git diff --check` przechodzą. Playwright pominięty z powodu braku skonfigurowanego dedykowanego konta i serwera E2E; pełny runner zatrzymał się na Ruff format w równoległych zmianach w `glosowania/tests/test_vote_command.py` i `glosowania/views.py`.
+- **Spodziewany efekt:** Przezroczyste grafiki są czytelne na białym tle w wiadomości i po powiększeniu; nieprzezroczyste obrazy zachowują dotychczasowy wygląd.
 ## 2026-12-03: Zastępowanie głosowań z propozycji parametrów
 
 - **Zmienione obszary:** formularz i widok propozycji parametrów systemu, szablon oraz testy.

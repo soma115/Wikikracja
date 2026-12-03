@@ -6410,6 +6410,7 @@ body.tw-chat-page .tw-main-area {
     max-width: 100%;
     width: auto;
     object-fit: contain;
+    background-color: #fff;
     border-radius: .375rem;
 }
 .tw-chat-message .tw-chat-message-content .tw-msg-body .tw-msg-text {
@@ -7371,6 +7372,7 @@ body.tw-chat-page .tw-main-area {
     width: auto;
     height: auto;
     object-fit: contain;
+    background-color: #fff;
     transition: opacity 0.2s ease;
     animation: imageViewerImgFadeIn 0.3s ease-out;
 }
