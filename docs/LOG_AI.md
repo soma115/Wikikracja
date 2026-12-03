@@ -1,3 +1,10 @@
+## 2026-12-03: Argumenty dostępne od etapu dyskusji
+
+- **Zmienione obszary:** możliwość dodawania argumentów, maile o rozpoczęciu dyskusji i nowej propozycji, tłumaczenia oraz testy.
+- **Co się zmieniło:** dodawanie argumentów jest dostępne od etapu Dyskusji i pozostaje dostępne podczas Referendum; przed tym etapem formularze są ukryte, a bezpośrednie żądania odrzucane. Edycja i usuwanie nie zmieniają zasad.
+- **Uzasadnienie:** argumenty powinny być zgłaszane dopiero wtedy, gdy propozycja przejdzie z fazy zbierania podpisów do dyskusji.
+- **Spodziewany efekt:** mail o przejściu do Dyskusji informuje o możliwości dodawania argumentów Za i Przeciw, a mail o nowej propozycji wskazuje czat dołączony do propozycji.
+
 ## 2026-12-03: Białe tło przezroczystych obrazów czatu
 
 - **Zmienione obszary:** style miniaturek załączników czatu oraz powiększonego podglądu.
@@ -5,6 +12,7 @@
 - **Uzasadnienie:** Upload czatu konwertuje obrazy do WebP z zachowaniem przezroczystości, więc po wysłaniu nie można wiarygodnie rozpoznać oryginalnych PNG na podstawie rozszerzenia.
 - **Weryfikacja:** `npm run build:css`, regression scan, UI guard, 343 testy Jest i `git diff --check` przechodzą. Playwright pominięty z powodu braku skonfigurowanego dedykowanego konta i serwera E2E; pełny runner zatrzymał się na Ruff format w równoległych zmianach w `glosowania/tests/test_vote_command.py` i `glosowania/views.py`.
 - **Spodziewany efekt:** Przezroczyste grafiki są czytelne na białym tle w wiadomości i po powiększeniu; nieprzezroczyste obrazy zachowują dotychczasowy wygląd.
+
 ## 2026-12-03: Zastępowanie głosowań z propozycji parametrów
 
 - **Zmienione obszary:** formularz i widok propozycji parametrów systemu, szablon oraz testy.

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 13:14+0100\n"
+"POT-Creation-Date: 2026-12-03 15:05+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -80,7 +80,7 @@ msgstr "Ta opcja już istnieje."
 
 #: .\ankiety\models.py:12 .\ankiety\templates\ankiety\survey_form.html:25
 #: .\board\models.py:45 .\board\models.py:172 .\chat\i18n.py:28
-#: .\events\models.py:19 .\glosowania\models.py:36 .\glosowania\views.py:590
+#: .\events\models.py:19 .\glosowania\models.py:36 .\glosowania\views.py:589
 #: .\home\templates\home\site_admin.html:36
 #: .\obywatele\templates\obywatele\_citizen_aktywnosc_partial.html:7
 #: .\obywatele\templates\obywatele\_citizen_zadania_partial.html:7
@@ -122,7 +122,7 @@ msgstr "Po tym czasie ankieta zostanie zamknięta."
 #: .\bookkeeping\models.py:212
 #: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:17
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:61
-#: .\glosowania\models.py:143
+#: .\glosowania\models.py:148
 #: .\glosowania\templates\glosowania\_detail_meta.html:6
 #: .\glosowania\templates\glosowania\_detail_meta.html:8
 #: .\obywatele\models.py:222
@@ -656,7 +656,7 @@ msgstr "Załączniki"
 msgid "Version date"
 msgstr "Data wersji"
 
-#: .\board\models.py:221 .\glosowania\models.py:162
+#: .\board\models.py:221 .\glosowania\models.py:167
 msgid "Version"
 msgstr "Wersja"
 
@@ -936,7 +936,7 @@ msgid "Date"
 msgstr "Data"
 
 #: .\board\views.py:358 .\bookkeeping\views.py:126 .\bookkeeping\views.py:1289
-#: .\events\views.py:210 .\glosowania\views.py:151 .\glosowania\views.py:752
+#: .\events\views.py:210 .\glosowania\views.py:151 .\glosowania\views.py:751
 #: .\obywatele\views.py:582 .\tasks\views.py:751
 msgid "Saved."
 msgstr "Zapisane."
@@ -2840,7 +2840,7 @@ msgstr "Działanie"
 msgid "Event"
 msgstr "Wydarzenie"
 
-#: .\core\models.py:17 .\glosowania\models.py:142 .\glosowania\models.py:159
+#: .\core\models.py:17 .\glosowania\models.py:147 .\glosowania\models.py:164
 #: .\home\models.py:17
 msgid "Decision"
 msgstr "Referendum"
@@ -3160,13 +3160,13 @@ msgstr "Zagłosowano w referendum"
 msgid "Voting proposal"
 msgstr "Propozycja głosowania"
 
-#: .\glosowania\dashboard.py:30 .\glosowania\management\commands\vote.py:160
+#: .\glosowania\dashboard.py:30 .\glosowania\management\commands\vote.py:161
 #: .\glosowania\models.py:31
 #: .\glosowania\templates\glosowania\_detail_meta.html:25
 #: .\glosowania\templates\glosowania\_detail_meta.html:29
 #: .\glosowania\templates\glosowania\_detail_meta.html:43
 #: .\glosowania\templatetags\glosowania_stepper.py:44
-#: .\glosowania\tests\test_views.py:816 .\glosowania\views.py:490
+#: .\glosowania\tests\test_views.py:816 .\glosowania\views.py:489
 msgid "Referendum"
 msgstr "Referendum"
 
@@ -3181,7 +3181,7 @@ msgstr "podpisy"
 #: .\glosowania\forms.py:38 .\glosowania\models.py:47 .\glosowania\search.py:30
 #: .\glosowania\templates\glosowania\_proposal_card.html:100
 #: .\glosowania\templates\glosowania\szczegoly.html:124
-#: .\glosowania\views.py:590
+#: .\glosowania\views.py:589
 msgid "Reasoning"
 msgstr "Uzasadnienie"
 
@@ -3320,7 +3320,7 @@ msgid "voting restarts today for a full new period"
 msgstr "głosowanie zostało uruchomione dzisiaj od początku, na pełny nowy okres"
 
 #: .\glosowania\management\commands\vote.py:113
-#: .\glosowania\tests\test_vote_command.py:156
+#: .\glosowania\tests\test_vote_command.py:188
 msgid "please vote again"
 msgstr "proszę zagłosować ponownie"
 
@@ -3333,17 +3333,29 @@ msgstr "Podpisana"
 msgid "Discussion"
 msgstr "Dyskusja"
 
-#: .\glosowania\management\commands\vote.py:149
+#: .\glosowania\management\commands\vote.py:137
+#: .\glosowania\tests\test_vote_command.py:148
+#, python-brace-format
+msgid ""
+"{title} has entered the discussion stage.\n"
+"You can now add arguments for and against it.\n"
+"You can read it here: {url}"
+msgstr ""
+"Propozycja „{title}” przeszła do etapu dyskusji.\n"
+"Można już dodawać do niej argumenty Za i Przeciw.\n"
+"Możesz ją zobaczyć tutaj: {url}"
+
+#: .\glosowania\management\commands\vote.py:150
 msgid "Not enough signatures"
 msgstr "Nie zabrała podpisów"
 
-#: .\glosowania\management\commands\vote.py:223 .\glosowania\models.py:33
+#: .\glosowania\management\commands\vote.py:224 .\glosowania\models.py:33
 #: .\glosowania\templates\glosowania\_detail_meta.html:36
 #: .\glosowania\templatetags\glosowania_stepper.py:45
 msgid "Approved"
 msgstr "Zatwierdzone"
 
-#: .\glosowania\management\commands\vote.py:246 .\glosowania\models.py:32
+#: .\glosowania\management\commands\vote.py:247 .\glosowania\models.py:32
 #: .\glosowania\templates\glosowania\_detail_meta.html:46
 #: .\glosowania\templates\glosowania\_detail_meta.html:48 .\tasks\models.py:59
 #: .\tasks\templates\tasks\_task_card.html:69
@@ -3356,7 +3368,7 @@ msgstr "Odrzucone"
 msgid "Enter only existing bill numbers here"
 msgstr "Wpisz tutaj tylko numery istniejących przepisów"
 
-#: .\glosowania\models.py:29 .\glosowania\views.py:73 .\glosowania\views.py:689
+#: .\glosowania\models.py:29 .\glosowania\views.py:73 .\glosowania\views.py:688
 msgid "Proposition"
 msgstr "Propozycja"
 
@@ -3367,7 +3379,7 @@ msgstr "Wpisz krótki tytuł opisujący nowe prawo."
 #: .\glosowania\models.py:37
 #: .\glosowania\templates\glosowania\_proposal_card.html:82
 #: .\glosowania\templates\glosowania\szczegoly.html:101
-#: .\glosowania\views.py:590
+#: .\glosowania\views.py:589
 msgid "Law text"
 msgstr "Treść przepisu"
 
@@ -3427,7 +3439,7 @@ msgstr "Licznik restartów referendum"
 msgid "How many times voting had to restart from scratch because the vote buffer was lost (e.g. Redis restart) before it closed."
 msgstr "Ile razy głosowanie musiało zostać zrestartowane od zera, ponieważ bufor głosów został utracony (np. restart Redis) przed zamknięciem."
 
-#: .\glosowania\models.py:79 .\glosowania\models.py:168
+#: .\glosowania\models.py:79 .\glosowania\models.py:173
 msgid "Proposed system parameters"
 msgstr "Proponowane parametry systemu"
 
@@ -3435,7 +3447,7 @@ msgstr "Proponowane parametry systemu"
 msgid "If set, this referendum changes system parameters. Applied when approved."
 msgstr "Jeśli zostanie użyte, referendum zmieni ustawienia systemu. Zmiana zostanie zastosowana po zatwierdzeniu."
 
-#: .\glosowania\models.py:82 .\glosowania\models.py:169
+#: .\glosowania\models.py:82 .\glosowania\models.py:174
 #: .\glosowania\templates\glosowania\_proposed_brand_mark.html:3
 #: .\glosowania\templates\glosowania\_proposed_brand_mark.html:7
 #: .\glosowania\templates\glosowania\_proposed_brand_mark.html:13
@@ -3452,72 +3464,72 @@ msgstr "Jeśli zostanie użyte, referendum zmieni logo witryny. Zmiana zostanie 
 msgid "draft"
 msgstr "szkic"
 
-#: .\glosowania\models.py:124
+#: .\glosowania\models.py:129
 msgid "System parameters"
 msgstr "Parametry systemu"
 
-#: .\glosowania\models.py:125 .\site_settings\models.py:23
+#: .\glosowania\models.py:130 .\site_settings\models.py:23
 msgid "Brand mark"
 msgstr "Logo"
 
-#: .\glosowania\models.py:126
+#: .\glosowania\models.py:131
 msgid "Vote buffer acknowledgement"
 msgstr "Potwierdzenie bufora głosów"
 
-#: .\glosowania\models.py:140
+#: .\glosowania\models.py:145
 msgid "Positive"
 msgstr "Argument Za"
 
-#: .\glosowania\models.py:140
+#: .\glosowania\models.py:145
 msgid "Negative"
 msgstr "Argument Przeciw"
 
-#: .\glosowania\models.py:144
+#: .\glosowania\models.py:149
 msgid "Argument Type"
 msgstr "Typ argumentu"
 
-#: .\glosowania\models.py:144
+#: .\glosowania\models.py:149
 msgid "Is this a positive or negative argument?"
 msgstr "Czy to argument pozytywny czy negatywny?"
 
-#: .\glosowania\models.py:145
+#: .\glosowania\models.py:150
 msgid "Argument Content"
 msgstr "Treść argumentu"
 
-#: .\glosowania\models.py:145
+#: .\glosowania\models.py:150
 msgid "Enter your argument. You can include links."
 msgstr "Wprowadź swój argument. Możesz dodać linki."
 
-#: .\glosowania\models.py:146
+#: .\glosowania\models.py:151
 msgid "Created At"
 msgstr "Utworzono"
 
-#: .\glosowania\models.py:147
+#: .\glosowania\models.py:152
 msgid "Last Modified"
 msgstr "Ostatnia modyfikacja"
 
-#: .\glosowania\models.py:151
+#: .\glosowania\models.py:156
 #: .\glosowania\templates\glosowania\_argument_actions.html:30
 msgid "Argument"
 msgstr "Argument"
 
-#: .\glosowania\models.py:152
+#: .\glosowania\models.py:157
 msgid "Arguments"
 msgstr "Argumenty"
 
-#: .\glosowania\models.py:160
+#: .\glosowania\models.py:165
 msgid "Modified by"
 msgstr "Zmieniony przez"
 
-#: .\glosowania\models.py:161
+#: .\glosowania\models.py:166
 msgid "Modified at"
 msgstr "Zmieniono"
 
-#: .\glosowania\models.py:173
+#: .\glosowania\models.py:178
 msgid "Decision version"
 msgstr "Wersja przepisu"
 
-#: .\glosowania\models.py:174
+#: .\glosowania\models.py:179
 msgid "Decision versions"
 msgstr "Wersje przepisów"
 
@@ -3778,12 +3790,12 @@ msgstr "Zmień parametry systemu"
 msgid "Adjust the values below. Only the parameters you change will be included in the referendum."
 msgstr "Dostosuj poniższe wartości. Tylko zmienione przez Ciebie parametry zostaną uwzględnione w referendum."
 
-#: .\glosowania\templates\glosowania\parameters_propose.html:42
-#: .\glosowania\views.py:683
+#: .\glosowania\templates\glosowania\parameters_propose.html:38
+#: .\glosowania\views.py:682
 msgid "Logo"
 msgstr "Logo"
 
-#: .\glosowania\templates\glosowania\parameters_propose.html:45
+#: .\glosowania\templates\glosowania\parameters_propose.html:41
 msgid "Currently proposed logo:"
 msgstr "Obecnie proponowane logo:"
 
@@ -3922,36 +3934,38 @@ msgstr "Propozycje"
 msgid "How do votes work?"
 msgstr "Jak działają głosowania?"
 
-#: .\glosowania\tests\test_views.py:793 .\glosowania\tests\test_views.py:814
-#: .\glosowania\views.py:489
+#: .\glosowania\tests\test_views.py:791 .\glosowania\tests\test_views.py:814
+#: .\glosowania\views.py:488
 msgid "A new argument was added to this referendum:"
 msgstr "Dodano nowy argument do tego głosowania:"
 
-#: .\glosowania\tests\test_views.py:1130 .\glosowania\views.py:234
+#: .\glosowania\tests\test_views.py:1167 .\glosowania\views.py:234
 msgid "You have already voted in this referendum. Your second vote was not saved."
 msgstr "Twój głos w tym referendum został już zapisany. Drugi głos nie został zapisany."
 
-#: .\glosowania\tests\test_views.py:1325 .\glosowania\views.py:106
+#: .\glosowania\tests\test_views.py:1364 .\glosowania\views.py:106
 msgid "Please correct the errors below."
 msgstr "Popraw poniższe błędy."
 
-#: .\glosowania\views.py:78 .\glosowania\views.py:730
+#: .\glosowania\views.py:78 .\glosowania\views.py:729
 msgid "New proposal has been saved."
 msgstr "Nowa propozycja została zapisana."
 
 #: .\glosowania\views.py:82 .\glosowania\views.py:90 .\glosowania\views.py:94
-#: .\glosowania\views.py:737 .\glosowania\views.py:741
+#: .\glosowania\views.py:736 .\glosowania\views.py:740
 msgid "New law proposal"
 msgstr "Nowa propozycja przepisu"
 
-#: .\glosowania\views.py:95 .\glosowania\views.py:742
+#: .\glosowania\views.py:95 .\glosowania\views.py:741
 #, python-brace-format
 msgid ""
 "{user} added new law proposal: \"{title}\"\n"
-"You can read it here: {url}"
+"You can read it here: {url}\n"
+"You can discuss it in the chat attached to the proposal."
 msgstr ""
 "{user} dodał/a nową propozycję przepisu: \"{title}\"\n"
-"Możesz ją zobaczyć tutaj: {url}"
+"Możesz ją zobaczyć tutaj: {url}\n"
+"Możesz o niej dyskutować na czacie dołączonym do propozycji."
 
 #: .\glosowania\views.py:160 .\glosowania\views.py:164
 #, python-brace-format
@@ -4014,64 +4028,64 @@ msgstr "Zapisz swój kod na kartce lub zrób zrzut ekranu aby zweryfikować go p
 msgid "Your vote has been saved. You voted No."
 msgstr "Twój głos został zapisany. Zagłosowałeś na Nie."
 
-#: .\glosowania\views.py:470
-msgid "Arguments cannot be added after voting has ended."
-msgstr "Argumenty nie mogą być dodawane po zakończeniu głosowania."
+#: .\glosowania\views.py:469
+msgid "Arguments can be added only after discussion has started."
+msgstr "Argumenty można dodawać dopiero po rozpoczęciu dyskusji."
 
-#: .\glosowania\views.py:496
+#: .\glosowania\views.py:495
 #, python-brace-format
 msgid "Your {type} argument has been added."
 msgstr "Twój argument {type} został dodany."
 
-#: .\glosowania\views.py:501 .\glosowania\views.py:528
+#: .\glosowania\views.py:500 .\glosowania\views.py:527
 msgid "There was an error with your argument. Please try again."
 msgstr "Wystąpił błąd z twoim argumentem. Spróbuj ponownie."
 
-#: .\glosowania\views.py:513
+#: .\glosowania\views.py:512
 msgid "You can only edit your own arguments."
 msgstr "Możesz edytować tylko własne argumenty."
 
-#: .\glosowania\views.py:518
+#: .\glosowania\views.py:517
 msgid "Arguments cannot be edited after voting has ended."
 msgstr "Argumenty nie mogą być edytowane po zakończeniu głosowania."
 
-#: .\glosowania\views.py:525
+#: .\glosowania\views.py:524
 msgid "Your argument has been updated."
 msgstr "Twój argument został zaktualizowany."
 
-#: .\glosowania\views.py:541
+#: .\glosowania\views.py:540
 msgid "You can only delete your own arguments."
 msgstr "Możesz usuwać tylko własne argumenty."
 
-#: .\glosowania\views.py:546
+#: .\glosowania\views.py:545
 msgid "Arguments cannot be deleted after voting has ended."
 msgstr "Argumenty nie mogą być usuwane po zakończeniu głosowania."
 
-#: .\glosowania\views.py:552
+#: .\glosowania\views.py:551
 msgid "Your argument has been deleted."
 msgstr "Twój argument został usunięty."
 
-#: .\glosowania\views.py:590
+#: .\glosowania\views.py:589
 msgid "Penalty"
 msgstr "Konsekwencje"
 
-#: .\glosowania\views.py:590
+#: .\glosowania\views.py:589
 msgid "Abolishes"
 msgstr "Znosi"
 
-#: .\glosowania\views.py:681
+#: .\glosowania\views.py:680
 msgid "Proposed logo removed from this referendum"
 msgstr "Proponowane logo usunięto z tego referendum."
 
-#: .\glosowania\views.py:683
+#: .\glosowania\views.py:682
 msgid "new logo"
 msgstr "nowe logo"
 
-#: .\glosowania\views.py:684
+#: .\glosowania\views.py:683
 msgid "Proposed change of system parameters:"
 msgstr "Proponowana zmiana parametrów systemu:"
 
-#: .\glosowania\views.py:689
+#: .\glosowania\views.py:688
 msgid "System parameters change"
 msgstr "Zmiana parametrów systemu"
 

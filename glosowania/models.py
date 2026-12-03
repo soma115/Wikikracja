@@ -113,6 +113,11 @@ class Decyzja(ChatRoomModel, models.Model):
         return self.status in (self.Status.REJECTED, self.Status.APPROVED)
 
     @property
+    def can_add_arguments(self):
+        """Arguments open once discussion starts and remain open during voting."""
+        return self.status in (self.Status.DISCUSSION, self.Status.REFERENDUM)
+
+    @property
     def earliest_discussion_date(self):
         if not self.data_ostatniej_modyfikacji:
             return None

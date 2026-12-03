@@ -92,7 +92,9 @@ def dodaj(request: HttpRequest):
                 click_action=click_action,
                 tag=f'vote-{form.id}',
                 email_subject=_('New law proposal'),
-                email_body=_('{user} added new law proposal: "{title}"\nYou can read it here: {url}').format(user=user_display_name(request.user), title=form.title, url=click_action),
+                email_body=_('{user} added new law proposal: "{title}"\nYou can read it here: {url}\nYou can discuss it in the chat attached to the proposal.').format(
+                    user=user_display_name(request.user), title=form.title, url=click_action
+                ),
                 notification_type='glosowania',
                 ws_type='vote.notification',
                 log_prefix='glosowania: ',
@@ -465,9 +467,8 @@ def add_argument(request: HttpRequest, pk: int):
     """Add a new argument to decision pk"""
     decyzja = get_object_or_404(Decyzja, pk=pk)
 
-    # Block adding arguments after voting has ended
-    if decyzja.voting_has_ended:
-        messages.error(request, _("Arguments cannot be added after voting has ended."))
+    if not decyzja.can_add_arguments:
+        messages.error(request, _("Arguments can be added only after discussion has started."))
         return redirect('glosowania:details', pk)
 
     if request.method == 'POST':
@@ -739,7 +740,9 @@ def parameters_propose(request: HttpRequest, pk: int = None):
                     click_action=click_action,
                     tag=f'vote-{decyzja.id}',
                     email_subject=str(_('New law proposal')),
-                    email_body=str(_('{user} added new law proposal: "{title}"\nYou can read it here: {url}')).format(user=user_display_name(request.user), title=decyzja.title, url=click_action),
+                    email_body=str(_('{user} added new law proposal: "{title}"\nYou can read it here: {url}\nYou can discuss it in the chat attached to the proposal.')).format(
+                        user=user_display_name(request.user), title=decyzja.title, url=click_action
+                    ),
                     notification_type='glosowania',
                     ws_type='vote.notification',
                     log_prefix='glosowania: ',

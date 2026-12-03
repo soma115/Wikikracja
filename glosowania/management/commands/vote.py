@@ -134,7 +134,8 @@ class Command(TranslatedCommand):
                         details_url = build_site_url(f'/glosowania/details/{i.id}')
                         subject = f"{prop_number} {i.id} {approved_for}"
                         body = f"{prop_number} {i.id} '{i.title}' {gathered} {i.data_referendum_start} {to} {i.data_referendum_stop}\n{click}: {details_url}"
-                        _queue_vote_signal(vote_state_changed, i, 'discussion_started', subject, i.title, subject, body, details_url)
+                        email_body = _('{title} has entered the discussion stage.\nYou can now add arguments for and against it.\nYou can read it here: {url}').format(title=i.title, url=details_url)
+                        _queue_vote_signal(vote_state_changed, i, 'discussion_started', subject, i.title, subject, email_body, details_url)
                         log.info(f"Proposition {i.id} changed status from PROPOSITION to DISCUSSION.")
                         return
                     # FROM PROPOSITION TO REJECTED

@@ -477,12 +477,13 @@ def test_new_parameters_proposal_can_abolish_existing_decision(sample_users):
     client = Client()
     client.force_login(author)
 
-    with patch('glosowania.views._safe_send_vote_state_changed'):
+    with patch('glosowania.views._safe_send_vote_state_changed') as send_notification:
         response = client.post('/glosowania/parameters/propose/', data)
 
     assert response.status_code == 302
     proposal = Decyzja.objects.get(author=author, proposed_parameters__isnull=False)
     assert proposal.znosi == str(old_decision.pk)
+    assert 'czacie dołączonym do propozycji' in send_notification.call_args.kwargs['email_body']
 
 
 @pytest.mark.django_db(transaction=True)
@@ -768,6 +769,8 @@ def test_arguments_are_displayed_oldest_first(sample_users):
 def test_add_argument_notifies_referendum_chat_once(sample_users):
     author = sample_users[0]
     decision = Decyzja.objects.create(title='Argument proposal', tresc='Text', status=Decyzja.Status.PROPOSITION, author=author)
+    decision.status = Decyzja.Status.DISCUSSION
+    decision.save(update_fields=['status'])
     client = Client()
     client.force_login(author)
 
@@ -793,6 +796,8 @@ def test_add_argument_notifies_referendum_chat_once(sample_users):
 def test_add_argument_persists_system_message_in_referendum_chat(sample_users):
     author = sample_users[0]
     decision = Decyzja.objects.create(title='Argument proposal', tresc='Text', status=Decyzja.Status.PROPOSITION, author=author)
+    decision.status = Decyzja.Status.DISCUSSION
+    decision.save(update_fields=['status'])
     initial_message_count = decision.chat_room.messages.count()
     client = Client()
     client.force_login(author)
@@ -809,6 +814,43 @@ def test_add_argument_persists_system_message_in_referendum_chat(sample_users):
     assert chat_message.text.startswith(f'{_("A new argument was added to this referendum:")} <a href="')
     assert f'/glosowania/details/{decision.pk}' in chat_message.text
     assert chat_message.text.endswith(f">{_('Referendum')}</a>")
+
+
+@pytest.mark.django_db
+def test_add_argument_is_blocked_until_discussion(sample_users):
+    author = sample_users[0]
+    decision = Decyzja.objects.create(title='Argument proposal', tresc='Text', status=Decyzja.Status.PROPOSITION, author=author)
+    client = Client()
+    client.force_login(author)
+
+    with patch('glosowania.views.vote_argument_added.send') as send_notification:
+        response = client.post(f'/glosowania/details/{decision.pk}/add-argument/', {'argument_type': 'FOR', 'content': 'Too early'})
+
+    assert response.status_code == 302
+    assert response.url == f'/glosowania/details/{decision.pk}/'
+    assert not Argument.objects.filter(decyzja=decision).exists()
+    send_notification.assert_not_called()
+
+    details = client.get(f'/glosowania/details/{decision.pk}/')
+    content = details.content.decode()
+    assert 'form-for' not in content
+    assert 'form-against' not in content
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize('status', [Decyzja.Status.DISCUSSION, Decyzja.Status.REFERENDUM])
+def test_add_argument_forms_are_available_after_discussion_starts(sample_users, status):
+    author = sample_users[0]
+    decision = Decyzja.objects.create(title='Argument proposal', tresc='Text', status=status, author=author)
+    client = Client()
+    client.force_login(author)
+
+    response = client.get(f'/glosowania/details/{decision.pk}/')
+
+    assert response.status_code == 200
+    content = response.content.decode()
+    assert 'form-for' in content
+    assert 'form-against' in content
 
 
 @pytest.mark.django_db
@@ -1289,7 +1331,8 @@ def test_add_proposal_creates_decyzja(sample_users):
     client = Client()
     client.force_login(author)
 
-    response = client.post('/glosowania/nowy/', {'title': 'New proposal', 'tresc': 'Proposal law text', 'uzasadnienie': 'It is needed', 'kara': '', 'znosi': ''})
+    with patch('glosowania.views._safe_send_vote_state_changed') as send_notification:
+        response = client.post('/glosowania/nowy/', {'title': 'New proposal', 'tresc': 'Proposal law text', 'uzasadnienie': 'It is needed', 'kara': '', 'znosi': ''})
 
     assert response.status_code == 302
     assert response.url == '/glosowania/proposition/'
@@ -1300,6 +1343,7 @@ def test_add_proposal_creates_decyzja(sample_users):
     assert decyzja.status == Decyzja.Status.PROPOSITION
     assert decyzja.author == author
     assert decyzja.ile_osob_podpisalo == 0
+    assert 'czacie dołączonym do propozycji' in send_notification.call_args.kwargs['email_body']
 
 
 @pytest.mark.django_db

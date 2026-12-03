@@ -165,7 +165,7 @@
     {% else %}
       {% include 'home/includes/empty_state.html' with compact=True icon='fa-comments' title=_('No arguments for.') %}
     {% endif %}
-    {% if user.is_authenticated and not id.voting_has_ended %}
+    {% if user.is_authenticated and id.can_add_arguments %}
     <button type="button" class="tw-arg-add-toggle tw-arg-add-toggle--for" data-tw-toggle="collapse" data-tw-target="#form-for">
       <i class="fas fa-plus fa-fw tw-me-1"></i> {% trans 'Add an argument for' %}
     </button>
@@ -205,7 +205,7 @@
     {% else %}
       {% include 'home/includes/empty_state.html' with compact=True icon='fa-comments' title=_('No arguments against.') %}
     {% endif %}
-    {% if user.is_authenticated and not id.voting_has_ended %}
+    {% if user.is_authenticated and id.can_add_arguments %}
     <button type="button" class="tw-arg-add-toggle tw-arg-add-toggle--against" data-tw-toggle="collapse" data-tw-target="#form-against">
       <i class="fas fa-plus fa-fw tw-me-1"></i> {% trans 'Add an argument against' %}
     </button>

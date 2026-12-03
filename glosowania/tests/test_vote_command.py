@@ -14,7 +14,7 @@ from django.db import OperationalError
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from glosowania.models import Decyzja, KtoJuzGlosowal, ReferendumEffect, VoteCode
+from glosowania.models import Decyzja, KtoJuzGlosowal, ReferendumEffect, VoteCode, ZebranePodpisy
 from site_settings.models import SiteParameters
 
 
@@ -116,6 +116,27 @@ def test_proposal_rejected_for_missing_signatures_records_rejection_date(sample_
     decision.refresh_from_db()
     assert decision.status == Decyzja.Status.REJECTED
     assert decision.data_odrzucenia == today
+
+
+@pytest.mark.django_db
+def test_discussion_started_email_mentions_arguments(sample_users):
+    author = sample_users[0]
+    parameters = SiteParameters.get()
+    decision = Decyzja.objects.create(title='Discussion proposal', tresc='Text', author=author, status=Decyzja.Status.PROPOSITION)
+    ZebranePodpisy.objects.create(projekt=decision, podpis_uzytkownika=author)
+    Decyzja.objects.filter(pk=decision.pk).update(ile_osob_podpisalo=parameters.wymaganych_podpisow, data_ostatniej_modyfikacji=timezone.now() - timedelta(days=Decyzja.DISCUSSION_FREEZE_PERIOD_DAYS + 1))
+
+    with patch('glosowania.management.commands.vote.vote_state_changed.send') as send_state_changed, patch('glosowania.management.commands.vote.Room.create_all_one2one_rooms'):
+        call_command('vote')
+
+    decision.refresh_from_db()
+    assert decision.status == Decyzja.Status.DISCUSSION
+    notification = send_state_changed.call_args.kwargs
+    assert notification['transition'] == 'discussion_started'
+    assert notification['email_body'] == _('{title} has entered the discussion stage.\nYou can now add arguments for and against it.\nYou can read it here: {url}').format(
+        title=decision.title, url=notification['click_action']
+    )
+    assert notification['click_action'].endswith(f'/glosowania/details/{decision.pk}')
 
 
 @pytest.mark.django_db
