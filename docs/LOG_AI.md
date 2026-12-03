@@ -1,3 +1,11 @@
+## 2026-12-03: Separator argumentów po zatwierdzeniu przepisu
+
+- **Zmienione obszary:** grupowanie argumentów w szczegółach głosowania, styl separatora i dokumentacja UI.
+- **Co się zmieniło:** W zatwierdzonych przepisach argumenty nadal wyświetlają się chronologicznie; przed pierwszym dodanym po zatwierdzeniu w każdej kolumnie Za/Przeciw pojawia się dyskretna linia. Granicę wyznacza istniejący timestamp zatwierdzenia (`data_ostatniej_modyfikacji`).
+- **Uzasadnienie:** Ułatwia odróżnienie argumentów historycznych od dodanych już po zatwierdzeniu, bez zmiany reguł głosowania ani schematu danych.
+- **Weryfikacja:** `npm run build:css`, regression scan, UI guard oraz pełny runner: 1611 testów pytest, 343 testy Jest, Ruff, Django check, tłumaczenia i collectstatic przechodzą. Playwright nie uruchomił się, bo `.env.local` nie zawiera `E2E_BASE_URL`.
+- **Spodziewany efekt:** Podział jest widoczny, ale nie dominuje nad argumentami; statusy inne niż zatwierdzony i argumenty sprzed zatwierdzenia pozostają bez separatora.
+
 ## 2026-12-03: Poprawne etapy testów widoków argumentów
 
 - **Zmienione obszary:** konfiguracja dwóch testów widoku argumentów.
