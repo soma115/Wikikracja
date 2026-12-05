@@ -1254,6 +1254,12 @@ class CitizenTabContentTest(TestCase):
                         template = f'obywatele/_citizen_{tab}_partial.html' if ajax else f'obywatele/citizen_{tab}.html'
                         self.assertEqual(response.status_code, 200)
                         self.assertTemplateUsed(response, template)
+                        if ajax and tab in ('aktywnosc', 'zalozono'):
+                            self.assertTemplateUsed(response, 'obywatele/_citizen_aktywnosc_partial.html')
+                            empty_message = 'No activity found.' if tab == 'aktywnosc' else 'Nothing created yet.'
+                            other_empty_message = 'Nothing created yet.' if tab == 'aktywnosc' else 'No activity found.'
+                            self.assertContains(response, empty_message)
+                            self.assertNotContains(response, other_empty_message)
                         self.assertEqual(response.context['target_user'], self.user)
                         self.assertEqual(response.context['is_own'], viewer == self.user)
                         self.assertEqual(list(response.context[context_key]), [])

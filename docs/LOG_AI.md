@@ -1,3 +1,10 @@
+## 2026-12-06: Wspólna tabela zakładek profilu
+
+- **Zmienione obszary:** fragmenty zakładek Aktywność i Założono w profilu obywatela oraz test widoków.
+- **Co się zmieniło:** zakładka Założono używa istniejącego fragmentu tabeli Aktywność zamiast utrzymywać jej kopię. Fragment zachowuje osobne komunikaty pustego stanu dla obu zakładek; zewnętrzne nazwy szablonów i pełne widoki pozostają bez zmian.
+- **Uzasadnienie:** identyczne wiersze, nagłówki i format daty utrzymujemy tylko w jednym miejscu, bez dodawania nowego pliku.
+- **Spodziewany efekt:** zmiana wyglądu wspólnej tabeli obejmuje obie zakładki, a odpowiedzi AJAX zachowują własny stan pusty.
+
 ## 2026-12-06: Kanoniczny URL repozytorium GitHub
 
 - **Zmienione obszary:** odnośniki do repozytorium GitHub w README i dokumentacji kontrybucji oraz wdrożenia.

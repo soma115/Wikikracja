@@ -29,5 +29,9 @@
     </table>
   </div>
 {% else %}
-  <p class="tw-text-muted tw-p-3 tw-mb-0 tw-citizen-tab-empty">{% trans "No activity found." %}</p>
+  {% if empty_state == "created" %}
+    {% include 'home/includes/empty_state.html' with compact=True icon='fa-inbox' title=_('Nothing created yet.') %}
+  {% else %}
+    <p class="tw-text-muted tw-p-3 tw-mb-0 tw-citizen-tab-empty">{% trans "No activity found." %}</p>
+  {% endif %}
 {% endif %}
