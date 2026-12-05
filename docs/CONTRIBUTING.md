@@ -4,7 +4,7 @@ We welcome contributions! Here's how you can help.
 
 ## Reporting Issues
 
-- Use the [GitHub issue tracker](https://github.com/soma115/wikikracja/issues)
+- Use the [GitHub issue tracker](https://github.com/soma115/Wikikracja/issues)
 - Include steps to reproduce
 - Provide error messages and logs
 - Mention your environment (OS, Python version, Docker version, etc.)

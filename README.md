@@ -4,10 +4,10 @@
 **Hardcoded Direct Democracy**
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![GitHub last commit](https://img.shields.io/github/last-commit/soma115/wikikracja)
+![GitHub last commit](https://img.shields.io/github/last-commit/soma115/Wikikracja)
 [![Website](https://img.shields.io/website?url=https%3A%2F%2Fwikikracja.pl)](https://wikikracja.pl)
-[![Build Docker Image](https://github.com/soma115/wikikracja/actions/workflows/docker-build.yml/badge.svg)](https://github.com/soma115/wikikracja/actions/workflows/docker-build.yml)
-[![ghcr.io](https://img.shields.io/badge/ghcr.io-soma115%2Fwikikracja-blue?logo=docker)](https://github.com/soma115/wikikracja/pkgs/container/wikikracja)
+[![Build Docker Image](https://github.com/soma115/Wikikracja/actions/workflows/docker-build.yml/badge.svg)](https://github.com/soma115/Wikikracja/actions/workflows/docker-build.yml)
+[![ghcr.io](https://img.shields.io/badge/ghcr.io-soma115%2Fwikikracja-blue?logo=docker)](https://github.com/soma115/Wikikracja/pkgs/container/wikikracja)
 
 ## Features
 
@@ -39,7 +39,7 @@ Try the live demo: **https://demo.wikikracja.pl/**
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/soma115/wikikracja.git
+   git clone https://github.com/soma115/Wikikracja.git
    cd wikikracja
    ```
 
@@ -118,8 +118,8 @@ The runner leaves `.env` untouched and uses temporary database, media and static
 
 ## Support
 
-- **Issues**: [GitHub Issues](https://github.com/soma115/wikikracja/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/soma115/wikikracja/discussions)
+- **Issues**: [GitHub Issues](https://github.com/soma115/Wikikracja/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/soma115/Wikikracja/discussions)
 - **Demo**: https://demo.wikikracja.pl/
 - **Philosophy**: https://wikikracja.pl
 

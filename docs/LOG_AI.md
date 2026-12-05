@@ -1,3 +1,10 @@
+## 2026-12-06: Kanoniczny URL repozytorium GitHub
+
+- **Zmienione obszary:** odnośniki do repozytorium GitHub w README i dokumentacji kontrybucji oraz wdrożenia.
+- **Co się zmieniło:** ujednolicono ścieżki repozytorium do kanonicznej pisowni `soma115/Wikikracja`, którą GitHub wskazał po przeniesieniu repozytorium.
+- **Uzasadnienie:** używanie kanonicznego URL-a eliminuje komunikat o przekierowaniu przy klonowaniu i otwieraniu odnośników.
+- **Spodziewany efekt:** nowe klony i linki dokumentacji odwołują się bezpośrednio do aktualnego adresu repozytorium.
+
 ## 2026-12-06: Zakres asercji ARIA linku sortowania
 
 - **Zmienione obszary:** test aria-state linków sortowania na liście dokumentów.

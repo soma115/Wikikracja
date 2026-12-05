@@ -25,7 +25,7 @@ This document contains instructions for developers setting up the development en
 1. Clone the repository and create a virtual environment:
 
    ```bash
-   git clone https://github.com/soma115/wikikracja.git
+   git clone https://github.com/soma115/Wikikracja.git
    cd wikikracja
    python -m venv .venv
    ```
