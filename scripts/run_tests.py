@@ -21,7 +21,6 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from dotenv import dotenv_values
-from regression_scan import run_regression_scan
 from start_dev import BASE_DIR
 from start_dev import run as run_command
 
@@ -138,41 +137,6 @@ def playwright_check():
     _run_step([npx, "playwright", "test", "--reporter=line"], "Playwright end-to-end tests")
 
 
-def tailwind_build_check():
-    """Ensure tailwind.build.css is up to date with tailwind.css and config."""
-    build_file = BASE_DIR / 'home' / 'static' / 'home' / 'css' / 'tailwind.build.css'
-    if not build_file.exists():
-        print("tailwind.build.css not found; run `npm run build:css`.")
-        sys.exit(1)
-
-    npx = shutil.which("npx")
-    if sys.platform == "win32" and npx and not npx.lower().endswith((".exe", ".cmd", ".bat")):
-        npx = shutil.which("npx.cmd") or npx
-    if npx is None:
-        print("npx not found. Cannot check Tailwind build freshness.")
-        sys.exit(1)
-
-    with tempfile.TemporaryDirectory(prefix="wikikracja-tailwind-") as temp_directory:
-        temp_build = Path(temp_directory) / "tailwind.build.css"
-        cmd = [npx, "tailwindcss", "-i", "./home/static/home/css/tailwind.css", "-o", str(temp_build)]
-        print("$", " ".join(cmd))
-        try:
-            subprocess.run(cmd, check=True, cwd=BASE_DIR, env=os.environ.copy())
-        except subprocess.CalledProcessError as e:
-            print("[full-pipeline] FAILED: Tailwind CSS build")
-            print(f"[full-pipeline] Command: {' '.join(map(str, cmd))}")
-            print(f"[full-pipeline] Exit code: {e.returncode}")
-            sys.exit(e.returncode or 1)
-
-        original = build_file.read_text(encoding='utf-8')
-        rebuilt = temp_build.read_text(encoding='utf-8')
-
-    if original != rebuilt:
-        print("tailwind.build.css is out of date. Run `npm run build:css` and commit the result.")
-        sys.exit(1)
-    print("Tailwind build: OK (tailwind.build.css is up to date).")
-
-
 def _ui_guard_base():
     configured = os.environ.get("UI_GUARD_BASE")
     if configured:
@@ -213,7 +177,7 @@ def main():
     parser.add_argument("--no-collectstatic", action="store_true", help="Skip collectstatic.")
     parser.add_argument("--no-pytest", action="store_true", help="Skip Python tests.")
     parser.add_argument("--no-jest", action="store_true", help="Skip JavaScript tests.")
-    parser.add_argument("--no-regression-scan", action="store_true", help="Skip Bootstrap/deleted-CSS regression scan.")
+    parser.add_argument("--no-regression-scan", action="store_true", help="Skip the Bootstrap/deleted-CSS scan and template UI lint.")
     parser.add_argument("--no-ui-guard", action="store_true", help="Skip the changed-file UI unification guard.")
     parser.add_argument("--no-tailwind-build-check", action="store_true", help="Skip tailwind.build.css freshness check.")
     parser.add_argument("--no-compilemessages", action="store_true", help="Skip translation compilation.")
@@ -233,17 +197,13 @@ def main():
         _run_step([sys.executable, "-m", "ruff", "format", "--check", "."], "Ruff format")
 
     if not args.no_regression_scan:
-        if run_regression_scan() != 0:
-            print("[full-pipeline] FAILED: Regression scan")
-            print("[full-pipeline] Command: scripts/regression_scan.py")
-            print("[full-pipeline] Exit code: 1")
-            sys.exit(1)
+        _run_step([sys.executable, "scripts/regression_scan.py"], "Regression scan and template UI lint")
 
     if not args.no_ui_guard:
         _run_step([sys.executable, "scripts/ui_guard.py", "--base", _ui_guard_base()], "UI unification guard")
 
     if not args.no_tailwind_build_check:
-        tailwind_build_check()
+        _run_step([sys.executable, "scripts/check_generated_css.py"], "Tailwind CSS build freshness")
 
     manage = [sys.executable, "manage.py"]
 

@@ -1,3 +1,4 @@
+import re
 from unittest.mock import patch
 from urllib.parse import urlencode
 
@@ -275,9 +276,12 @@ class BoardDetailNavigationTests(TestCase):
 
     def test_active_sort_link_uses_link_appropriate_aria_state(self):
         response = self.client.get(reverse('board:start'), {'sort': 'title', 'order': 'asc'})
+        sort_links = re.findall(r'<a\b(?=[^>]*\bdata-sort-state="[^"]*")[^>]*>', response.content.decode())
+        active_sort_links = [link for link in sort_links if 'aria-current="true"' in link]
 
-        self.assertContains(response, 'aria-current="true"')
-        self.assertNotContains(response, 'aria-pressed=')
+        self.assertEqual(len(sort_links), 2)
+        self.assertEqual(len(active_sort_links), 1)
+        self.assertTrue(all('aria-pressed=' not in link for link in sort_links))
 
     def test_archived_document_can_be_opened_without_archive_tab(self):
         post = self._post('Archived')

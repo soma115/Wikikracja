@@ -160,11 +160,15 @@ For the complete verification pipeline, use:
 python scripts/run_tests.py
 ```
 
-The full runner also runs Playwright. Install Node dependencies with `npm ci`, install
-Chromium with `npx playwright install chromium`, and set `E2E_EMAIL` and
-`E2E_PASSWORD` in the ignored `.env.local` for a dedicated, non-admin E2E account.
-The runner prepares `.env` (and may replace a placeholder `SECRET_KEY`) and runs
-`collectstatic --clear`, so use focused commands when you do not want those effects.
+The runner leaves `.env` unchanged, uses temporary database and media paths for
+the Django checks, and runs `collectstatic --clear` only in a temporary static directory.
+It uses the same regression scan and Tailwind build freshness check as CI.
+
+For Playwright, install Node dependencies with `npm ci` and Chromium with
+`npx playwright install chromium`. Start a dedicated local E2E server, set
+`E2E_BASE_URL` in the environment or `.env.local`, and set `E2E_EMAIL` and
+`E2E_PASSWORD` in the ignored `.env.local` for its dedicated, non-admin account.
+Use `--no-playwright` if the E2E server is not set up.
 
 ## Database Management
 

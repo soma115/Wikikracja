@@ -104,7 +104,7 @@ The full project verification pipeline is available through:
 python scripts/run_tests.py
 ```
 
-It also runs Playwright end-to-end tests, so install the Node dependencies and Chromium and configure the dedicated test account in the ignored `.env.local` (`E2E_EMAIL` and `E2E_PASSWORD`). The runner prepares `.env` and runs `collectstatic --clear`; use focused checks when you do not need the full pipeline.
+The runner leaves `.env` untouched and uses temporary database, media and static paths for its Django checks. Playwright requires the Node dependencies, Chromium, a dedicated local E2E server (`E2E_BASE_URL`) and a dedicated account (`E2E_EMAIL` and `E2E_PASSWORD` in the ignored `.env.local`). Use `--no-playwright` to run the checks without that server.
 
 ## Documentation
 

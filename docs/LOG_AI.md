@@ -1,3 +1,18 @@
+## 2026-12-06: Zakres asercji ARIA linku sortowania
+
+- **Zmienione obszary:** test aria-state linków sortowania na liście dokumentów.
+- **Co się zmieniło:** test ogranicza sprawdzanie `aria-current` i braku `aria-pressed` do dwóch linków oznaczonych `data-sort-state`, zamiast całego HTML strony.
+- **Uzasadnienie:** wspólny układ strony zawiera niezależny przycisk mikrofonu z poprawnym `aria-pressed`, który nie powinien wpływać na test sortowania.
+- **Weryfikacja:** ukierunkowany test `BoardDetailNavigationTests.test_active_sort_link_uses_link_appropriate_aria_state`.
+- **Spodziewany efekt:** test weryfikuje semantykę linków sortowania bez błędnego odrzucania dostępnych przełączników w innych częściach strony.
+
+## 2026-12-05: Wspólne kontrole weryfikacji i link Pulsu aktywności
+
+- **Zmienione obszary:** pulpit, runner testów, CI i dokumentacja weryfikacji.
+- **Co się zmieniło:** kafelek Puls aktywności prowadzi do katalogu obywateli bez usuniętego filtra `30d`; statystyka 30-dniowa pozostaje. Lokalny runner i CI używają tego samego pełnego skanera regresji i tego samego sprawdzenia wygenerowanego CSS.
+- **Uzasadnienie:** link nie przekazuje ignorowanego parametru, a zmiana zasad skanowania lub kompilacji CSS obowiązuje w obu środowiskach bez powielania implementacji.
+- **Spodziewany efekt:** wynik tych kontroli nie zależy od miejsca uruchomienia; dokumentacja opisuje izolację runnera i oddzielne wymagania Playwright.
+
 ## 2026-12-05: Automatyczny pokój głosowy obywateli
 
 - **Zmienione obszary:** lista `/obywatele/`, autoryzacja tokenu LiveKit, ustawienia środowiskowe, testy i tłumaczenie.
