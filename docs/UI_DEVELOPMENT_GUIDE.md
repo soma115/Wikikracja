@@ -308,6 +308,8 @@ Current icon conventions include:
 - `fa-plus` — add;
 - `fa-list` / `fa-grip` — list/grid view;
 - `fa-sort` with `fa-arrow-up` / `fa-arrow-down` — sorting state.
+- `fa-microphone` / `fa-microphone-slash` — microphone enabled/muted state.
+- `fa-volume-high` — a user connected to the group voice room; this does not guarantee audible playback.
 
 ## 8. Responsive behavior
 

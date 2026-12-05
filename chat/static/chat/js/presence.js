@@ -149,4 +149,46 @@ function initializePresence() {
     refreshPresenceStatuses();
 }
 
-window.wkOnReady(initializePresence);
+function initializeCitizensAudioPresence() {
+    const citizensLink = document.querySelector('[data-audio-presence-url]');
+    const indicator = document.getElementById('citizens-audio-sidebar-indicator');
+    if (!citizensLink || !indicator) return;
+
+    let inFlight = false;
+    const refresh = async () => {
+        if (document.hidden || inFlight) return;
+        inFlight = true;
+        try {
+            const response = await fetch(citizensLink.dataset.audioPresenceUrl, {
+                credentials: 'same-origin',
+                cache: 'no-store',
+                headers: {Accept: 'application/json'},
+            });
+            if (!response.ok) {
+                indicator.classList.add('tw-d-none');
+                return;
+            }
+            const data = await response.json();
+            if (typeof data.present === 'boolean') {
+                indicator.classList.toggle('tw-d-none', !data.present);
+            } else {
+                indicator.classList.add('tw-d-none');
+            }
+        } catch (_) {
+            indicator.classList.add('tw-d-none');
+        } finally {
+            inFlight = false;
+        }
+    };
+
+    refresh();
+    window.setInterval(refresh, 15000);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refresh();
+    });
+}
+
+window.wkOnReady(() => {
+    initializePresence();
+    initializeCitizensAudioPresence();
+});

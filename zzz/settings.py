@@ -48,6 +48,12 @@ STATICFILES_DIRS = [str(_leaflet_static_dir)] if _leaflet_static_dir.is_dir() el
 
 load_dotenv(path.join(BASE_DIR, '.env'))
 
+# LiveKit credentials are optional locally; the voice room is unavailable until
+# all three values are configured.
+LIVEKIT_URL = getenv('LIVEKIT_URL', '').strip()
+LIVEKIT_API_KEY = getenv('LIVEKIT_API_KEY', '').strip()
+LIVEKIT_API_SECRET = getenv('LIVEKIT_API_SECRET', '').strip()
+
 # Keep Django and sqlite_maintenance.py on the same database path in containers.
 DATABASES['default']['NAME'] = getenv('SQLITE_DATABASE_PATH', str(BASE_DIR / 'db' / 'db.sqlite3'))
 

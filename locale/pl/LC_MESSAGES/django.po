@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 18:22+0100\n"
+"POT-Creation-Date: 2026-12-05 22:53+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -80,7 +80,7 @@ msgstr "Ta opcja już istnieje."
 
 #: .\ankiety\models.py:12 .\ankiety\templates\ankiety\survey_form.html:25
 #: .\board\models.py:45 .\board\models.py:172 .\chat\i18n.py:28
-#: .\events\models.py:19 .\glosowania\models.py:36 .\glosowania\views.py:591
+#: .\events\models.py:19 .\glosowania\models.py:36 .\glosowania\views.py:594
 #: .\home\templates\home\site_admin.html:36
 #: .\obywatele\templates\obywatele\_citizen_aktywnosc_partial.html:7
 #: .\obywatele\templates\obywatele\_citizen_zadania_partial.html:7
@@ -122,7 +122,7 @@ msgstr "Po tym czasie ankieta zostanie zamknięta."
 #: .\bookkeeping\models.py:212
 #: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:17
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:61
-#: .\glosowania\models.py:153
+#: .\glosowania\models.py:147
 #: .\glosowania\templates\glosowania\_detail_meta.html:6
 #: .\glosowania\templates\glosowania\_detail_meta.html:8
 #: .\obywatele\models.py:222
@@ -158,7 +158,7 @@ msgstr "Ankieta"
 #: .\ankiety\models.py:24 .\chat\templates\chat\chat.html:217
 #: .\home\navigation.py:16 .\home\services\dashboard.py:35
 #: .\home\templates\home\home.html:157 .\home\views.py:298
-#: .\obywatele\views.py:538
+#: .\obywatele\views.py:649
 msgid "Surveys"
 msgstr "Ankiety"
 
@@ -309,8 +309,8 @@ msgstr "Brak opcji."
 #: .\bookkeeping\templates\bookkeeping\_list_search.html:3
 #: .\bookkeeping\templates\bookkeeping\_resource_search.html:58
 #: .\glosowania\templates\glosowania\_search.html:5
-#: .\home\templates\home\base.html:219 .\home\templates\home\base.html:221
-#: .\home\templates\home\base.html:230 .\home\templates\home\search.html:15
+#: .\home\templates\home\base.html:221 .\home\templates\home\base.html:223
+#: .\home\templates\home\base.html:232 .\home\templates\home\search.html:15
 #: .\home\templates\home\search.html:37
 #: .\tasks\templates\tasks\_task_search.html:7
 msgid "Search"
@@ -390,7 +390,7 @@ msgstr "Zapisz"
 #: .\home\navigation.py:17 .\home\services\dashboard.py:34
 #: .\home\templates\home\home.html:313 .\home\templates\home\home.html:322
 #: .\home\templates\home\home.html:345 .\home\templatetags\feed_filters.py:41
-#: .\home\views.py:43 .\home\views.py:298 .\obywatele\views.py:540
+#: .\home\views.py:43 .\home\views.py:298 .\obywatele\views.py:651
 #: .\tasks\templates\tasks\_task_card.html:75
 msgid "Chat"
 msgstr "Czat"
@@ -484,7 +484,7 @@ msgid "Maximum file size: %(max_size)s MB."
 msgstr "Maksymalny rozmiar pliku: %(max_size)s MB."
 
 #: .\board\forms.py:51 .\obywatele\forms.py:284
-#: .\obywatele\tests\test_views.py:1655
+#: .\obywatele\tests\test_views.py:1741
 #, python-format
 msgid "Image is too large (max %(max_size)s MB)."
 msgstr "Obraz jest za duży (maks. %(max_size)s MB)."
@@ -656,7 +656,7 @@ msgstr "Załączniki"
 msgid "Version date"
 msgstr "Data wersji"
 
-#: .\board\models.py:221 .\glosowania\models.py:172
+#: .\board\models.py:221 .\glosowania\models.py:166
 msgid "Version"
 msgstr "Wersja"
 
@@ -936,8 +936,8 @@ msgid "Date"
 msgstr "Data"
 
 #: .\board\views.py:358 .\bookkeeping\views.py:126 .\bookkeeping\views.py:1289
-#: .\events\views.py:210 .\glosowania\views.py:153 .\glosowania\views.py:755
-#: .\obywatele\views.py:582 .\tasks\views.py:751
+#: .\events\views.py:210 .\glosowania\views.py:153 .\glosowania\views.py:758
+#: .\obywatele\views.py:693 .\tasks\views.py:751
 msgid "Saved."
 msgstr "Zapisane."
 
@@ -1030,7 +1030,7 @@ msgstr "Numer domu"
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:44
 #: .\bookkeeping\tests\test_views.py:312 .\obywatele\models.py:93
 #: .\obywatele\templates\obywatele\szczegoly.html:142
-#: .\obywatele\tests\test_views.py:977 .\obywatele\tests\test_views.py:993
+#: .\obywatele\tests\test_views.py:1063 .\obywatele\tests\test_views.py:1079
 #: .\resources\models.py:48
 msgid "Apartment number"
 msgstr "Numer mieszkania"
@@ -1181,7 +1181,7 @@ msgstr "email"
 
 #: .\bookkeeping\models.py:31
 #: .\bookkeeping\templates\bookkeeping\partner_confirm_delete.html:35
-#: .\obywatele\views.py:544
+#: .\obywatele\views.py:655
 msgid "Phone"
 msgstr "Telefon"
 
@@ -1929,9 +1929,9 @@ msgstr "Suma wszystkie lata"
 #: .\bookkeeping\templatetags\bookkeeping_extras.py:88 .\home\navigation.py:15
 #: .\home\services\dashboard.py:29 .\home\templatetags\feed_filters.py:45
 #: .\home\views.py:41
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:68
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:70
 #: .\obywatele\templates\obywatele\my_profile.html:246
-#: .\obywatele\templates\obywatele\szczegoly.html:153 .\obywatele\views.py:539
+#: .\obywatele\templates\obywatele\szczegoly.html:153 .\obywatele\views.py:650
 msgid "Resources"
 msgstr "Zasoby"
 
@@ -2069,8 +2069,8 @@ msgid "Add asset"
 msgstr "Dodaj aktywo"
 
 #: .\bookkeeping\views.py:85
-#: .\glosowania\templates\glosowania\szczegoly.html:178
-#: .\glosowania\templates\glosowania\szczegoly.html:218
+#: .\glosowania\templates\glosowania\szczegoly.html:179
+#: .\glosowania\templates\glosowania\szczegoly.html:220
 #: .\glosowania\templatetags\glosowania_stepper.py:53
 #: .\home\templates\home\site_admin.html:38
 #: .\home\templates\home\site_admin.html:186
@@ -2258,7 +2258,7 @@ msgstr "Jutro"
 msgid "Anonymous"
 msgstr "Anonim"
 
-#: .\chat\i18n.py:13 .\home\templates\home\base.html:306
+#: .\chat\i18n.py:13 .\home\templates\home\base.html:308
 msgid "Enable Notifications"
 msgstr "Włącz powiadomienia"
 
@@ -2587,8 +2587,8 @@ msgid "Omits important context."
 msgstr "Pominięcie ważnego kontekstu."
 
 #: .\chat\models.py:80 .\chat\services.py:102
-#: .\obywatele\tests\test_views.py:1247 .\obywatele\tests\test_views.py:1248
-#: .\obywatele\tests\test_views.py:1251
+#: .\obywatele\tests\test_views.py:1333 .\obywatele\tests\test_views.py:1334
+#: .\obywatele\tests\test_views.py:1337
 msgid "Chat room"
 msgstr "Pokój czatu"
 
@@ -2673,8 +2673,8 @@ msgstr "Inne grupy Wikikracji"
 #: .\home\management\commands\send_email_digest.py:276 .\home\navigation.py:10
 #: .\home\services\dashboard.py:27 .\home\test_email_digest.py:643
 #: .\home\views.py:37 .\home\views.py:298
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:72
-#: .\obywatele\templates\obywatele\szczegoly.html:201 .\obywatele\views.py:533
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:74
+#: .\obywatele\templates\obywatele\szczegoly.html:201 .\obywatele\views.py:644
 msgid "Activities"
 msgstr "Działania"
 
@@ -2684,7 +2684,7 @@ msgstr "Głosowania"
 
 #: .\chat\templates\chat\chat.html:190 .\chat\templates\chat\chat.html:378
 #: .\home\navigation.py:12 .\home\services\dashboard.py:21 .\home\views.py:36
-#: .\home\views.py:298 .\obywatele\views.py:535
+#: .\home\views.py:298 .\obywatele\views.py:646
 msgid "Documents"
 msgstr "Dokumenty"
 
@@ -2828,7 +2828,7 @@ msgid "The public inbox is not available at the moment."
 msgstr "Publiczna skrzynka nie jest obecnie dostępna."
 
 #: .\core\models.py:14 .\home\models.py:14
-#: .\home\templatetags\feed_filters.py:38 .\obywatele\tests\test_views.py:1249
+#: .\home\templatetags\feed_filters.py:38 .\obywatele\tests\test_views.py:1335
 #: .\tasks\activity.py:45 .\tasks\search.py:18
 msgctxt "task"
 msgid "Activity"
@@ -2840,7 +2840,7 @@ msgstr "Działanie"
 msgid "Event"
 msgstr "Wydarzenie"
 
-#: .\core\models.py:17 .\glosowania\models.py:152 .\glosowania\models.py:169
+#: .\core\models.py:17 .\glosowania\models.py:146 .\glosowania\models.py:163
 #: .\home\models.py:17
 msgid "Decision"
 msgstr "Referendum"
@@ -3073,8 +3073,8 @@ msgstr "Dodaj do swojego Kalendarza Google"
 
 #: .\events\templates\events\_event_card.html:59 .\events\views.py:30
 #: .\home\navigation.py:13 .\home\services\dashboard.py:26
-#: .\home\templates\home\base.html:273 .\home\templates\home\home.html:465
-#: .\home\views.py:40 .\obywatele\views.py:536
+#: .\home\templates\home\base.html:275 .\home\templates\home\home.html:465
+#: .\home\views.py:40 .\obywatele\views.py:647
 msgid "Calendar"
 msgstr "Kalendarz"
 
@@ -3143,20 +3143,20 @@ msgstr "Brak wydarzeń w tym przedziale czasu"
 msgid "Add the first event"
 msgstr "Stwórz pierwsze wydarzenie"
 
-#: .\glosowania\activity.py:13 .\obywatele\tests\test_views.py:1174
+#: .\glosowania\activity.py:13 .\obywatele\tests\test_views.py:1260
 msgid "Added argument"
 msgstr "Dodano argument"
 
-#: .\glosowania\activity.py:17 .\obywatele\tests\test_views.py:1180
+#: .\glosowania\activity.py:17 .\obywatele\tests\test_views.py:1266
 msgid "Signed proposal"
 msgstr "Podpisano propozycję"
 
-#: .\glosowania\activity.py:20 .\obywatele\tests\test_views.py:1193
+#: .\glosowania\activity.py:20 .\obywatele\tests\test_views.py:1279
 msgid "Voted in referendum"
 msgstr "Zagłosowano w referendum"
 
-#: .\glosowania\activity.py:32 .\obywatele\tests\test_views.py:1250
-#: .\obywatele\tests\test_views.py:1252
+#: .\glosowania\activity.py:32 .\obywatele\tests\test_views.py:1336
+#: .\obywatele\tests\test_views.py:1338
 msgid "Voting proposal"
 msgstr "Propozycja głosowania"
 
@@ -3166,7 +3166,7 @@ msgstr "Propozycja głosowania"
 #: .\glosowania\templates\glosowania\_detail_meta.html:29
 #: .\glosowania\templates\glosowania\_detail_meta.html:43
 #: .\glosowania\templatetags\glosowania_stepper.py:44
-#: .\glosowania\tests\test_views.py:816 .\glosowania\views.py:491
+#: .\glosowania\tests\test_views.py:841 .\glosowania\views.py:494
 msgid "Referendum"
 msgstr "Referendum"
 
@@ -3181,7 +3181,7 @@ msgstr "podpisy"
 #: .\glosowania\forms.py:38 .\glosowania\models.py:47 .\glosowania\search.py:30
 #: .\glosowania\templates\glosowania\_proposal_card.html:100
 #: .\glosowania\templates\glosowania\szczegoly.html:124
-#: .\glosowania\views.py:591
+#: .\glosowania\views.py:594
 msgid "Reasoning"
 msgstr "Uzasadnienie"
 
@@ -3368,7 +3368,7 @@ msgstr "Odrzucone"
 msgid "Enter only existing bill numbers here"
 msgstr "Wpisz tutaj tylko numery istniejących przepisów"
 
-#: .\glosowania\models.py:29 .\glosowania\views.py:73 .\glosowania\views.py:690
+#: .\glosowania\models.py:29 .\glosowania\views.py:73 .\glosowania\views.py:693
 msgid "Proposition"
 msgstr "Propozycja"
 
@@ -3379,7 +3379,7 @@ msgstr "Wpisz krótki tytuł opisujący nowe prawo."
 #: .\glosowania\models.py:37
 #: .\glosowania\templates\glosowania\_proposal_card.html:82
 #: .\glosowania\templates\glosowania\szczegoly.html:101
-#: .\glosowania\views.py:591
+#: .\glosowania\views.py:594
 msgid "Law text"
 msgstr "Treść przepisu"
 
@@ -3439,7 +3439,7 @@ msgstr "Licznik restartów referendum"
 msgid "How many times voting had to restart from scratch because the vote buffer was lost (e.g. Redis restart) before it closed."
 msgstr "Ile razy głosowanie musiało zostać zrestartowane od zera, ponieważ bufor głosów został utracony (np. restart Redis) przed zamknięciem."
 
-#: .\glosowania\models.py:79 .\glosowania\models.py:178
+#: .\glosowania\models.py:79 .\glosowania\models.py:172
 msgid "Proposed system parameters"
 msgstr "Proponowane parametry systemu"
 
@@ -3447,7 +3447,7 @@ msgstr "Proponowane parametry systemu"
 msgid "If set, this referendum changes system parameters. Applied when approved."
 msgstr "Jeśli zostanie użyte, referendum zmieni ustawienia systemu. Zmiana zostanie zastosowana po zatwierdzeniu."
 
-#: .\glosowania\models.py:82 .\glosowania\models.py:179
+#: .\glosowania\models.py:82 .\glosowania\models.py:173
 #: .\glosowania\templates\glosowania\_proposed_brand_mark.html:3
 #: .\glosowania\templates\glosowania\_proposed_brand_mark.html:7
 #: .\glosowania\templates\glosowania\_proposed_brand_mark.html:13
@@ -3464,72 +3464,72 @@ msgstr "Jeśli zostanie użyte, referendum zmieni logo witryny. Zmiana zostanie 
 msgid "draft"
 msgstr "szkic"
 
-#: .\glosowania\models.py:134
+#: .\glosowania\models.py:128
 msgid "System parameters"
 msgstr "Parametry systemu"
 
-#: .\glosowania\models.py:135 .\site_settings\models.py:23
+#: .\glosowania\models.py:129 .\site_settings\models.py:23
 msgid "Brand mark"
 msgstr "Logo"
 
-#: .\glosowania\models.py:136
+#: .\glosowania\models.py:130
 msgid "Vote buffer acknowledgement"
 msgstr "Potwierdzenie bufora głosów"
 
-#: .\glosowania\models.py:150
+#: .\glosowania\models.py:144
 msgid "Positive"
 msgstr "Argument Za"
 
-#: .\glosowania\models.py:150
+#: .\glosowania\models.py:144
 msgid "Negative"
 msgstr "Argument Przeciw"
 
-#: .\glosowania\models.py:154
+#: .\glosowania\models.py:148
 msgid "Argument Type"
 msgstr "Typ argumentu"
 
-#: .\glosowania\models.py:154
+#: .\glosowania\models.py:148
 msgid "Is this a positive or negative argument?"
 msgstr "Czy to argument pozytywny czy negatywny?"
 
-#: .\glosowania\models.py:155
+#: .\glosowania\models.py:149
 msgid "Argument Content"
 msgstr "Treść argumentu"
 
-#: .\glosowania\models.py:155
+#: .\glosowania\models.py:149
 msgid "Enter your argument. You can include links."
 msgstr "Wprowadź swój argument. Możesz dodać linki."
 
-#: .\glosowania\models.py:156
+#: .\glosowania\models.py:150
 msgid "Created At"
 msgstr "Utworzono"
 
-#: .\glosowania\models.py:157
+#: .\glosowania\models.py:151
 msgid "Last Modified"
 msgstr "Ostatnia modyfikacja"
 
-#: .\glosowania\models.py:161
+#: .\glosowania\models.py:155
 #: .\glosowania\templates\glosowania\_argument_actions.html:30
 msgid "Argument"
 msgstr "Argument"
 
-#: .\glosowania\models.py:162
+#: .\glosowania\models.py:156
 msgid "Arguments"
 msgstr "Argumenty"
 
-#: .\glosowania\models.py:170
+#: .\glosowania\models.py:164
 msgid "Modified by"
 msgstr "Zmieniony przez"
 
-#: .\glosowania\models.py:171
+#: .\glosowania\models.py:165
 msgid "Modified at"
 msgstr "Zmieniono"
 
-#: .\glosowania\models.py:183
+#: .\glosowania\models.py:177
 msgid "Decision version"
 msgstr "Wersja przepisu"
 
-#: .\glosowania\models.py:184
+#: .\glosowania\models.py:178
 msgid "Decision versions"
 msgstr "Wersje przepisów"
 
@@ -3543,7 +3543,7 @@ msgstr "argumenty przeciw"
 
 #: .\glosowania\search.py:36 .\glosowania\search.py:54
 #: .\home\services\dashboard.py:14 .\home\templates\home\home.html:286
-#: .\obywatele\views.py:537
+#: .\obywatele\views.py:648
 msgid "Voting"
 msgstr "Głosowania"
 
@@ -3791,7 +3791,7 @@ msgid "Adjust the values below. Only the parameters you change will be included 
 msgstr "Dostosuj poniższe wartości. Tylko zmienione przez Ciebie parametry zostaną uwzględnione w referendum."
 
 #: .\glosowania\templates\glosowania\parameters_propose.html:38
-#: .\glosowania\views.py:684
+#: .\glosowania\views.py:687
 msgid "Logo"
 msgstr "Logo"
 
@@ -3898,31 +3898,31 @@ msgstr "Znosi przepisy"
 msgid "Arguments FOR"
 msgstr "Argumenty ZA"
 
-#: .\glosowania\templates\glosowania\szczegoly.html:167
+#: .\glosowania\templates\glosowania\szczegoly.html:168
 msgid "No arguments for."
 msgstr "Brak argumentów za."
 
-#: .\glosowania\templates\glosowania\szczegoly.html:171
+#: .\glosowania\templates\glosowania\szczegoly.html:172
 msgid "Add an argument for"
 msgstr "Dodaj argument za"
 
-#: .\glosowania\templates\glosowania\szczegoly.html:177
+#: .\glosowania\templates\glosowania\szczegoly.html:178
 msgid "Your argument for..."
 msgstr "Twój argument za..."
 
-#: .\glosowania\templates\glosowania\szczegoly.html:186
+#: .\glosowania\templates\glosowania\szczegoly.html:187
 msgid "Arguments AGAINST"
 msgstr "Argumenty PRZECIW"
 
-#: .\glosowania\templates\glosowania\szczegoly.html:207
+#: .\glosowania\templates\glosowania\szczegoly.html:209
 msgid "No arguments against."
 msgstr "Brak argumentów przeciw."
 
-#: .\glosowania\templates\glosowania\szczegoly.html:211
+#: .\glosowania\templates\glosowania\szczegoly.html:213
 msgid "Add an argument against"
 msgstr "Dodaj argument przeciw"
 
-#: .\glosowania\templates\glosowania\szczegoly.html:217
+#: .\glosowania\templates\glosowania\szczegoly.html:219
 msgid "Your argument against..."
 msgstr "Twój argument przeciw..."
 
@@ -3934,29 +3934,29 @@ msgstr "Propozycje"
 msgid "How do votes work?"
 msgstr "Jak działają głosowania?"
 
-#: .\glosowania\tests\test_views.py:791 .\glosowania\tests\test_views.py:814
-#: .\glosowania\views.py:490
+#: .\glosowania\tests\test_views.py:816 .\glosowania\tests\test_views.py:839
+#: .\glosowania\views.py:493
 msgid "A new argument was added to this referendum:"
 msgstr "Dodano nowy argument do tego głosowania:"
 
-#: .\glosowania\tests\test_views.py:1192 .\glosowania\views.py:236
+#: .\glosowania\tests\test_views.py:1209 .\glosowania\views.py:236
 msgid "You have already voted in this referendum. Your second vote was not saved."
 msgstr "Twój głos w tym referendum został już zapisany. Drugi głos nie został zapisany."
 
-#: .\glosowania\tests\test_views.py:1389 .\glosowania\views.py:108
+#: .\glosowania\tests\test_views.py:1406 .\glosowania\views.py:108
 msgid "Please correct the errors below."
 msgstr "Popraw poniższe błędy."
 
-#: .\glosowania\views.py:78 .\glosowania\views.py:731
+#: .\glosowania\views.py:78 .\glosowania\views.py:734
 msgid "New proposal has been saved."
 msgstr "Nowa propozycja została zapisana."
 
 #: .\glosowania\views.py:82 .\glosowania\views.py:90 .\glosowania\views.py:94
-#: .\glosowania\views.py:738 .\glosowania\views.py:742
+#: .\glosowania\views.py:741 .\glosowania\views.py:745
 msgid "New law proposal"
 msgstr "Nowa propozycja przepisu"
 
-#: .\glosowania\views.py:95 .\glosowania\views.py:743
+#: .\glosowania\views.py:95 .\glosowania\views.py:746
 #, python-brace-format
 msgid ""
 "{user} added new law proposal: \"{title}\"\n"
@@ -4028,64 +4028,64 @@ msgstr "Zapisz swój kod na kartce lub zrób zrzut ekranu aby zweryfikować go p
 msgid "Your vote has been saved. You voted No."
 msgstr "Twój głos został zapisany. Zagłosowałeś na Nie."
 
-#: .\glosowania\views.py:471
+#: .\glosowania\views.py:474
 msgid "Arguments can be added only after the proposition stage."
 msgstr "Argumenty można dodawać dopiero po etapie propozycji."
 
-#: .\glosowania\views.py:497
+#: .\glosowania\views.py:500
 #, python-brace-format
 msgid "Your {type} argument has been added."
 msgstr "Twój argument {type} został dodany."
 
-#: .\glosowania\views.py:502 .\glosowania\views.py:529
+#: .\glosowania\views.py:505 .\glosowania\views.py:532
 msgid "There was an error with your argument. Please try again."
 msgstr "Wystąpił błąd z twoim argumentem. Spróbuj ponownie."
 
-#: .\glosowania\views.py:514
+#: .\glosowania\views.py:517
 msgid "You can only edit your own arguments."
 msgstr "Możesz edytować tylko własne argumenty."
 
-#: .\glosowania\views.py:519
+#: .\glosowania\views.py:522
 msgid "Arguments cannot be edited after voting has ended."
 msgstr "Argumenty nie mogą być edytowane po zakończeniu głosowania."
 
-#: .\glosowania\views.py:526
+#: .\glosowania\views.py:529
 msgid "Your argument has been updated."
 msgstr "Twój argument został zaktualizowany."
 
-#: .\glosowania\views.py:542
+#: .\glosowania\views.py:545
 msgid "You can only delete your own arguments."
 msgstr "Możesz usuwać tylko własne argumenty."
 
-#: .\glosowania\views.py:547
+#: .\glosowania\views.py:550
 msgid "Arguments cannot be deleted after voting has ended."
 msgstr "Argumenty nie mogą być usuwane po zakończeniu głosowania."
 
-#: .\glosowania\views.py:553
+#: .\glosowania\views.py:556
 msgid "Your argument has been deleted."
 msgstr "Twój argument został usunięty."
 
-#: .\glosowania\views.py:591
+#: .\glosowania\views.py:594
 msgid "Penalty"
 msgstr "Konsekwencje"
 
-#: .\glosowania\views.py:591
+#: .\glosowania\views.py:594
 msgid "Abolishes"
 msgstr "Znosi"
 
-#: .\glosowania\views.py:682
+#: .\glosowania\views.py:685
 msgid "Proposed logo removed from this referendum"
 msgstr "Proponowane logo usunięto z tego referendum."
 
-#: .\glosowania\views.py:684
+#: .\glosowania\views.py:687
 msgid "new logo"
 msgstr "nowe logo"
 
-#: .\glosowania\views.py:685
+#: .\glosowania\views.py:688
 msgid "Proposed change of system parameters:"
 msgstr "Proponowana zmiana parametrów systemu:"
 
-#: .\glosowania\views.py:690
+#: .\glosowania\views.py:693
 msgid "System parameters change"
 msgstr "Zmiana parametrów systemu"
 
@@ -4173,7 +4173,7 @@ msgstr "Głosowania"
 msgid "…"
 msgstr "…"
 
-#: .\home\navigation.py:41 .\home\templates\home\base.html:246
+#: .\home\navigation.py:41 .\home\templates\home\base.html:248
 #: .\home\templates\home\home.html:74 .\home\templates\home\home.html:103
 #: .\home\templates\home\home.html:454
 #: .\obywatele\templates\obywatele\szczegoly.html:194
@@ -4182,7 +4182,7 @@ msgstr "…"
 msgid "Activity"
 msgstr "Aktywność"
 
-#: .\home\navigation.py:43 .\home\templates\home\base.html:147
+#: .\home\navigation.py:43 .\home\templates\home\base.html:149
 #: .\home\tests.py:64
 msgid "Settings"
 msgstr "Ustawienia"
@@ -4224,12 +4224,12 @@ msgid "Change language"
 msgstr "Zmień język"
 
 #: .\home\templates\home\_language_switcher.html:21
-#: .\home\templates\home\base.html:291 .\zzz\settings.py:125
+#: .\home\templates\home\base.html:293 .\zzz\settings.py:131
 msgid "Polish"
 msgstr "Polski"
 
 #: .\home\templates\home\_language_switcher.html:31
-#: .\home\templates\home\base.html:291 .\zzz\settings.py:125
+#: .\home\templates\home\base.html:293 .\zzz\settings.py:131
 msgid "English"
 msgstr "Angielski"
 
@@ -4352,68 +4352,72 @@ msgstr "Aktywność w aplikacji"
 msgid "Push notification received"
 msgstr "Odebrano powiadomienie push"
 
-#: .\home\templates\home\base.html:153
+#: .\home\templates\home\base.html:139
+msgid "Someone else is in the group conversation"
+msgstr "Ktoś jest w rozmowie grupowej"
+
+#: .\home\templates\home\base.html:155
 msgid "Log out"
 msgstr "Wyloguj"
 
-#: .\home\templates\home\base.html:159
+#: .\home\templates\home\base.html:161
 msgid "Close menu"
 msgstr "Zwiń menu"
 
-#: .\home\templates\home\base.html:165
+#: .\home\templates\home\base.html:167
 msgid "Collapse/expand menu"
 msgstr "Zwiń/rozwiń menu"
 
-#: .\home\templates\home\base.html:195
+#: .\home\templates\home\base.html:197
 msgid "Open navigation"
 msgstr "Otwórz nawigację"
 
-#: .\home\templates\home\base.html:198 .\home\templates\home\base.html:262
+#: .\home\templates\home\base.html:200 .\home\templates\home\base.html:264
 msgid "Home"
 msgstr "Strona główna"
 
-#: .\home\templates\home\base.html:237
+#: .\home\templates\home\base.html:239
 msgid "Toggle light / dark mode"
 msgstr "Przełącz tryb jasny/ciemny"
 
-#: .\home\templates\home\base.html:269
+#: .\home\templates\home\base.html:271
 msgid "Announcements"
 msgstr "Ogłoszenia"
 
-#: .\home\templates\home\base.html:279
+#: .\home\templates\home\base.html:281
 msgid "Open menu"
 msgstr "Otwórz menu"
 
-#: .\home\templates\home\base.html:282 .\home\templates\home\home.html:15
+#: .\home\templates\home\base.html:284 .\home\templates\home\home.html:15
 msgid "Login"
 msgstr "Zaloguj"
 
-#: .\home\templates\home\base.html:283 .\home\templates\home\home.html:17
+#: .\home\templates\home\base.html:285 .\home\templates\home\home.html:17
 msgid "Join"
 msgstr "Dołącz"
 
-#: .\home\templates\home\base.html:284 .\home\templates\home\home.html:20
+#: .\home\templates\home\base.html:286 .\home\templates\home\home.html:20
 #: .\obywatele\models.py:206
 msgid "Contact"
 msgstr "Kontakt"
 
-#: .\home\templates\home\base.html:294 .\obywatele\models.py:121
+#: .\home\templates\home\base.html:296 .\obywatele\models.py:121
 msgid "Theme"
 msgstr "Motyw"
 
-#: .\home\templates\home\base.html:304
+#: .\home\templates\home\base.html:306
 msgid "Enable notifications to stay updated with new messages and activities"
 msgstr "Włącz powiadomienia, aby być na bieżąco z nowymi wiadomościami i aktywnościami"
 
-#: .\home\templates\home\base.html:309
+#: .\home\templates\home\base.html:311
 msgid "Not now"
 msgstr "Nie teraz"
 
-#: .\home\templates\home\base.html:316
+#: .\home\templates\home\base.html:318
 msgid "Notifications are blocked. Please enable them in your browser settings"
 msgstr "Powiadomienia są zablokowane. Włącz je w ustawieniach przeglądarki"
 
-#: .\home\templates\home\base.html:318
+#: .\home\templates\home\base.html:320
 msgid "Dismiss"
 msgstr "Odrzuć"
 
@@ -5209,10 +5213,10 @@ msgid "Profession"
 msgstr "Wykonywany zawód"
 
 #: .\obywatele\models.py:100
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:69
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:71
 #: .\obywatele\templates\obywatele\my_profile.html:233
 #: .\obywatele\templates\obywatele\szczegoly.html:138
-#: .\obywatele\tests\test_views.py:953
+#: .\obywatele\tests\test_views.py:1039
 msgid "Job"
 msgstr "Zawód"
 
@@ -5421,7 +5425,7 @@ msgstr ""
 "\n"
 "%(reason)s"
 
-#: .\obywatele\services.py:59 .\obywatele\tests\test_views.py:1176
+#: .\obywatele\services.py:59 .\obywatele\tests\test_views.py:1262
 msgid "Citizenship event"
 msgstr "Zdarzenie obywatelskie"
 
@@ -5532,69 +5536,74 @@ msgid "Inactive 7+ days"
 msgstr "Nieaktywni 7+ dni"
 
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:14
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:48
-#: .\obywatele\tests\test_views.py:1024
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:49
+msgid "In the group conversation"
+msgstr "W rozmowie grupowej"
+
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:15
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:50
+#: .\obywatele\tests\test_views.py:1110
 msgid "You support this person"
 msgstr "Popierasz tę osobę"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:14
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:48
-#: .\obywatele\tests\test_views.py:1025
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:15
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:50
+#: .\obywatele\tests\test_views.py:1111
 msgid "You do not support this person"
 msgstr "Nie popierasz tej osoby"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:14
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:48
-#: .\obywatele\tests\test_views.py:1026
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:15
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:50
+#: .\obywatele\tests\test_views.py:1112
 msgid "You are neutral about this person"
 msgstr "Masz neutralny stosunek do tej osoby"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:15
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:57
-#: .\obywatele\tests\test_views.py:1006
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:16
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:59
+#: .\obywatele\tests\test_views.py:1092
 msgid "This person has low reputation points"
 msgstr "Ta osoba ma mało punktów reputacji"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:16
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:58
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:17
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:60
 #: .\obywatele\templates\obywatele\szczegoly.html:34
-#: .\obywatele\tests\test_views.py:1041
+#: .\obywatele\tests\test_views.py:1127
 msgid "This person has requested account deletion"
 msgstr "Ta osoba zażądała usunięcia swojego konta"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:18
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:92
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:19
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:94
 #: .\obywatele\templates\obywatele\poczekalnia.html:91
 msgid "No email"
 msgstr "Brak e-maila"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:19
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:101
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:20
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:103
 msgid "No contact method"
 msgstr "Brak metody kontaktu"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:20
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:106
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:21
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:108
 msgid "Direct message"
 msgstr "Wiadomość bezpośrednia"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:20
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:111
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:21
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:113
 #: .\obywatele\templates\obywatele\szczegoly.html:91
 msgid "This is you"
 msgstr "To jesteś Ty"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:67
-#: .\obywatele\tests\test_views.py:952
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:69
+#: .\obywatele\tests\test_views.py:1038
 msgid "Business"
 msgstr "Biznes"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:70
-#: .\obywatele\tests\test_views.py:954
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:72
+#: .\obywatele\tests\test_views.py:1040
 msgid "Hobby"
 msgstr "Hobby"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:78
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:80
 msgid "No activities"
 msgstr "Brak działań"
 
@@ -5704,7 +5713,7 @@ msgstr "Profil"
 
 #: .\obywatele\templates\obywatele\my_profile.html:53
 #: .\obywatele\templates\obywatele\onboarding_details.html:21
-#: .\obywatele\tests\test_views.py:1753
+#: .\obywatele\tests\test_views.py:1839
 msgid "The form could not be saved. Please correct the following errors:"
 msgstr "Nie udało się zapisać formularza. Popraw następujące błędy:"
 
@@ -5940,6 +5949,19 @@ msgstr "Oceny Pozytywne / Neutralne / Negatywne"
 msgid "No candidates"
 msgstr "Brak kandydatów"
 
+#: .\obywatele\templates\obywatele\start.html:14
+msgid "Microphone on"
+msgstr "Mikrofon włączony"
+
+#: .\obywatele\templates\obywatele\start.html:15
+#: .\obywatele\templates\obywatele\start.html:21
+msgid "Microphone off"
+msgstr "Mikrofon wyłączony"
+
+#: .\obywatele\templates\obywatele\start.html:18
+msgid "Group conversation"
+msgstr "Rozmowa grupowa"
+
 #: .\obywatele\templates\obywatele\szczegoly.html:46
 msgid "Send a private message"
 msgstr "Wyślij prywatną wiadomość"
@@ -6036,140 +6058,140 @@ msgstr "Zaproś"
 msgid "Parameters"
 msgstr "Parametry"
 
-#: .\obywatele\tests\test_views.py:1175 .\tasks\activity.py:53
+#: .\obywatele\tests\test_views.py:1261 .\tasks\activity.py:53
 msgid "Assigned activity"
 msgstr "Przydzielone działanie"
 
-#: .\obywatele\tests\test_views.py:1177 .\tasks\activity.py:56
+#: .\obywatele\tests\test_views.py:1263 .\tasks\activity.py:56
 msgid "Voted on activity"
 msgstr "Zagłosowano na działanie"
 
-#: .\obywatele\tests\test_views.py:1178 .\tasks\activity.py:59
+#: .\obywatele\tests\test_views.py:1264 .\tasks\activity.py:59
 msgid "Evaluated activity"
 msgstr "Oceniono działanie"
 
-#: .\obywatele\tests\test_views.py:1179 .\tasks\activity.py:50
+#: .\obywatele\tests\test_views.py:1265 .\tasks\activity.py:50
 msgid "Created activity"
 msgstr "Utworzone działanie"
 
-#: .\obywatele\views.py:185
+#: .\obywatele\views.py:258
 msgid "A confirmation link has been sent to your new email address."
 msgstr "Link potwierdzający został wysłany na nowy adres e-mail."
 
-#: .\obywatele\views.py:196
+#: .\obywatele\views.py:269
 msgid "Your name has been saved."
 msgstr "Twój imię i nazwisko zostały zapisane."
 
-#: .\obywatele\views.py:331
+#: .\obywatele\views.py:442
 msgid "Your profile does not exist. Please contact administrator."
 msgstr "Twój profil nie istnieje. Skontaktuj się z grupą."
 
-#: .\obywatele\views.py:382 .\obywatele\views.py:409
+#: .\obywatele\views.py:493 .\obywatele\views.py:520
 msgid "Could not find your onboarding account."
 msgstr "Nie udało się znaleźć Twojego konta rejestracyjnego."
 
-#: .\obywatele\views.py:398
+#: .\obywatele\views.py:509
 msgid "Your onboarding form has been saved."
 msgstr "Twoje zgłoszenie zostało zapisane."
 
-#: .\obywatele\views.py:438
+#: .\obywatele\views.py:549
 msgid "Email already exist"
 msgstr "Email już istnieje"
 
-#: .\obywatele\views.py:468
+#: .\obywatele\views.py:579
 msgid "The new user has been saved"
 msgstr "Nowy użytkownik został zapisany."
 
-#: .\obywatele\views.py:472
+#: .\obywatele\views.py:583
 msgid "New citizen has been proposed"
 msgstr "Został zaproponowany nowy użytkownik"
 
-#: .\obywatele\views.py:486 .\obywatele\views.py:584 .\obywatele\views.py:902
+#: .\obywatele\views.py:597 .\obywatele\views.py:695 .\obywatele\views.py:1013
 msgid "Please correct the highlighted errors."
 msgstr "Popraw podświetlone błędy."
 
-#: .\obywatele\views.py:501
+#: .\obywatele\views.py:612
 msgid "This unsubscribe link is invalid or has expired."
 msgstr "Ten link do wyłączenia powiadomień jest nieprawidłowy lub wygasł."
 
-#: .\obywatele\views.py:505
+#: .\obywatele\views.py:616
 msgid "Invalid unsubscribe request."
 msgstr "Nieprawidłowe żądanie wyłączenia powiadomień."
 
-#: .\obywatele\views.py:529
+#: .\obywatele\views.py:640
 msgid "Changes was saved"
 msgstr "Zmiany zostały zapisane"
 
-#: .\obywatele\views.py:533
+#: .\obywatele\views.py:644
 msgid "New activities"
 msgstr "Nowe działania"
 
-#: .\obywatele\views.py:534
+#: .\obywatele\views.py:645
 msgid "Citizenship"
 msgstr "Ludzie"
 
-#: .\obywatele\views.py:534
+#: .\obywatele\views.py:645
 msgid "New citizens, membership requests"
 msgstr "Nowi obywatele, prośby o członkostwo"
 
-#: .\obywatele\views.py:535
+#: .\obywatele\views.py:646
 msgid "New and updated documents"
 msgstr "Nowe i zaktualizowane dokumenty"
 
-#: .\obywatele\views.py:536
+#: .\obywatele\views.py:647
 msgid "Upcoming events, reminders"
 msgstr "Nadchodzące wydarzenia, powiadomienia"
 
-#: .\obywatele\views.py:537
+#: .\obywatele\views.py:648
 msgid "Law proposals, voting reminders, results"
 msgstr "Propozycje głosowań, przypomnienia o głosowaniu, wyniki"
 
-#: .\obywatele\views.py:538
+#: .\obywatele\views.py:649
 msgid "New surveys"
 msgstr "Nowe ankiety"
 
-#: .\obywatele\views.py:539
+#: .\obywatele\views.py:650
 msgid "New financial transactions"
 msgstr "Nowe transakcje finansowe"
 
-#: .\obywatele\views.py:540
+#: .\obywatele\views.py:651
 msgid "New messages from rooms you haven't muted"
 msgstr "Nowe wiadomości z pokoi, których nie wyciszyłeś"
 
-#: .\obywatele\views.py:544
+#: .\obywatele\views.py:655
 msgid "Mobile phones and tablets"
 msgstr "Telefony i tablety"
 
-#: .\obywatele\views.py:545
+#: .\obywatele\views.py:656
 msgid "Computer"
 msgstr "Komputer"
 
-#: .\obywatele\views.py:545
+#: .\obywatele\views.py:656
 msgid "Desktop browsers and PWAs"
 msgstr "Przeglądarki i aplikacje PWA na komputerze"
 
-#: .\obywatele\views.py:719
+#: .\obywatele\views.py:830
 msgid "You cannot create a note about yourself."
 msgstr "Nie możesz utworzyć notatki o sobie."
 
-#: .\obywatele\views.py:724
+#: .\obywatele\views.py:835
 msgid "The note cannot exceed 500 characters."
 msgstr "Notatka nie może przekraczać 500 znaków."
 
-#: .\obywatele\views.py:899
+#: .\obywatele\views.py:1010
 msgid "Candidate profile has been updated."
 msgstr "Profil kandydata został zaktualizowany."
 
-#: .\obywatele\views.py:926
+#: .\obywatele\views.py:1037
 #, python-format
 msgid "You have confirmed %(email)s."
 msgstr "Potwierdziłeś adres e-mail %(email)s."
 
-#: .\obywatele\views.py:938
+#: .\obywatele\views.py:1049
 msgid "Fill out your onboarding form"
 msgstr "Wypełnij formularz rejestracyjny"
 
-#: .\obywatele\views.py:939
+#: .\obywatele\views.py:1050
 #, python-format
 msgid ""
 "Your email has been confirmed.\n"
@@ -6180,19 +6202,19 @@ msgstr ""
 "\n"
 "Wypełnij proszę swój formularz rejestracyjny tutaj: %(link)s"
 
-#: .\obywatele\views.py:1029
+#: .\obywatele\views.py:1140
 msgid "A deletion request already exists for your account."
 msgstr "Żądanie usunięcia konta już istnieje."
 
-#: .\obywatele\views.py:1042
+#: .\obywatele\views.py:1153
 msgid "Your account deletion has been scheduled. Your data will be permanently removed in 30 days. You can cancel this request at any time before then."
 msgstr "Usunięcie Twojego konta zostało zaplanowane. Twoje dane zostaną trwale usunięte za 30 dni. Możesz anulować to żądanie w dowolnym momencie przed tym czasem."
 
-#: .\obywatele\views.py:1054
+#: .\obywatele\views.py:1165
 msgid "Your account deletion request has been cancelled."
 msgstr "Twoje żądanie usunięcia konta zostało anulowane."
 
-#: .\obywatele\views.py:1056
+#: .\obywatele\views.py:1167
 msgid "No active deletion request found."
 msgstr "Brak aktywnego żądania usunięcia."
 

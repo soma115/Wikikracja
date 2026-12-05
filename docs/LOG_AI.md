@@ -1,3 +1,12 @@
+## 2026-12-05: Automatyczny pokój głosowy obywateli
+
+- **Zmienione obszary:** lista `/obywatele/`, autoryzacja tokenu LiveKit, ustawienia środowiskowe, testy i tłumaczenie.
+- **Co się zmieniło:** wspólny pokój głosowy dołącza automatycznie na każdej zalogowanej podstronie. Panel obywateli i globalny przycisk mikrofonu w górnej belce współdzielą stan, który pozostaje wyciszony podczas przejścia między stronami; przycisk pokazuje wyłącznie ikonę. Dolne przyciski nawigacyjne menu mają kompaktowe, równe pola równomiernie rozłożone w istniejącej szerokości, bez zmiany lewego wyrównania głównej nawigacji i bez poszerzania sidebaru. Wskaźnik głośnika jest bezpośrednio za imieniem i nazwiskiem. Ikony głośnika przy obywatelu i w lewym menu wskazują połączenie z pokojem głosowym, nie potwierdzają fizycznej słyszalności. Token jest krótkotrwały, ogranicza publikację do mikrofonu i nie zezwala na wysyłanie danych.
+- **Uzasadnienie:** audio wieloosobowe korzysta z SFU zamiast przesyłać media przez Django Channels; obecność uczestników rozmowy nie jest mylona z 15-minutowym statusem aktywności aplikacji.
+- **Konfiguracja:** `LIVEKIT_URL`, `LIVEKIT_API_KEY` i `LIVEKIT_API_SECRET` w środowisku serwera; sekret nie trafia do przeglądarki. Dźwięk jest jawnie oznaczony jako obsługiwany przez LiveKit Cloud.
+- **Weryfikacja:** pełny runner bez Playwright: Ruff, formatowanie, regression scan, UI guard, Tailwind, Django check, tłumaczenia, collectstatic, 1614 testów pytest i 344 testy Jest przechodzą. Playwright pominięty, ponieważ `.env.local` nie ma `E2E_BASE_URL`.
+- **Spodziewany efekt:** po wejściu do działu obywateli użytkownik słyszy uczestników bez ręcznego dołączania, widzi czy jego mikrofon jest włączony i może go wyciszyć; brak połączenia nie wymaga ręcznego ponawiania.
+
 ## 2026-12-03: Separator argumentów po zatwierdzeniu przepisu
 
 - **Zmienione obszary:** grupowanie argumentów w szczegółach głosowania, styl separatora i dokumentacja UI.

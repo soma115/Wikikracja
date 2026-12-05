@@ -1,9 +1,12 @@
 import json
 import logging
+import re
 from datetime import timedelta
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 import django.contrib.messages as messages
+import httpx
+import jwt
 from allauth.account.models import EmailAddress
 from allauth.account.signals import email_confirmed, user_signed_up
 from django.conf import settings as s
@@ -11,6 +14,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.models import User
 from django.contrib.messages import error, success
+from django.core.cache import cache
 from django.core.mail import send_mail
 from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
 from django.db import DatabaseError, transaction
@@ -20,6 +24,7 @@ from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone, translation
+from django.utils.crypto import get_random_string, salted_hmac
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import check_for_language, override
 from django.utils.translation import gettext_lazy as _
@@ -45,6 +50,74 @@ from tasks.activity import get_active_coordinated_tasks_by_user_ids, get_user_ta
 log = logging.getLogger(__name__)
 
 signer = TimestampSigner()
+CITIZENS_AUDIO_ROOM = 'citizens-audio'
+CITIZENS_AUDIO_PRESENCE_CACHE_KEY = 'citizens-audio:participant-keys'
+CITIZENS_AUDIO_IDENTITY_PATTERN = re.compile(r'^citizens-audio-([a-f0-9]{32})-[A-Za-z0-9]+$')
+
+
+def citizens_audio_presence_key(user_id):
+    return salted_hmac('citizens-audio-presence', str(user_id)).hexdigest()[:32]
+
+
+def _get_livekit_config():
+    livekit_url = s.LIVEKIT_URL
+    try:
+        parsed_url = urlsplit(livekit_url)
+        valid_url = parsed_url.hostname and (parsed_url.scheme == 'wss' or (s.DEBUG and parsed_url.scheme == 'ws'))
+    except ValueError:
+        return None
+    if not s.LIVEKIT_API_KEY or not s.LIVEKIT_API_SECRET or not valid_url or parsed_url.username or parsed_url.password:
+        return None
+    return livekit_url, parsed_url
+
+
+def _get_citizens_audio_presence_keys():
+    try:
+        cached_keys = cache.get(CITIZENS_AUDIO_PRESENCE_CACHE_KEY)
+    except Exception:
+        cached_keys = None
+    if isinstance(cached_keys, list):
+        return cached_keys
+
+    livekit_config = _get_livekit_config()
+    if not livekit_config:
+        return []
+
+    _, parsed_url = livekit_config
+    issued_at = int(timezone.now().timestamp())
+    api_token = jwt.encode(
+        {'iss': s.LIVEKIT_API_KEY, 'sub': 'citizens-audio-presence', 'iat': issued_at, 'nbf': issued_at - 5, 'exp': issued_at + 30, 'video': {'roomAdmin': True, 'room': CITIZENS_AUDIO_ROOM}},
+        s.LIVEKIT_API_SECRET,
+        algorithm='HS256',
+    )
+    api_scheme = 'https' if parsed_url.scheme == 'wss' else 'http'
+    api_base = parsed_url._replace(scheme=api_scheme, query='', fragment='').geturl().rstrip('/')
+    try:
+        response = httpx.post(f'{api_base}/twirp/livekit.RoomService/ListParticipants', json={'room': CITIZENS_AUDIO_ROOM}, headers={'Authorization': f'Bearer {api_token}'}, timeout=2)
+        response.raise_for_status()
+        payload = response.json()
+        participants = payload.get('participants', []) if isinstance(payload, dict) else []
+        if not isinstance(participants, list):
+            participants = []
+        presence_keys = []
+        for participant in participants:
+            if not isinstance(participant, dict):
+                continue
+            identity = participant.get('identity')
+            if not isinstance(identity, str):
+                continue
+            match = CITIZENS_AUDIO_IDENTITY_PATTERN.fullmatch(identity)
+            if match:
+                presence_keys.append(match.group(1))
+    except (httpx.HTTPError, ValueError, TypeError):
+        log.warning('Could not retrieve citizens audio room presence.')
+        presence_keys = []
+
+    try:
+        cache.set(CITIZENS_AUDIO_PRESENCE_CACHE_KEY, presence_keys, timeout=8)
+    except Exception:
+        log.warning('Could not cache citizens audio room presence.')
+    return presence_keys
 
 
 def is_email_confirmed_for_candidate(user: User, profile: Uzytkownik) -> bool:
@@ -302,6 +375,7 @@ def obywatele(request: HttpRequest):
     unread_counts = ChatRoomRepository(request.user).get_unread_message_counts_for_rooms_sync([room.pk for room in private_rooms.values()])
     for user in users_with_reputation:
         user.coordinated_tasks = coordinated_tasks.get(user.pk, [])
+        user.audio_presence_key = citizens_audio_presence_key(user.pk)
         room = private_rooms.get(user.pk)
         user.dm_unread_count = unread_counts.get(room.pk, 0) if room else 0
 
@@ -316,6 +390,43 @@ def obywatele(request: HttpRequest):
     }
     template_name = 'obywatele/_citizens_list_content.html' if request.GET.get('partial') == '1' else 'obywatele/start.html'
     return render(request, template_name, context)
+
+
+@login_required
+@require_GET
+@never_cache
+def citizens_audio_token(request: HttpRequest):
+    if not request.user.is_active:
+        return JsonResponse({'error': 'audio_unavailable'}, status=403)
+
+    livekit_config = _get_livekit_config()
+    if not livekit_config:
+        return JsonResponse({'error': 'audio_unavailable'}, status=503)
+    livekit_url, _ = livekit_config
+
+    issued_at = int(timezone.now().timestamp())
+    presence_key = citizens_audio_presence_key(request.user.pk)
+    claims = {
+        'iss': s.LIVEKIT_API_KEY,
+        'sub': f'citizens-audio-{presence_key}-{get_random_string(32)}',
+        'iat': issued_at,
+        'nbf': issued_at - 5,
+        'exp': issued_at + 10 * 60,
+        'video': {'roomJoin': True, 'room': CITIZENS_AUDIO_ROOM, 'canPublish': True, 'canPublishSources': ['microphone'], 'canPublishData': False, 'canSubscribe': True},
+    }
+    token = jwt.encode(claims, s.LIVEKIT_API_SECRET, algorithm='HS256')
+    return JsonResponse({'url': livekit_url, 'token': token, 'presence_key': presence_key})
+
+
+@login_required
+@require_GET
+@never_cache
+def citizens_audio_presence(request: HttpRequest):
+    if not request.user.is_active:
+        return JsonResponse({'present': False}, status=403)
+    own_presence_key = citizens_audio_presence_key(request.user.pk)
+    present = any(key != own_presence_key for key in _get_citizens_audio_presence_keys())
+    return JsonResponse({'present': present})
 
 
 @login_required

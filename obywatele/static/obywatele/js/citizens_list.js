@@ -1,4 +1,244 @@
 window.wkOnReady(function () {
+    const initializeAudioRoom = () => {
+        const configButton = document.getElementById('global-citizens-audio-mute');
+        const muteButtons = Array.from(document.querySelectorAll('[data-citizens-audio-mute]'));
+        const tracksContainer = document.getElementById('citizens-audio-tracks');
+        if (!configButton || !muteButtons.length || !tracksContainer) return;
+
+        const preferenceKey = `wikikracja:citizens-audio:muted:${document.documentElement.dataset.userId || 'anonymous'}`;
+        let requestedMuted = false;
+        try {
+            requestedMuted = window.sessionStorage.getItem(preferenceKey) === 'true';
+        } catch (_) {
+        }
+        let room;
+        let muted = true;
+        let connecting = false;
+        let currentPresenceKey = '';
+        let liveKitSdkPromise;
+        let retryTimer;
+        let retryDelayMs = 1000;
+        let leavingPage = false;
+        const pendingAudio = new WeakSet();
+
+        const setMicrophoneState = (isMuted) => {
+            muted = isMuted;
+            const label = muted ? configButton.dataset.labelOff : configButton.dataset.labelOn;
+            muteButtons.forEach((button) => {
+                const labelElement = button.querySelector('[data-microphone-label]');
+                if (labelElement) labelElement.textContent = label;
+                button.setAttribute('aria-label', label);
+                button.setAttribute('title', label);
+                button.setAttribute('aria-pressed', String(!muted));
+                button.classList.toggle('tw-btn-danger', muted);
+                button.classList.toggle('tw-btn-success', !muted);
+                button.querySelector('[data-microphone-on]')?.classList.toggle('tw-d-none', muted);
+                button.querySelector('[data-microphone-off]')?.classList.toggle('tw-d-none', !muted);
+            });
+        };
+
+        const setControlsDisabled = (disabled) => {
+            muteButtons.forEach((button) => {
+                button.disabled = disabled;
+            });
+        };
+
+        const saveMutedPreference = (isMuted) => {
+            try {
+                window.sessionStorage.setItem(preferenceKey, String(isMuted));
+            } catch (_) {
+            }
+        };
+
+        const updatePresence = () => {
+            const listenerUserIds = new Set();
+            if (room) {
+                room.remoteParticipants.forEach((participant) => {
+                    const match = /^citizens-audio-([a-f0-9]{32})-/.exec(participant.identity || '');
+                    if (match && match[1] !== currentPresenceKey) listenerUserIds.add(match[1]);
+                });
+            }
+            document.querySelectorAll('[data-voice-listener-key]').forEach((marker) => {
+                marker.classList.toggle('tw-d-none', !listenerUserIds.has(marker.dataset.voiceListenerKey));
+            });
+            muteButtons.forEach((button) => {
+                button.classList.toggle('tw-animate-pulse', listenerUserIds.size > 0);
+            });
+        };
+
+        const scheduleReconnect = () => {
+            if (leavingPage || retryTimer) return;
+            retryTimer = window.setTimeout(() => {
+                retryTimer = null;
+                connect();
+            }, retryDelayMs);
+            retryDelayMs = Math.min(retryDelayMs * 2, 30000);
+        };
+
+        const playAudio = (audio) => {
+            if (!audio.isConnected || !audio.paused || pendingAudio.has(audio)) return;
+            let playback;
+            try {
+                playback = audio.play();
+            } catch (_) {
+                return;
+            }
+            if (!playback || typeof playback.then !== 'function') return;
+            pendingAudio.add(audio);
+            playback.then(
+                () => pendingAudio.delete(audio),
+                () => pendingAudio.delete(audio),
+            );
+        };
+
+        const retryAudioPlayback = () => {
+            tracksContainer.querySelectorAll('audio').forEach(playAudio);
+        };
+
+        const loadLiveKitSdk = () => {
+            if (window.LivekitClient) return Promise.resolve(window.LivekitClient);
+            if (liveKitSdkPromise) return liveKitSdkPromise;
+
+            liveKitSdkPromise = new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = configButton.dataset.sdkUrl;
+                script.crossOrigin = 'anonymous';
+                script.referrerPolicy = 'no-referrer';
+                script.onload = () => {
+                    if (window.LivekitClient) {
+                        resolve(window.LivekitClient);
+                        return;
+                    }
+                    script.remove();
+                    liveKitSdkPromise = null;
+                    reject(new Error('LiveKit SDK did not load.'));
+                };
+                script.onerror = () => {
+                    script.remove();
+                    liveKitSdkPromise = null;
+                    reject(new Error('LiveKit SDK could not be loaded.'));
+                };
+                document.head.appendChild(script);
+            });
+            return liveKitSdkPromise;
+        };
+
+        const connect = async () => {
+            if (leavingPage || connecting || room?.state === 'connected') return;
+            connecting = true;
+            setControlsDisabled(true);
+
+            try {
+                const response = await fetch(configButton.dataset.tokenUrl, {
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    headers: {Accept: 'application/json'},
+                });
+                if (!response.ok) throw new Error('Voice token is unavailable.');
+
+                const credentials = await response.json();
+                currentPresenceKey = /^[a-f0-9]{32}$/.test(credentials.presence_key || '') ? credentials.presence_key : '';
+                const sdk = await loadLiveKitSdk();
+                room = new sdk.Room();
+                room
+                    .on(sdk.RoomEvent.TrackSubscribed, (track) => {
+                        if (track.kind !== 'audio') return;
+                        const attached = track.attach();
+                        const elements = Array.isArray(attached) ? attached : [attached];
+                        elements.forEach((audio) => {
+                            audio.autoplay = true;
+                            audio.setAttribute('playsinline', '');
+                            tracksContainer.appendChild(audio);
+                            playAudio(audio);
+                        });
+                    })
+                    .on(sdk.RoomEvent.TrackUnsubscribed, (track) => {
+                        track.detach().forEach((audio) => {
+                            pendingAudio.delete(audio);
+                            audio.remove();
+                        });
+                    })
+                    .on(sdk.RoomEvent.ParticipantConnected, updatePresence)
+                    .on(sdk.RoomEvent.ParticipantDisconnected, updatePresence)
+                    .on(sdk.RoomEvent.Disconnected, () => {
+                        setControlsDisabled(true);
+                        setMicrophoneState(true);
+                        updatePresence();
+                        scheduleReconnect();
+                    });
+
+                await room.connect(credentials.url, credentials.token);
+                window.clearTimeout(retryTimer);
+                retryTimer = null;
+                retryDelayMs = 1000;
+                setControlsDisabled(false);
+                updatePresence();
+                try {
+                    await room.localParticipant.setMicrophoneEnabled(!requestedMuted);
+                    setMicrophoneState(requestedMuted);
+                } catch (_) {
+                    setMicrophoneState(true);
+                }
+            } catch (_) {
+                if (room) {
+                    room.disconnect();
+                    room = null;
+                }
+                setMicrophoneState(true);
+                updatePresence();
+                scheduleReconnect();
+            } finally {
+                connecting = false;
+            }
+        };
+
+        muteButtons.forEach((muteButton) => {
+            muteButton.addEventListener('click', async () => {
+                if (!room || muteButton.disabled) return;
+                const enableMicrophone = muted;
+                setControlsDisabled(true);
+                try {
+                    await room.localParticipant.setMicrophoneEnabled(enableMicrophone);
+                    setMicrophoneState(!enableMicrophone);
+                    requestedMuted = !enableMicrophone;
+                    saveMutedPreference(requestedMuted);
+                } catch (_) {
+                    setMicrophoneState(muted);
+                } finally {
+                    setControlsDisabled(room?.state !== 'connected');
+                }
+            });
+        });
+
+        window.addEventListener('pagehide', () => {
+            leavingPage = true;
+            window.clearTimeout(retryTimer);
+            retryTimer = null;
+            room?.disconnect();
+        });
+        window.addEventListener('pageshow', (event) => {
+            if (!event.persisted) return;
+            leavingPage = false;
+            if (room?.state !== 'connected') connect();
+        });
+        window.addEventListener('online', () => {
+            if (room?.state === 'connected' || leavingPage) return;
+            window.clearTimeout(retryTimer);
+            retryTimer = null;
+            retryDelayMs = 1000;
+            scheduleReconnect();
+        });
+        window.addEventListener('pointerdown', retryAudioPlayback, {capture: true, passive: true});
+        window.addEventListener('keydown', retryAudioPlayback, {capture: true});
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) retryAudioPlayback();
+        });
+        document.addEventListener('wk:citizens-list-refreshed', updatePresence);
+        window.setInterval(retryAudioPlayback, 5000);
+        setMicrophoneState(true);
+        connect();
+    };
+
     let listView;
     let gridView;
     let countEl;
@@ -66,6 +306,7 @@ window.wkOnReady(function () {
             updateReferences();
             applySearch();
             if (window.PagePrefs?.applyView) window.PagePrefs.applyView(viewMode);
+            document.dispatchEvent(new CustomEvent('wk:citizens-list-refreshed'));
         } catch (_) {
         } finally {
             refreshInFlight = false;
@@ -92,6 +333,8 @@ window.wkOnReady(function () {
     };
 
     updateReferences();
+    initializeAudioRoom();
+    if (!document.getElementById('citizens-search')) return;
 
     // ── Sync filter dropdown → PagePrefs (prevents head-script from restoring old filter) ──
     document.querySelectorAll('[data-citizens-filter-menu] .tw-dropdown-item').forEach(link => {

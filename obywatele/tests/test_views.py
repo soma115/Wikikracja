@@ -12,6 +12,7 @@ from unittest.mock import MagicMock, patch
 from urllib.error import URLError
 from urllib.parse import parse_qs, urlsplit
 
+import jwt
 from allauth.account.models import EmailAddress, EmailConfirmation, EmailConfirmationHMAC
 from django.conf import settings
 from django.contrib.auth.models import User
@@ -45,7 +46,7 @@ from obywatele.map_data import build_map_payload, get_map_location_records, loca
 from obywatele.map_geocoding import geocode_location
 from obywatele.models import CitizenActivity, Country, DeletionRequest, PrivateNote, Rate, Region, Uzytkownik
 from obywatele.services import get_citizen_activity, get_citizen_created_items
-from obywatele.views import is_email_confirmed_for_candidate
+from obywatele.views import citizens_audio_presence_key, is_email_confirmed_for_candidate
 from resources.models import Entity
 from tasks.activity import get_user_tasks
 from tasks.models import Task, TaskEvaluation, TaskVote
@@ -914,9 +915,107 @@ class MapGeocodingTests(TestCase):
         self.assertTrue(any(call.args[1] is None and call.args[2] == 15 * 60 for call in cache_set.call_args_list))
 
 
+class CitizenAudioTokenViewTest(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='voice-member', password='secret', is_active=True)
+        self.client.force_login(self.user)
+        self.url = reverse('obywatele:citizens_audio_token')
+        self.presence_url = reverse('obywatele:citizens_audio_presence')
+        cache.delete('citizens-audio:participant-keys')
+
+    @override_settings(LIVEKIT_URL='wss://voice.example.test', LIVEKIT_API_KEY='test-key', LIVEKIT_API_SECRET='test-secret-key-for-voice-chat-jwt-32-bytes')
+    def test_active_member_gets_short_lived_audio_only_room_token(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('no-store', response['Cache-Control'])
+        self.assertEqual(response.json()['url'], 'wss://voice.example.test')
+        claims = jwt.decode(response.json()['token'], 'test-secret-key-for-voice-chat-jwt-32-bytes', algorithms=['HS256'])
+        presence_key = response.json()['presence_key']
+        self.assertEqual(claims['iss'], 'test-key')
+        self.assertEqual(claims['video']['room'], 'citizens-audio')
+        self.assertTrue(claims['video']['roomJoin'])
+        self.assertTrue(claims['video']['canSubscribe'])
+        self.assertEqual(claims['video']['canPublishSources'], ['microphone'])
+        self.assertFalse(claims['video']['canPublishData'])
+        self.assertRegex(presence_key, r'^[a-f0-9]{32}$')
+        self.assertRegex(claims['sub'], rf'^citizens-audio-{presence_key}-[A-Za-z0-9]+$')
+        self.assertLessEqual(claims['exp'] - claims['iat'], 10 * 60)
+
+    @override_settings(LIVEKIT_URL='wss://voice.example.test', LIVEKIT_API_KEY='test-key', LIVEKIT_API_SECRET='test-secret-key-for-voice-chat-jwt-32-bytes')
+    def test_presence_reports_other_room_participants_but_not_the_current_user(self):
+        other_user = User.objects.create_user(username='voice-listener', password='secret', is_active=True)
+        own_key = citizens_audio_presence_key(self.user.pk)
+        other_key = citizens_audio_presence_key(other_user.pk)
+        livekit_response = MagicMock()
+        livekit_response.json.return_value = {'participants': [{'identity': f'citizens-audio-{own_key}-currenttab'}, {'identity': f'citizens-audio-{other_key}-remotetab'}]}
+
+        with patch('obywatele.views.httpx.post', return_value=livekit_response) as api_post:
+            response = self.client.get(self.presence_url)
+
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json(), {'present': True})
+            self.assertEqual(self.client.get(self.presence_url).json(), {'present': True})
+            self.assertEqual(api_post.call_count, 1)
+
+            api_token = api_post.call_args.kwargs['headers']['Authorization'].removeprefix('Bearer ')
+            api_claims = jwt.decode(api_token, 'test-secret-key-for-voice-chat-jwt-32-bytes', algorithms=['HS256'])
+            self.assertEqual(api_claims['video'], {'roomAdmin': True, 'room': 'citizens-audio'})
+
+            cache.delete('citizens-audio:participant-keys')
+            livekit_response.json.return_value = {'participants': [{'identity': f'citizens-audio-{own_key}-currenttab'}]}
+            self.assertEqual(self.client.get(self.presence_url).json(), {'present': False})
+            self.assertEqual(api_post.call_count, 2)
+
+    @override_settings(LIVEKIT_URL='', LIVEKIT_API_KEY='', LIVEKIT_API_SECRET='')
+    def test_presence_is_false_when_livekit_is_not_configured(self):
+        with patch('obywatele.views.httpx.post') as api_post:
+            response = self.client.get(self.presence_url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {'present': False})
+        api_post.assert_not_called()
+
+    @override_settings(LIVEKIT_URL='wss://voice.example.test', LIVEKIT_API_KEY='', LIVEKIT_API_SECRET='')
+    def test_missing_livekit_credentials_disable_room_without_exposing_details(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json(), {'error': 'audio_unavailable'})
+
+    def test_anonymous_user_cannot_get_a_room_token(self):
+        self.client.logout()
+
+        response = self.client.get(self.url)
+        presence_response = self.client.get(self.presence_url)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(presence_response.status_code, 302)
+
+    def test_audio_controller_is_available_on_other_authenticated_pages(self):
+        response = self.client.get(reverse('obywatele:my_profile'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="global-citizens-audio-mute"')
+        self.assertContains(response, 'id="citizens-audio-tracks"')
+        self.assertContains(response, 'obywatele/js/citizens_list.js', count=1)
+        self.assertNotContains(response, 'id="citizens-audio-chat"')
+        rendered_html = response.content.decode()
+        breadcrumb_position = rendered_html.index('class="tw-topbar-breadcrumb"')
+        audio_button_position = rendered_html.index('id="global-citizens-audio-mute"')
+        search_position = rendered_html.index('id="topbar-search-wrapper"')
+        self.assertLess(breadcrumb_position, audio_button_position)
+        self.assertLess(audio_button_position, search_position)
+        self.assertContains(response, 'tw-w-8 tw-h-8 sm:tw-w-10 sm:tw-h-10')
+        button_markup = rendered_html.split('<button id="global-citizens-audio-mute"', 1)[1].split('</button>', 1)[0]
+        visible_button_content = button_markup.split('>', 1)[1]
+        self.assertNotIn('Microphone', visible_button_content)
+        self.assertEqual(visible_button_content.count('<i'), 2)
+
+
 class CitizenListViewTest(TestCase):
     def test_stepper_shows_citizen_and_candidate_counts(self):
-        viewer = User.objects.create_user(username='stepper-viewer', password='secret', is_active=True)
+        viewer = User.objects.create_user(username='stepper-viewer', password='secret', first_name='Jan', last_name='Kowalski', is_active=True)
         User.objects.create_user(username='stepper-citizen', password='secret', is_active=True)
         for index in range(3):
             User.objects.create_user(username=f'stepper-candidate-{index}', password='secret', is_active=False)
@@ -925,8 +1024,25 @@ class CitizenListViewTest(TestCase):
         response = self.client.get(reverse('obywatele:obywatele'))
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Rozmowa grupowa')
+        self.assertContains(response, 'Mikrofon wyłączony')
+        self.assertContains(response, f'data-token-url="{reverse("obywatele:citizens_audio_token")}"')
+        self.assertContains(response, f'data-audio-presence-url="{reverse("obywatele:citizens_audio_presence")}"')
+        self.assertContains(response, 'id="citizens-audio-sidebar-indicator"')
+        self.assertContains(response, 'id="global-citizens-audio-mute"')
+        self.assertContains(response, 'data-citizens-audio-mute', count=2)
+        self.assertContains(response, 'obywatele/js/citizens_list.js', count=1)
+        self.assertContains(response, 'id="citizens-audio-mute"')
+        self.assertContains(response, f'data-voice-listener-key="{citizens_audio_presence_key(viewer.pk)}"', count=2)
         self.assertContains(response, 'class="tw-stepper-step-count">2</span>')
         self.assertContains(response, 'class="tw-stepper-step-count">3</span>')
+        rendered_html = response.content.decode()
+        list_name_position = rendered_html.index('<span class="tw-min-w-0 tw-truncate">Jan Kowalski</span>')
+        list_speaker_position = rendered_html.index('<span data-voice-listener-key=', list_name_position)
+        grid_name_position = rendered_html.rindex('Kowalski</span>')
+        grid_speaker_position = rendered_html.index('<span data-voice-listener-key=', grid_name_position)
+        self.assertLess(list_speaker_position, rendered_html.index('</span></span>', list_name_position))
+        self.assertLess(grid_speaker_position, rendered_html.index('</div>', grid_name_position))
 
     def test_grid_cards_include_only_active_tasks_coordinated_by_each_citizen(self):
         citizen = User.objects.create_user(username='coordinator', password='secret', is_active=True)

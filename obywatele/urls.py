@@ -6,6 +6,8 @@ app_name = 'obywatele'
 
 urlpatterns = (
     path('', v.obywatele, name='obywatele'),
+    path('audio/token/', v.citizens_audio_token, name='citizens_audio_token'),
+    path('audio/presence/', v.citizens_audio_presence, name='citizens_audio_presence'),
     path('mapa/', v.community_map, name='mapa'),
     path('mapa/data/', v.community_map_data, name='mapa_data'),
     path('onboarding/', v.onboarding_details, name='onboarding_details'),

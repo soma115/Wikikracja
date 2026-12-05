@@ -130,11 +130,13 @@
           <a href="{{ item.href }}"
              {% if item.prefs_scope %}data-prefs-link-scope="{{ item.prefs_scope }}"
              data-prefs-base-href="{{ item.base_href }}"{% endif %}
+             {% if item.namespace == 'obywatele' %}data-audio-presence-url="{% url 'obywatele:citizens_audio_presence' %}"{% endif %}
              title="{{ item.label }}"
              {% if item.data_nav %}data-nav="{{ item.data_nav }}"{% endif %}
              class="{% if item.active %}{{ item.active_class }}{% endif %}">
             <i class="fas fa-fw fa-{{ item.icon }} tw-nav-icon"></i>
             <span class="tw-nav-text">{{ item.label }}</span>
+            {% if item.namespace == 'obywatele' %}<span id="citizens-audio-sidebar-indicator" class="tw-d-none tw-text-success" title="{% trans 'Someone else is in the group conversation' %}" role="img" aria-label="{% trans 'Someone else is in the group conversation' %}"><i class="fas fa-volume-high" aria-hidden="true"></i></span>{% endif %}
           </a>
         </li>{% endfor %}</ul>
     </nav>
@@ -154,13 +156,13 @@
             <i class="fas fa-fw fa-right-from-bracket tw-nav-icon"></i>
           </a>
         </li>
-        <li class="tw-nav-item tw-ms-auto md:tw-hidden">
+        <li class="tw-nav-item md:tw-hidden">
           <button type="button" id="sidebar-close-btn" class="tw-sidebar-close-btn"
                   title="{% trans 'Close menu' %}" aria-label="{% trans 'Close menu' %}">
             <i class="fas fa-angles-left"></i>
           </button>
         </li>
-        <li class="tw-nav-item tw-ms-auto tw-hidden md:tw-block">
+        <li class="tw-nav-item tw-hidden md:tw-block">
           <button type="button" id="sidebar-collapse-btn"
                   title="{% trans 'Collapse/expand menu' %}" aria-label="{% trans 'Collapse/expand menu' %}">
             <i class="fas fa-angles-left tw-nav-icon" id="sidebar-collapse-icon"></i>
@@ -179,6 +181,7 @@
     </script>
 
   </aside>
+  <div id="citizens-audio-tracks" class="tw-hidden" aria-hidden="true"></div>
   <!-- ==================== END SIDEBAR ==================== -->
   {% endif %}
 
@@ -210,6 +213,21 @@
         </span>
       </div>
 
+      <div class="tw-flex tw-flex-none tw-items-center tw-gap-2">
+        <button id="global-citizens-audio-mute" type="button"
+                class="tw-btn tw-btn-danger tw-btn-sm tw-w-8 tw-h-8 sm:tw-w-10 sm:tw-h-10 tw-p-0 tw-flex-none"
+                data-citizens-audio-mute
+                data-token-url="{% url 'obywatele:citizens_audio_token' %}"
+                data-sdk-url="https://cdn.jsdelivr.net/npm/livekit-client@2.26.2/dist/livekit-client.umd.min.js"
+                data-label-on="{% trans 'Microphone on' %}"
+                data-label-off="{% trans 'Microphone off' %}"
+                title="{% trans 'Microphone off' %}"
+                aria-label="{% trans 'Microphone off' %}"
+                aria-pressed="false" disabled>
+          <i data-microphone-on class="fas fa-microphone tw-text-base tw-d-none" aria-hidden="true"></i>
+          <i data-microphone-off class="fas fa-microphone-slash tw-text-base" aria-hidden="true"></i>
+        </button>
+
       <!-- Search (always searches everywhere) -->
       <div class="tw-hidden sm:tw-block" id="topbar-search-wrapper">
         <form method="get" action="{% url 'search' %}" id="topbar-search-form" autocomplete="off">
@@ -224,6 +242,7 @@
             </button>
           </div>
         </form>
+      </div>
       </div>
 
       <!-- Mobile search icon -->
@@ -388,6 +407,8 @@
 
 <div class="tw-modal-backdrop-custom tw-d-none" id="sidebar-overlay">
 </div>
+
+{% if user.is_authenticated %}<script src="{% static 'obywatele/js/citizens_list.js' %}"></script>{% endif %}
 
 {% block extra_body %}{% endblock %}
 {% block extra_js %}{% endblock %}

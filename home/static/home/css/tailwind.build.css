@@ -7542,9 +7542,7 @@ main.tw-main-content.tw-pt-3 {
   list-style: none;
 }
 
-.tw-sidebar-nav .tw-nav-item a,
-  .tw-sidebar-bottom .tw-nav-item a,
-  .tw-sidebar-bottom .tw-nav-item button {
+.tw-sidebar-nav .tw-nav-item a {
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -7553,6 +7551,23 @@ main.tw-main-content.tw-pt-3 {
   text-decoration: none;
   border-radius: 0.4rem;
   margin: 0.1rem 0.65rem;
+  transition: background 0.15s, color 0.15s;
+  font-size: 0.875rem;
+}
+
+.tw-sidebar-bottom .tw-nav-item a,
+  .tw-sidebar-bottom .tw-nav-item button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  color: var(--text-muted);
+  text-decoration: none;
+  border-radius: 0.4rem;
+  margin: 0;
   transition: background 0.15s, color 0.15s;
   font-size: 0.875rem;
 }
@@ -7587,6 +7602,7 @@ main.tw-main-content.tw-pt-3 {
 .tw-sidebar-bottom ul {
   display: flex;
   align-items: center;
+  justify-content: space-evenly;
 }
 
 .tw-sidebar-bottom .tw-nav-item {
@@ -7734,7 +7750,8 @@ main.tw-main-content.tw-pt-3 {
     .tw-sidebar-bottom .tw-nav-item button {
     justify-content: center;
     min-width: 48px;
-    padding: 0.6rem 0.75rem;
+    min-height: 48px;
+    padding: 0;
     margin: 0;
     font-size: 1.1rem;
   }
@@ -11482,6 +11499,16 @@ body.tw-chat-page .tw-main-area {
   flex-shrink: 0;
 }
 
+@keyframes tw-pulse {
+  50% {
+    opacity: .5;
+  }
+}
+
+.tw-animate-pulse {
+  animation: tw-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
 .tw-cursor-default {
   cursor: default;
 }
@@ -12026,6 +12053,14 @@ body.tw-chat-page .tw-main-area {
 
   .sm\:tw-hidden {
     display: none;
+  }
+
+  .sm\:tw-h-10 {
+    height: 2.5rem;
+  }
+
+  .sm\:tw-w-10 {
+    width: 2.5rem;
   }
 
   .sm\:tw-w-32 {
