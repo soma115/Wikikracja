@@ -25,6 +25,7 @@ describe('citizens list presence refresh', () => {
         window.debounce = callback => callback;
         window.PagePrefs = {applyView: jest.fn(), write: jest.fn()};
         window.sessionStorage.clear();
+        window.localStorage.clear();
         document.body.innerHTML = `
             <input id="citizens-search" value="">
             <div data-view-container>
@@ -198,7 +199,7 @@ describe('citizens list presence refresh', () => {
         expect(muteButton.classList.contains('tw-btn-danger')).toBe(true);
         expect(globalMuteButton.getAttribute('aria-label')).toBe('Microphone off');
         expect(globalMuteButton.getAttribute('aria-pressed')).toBe('false');
-        expect(window.sessionStorage.getItem('wikikracja:citizens-audio:muted:anonymous')).toBe('true');
+        expect(window.localStorage.getItem('wikikracja:citizens-audio:muted:anonymous')).toBe('true');
 
         room.state = 'disconnected';
         handlers[roomEvent.Disconnected]();
@@ -224,6 +225,56 @@ describe('citizens list presence refresh', () => {
         navigationButton.click();
         for (let index = 0; index < 3; index++) await Promise.resolve();
         expect(connectedRoom.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(true);
+    });
+
+    test('restores the microphone mute state from localStorage on connection', async () => {
+        document.body.innerHTML = `
+            <button id="global-citizens-audio-mute"
+                data-citizens-audio-mute
+                data-token-url="/obywatele/audio/token/"
+                data-label-on="Microphone on"
+                data-label-off="Microphone off"
+                disabled>
+                <i data-microphone-on></i><i data-microphone-off></i>
+            </button>
+            <div id="citizens-audio-tracks"></div>
+        `;
+        window.localStorage.setItem('wikikracja:citizens-audio:muted:anonymous', 'true');
+
+        let room;
+        class MockRoom {
+            constructor() {
+                this.state = 'connected';
+                this.remoteParticipants = new Map();
+                this.localParticipant = {setMicrophoneEnabled: jest.fn().mockResolvedValue(undefined)};
+                room = this;
+            }
+            on() { return this; }
+            connect = jest.fn().mockResolvedValue(undefined);
+        }
+        const fetchMock = jest.fn().mockResolvedValue({
+            ok: true,
+            json: async () => ({url: 'wss://voice.example.test', token: 'signed-token', presence_key: 'a'.repeat(32)}),
+        });
+        window.fetch = fetchMock;
+        global.fetch = fetchMock;
+        window.LivekitClient = {
+            Room: MockRoom,
+            RoomEvent: {
+                TrackSubscribed: 'trackSubscribed',
+                TrackUnsubscribed: 'trackUnsubscribed',
+                ParticipantConnected: 'participantConnected',
+                ParticipantDisconnected: 'participantDisconnected',
+                Disconnected: 'disconnected',
+            },
+        };
+
+        loadCitizensList();
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+
+        expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenCalledWith(false);
+        expect(document.getElementById('global-citizens-audio-mute').getAttribute('aria-pressed')).toBe('false');
+        expect(document.getElementById('global-citizens-audio-mute').classList.contains('tw-btn-danger')).toBe(true);
     });
 
     test('shows the sidebar speaker icon when the global presence endpoint finds another participant', async () => {

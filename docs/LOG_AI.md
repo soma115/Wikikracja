@@ -1,3 +1,10 @@
+## 2026-12-06: Trwałe zapamiętywanie stanu mikrofonu
+
+- **Zmienione obszary:** odczyt i zapis preferencji wyciszenia w globalnym kontrolerze LiveKit oraz testy Jest.
+- **Co się zmieniło:** stan mikrofonu jest zapisywany i odczytywany z `localStorage`, pod dotychczasowym kluczem przypisanym do użytkownika.
+- **Weryfikacja:** 4 testy kontrolera rozmowy przechodzą; `node --check` i `git diff --check` przechodzą.
+- **Spodziewany efekt:** wybór „Mikrofon włączony/wyłączony” pozostaje zapamiętany po zamknięciu lub odświeżeniu karty.
+
 ## 2026-12-06: Odfiltrowanie własnych sesji audio
 
 - **Zmienione obszary:** obsługa subskrybowanych ścieżek LiveKit i test kontrolera rozmowy.

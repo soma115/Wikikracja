@@ -18,7 +18,7 @@ window.wkOnReady(function () {
         const preferenceKey = `wikikracja:citizens-audio:muted:${document.documentElement.dataset.userId || 'anonymous'}`;
         let requestedMuted = false;
         try {
-            requestedMuted = window.sessionStorage.getItem(preferenceKey) === 'true';
+            requestedMuted = window.localStorage.getItem(preferenceKey) === 'true';
         } catch (_) {
         }
         let room;
@@ -55,7 +55,7 @@ window.wkOnReady(function () {
 
         const saveMutedPreference = (isMuted) => {
             try {
-                window.sessionStorage.setItem(preferenceKey, String(isMuted));
+                window.localStorage.setItem(preferenceKey, String(isMuted));
             } catch (_) {
             }
         };
