@@ -1,3 +1,19 @@
+## 2026-12-06: Odfiltrowanie własnych sesji audio
+
+- **Zmienione obszary:** obsługa subskrybowanych ścieżek LiveKit i test kontrolera rozmowy.
+- **Przyczyna:** kolejne karty lub urządzenia tego samego użytkownika mają osobne tożsamości LiveKit. Wskaźnik obecności ukrywał je jako własne sesje, ale kod nadal odtwarzał ich ścieżki audio.
+- **Co się zmieniło:** kontroler porównuje klucz obecności uczestnika z kluczem bieżącego użytkownika i nie dołącza/odtwarza audio z jego innych sesji.
+- **Weryfikacja:** ukierunkowany test Jest, kontrola składni JS i `git diff --check` przechodzą.
+- **Spodziewany efekt:** użytkownik nie słyszy siebie przez drugą kartę lub urządzenie zalogowane na to samo konto; głos innych użytkowników nadal jest odtwarzany automatycznie.
+
+## 2026-12-06: Pokoje głosowe rozdzielone numerem instancji
+
+- **Zmienione obszary:** konfiguracja LiveKit, token uczestnika, odczyt obecności i klucz cache obecności.
+- **Co się zmieniło:** nazwa pokoju jest tworzona jako `citizens-audio-<LIVEKIT_INSTANCE_NUMBER>`. Ten sam numer jest używany w tokenie i zapytaniu ListParticipants; klucz cache zawiera nazwę pokoju. Pusty lub nienumeryczny numer wyłącza wydawanie tokenów, zamiast po cichu łączyć instancje.
+- **Konfiguracja wdrożenia:** placeholder `LIVEKIT_INSTANCE_NUMBER=1` dodano do `.env.example`. Każda logiczna instalacja w Kubernetes powinna dostać unikalny numer; wszystkie pody/replicas tej samej instalacji muszą dostać identyczną wartość.
+- **Weryfikacja:** 8 testów `CitizenAudioTokenViewTest`, Ruff check/format i `git diff --check` przechodzą.
+- **Spodziewany efekt:** różne instalacje Wikikracji mogą współdzielić projekt LiveKit, pozostając w osobnych pokojach, bez osobnych kluczy API.
+
 ## 2026-12-06: Zbiorcze porządki duplikacji helperów
 
 - **Zmienione obszary:** widok zamykania zadań, serializacja kategorii zadań, unieważnianie cache feedu czatu i helper testów migracyjnych zasobów.

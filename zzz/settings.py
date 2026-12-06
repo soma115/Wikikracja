@@ -53,6 +53,8 @@ load_dotenv(path.join(BASE_DIR, '.env'))
 LIVEKIT_URL = getenv('LIVEKIT_URL', '').strip()
 LIVEKIT_API_KEY = getenv('LIVEKIT_API_KEY', '').strip()
 LIVEKIT_API_SECRET = getenv('LIVEKIT_API_SECRET', '').strip()
+# Unique logical Wikikracja instance number. All pods for one deployment share it.
+LIVEKIT_INSTANCE_NUMBER = getenv('LIVEKIT_INSTANCE_NUMBER', '').strip()
 
 # Keep Django and sqlite_maintenance.py on the same database path in containers.
 DATABASES['default']['NAME'] = getenv('SQLITE_DATABASE_PATH', str(BASE_DIR / 'db' / 'db.sqlite3'))

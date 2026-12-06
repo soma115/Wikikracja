@@ -50,9 +50,15 @@ from tasks.activity import get_active_coordinated_tasks_by_user_ids, get_user_ta
 log = logging.getLogger(__name__)
 
 signer = TimestampSigner()
-CITIZENS_AUDIO_ROOM = 'citizens-audio'
-CITIZENS_AUDIO_PRESENCE_CACHE_KEY = 'citizens-audio:participant-keys'
+CITIZENS_AUDIO_ROOM_PREFIX = 'citizens-audio-'
 CITIZENS_AUDIO_IDENTITY_PATTERN = re.compile(r'^citizens-audio-([a-f0-9]{32})-[A-Za-z0-9]+$')
+
+
+def citizens_audio_room_name():
+    instance_number = str(s.LIVEKIT_INSTANCE_NUMBER).strip()
+    if not re.fullmatch(r'\d{1,10}', instance_number):
+        return ''
+    return f'{CITIZENS_AUDIO_ROOM_PREFIX}{instance_number}'
 
 
 def citizens_audio_presence_key(user_id):
@@ -60,6 +66,8 @@ def citizens_audio_presence_key(user_id):
 
 
 def _get_livekit_config():
+    if not citizens_audio_room_name():
+        return None
     livekit_url = s.LIVEKIT_URL
     try:
         parsed_url = urlsplit(livekit_url)
@@ -72,8 +80,12 @@ def _get_livekit_config():
 
 
 def _get_citizens_audio_presence_keys():
+    room_name = citizens_audio_room_name()
+    if not room_name:
+        return []
+    cache_key = f'{room_name}:participant-keys'
     try:
-        cached_keys = cache.get(CITIZENS_AUDIO_PRESENCE_CACHE_KEY)
+        cached_keys = cache.get(cache_key)
     except Exception:
         cached_keys = None
     if isinstance(cached_keys, list):
@@ -86,14 +98,14 @@ def _get_citizens_audio_presence_keys():
     _, parsed_url = livekit_config
     issued_at = int(timezone.now().timestamp())
     api_token = jwt.encode(
-        {'iss': s.LIVEKIT_API_KEY, 'sub': 'citizens-audio-presence', 'iat': issued_at, 'nbf': issued_at - 5, 'exp': issued_at + 30, 'video': {'roomAdmin': True, 'room': CITIZENS_AUDIO_ROOM}},
+        {'iss': s.LIVEKIT_API_KEY, 'sub': 'citizens-audio-presence', 'iat': issued_at, 'nbf': issued_at - 5, 'exp': issued_at + 30, 'video': {'roomAdmin': True, 'room': room_name}},
         s.LIVEKIT_API_SECRET,
         algorithm='HS256',
     )
     api_scheme = 'https' if parsed_url.scheme == 'wss' else 'http'
     api_base = parsed_url._replace(scheme=api_scheme, query='', fragment='').geturl().rstrip('/')
     try:
-        response = httpx.post(f'{api_base}/twirp/livekit.RoomService/ListParticipants', json={'room': CITIZENS_AUDIO_ROOM}, headers={'Authorization': f'Bearer {api_token}'}, timeout=2)
+        response = httpx.post(f'{api_base}/twirp/livekit.RoomService/ListParticipants', json={'room': room_name}, headers={'Authorization': f'Bearer {api_token}'}, timeout=2)
         response.raise_for_status()
         payload = response.json()
         participants = payload.get('participants', []) if isinstance(payload, dict) else []
@@ -114,7 +126,7 @@ def _get_citizens_audio_presence_keys():
         presence_keys = []
 
     try:
-        cache.set(CITIZENS_AUDIO_PRESENCE_CACHE_KEY, presence_keys, timeout=8)
+        cache.set(cache_key, presence_keys, timeout=8)
     except Exception:
         log.warning('Could not cache citizens audio room presence.')
     return presence_keys
@@ -406,13 +418,14 @@ def citizens_audio_token(request: HttpRequest):
 
     issued_at = int(timezone.now().timestamp())
     presence_key = citizens_audio_presence_key(request.user.pk)
+    room_name = citizens_audio_room_name()
     claims = {
         'iss': s.LIVEKIT_API_KEY,
         'sub': f'citizens-audio-{presence_key}-{get_random_string(32)}',
         'iat': issued_at,
         'nbf': issued_at - 5,
         'exp': issued_at + 10 * 60,
-        'video': {'roomJoin': True, 'room': CITIZENS_AUDIO_ROOM, 'canPublish': True, 'canPublishSources': ['microphone'], 'canPublishData': False, 'canSubscribe': True},
+        'video': {'roomJoin': True, 'room': room_name, 'canPublish': True, 'canPublishSources': ['microphone'], 'canPublishData': False, 'canSubscribe': True},
     }
     token = jwt.encode(claims, s.LIVEKIT_API_SECRET, algorithm='HS256')
     return JsonResponse({'url': livekit_url, 'token': token, 'presence_key': presence_key})

@@ -915,13 +915,14 @@ class MapGeocodingTests(TestCase):
         self.assertTrue(any(call.args[1] is None and call.args[2] == 15 * 60 for call in cache_set.call_args_list))
 
 
+@override_settings(LIVEKIT_INSTANCE_NUMBER='1')
 class CitizenAudioTokenViewTest(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='voice-member', password='secret', is_active=True)
         self.client.force_login(self.user)
         self.url = reverse('obywatele:citizens_audio_token')
         self.presence_url = reverse('obywatele:citizens_audio_presence')
-        cache.delete('citizens-audio:participant-keys')
+        cache.delete('citizens-audio-1:participant-keys')
 
     @override_settings(LIVEKIT_URL='wss://voice.example.test', LIVEKIT_API_KEY='test-key', LIVEKIT_API_SECRET='test-secret-key-for-voice-chat-jwt-32-bytes')
     def test_active_member_gets_short_lived_audio_only_room_token(self):
@@ -933,7 +934,7 @@ class CitizenAudioTokenViewTest(TestCase):
         claims = jwt.decode(response.json()['token'], 'test-secret-key-for-voice-chat-jwt-32-bytes', algorithms=['HS256'])
         presence_key = response.json()['presence_key']
         self.assertEqual(claims['iss'], 'test-key')
-        self.assertEqual(claims['video']['room'], 'citizens-audio')
+        self.assertEqual(claims['video']['room'], 'citizens-audio-1')
         self.assertTrue(claims['video']['roomJoin'])
         self.assertTrue(claims['video']['canSubscribe'])
         self.assertEqual(claims['video']['canPublishSources'], ['microphone'])
@@ -942,9 +943,10 @@ class CitizenAudioTokenViewTest(TestCase):
         self.assertRegex(claims['sub'], rf'^citizens-audio-{presence_key}-[A-Za-z0-9]+$')
         self.assertLessEqual(claims['exp'] - claims['iat'], 10 * 60)
 
-    @override_settings(LIVEKIT_URL='wss://voice.example.test', LIVEKIT_API_KEY='test-key', LIVEKIT_API_SECRET='test-secret-key-for-voice-chat-jwt-32-bytes')
+    @override_settings(LIVEKIT_URL='wss://voice.example.test', LIVEKIT_API_KEY='test-key', LIVEKIT_API_SECRET='test-secret-key-for-voice-chat-jwt-32-bytes', LIVEKIT_INSTANCE_NUMBER='23')
     def test_presence_reports_other_room_participants_but_not_the_current_user(self):
         other_user = User.objects.create_user(username='voice-listener', password='secret', is_active=True)
+        cache.delete('citizens-audio-23:participant-keys')
         own_key = citizens_audio_presence_key(self.user.pk)
         other_key = citizens_audio_presence_key(other_user.pk)
         livekit_response = MagicMock()
@@ -960,12 +962,28 @@ class CitizenAudioTokenViewTest(TestCase):
 
             api_token = api_post.call_args.kwargs['headers']['Authorization'].removeprefix('Bearer ')
             api_claims = jwt.decode(api_token, 'test-secret-key-for-voice-chat-jwt-32-bytes', algorithms=['HS256'])
-            self.assertEqual(api_claims['video'], {'roomAdmin': True, 'room': 'citizens-audio'})
+            self.assertEqual(api_claims['video'], {'roomAdmin': True, 'room': 'citizens-audio-23'})
+            self.assertEqual(api_post.call_args.kwargs['json'], {'room': 'citizens-audio-23'})
 
-            cache.delete('citizens-audio:participant-keys')
+            cache.delete('citizens-audio-23:participant-keys')
             livekit_response.json.return_value = {'participants': [{'identity': f'citizens-audio-{own_key}-currenttab'}]}
             self.assertEqual(self.client.get(self.presence_url).json(), {'present': False})
             self.assertEqual(api_post.call_count, 2)
+
+    @override_settings(LIVEKIT_URL='wss://voice.example.test', LIVEKIT_API_KEY='test-key', LIVEKIT_API_SECRET='test-secret-key-for-voice-chat-jwt-32-bytes', LIVEKIT_INSTANCE_NUMBER='42')
+    def test_token_room_uses_the_configured_instance_number(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        claims = jwt.decode(response.json()['token'], 'test-secret-key-for-voice-chat-jwt-32-bytes', algorithms=['HS256'])
+        self.assertEqual(claims['video']['room'], 'citizens-audio-42')
+
+    @override_settings(LIVEKIT_URL='wss://voice.example.test', LIVEKIT_API_KEY='test-key', LIVEKIT_API_SECRET='test-secret-key-for-voice-chat-jwt-32-bytes', LIVEKIT_INSTANCE_NUMBER='')
+    def test_token_is_unavailable_without_an_instance_number(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json(), {'error': 'audio_unavailable'})
 
     @override_settings(LIVEKIT_URL='', LIVEKIT_API_KEY='', LIVEKIT_API_SECRET='')
     def test_presence_is_false_when_livekit_is_not_configured(self):

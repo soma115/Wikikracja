@@ -12,6 +12,8 @@ window.wkOnReady(function () {
         window.wkCitizensAudioRoomInitialized = true;
 
         const getMuteButtons = () => Array.from(document.querySelectorAll('[data-citizens-audio-mute]'));
+        const getParticipantPresenceKey = (participant) =>
+            /^citizens-audio-([a-f0-9]{32})-/.exec(participant?.identity || '')?.[1] || '';
 
         const preferenceKey = `wikikracja:citizens-audio:muted:${document.documentElement.dataset.userId || 'anonymous'}`;
         let requestedMuted = false;
@@ -62,8 +64,8 @@ window.wkOnReady(function () {
             const listenerUserIds = new Set();
             if (room) {
                 room.remoteParticipants.forEach((participant) => {
-                    const match = /^citizens-audio-([a-f0-9]{32})-/.exec(participant.identity || '');
-                    if (match && match[1] !== currentPresenceKey) listenerUserIds.add(match[1]);
+                    const presenceKey = getParticipantPresenceKey(participant);
+                    if (presenceKey && presenceKey !== currentPresenceKey) listenerUserIds.add(presenceKey);
                 });
             }
             document.querySelectorAll('[data-voice-listener-key]').forEach((marker) => {
@@ -149,8 +151,9 @@ window.wkOnReady(function () {
                 const sdk = await loadLiveKitSdk();
                 room = new sdk.Room();
                 room
-                    .on(sdk.RoomEvent.TrackSubscribed, (track) => {
-                        if (track.kind !== 'audio') return;
+                    .on(sdk.RoomEvent.TrackSubscribed, (track, _publication, participant) => {
+                        const participantPresenceKey = getParticipantPresenceKey(participant);
+                        if (track.kind !== 'audio' || (currentPresenceKey && participantPresenceKey === currentPresenceKey)) return;
                         const attached = track.attach();
                         const elements = Array.isArray(attached) ? attached : [attached];
                         elements.forEach((audio) => {

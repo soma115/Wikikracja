@@ -172,8 +172,21 @@ describe('citizens list presence refresh', () => {
 
         const audio = document.createElement('audio');
         audio.play = jest.fn().mockResolvedValue(undefined);
-        handlers[roomEvent.TrackSubscribed]({kind: 'audio', attach: () => audio});
+        handlers[roomEvent.TrackSubscribed](
+            {kind: 'audio', attach: () => audio},
+            {},
+            {identity: `citizens-audio-${remotePresenceKey}-remote-session`},
+        );
         expect(audio.play).toHaveBeenCalledTimes(1);
+        const ownAudio = document.createElement('audio');
+        const ownTrack = {kind: 'audio', attach: jest.fn(() => ownAudio)};
+        handlers[roomEvent.TrackSubscribed](
+            ownTrack,
+            {},
+            {identity: `citizens-audio-${ownPresenceKey}-another-tab`},
+        );
+        expect(ownTrack.attach).not.toHaveBeenCalled();
+        expect(document.getElementById('citizens-audio-tracks').contains(ownAudio)).toBe(false);
         await jest.advanceTimersByTimeAsync(5000);
         expect(audio.play).toHaveBeenCalledTimes(2);
 
