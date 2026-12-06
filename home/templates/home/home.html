@@ -537,9 +537,6 @@
     var link = document.getElementById('dash-my-tasks');
     if (!link) return;
     var savedUrl = data.lastUrl;
-    if (!savedUrl && data.filters) {
-      savedUrl = window.location.pathname + data.filters;
-    }
     if (!savedUrl) return;
     var savedLocation;
     try {

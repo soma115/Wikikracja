@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 13:01+0100\n"
+"POT-Creation-Date: 2026-12-06 14:34+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -305,8 +305,8 @@ msgstr "Brak opcji."
 #: .\bookkeeping\templates\bookkeeping\_list_search.html:3
 #: .\bookkeeping\templates\bookkeeping\_resource_search.html:58
 #: .\glosowania\templates\glosowania\_search.html:5
-#: .\home\templates\home\base.html:246 .\home\templates\home\base.html:248
-#: .\home\templates\home\base.html:258 .\home\templates\home\search.html:15
+#: .\home\templates\home\base.html:256 .\home\templates\home\base.html:258
+#: .\home\templates\home\base.html:268 .\home\templates\home\search.html:15
 #: .\home\templates\home\search.html:37
 #: .\tasks\templates\tasks\_task_search.html:7
 msgid "Search"
@@ -2252,7 +2252,7 @@ msgstr "Jutro"
 msgid "Anonymous"
 msgstr "Anonim"
 
-#: .\chat\i18n.py:13 .\home\templates\home\base.html:334
+#: .\chat\i18n.py:13 .\home\templates\home\base.html:344
 msgid "Enable Notifications"
 msgstr "Włącz powiadomienia"
 
@@ -3067,7 +3067,7 @@ msgstr "Dodaj do swojego Kalendarza Google"
 
 #: .\events\templates\events\_event_card.html:59 .\events\views.py:29
 #: .\home\navigation.py:13 .\home\services\dashboard.py:26
-#: .\home\templates\home\base.html:301 .\home\templates\home\home.html:465
+#: .\home\templates\home\base.html:311 .\home\templates\home\home.html:465
 #: .\home\views.py:40 .\obywatele\views.py:647
 msgid "Calendar"
 msgstr "Kalendarz"
@@ -4167,7 +4167,7 @@ msgstr "Głosowania"
 msgid "…"
 msgstr "…"
 
-#: .\home\navigation.py:41 .\home\templates\home\base.html:274
+#: .\home\navigation.py:41 .\home\templates\home\base.html:284
 #: .\home\templates\home\home.html:74 .\home\templates\home\home.html:103
 #: .\home\templates\home\home.html:454
 #: .\obywatele\templates\obywatele\szczegoly.html:194
@@ -4176,7 +4176,7 @@ msgstr "…"
 msgid "Activity"
 msgstr "Aktywność"
 
-#: .\home\navigation.py:43 .\home\templates\home\base.html:158
+#: .\home\navigation.py:43 .\home\templates\home\base.html:168
 #: .\home\tests.py:66
 msgid "Settings"
 msgstr "Ustawienia"
@@ -4218,12 +4218,12 @@ msgid "Change language"
 msgstr "Zmień język"
 
 #: .\home\templates\home\_language_switcher.html:21
-#: .\home\templates\home\base.html:319 .\zzz\settings.py:131
+#: .\home\templates\home\base.html:329 .\zzz\settings.py:131
 msgid "Polish"
 msgstr "Polski"
 
 #: .\home\templates\home\_language_switcher.html:31
-#: .\home\templates\home\base.html:319 .\zzz\settings.py:131
+#: .\home\templates\home\base.html:329 .\zzz\settings.py:131
 msgid "English"
 msgstr "Angielski"
 
@@ -4290,139 +4290,139 @@ msgstr "Usuń zakładkę"
 msgid "No activity"
 msgstr "Brak aktywności"
 
-#: .\home\templates\home\base.html:90 .\home\templates\home\base.html:99
+#: .\home\templates\home\base.html:100 .\home\templates\home\base.html:109
 #: .\zzz\templatetags\citizen_filters.py:21
 msgid "Active now"
 msgstr "Aktywny teraz"
 
-#: .\home\templates\home\base.html:91
+#: .\home\templates\home\base.html:101
 msgid "Active 1 minute ago"
 msgstr "Aktywny 1 minutę temu"
 
-#: .\home\templates\home\base.html:92
+#: .\home\templates\home\base.html:102
 #, python-format
 msgid "Active %%s minutes ago"
 msgstr "Aktywny %%s minut temu"
 
-#: .\home\templates\home\base.html:93
+#: .\home\templates\home\base.html:103
 msgid "Active 1 hour ago"
 msgstr "Aktywny 1 godzinę temu"
 
-#: .\home\templates\home\base.html:94
+#: .\home\templates\home\base.html:104
 #, python-format
 msgid "Active %%s hours ago"
 msgstr "Aktywny %%s godzin temu"
 
-#: .\home\templates\home\base.html:95
+#: .\home\templates\home\base.html:105
 #, python-format
 msgid "Active yesterday at %%s"
 msgstr "Aktywny wczoraj o %%s"
 
-#: .\home\templates\home\base.html:96
+#: .\home\templates\home\base.html:106
 #, python-format
 msgid "Active %%s days ago"
 msgstr "Aktywny %%s dni temu"
 
-#: .\home\templates\home\base.html:97
+#: .\home\templates\home\base.html:107
 #, python-format
 msgid "Active on %%s"
 msgstr "Aktywny %%s"
 
-#: .\home\templates\home\base.html:100 .\zzz\templatetags\citizen_filters.py:21
+#: .\home\templates\home\base.html:110 .\zzz\templatetags\citizen_filters.py:21
 msgid "Active recently"
 msgstr "Aktywny niedawno"
 
-#: .\home\templates\home\base.html:101 .\zzz\templatetags\citizen_filters.py:21
+#: .\home\templates\home\base.html:111 .\zzz\templatetags\citizen_filters.py:21
 #: .\zzz\templatetags\citizen_filters.py:26
 msgid "No recent activity"
 msgstr "Brak świeżej aktywności"
 
-#: .\home\templates\home\base.html:104 .\home\templates\home\base.html:106
+#: .\home\templates\home\base.html:114 .\home\templates\home\base.html:116
 #: .\zzz\templatetags\citizen_filters.py:26
 msgid "Application activity"
 msgstr "Aktywność w aplikacji"
 
-#: .\home\templates\home\base.html:105 .\zzz\templatetags\citizen_filters.py:26
+#: .\home\templates\home\base.html:115 .\zzz\templatetags\citizen_filters.py:26
 msgid "Push notification received"
 msgstr "Odebrano powiadomienie push"
 
-#: .\home\templates\home\base.html:148
+#: .\home\templates\home\base.html:158
 msgid "Someone else is in the group conversation"
 msgstr "Ktoś jest w rozmowie grupowej"
 
-#: .\home\templates\home\base.html:164
+#: .\home\templates\home\base.html:174
 msgid "Log out"
 msgstr "Wyloguj"
 
-#: .\home\templates\home\base.html:170
+#: .\home\templates\home\base.html:180
 msgid "Close menu"
 msgstr "Zwiń menu"
 
-#: .\home\templates\home\base.html:176
+#: .\home\templates\home\base.html:186
 msgid "Collapse/expand menu"
 msgstr "Zwiń/rozwiń menu"
 
-#: .\home\templates\home\base.html:207
+#: .\home\templates\home\base.html:217
 msgid "Open navigation"
 msgstr "Otwórz nawigację"
 
-#: .\home\templates\home\base.html:210 .\home\templates\home\base.html:290
+#: .\home\templates\home\base.html:220 .\home\templates\home\base.html:300
 msgid "Home"
 msgstr "Strona główna"
 
-#: .\home\templates\home\base.html:231
+#: .\home\templates\home\base.html:241
 msgid "Microphone on"
 msgstr "Mikrofon włączony"
 
-#: .\home\templates\home\base.html:232 .\home\templates\home\base.html:233
-#: .\home\templates\home\base.html:234
+#: .\home\templates\home\base.html:242 .\home\templates\home\base.html:243
+#: .\home\templates\home\base.html:244
 #: .\obywatele\templates\obywatele\start.html:14
 #: .\obywatele\templates\obywatele\start.html:15
 msgid "Microphone off"
 msgstr "Mikrofon wyłączony"
 
-#: .\home\templates\home\base.html:265
+#: .\home\templates\home\base.html:275
 msgid "Toggle light / dark mode"
 msgstr "Przełącz tryb jasny/ciemny"
 
-#: .\home\templates\home\base.html:297
+#: .\home\templates\home\base.html:307
 msgid "Announcements"
 msgstr "Ogłoszenia"
 
-#: .\home\templates\home\base.html:307
+#: .\home\templates\home\base.html:317
 msgid "Open menu"
 msgstr "Otwórz menu"
 
-#: .\home\templates\home\base.html:310 .\home\templates\home\home.html:15
+#: .\home\templates\home\base.html:320 .\home\templates\home\home.html:15
 msgid "Login"
 msgstr "Zaloguj"
 
-#: .\home\templates\home\base.html:311 .\home\templates\home\home.html:17
+#: .\home\templates\home\base.html:321 .\home\templates\home\home.html:17
 msgid "Join"
 msgstr "Dołącz"
 
-#: .\home\templates\home\base.html:312 .\home\templates\home\home.html:20
+#: .\home\templates\home\base.html:322 .\home\templates\home\home.html:20
 #: .\obywatele\models.py:206
 msgid "Contact"
 msgstr "Kontakt"
 
-#: .\home\templates\home\base.html:322 .\obywatele\models.py:121
+#: .\home\templates\home\base.html:332 .\obywatele\models.py:121
 msgid "Theme"
 msgstr "Motyw"
 
-#: .\home\templates\home\base.html:332
+#: .\home\templates\home\base.html:342
 msgid "Enable notifications to stay updated with new messages and activities"
 msgstr "Włącz powiadomienia, aby być na bieżąco z nowymi wiadomościami i aktywnościami"
 
-#: .\home\templates\home\base.html:337
+#: .\home\templates\home\base.html:347
 msgid "Not now"
 msgstr "Nie teraz"
 
-#: .\home\templates\home\base.html:344
+#: .\home\templates\home\base.html:354
 msgid "Notifications are blocked. Please enable them in your browser settings"
 msgstr "Powiadomienia są zablokowane. Włącz je w ustawieniach przeglądarki"
 
-#: .\home\templates\home\base.html:346
+#: .\home\templates\home\base.html:356
 msgid "Dismiss"
 msgstr "Odrzuć"
 

@@ -35,7 +35,17 @@
 			var raw = localStorage.getItem('wikikracja:prefs:' + scope);
 			if (!raw) return;
 			var data = JSON.parse(raw);
-			var savedUrl = data.lastUrl || (data.filters ? window.location.pathname + data.filters : '');
+			if (Object.prototype.hasOwnProperty.call(data, 'filters')) {
+				if (!data.lastUrl && typeof data.filters === 'string' && data.filters.charAt(0) === '?' && data.filters !== '?') {
+					var legacyUrl = new URL(window.location.pathname + data.filters, window.location.href);
+					if (legacyUrl.origin === window.location.origin && legacyUrl.pathname === window.location.pathname) {
+						data.lastUrl = legacyUrl.pathname + legacyUrl.search;
+					}
+				}
+				delete data.filters;
+				localStorage.setItem('wikikracja:prefs:' + scope, JSON.stringify(data));
+			}
+			var savedUrl = data.lastUrl || '';
 			if (!savedUrl) return;
 			var url = new URL(savedUrl, window.location.href);
 			if (url.origin === window.location.origin && url.pathname === window.location.pathname && url.search) {

@@ -1,3 +1,11 @@
+## 2026-12-06: Migracja starych filtrów PagePrefs
+
+- **Zmienione obszary:** migracja danych `localStorage` w `PagePrefs`, wczesne odtworzenie URL-u Aktywności, link do zadań na pulpicie i testy Jest.
+- **Co się zmieniło:** stare `filters` są jednorazowo konwertowane do `lastUrl`, a `filtersByTab` do `tabUrls`; po migracji stare pola są usuwane. Sidebar używa już wyłącznie `lastUrl`, dashboard nie odczytuje `filters`, a wartość zapisana poza oczekiwanym obiektem jest ignorowana.
+- **Uzasadnienie:** utrzymanie aktywnych filtrów w URL-u i pełnych zapamiętanych adresów usuwa równoległe źródła stanu; migracja zachowuje poprawne stare preferencje bez stałych fallbacków.
+- **Weryfikacja:** pełny runner: 1620 testów pytest, 355 Jest i 44 Playwright; 17 testów E2E pominięto zgodnie z warunkami. Ruff, Django check, kompilacja tłumaczeń, `collectstatic`, build CSS, skany UI i kontrola wygenerowanego CSS przechodzą.
+- **Spodziewany efekt:** po jednorazowym przepisaniu istniejących preferencji bieżący kod korzysta tylko z `lastUrl`/`tabUrls`; aktywny URL pozostaje źródłem prawdy dla filtrów.
+
 ## 2026-12-06: Wspólna tabela zadań w profilu obywatela
 
 - **Zmienione obszary:** pełny widok zadań obywatela, fragment AJAX, wspólny fragment tabeli i testy widoków.

@@ -696,14 +696,21 @@ window.wkOnReady(function() {
     function read(scopeName) {
         var s = scopeName || scope();
         if (!s) return {};
-        try { return JSON.parse(localStorage.getItem(KEY_PREFIX + s) || '{}'); }
+        try {
+            var data = JSON.parse(localStorage.getItem(KEY_PREFIX + s) || '{}');
+            return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+        }
         catch (e) { return {}; }
+    }
+
+    function writeData(scopeName, data) {
+        if (!scopeName) return;
+        localStorage.setItem(KEY_PREFIX + scopeName, JSON.stringify(data));
     }
 
     function writeTo(scopeName, patch) {
         if (!scopeName) return;
-        var data = Object.assign(read(scopeName), patch);
-        localStorage.setItem(KEY_PREFIX + scopeName, JSON.stringify(data));
+        writeData(scopeName, Object.assign(read(scopeName), patch));
     }
 
     function write(patch) {
@@ -799,10 +806,80 @@ window.wkOnReady(function() {
         });
     }
 
+    function pathMatchesPreferenceScope(path, scopeName) {
+        if (!pathMatchesScope(path, scopeName)) return false;
+        var subpage = String(scopeName || '').split(':')[1];
+        if (!subpage) return true;
+        var pathParts = String(path || '').split(/[?#]/, 1)[0].split('/').filter(Boolean);
+        return pathParts[pathParts.length - 1] === subpage;
+    }
+
+    function isScopedUrl(value, scopeName) {
+        if (typeof value !== 'string' || !value) return false;
+        try {
+            var url = new URL(value, window.location.href);
+            return url.origin === window.location.origin && pathMatchesPreferenceScope(url.pathname, scopeName);
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function legacyFiltersUrl(scopeName, filters, baseHref) {
+        if (typeof filters !== 'string' || filters.charAt(0) !== '?' || filters === '?') return '';
+        try {
+            var url;
+            if (scope() === scopeName && pathMatchesPreferenceScope(window.location.pathname, scopeName)) {
+                url = new URL(window.location.pathname, window.location.href);
+                url.search = window.location.search || filters;
+            } else {
+                url = new URL(baseHref, window.location.href);
+                if (url.search) return '';
+                url.search = filters;
+            }
+            if (url.origin !== window.location.origin || !pathMatchesPreferenceScope(url.pathname, scopeName)) return '';
+            return url.pathname + url.search + url.hash;
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function migrateLegacyCurrentFilters() {
+        var b = baseScope();
+        var s = scope();
+        if (!b || !s) return false;
+
+        var scopeData = read(s);
+        if (!Object.prototype.hasOwnProperty.call(scopeData, 'filters')) return false;
+
+        var migratedUrl = legacyFiltersUrl(s, scopeData.filters, window.location.pathname + window.location.search);
+        var parentData = s === b ? scopeData : read(b);
+        var hasValidLastUrl = isScopedUrl(parentData.lastUrl, b);
+        var migrated = Boolean(migratedUrl && (!hasValidLastUrl || window.location.search));
+        if (migrated) {
+            parentData.lastUrl = migratedUrl;
+            var query = new URL(migratedUrl, window.location.href).searchParams;
+            var tab = query.get('tab') || document.documentElement.dataset.prefsTab;
+            if (tab) {
+                var tabUrls = parentData.tabUrls || {};
+                tabUrls[tab] = migratedUrl;
+                parentData.tabUrls = tabUrls;
+            }
+        }
+
+        delete scopeData.filters;
+        if (s === b) writeData(b, parentData);
+        else {
+            writeData(s, scopeData);
+            if (migrated) writeData(b, parentData);
+        }
+        return Boolean(migratedUrl);
+    }
+
     function restoreTabUrls() {
         var b = baseScope();
         if (!b) return;
-        var scopeData = read(scope());
+        var currentScope = scope();
+        var scopeData = read(currentScope);
         var baseData = read(b);
         var tabUrls = Object.assign({}, baseData.tabUrls || {}, scopeData.tabUrls || {});
         var legacyFiltersByTab = Object.assign({}, baseData.filtersByTab || {}, scopeData.filtersByTab || {});
@@ -827,7 +904,13 @@ window.wkOnReady(function() {
                 if (url.origin === window.location.origin) link.href = url.pathname + url.search + url.hash;
             } catch (e) {}
         });
-        if (migratedTabUrls) writeTo(b, { tabUrls: tabUrls });
+        var hasLegacyBase = Object.prototype.hasOwnProperty.call(baseData, 'filtersByTab');
+        var hasLegacyScope = currentScope !== b && Object.prototype.hasOwnProperty.call(scopeData, 'filtersByTab');
+        if (migratedTabUrls) baseData.tabUrls = tabUrls;
+        if (hasLegacyBase) delete baseData.filtersByTab;
+        if (hasLegacyScope) delete scopeData.filtersByTab;
+        if (migratedTabUrls || hasLegacyBase) writeData(b, baseData);
+        if (hasLegacyScope) writeData(currentScope, scopeData);
     }
 
     function init() {
@@ -846,7 +929,8 @@ window.wkOnReady(function() {
         applyView(savedView);
 
         // URL changes are saved explicitly by their owner or after an HTMX page swap.
-        saveCurrentUrl();
+        var migratedLegacyUrl = migrateLegacyCurrentFilters();
+        if (!migratedLegacyUrl) saveCurrentUrl();
         restoreTabUrls();
 
         // 4. Auto-wire view toggle buttons
@@ -893,18 +977,21 @@ window.wkOnReady(function() {
             var scopeName = link.dataset.prefsLinkScope;
             if (!scopeName) return;
             var data = read(scopeName);
+            var base = link.dataset.prefsBaseHref || link.getAttribute('href') || '';
+            if (Object.prototype.hasOwnProperty.call(data, 'filters')) {
+                if (!isScopedUrl(data.lastUrl, scopeName)) {
+                    var migratedUrl = legacyFiltersUrl(scopeName, data.filters, base);
+                    if (migratedUrl) data.lastUrl = migratedUrl;
+                }
+                delete data.filters;
+                writeData(scopeName, data);
+            }
             if (data && data.lastUrl && pathMatchesScope(data.lastUrl, scopeName)) {
                 var lastUrl = scopeName === 'bookkeeping' ? normalizeBookkeepingLastUrl(data.lastUrl) : data.lastUrl;
                 link.setAttribute('href', lastUrl);
                 return;
             }
             if (data && data.lastUrl) return;
-            if (!data || !data.filters || data.filters === '?') return;
-            var filters = data.filters;
-            if (filters.charAt(0) !== '?') return;
-            var base = link.dataset.prefsBaseHref || link.getAttribute('href') || '';
-            if (!base || base.indexOf('?') !== -1) return;
-            link.setAttribute('href', base + filters);
         });
     }
 
