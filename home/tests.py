@@ -48,11 +48,13 @@ class NavigationContextTest(TestCase):
 
         self.assertEqual(
             [item['url_name'] for item in context['navigation_items']],
-            ['home', 'tasks:list', 'obywatele:obywatele', 'board:start', 'events:list', 'glosowania:proposition', 'bookkeeping:transaction_list', 'ankiety:list', 'chat:chat'],
+            ['home', 'tasks:list', 'obywatele:obywatele', 'board:start', 'events:list', 'glosowania:proposition', 'bookkeeping:resource_list', 'ankiety:list', 'chat:chat'],
         )
         self.assertEqual(items['tasks:list']['href'], reverse('tasks:list'))
         self.assertEqual(items['tasks:list']['base_href'], reverse('tasks:list'))
         self.assertEqual(items['tasks:list']['prefs_scope'], 'tasks')
+        self.assertEqual(items['bookkeeping:resource_list']['href'], reverse('bookkeeping:resource_list'))
+        self.assertNotIn('prefs_scope', items['bookkeeping:resource_list'])
         self.assertTrue(items['tasks:list']['active'])
         self.assertEqual(str(context['current_module']), str(items['tasks:list']['label']))
         self.assertEqual(context['current_module_url'], reverse('tasks:list'))

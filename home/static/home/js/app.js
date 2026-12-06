@@ -762,9 +762,10 @@ window.wkOnReady(function() {
     }
 
     function saveCurrentFilters() {
-        var s = scope();
         var b = baseScope();
-        if (!s || !b) return;
+        if (!b || !pathMatchesScope(window.location.pathname, b)) return;
+        var s = scope();
+        if (!s) return;
         var filters = window.location.search;
         if (filters) write({ filters: filters });
         var canSaveParentUrl = b !== 'bookkeeping' || document.documentElement.dataset.prefsTab;
@@ -875,12 +876,19 @@ window.wkOnReady(function() {
         return '/bookkeeping/' + match[1] + '/' + (match[2] || '');
     }
 
+    function pathMatchesScope(path, scopeName) {
+        var scopeRoot = String(scopeName || '').split(':')[0];
+        var pathname = String(path || '').split(/[?#]/, 1)[0];
+        var pathRoot = pathname.split('/').filter(Boolean)[0] || '';
+        return Boolean(scopeRoot && pathRoot === scopeRoot);
+    }
+
     function patchSidebarLinks() {
         document.querySelectorAll('[data-prefs-link-scope]').forEach(function(link) {
             var scopeName = link.dataset.prefsLinkScope;
             if (!scopeName) return;
             var data = read(scopeName);
-            if (data && data.lastUrl) {
+            if (data && data.lastUrl && pathMatchesScope(data.lastUrl, scopeName)) {
                 var lastUrl = scopeName === 'bookkeeping' ? normalizeBookkeepingLastUrl(data.lastUrl) : data.lastUrl;
                 link.setAttribute('href', lastUrl);
                 return;

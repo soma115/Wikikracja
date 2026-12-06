@@ -1,3 +1,19 @@
+## 2026-12-06: Naprawa linków głównego menu
+
+- **Zmienione obszary:** główna nawigacja, zapamiętywanie ostatniego URL-a przez `PagePrefs` oraz testy Django, Jest i Playwright.
+- **Przyczyna:** HTMX zmienia URL przed podmianą treści, a globalny hook `history.pushState` zapisywał adres docelowego modułu pod zakresem poprzedniej strony. Sidebar mógł przez to kierować do innego modułu. Pozycja „Zasoby” wskazywała ponadto listę transakcji zamiast listy zasobów.
+- **Co się zmieniło:** `PagePrefs` zapisuje `lastUrl` tylko wtedy, gdy bieżący adres należy do zakresu strony, i ignoruje zapisane adresy z innego modułu. Link „Zasoby” prowadzi bezpośrednio do listy zasobów, bez nadpisywania adresu przez zapamiętany krok rozliczeń.
+- **Weryfikacja:** pełny runner: 1620 testów pytest, 349 Jest i 42 Playwright; 17 testów E2E pominięto zgodnie z warunkami. Ruff, Django check, skan regresji, UI guard i kontrola CSS przechodzą.
+- **Spodziewany efekt:** „Dokumenty”, „Głosowania” i „Zasoby” pozostają w swoich modułach także po nawigacji HTMX i przy wcześniejszych błędnych wpisach w `localStorage`.
+
+## 2026-12-06: Kanoniczne adresy zarządzania zasobami
+
+- **Zmienione obszary:** generowanie linków edycji, usuwania i zamykania zasobów oraz testy rozliczeń.
+- **Co się zmieniło:** lista zasobów zawsze generuje akcje dla identyfikatora `Entity`, także dla rekordów z mapowaniem legacy. Stare endpointy pozostają dostępne i nadal mapują identyfikatory źródłowe.
+- **Uzasadnienie:** UI ma jeden zestaw kanonicznych adresów, bez rozgałęziania po obecności `LegacyEntityReference`.
+- **Weryfikacja:** testy `ResourceListingViewTests` (30) i pełny runner przechodzą: 1620 testów pytest, 346 testów Jest i 40 testów Playwright; 17 testów E2E pominięto zgodnie z warunkami testów. Ruff, Django check, skan regresji, UI guard i kontrola wygenerowanego CSS również przechodzą.
+- **Spodziewany efekt:** nowe linki nie zależą od dawnego klucza źródłowego, a zapisane stare adresy pozostają kompatybilne; reguły właściciela i metody HTTP nie ulegają zmianie.
+
 ## 2026-12-06: Rozmowa głosowa podczas nawigacji
 
 - **Zmienione obszary:** wspólny layout, nawigacja HTMX, cykl życia wspólnych skryptów oraz kontroler LiveKit.

@@ -503,9 +503,9 @@ class ResourceListingViewTests(TestCase):
         self.client.force_login(self.owner)
         self.list_url = reverse('bookkeeping:resource_list')
 
-    def _legacy_resource(self, profile, *, name, kind, description='', is_closed=False):
+    def _legacy_resource(self, profile, *, name, kind, description='', is_closed=False, source_pk=None):
         entity = Entity.objects.create(entity_type=Entity.Type.RESOURCE, resource_kind=kind, name=name, description=description, is_closed=is_closed, assigned_member=profile)
-        LegacyEntityReference.objects.create(entity=entity, source_model=LEGACY_RESOURCE_LISTING_SOURCE, source_pk=entity.pk)
+        LegacyEntityReference.objects.create(entity=entity, source_model=LEGACY_RESOURCE_LISTING_SOURCE, source_pk=entity.pk if source_pk is None else source_pk)
         return entity
 
     def test_views_require_login(self):
@@ -573,13 +573,32 @@ class ResourceListingViewTests(TestCase):
 
         response = self.client.get(self.list_url)
 
-        self.assertContains(response, reverse('bookkeeping:resource_update', args=[owned.pk]))
-        self.assertContains(response, reverse('bookkeeping:resource_toggle_closed', args=[owned.pk]))
-        self.assertContains(response, reverse('bookkeeping:resource_delete', args=[owned.pk]))
+        self.assertContains(response, reverse('bookkeeping:resource_entity_update', args=[owned.pk]))
+        self.assertContains(response, reverse('bookkeeping:resource_entity_toggle_closed', args=[owned.pk]))
+        self.assertContains(response, reverse('bookkeeping:resource_entity_delete', args=[owned.pk]))
         self.assertContains(response, _('Archive listing'))
-        self.assertNotContains(response, reverse('bookkeeping:resource_update', args=[other.pk]))
-        self.assertNotContains(response, reverse('bookkeeping:resource_toggle_closed', args=[other.pk]))
-        self.assertNotContains(response, reverse('bookkeeping:resource_delete', args=[other.pk]))
+        self.assertNotContains(response, reverse('bookkeeping:resource_entity_update', args=[other.pk]))
+        self.assertNotContains(response, reverse('bookkeeping:resource_entity_toggle_closed', args=[other.pk]))
+        self.assertNotContains(response, reverse('bookkeeping:resource_entity_delete', args=[other.pk]))
+
+    def test_legacy_listing_uses_entity_management_urls(self):
+        legacy_pk = 900001
+        entity = self._legacy_resource(self.owner.uzytkownik, name='Mapped resource', kind=Entity.ResourceKind.BORROW, source_pk=legacy_pk)
+        response = self.client.get(self.list_url)
+
+        entity_urls = (('bookkeeping:resource_entity_update', entity.pk), ('bookkeeping:resource_entity_delete', entity.pk), ('bookkeeping:resource_entity_toggle_closed', entity.pk))
+        legacy_urls = (('bookkeeping:resource_update', legacy_pk), ('bookkeeping:resource_delete', legacy_pk), ('bookkeeping:resource_toggle_closed', legacy_pk))
+        for route_name, pk in entity_urls:
+            self.assertContains(response, reverse(route_name, args=[pk]))
+        for route_name, pk in legacy_urls:
+            self.assertNotContains(response, reverse(route_name, args=[pk]))
+
+        edit_url = reverse('bookkeeping:resource_entity_update', args=[entity.pk])
+        self.assertEqual(self.client.get(edit_url).status_code, 200)
+        response = self.client.post(reverse('bookkeeping:resource_entity_toggle_closed', args=[entity.pk]), {'closed': '1'})
+        self.assertRedirects(response, self.list_url)
+        entity.refresh_from_db()
+        self.assertTrue(entity.is_closed)
 
     def test_resource_address_is_optional_and_private(self):
         response = self.client.get(self.list_url)
@@ -635,10 +654,11 @@ class ResourceListingViewTests(TestCase):
         self.assertTrue(Entity.objects.filter(pk=other_entity.pk).exists())
 
     def test_legacy_resource_url_updates_the_mapped_entity(self):
-        entity = self._legacy_resource(self.owner.uzytkownik, name='Legacy drill', kind=Entity.ResourceKind.BORROW)
+        legacy_pk = 900002
+        entity = self._legacy_resource(self.owner.uzytkownik, name='Legacy drill', kind=Entity.ResourceKind.BORROW, source_pk=legacy_pk)
 
         response = self.client.post(
-            reverse('bookkeeping:resource_update', args=[entity.pk]),
+            reverse('bookkeeping:resource_update', args=[legacy_pk]),
             {'kind': 'sale', 'name': 'Legacy drill', 'description': 'Available', 'assignment_scope': Entity.AssignmentScope.MEMBER, 'assigned_member': self.owner.uzytkownik.pk},
         )
 
@@ -646,6 +666,15 @@ class ResourceListingViewTests(TestCase):
         entity.refresh_from_db()
         self.assertEqual((entity.resource_kind, entity.description), ('sale', 'Available'))
         self.assertIsNone(entity.author_id)
+
+    def test_legacy_resource_delete_url_remains_usable(self):
+        legacy_pk = 900003
+        entity = self._legacy_resource(self.owner.uzytkownik, name='Legacy listing', kind=Entity.ResourceKind.GIVE, source_pk=legacy_pk)
+
+        response = self.client.post(reverse('bookkeeping:resource_delete', args=[legacy_pk]))
+
+        self.assertRedirects(response, self.list_url)
+        self.assertFalse(Entity.objects.filter(pk=entity.pk).exists())
 
     def test_resource_author_can_assign_to_another_member(self):
         response = self.client.post(
@@ -759,15 +788,16 @@ class ResourceListingViewTests(TestCase):
         self.assertFalse(LegacyEntityReference.objects.filter(source_model=LEGACY_RESOURCE_LISTING_SOURCE, source_pk=entity.pk).exists())
 
     def test_owner_can_close_and_restore_listing(self):
-        listing = self._legacy_resource(self.owner.uzytkownik, name='Rower', kind=Entity.ResourceKind.GIVE)
-        toggle_url = reverse('bookkeeping:resource_toggle_closed', args=[listing.pk])
+        legacy_pk = 900004
+        listing = self._legacy_resource(self.owner.uzytkownik, name='Rower', kind=Entity.ResourceKind.GIVE, source_pk=legacy_pk)
+        toggle_url = reverse('bookkeeping:resource_toggle_closed', args=[legacy_pk])
 
         response = self.client.post(toggle_url, {'closed': '1'})
 
         self.assertRedirects(response, self.list_url)
         listing.refresh_from_db()
         self.assertTrue(listing.is_closed)
-        reference = LegacyEntityReference.objects.get(source_model='bookkeeping.ResourceListing', source_pk=listing.pk)
+        reference = LegacyEntityReference.objects.get(source_model=LEGACY_RESOURCE_LISTING_SOURCE, source_pk=legacy_pk)
         entity = reference.entity
         self.assertTrue(entity.is_closed)
         self.assertIsNone(entity.author_id)

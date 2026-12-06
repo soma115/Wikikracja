@@ -73,6 +73,16 @@ describe('PagePrefs patchSidebarLinks', () => {
         expect(link.getAttribute('href')).toBe('/glosowania/discussion/?sort=date');
     });
 
+    test('ignores a saved lastUrl that belongs to another module', () => {
+        if (typeof localStorage === 'undefined') return;
+        localStorage.setItem('wikikracja:prefs:glosowania', JSON.stringify({ lastUrl: '/bookkeeping/transaction/' }));
+        document.body.innerHTML = '<a id="votings-link" href="/glosowania/proposition/" data-prefs-link-scope="glosowania" data-prefs-base-href="/glosowania/proposition/">Votings</a>';
+
+        window.PagePrefs.patchSidebarLinks();
+
+        expect(document.getElementById('votings-link').getAttribute('href')).toBe('/glosowania/proposition/');
+    });
+
     test('restores assets as a valid citizens stepper tab', () => {
         if (typeof localStorage === 'undefined') return;
         localStorage.setItem('wikikracja:prefs:obywatele', JSON.stringify({ lastUrl: '/obywatele/assets/' }));
@@ -169,6 +179,24 @@ describe('PagePrefs patchSidebarLinks', () => {
         const subData = JSON.parse(localStorage.getItem('wikikracja:prefs:glosowania:proposition') || '{}');
         expect(parentData.lastUrl).toBe('/glosowania/proposition/');
         expect(subData.filters).toBeUndefined();
+
+        locationSpy.mockRestore();
+    });
+
+    test('saveCurrentFilters does not store a cross-module HTMX destination', () => {
+        if (typeof localStorage === 'undefined') return;
+        document.documentElement.setAttribute('data-prefs-scope', 'glosowania');
+        localStorage.setItem('wikikracja:prefs:glosowania', JSON.stringify({ lastUrl: '/glosowania/discussion/' }));
+        const locationSpy = jest.spyOn(window, 'location', 'get').mockReturnValue({
+            pathname: '/bookkeeping/resource/',
+            search: '',
+            href: 'http://localhost/bookkeeping/resource/',
+        });
+
+        window.PagePrefs.saveCurrentFilters();
+
+        const data = JSON.parse(localStorage.getItem('wikikracja:prefs:glosowania') || '{}');
+        expect(data.lastUrl).toBe('/glosowania/discussion/');
 
         locationSpy.mockRestore();
     });

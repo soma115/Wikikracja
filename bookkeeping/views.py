@@ -375,16 +375,9 @@ def _can_assign_resource_entity(entity, user, profile):
 
 
 def _set_resource_management_urls(entities):
-    legacy_source_pks = dict(LegacyEntityReference.objects.filter(source_model=LEGACY_RESOURCE_LISTING_SOURCE, entity_id__in=[entity.pk for entity in entities]).values_list('entity_id', 'source_pk'))
+    route_names = ('bookkeeping:resource_entity_update', 'bookkeeping:resource_entity_delete', 'bookkeeping:resource_entity_toggle_closed')
     for entity in entities:
-        source_pk = legacy_source_pks.get(entity.pk)
-        if source_pk is None:
-            route_names = ('bookkeeping:resource_entity_update', 'bookkeeping:resource_entity_delete', 'bookkeeping:resource_entity_toggle_closed')
-            route_pk = entity.pk
-        else:
-            route_names = ('bookkeeping:resource_update', 'bookkeeping:resource_delete', 'bookkeeping:resource_toggle_closed')
-            route_pk = source_pk
-        entity.edit_url, entity.delete_url, entity.toggle_closed_url = (reverse(route_name, kwargs={'pk': route_pk}) for route_name in route_names)
+        entity.edit_url, entity.delete_url, entity.toggle_closed_url = (reverse(route_name, kwargs={'pk': entity.pk}) for route_name in route_names)
 
 
 def _render_resource_list(request, **context):

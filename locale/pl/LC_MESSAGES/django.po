@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 10:26+0100\n"
+"POT-Creation-Date: 2026-12-06 11:37+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -925,7 +925,7 @@ msgstr "A-Z"
 #: .\bookkeeping\templates\bookkeeping\confirm_delete.html:24
 #: .\bookkeeping\templates\bookkeeping\transaction_confirm_delete.html:17
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:35
-#: .\bookkeeping\views.py:990 .\chat\i18n.py:48 .\home\views.py:171
+#: .\bookkeeping\views.py:983 .\chat\i18n.py:48 .\home\views.py:171
 #: .\obywatele\templates\obywatele\_citizen_aktywnosc_partial.html:9
 #: .\obywatele\templates\obywatele\_citizen_czaty_partial.html:9
 #: .\obywatele\templates\obywatele\_citizen_zadania_partial.html:10
@@ -933,7 +933,7 @@ msgstr "A-Z"
 msgid "Date"
 msgstr "Data"
 
-#: .\board\views.py:358 .\bookkeeping\views.py:126 .\bookkeeping\views.py:1289
+#: .\board\views.py:358 .\bookkeeping\views.py:126 .\bookkeeping\views.py:1282
 #: .\events\views.py:192 .\glosowania\views.py:153 .\glosowania\views.py:758
 #: .\obywatele\views.py:693 .\tasks\views.py:751
 msgid "Saved."
@@ -1000,13 +1000,13 @@ msgstr "Rodzaj"
 #: .\bookkeeping\templates\bookkeeping\partner_confirm_delete.html:30
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:10
 #: .\bookkeeping\templates\bookkeeping\payment_plan_confirm_delete.html:8
-#: .\bookkeeping\views.py:755 .\resources\models.py:29
+#: .\bookkeeping\views.py:748 .\resources\models.py:29
 msgid "Name"
 msgstr "Nazwa"
 
 #: .\bookkeeping\forms.py:83 .\bookkeeping\models.py:33
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:32
-#: .\bookkeeping\views.py:755 .\obywatele\models.py:90 .\resources\models.py:45
+#: .\bookkeeping\views.py:748 .\obywatele\models.py:90 .\resources\models.py:45
 msgid "City"
 msgstr "Miejscowość"
 
@@ -1070,8 +1070,8 @@ msgstr "Zasób będący współwłasnością społeczności nie może być jedno
 msgid "Select assignment."
 msgstr "Wybierz przypisanie."
 
-#: .\bookkeeping\forms.py:168 .\bookkeeping\views.py:431
-#: .\bookkeeping\views.py:452
+#: .\bookkeeping\forms.py:168 .\bookkeeping\views.py:424
+#: .\bookkeeping\views.py:445
 msgid "This item is already assigned with this type."
 msgstr "Ten zasób jest już przypisany z tym typem."
 
@@ -1189,7 +1189,7 @@ msgstr "Strona www"
 #: .\bookkeeping\models.py:38
 #: .\bookkeeping\templates\bookkeeping\_partner_card.html:32
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:47
-#: .\bookkeeping\views.py:755 .\tasks\forms.py:17 .\tasks\models.py:67
+#: .\bookkeeping\views.py:748 .\tasks\forms.py:17 .\tasks\models.py:67
 #: .\tasks\templates\tasks\task_detail.html:46
 #: .\tasks\templates\tasks\task_form.html:104
 msgid "Notes"
@@ -1264,7 +1264,7 @@ msgstr "Wybierz aktywo finansowe."
 
 #: .\bookkeeping\models.py:93
 #: .\bookkeeping\templates\bookkeeping\payment_due_detail.html:45
-#: .\bookkeeping\views.py:642
+#: .\bookkeeping\views.py:635
 msgid "Payment plan"
 msgstr "Plan opłat"
 
@@ -1333,7 +1333,7 @@ msgid "Posted"
 msgstr "Zaksięgowana"
 
 #: .\bookkeeping\models.py:213 .\bookkeeping\services.py:401
-#: .\bookkeeping\views.py:644
+#: .\bookkeeping\views.py:637
 msgid "Payment due"
 msgstr "Należność"
 
@@ -1354,7 +1354,7 @@ msgstr "Data planowanej transakcji musi być zgodna z terminem płatności."
 #: .\bookkeeping\templates\bookkeeping\_transaction_card.html:12
 #: .\bookkeeping\templates\bookkeeping\payment_due_detail.html:49
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:11
-#: .\bookkeeping\views.py:640
+#: .\bookkeeping\views.py:633
 msgid "Transaction"
 msgstr "Transakcja"
 
@@ -1779,7 +1779,7 @@ msgid "Phone number"
 msgstr "Numer telefonu"
 
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:19
-#: .\bookkeeping\views.py:755
+#: .\bookkeeping\views.py:748
 msgid "Web Page"
 msgstr "www"
 
@@ -1822,7 +1822,7 @@ msgid "Payer"
 msgstr "Płatnik"
 
 #: .\bookkeeping\templates\bookkeeping\payment_due_detail.html:52
-#: .\bookkeeping\views.py:640 .\glosowania\search.py:50
+#: .\bookkeeping\views.py:633 .\glosowania\search.py:50
 #: .\tasks\templates\tasks\_task_detail_meta.html:8
 msgid "Unknown"
 msgstr "Nieznane"
@@ -2046,17 +2046,17 @@ msgid "Currencies"
 msgstr "Waluty"
 
 #: .\bookkeeping\templatetags\bookkeeping_extras.py:96
-#: .\bookkeeping\views.py:1177
+#: .\bookkeeping\views.py:1170
 msgid "Add transaction"
 msgstr "Dodaj Transakcję"
 
 #: .\bookkeeping\templatetags\bookkeeping_extras.py:97
-#: .\bookkeeping\views.py:1011
+#: .\bookkeeping\views.py:1004
 msgid "Add recurring payment"
 msgstr "Dodaj płatność cykliczną"
 
 #: .\bookkeeping\templatetags\bookkeeping_extras.py:98
-#: .\bookkeeping\views.py:724
+#: .\bookkeeping\views.py:717
 msgid "Add partner"
 msgstr "Dodaj Partnera"
 
@@ -2109,68 +2109,68 @@ msgstr "Przypisane członkowi"
 msgid "Unassigned"
 msgstr "Nieprzypisane"
 
-#: .\bookkeeping\views.py:563
+#: .\bookkeeping\views.py:556
 #: .\categories\templates\categories\_category_manager_init.html:29
 msgid "Category name is required."
 msgstr "Nazwa kategorii jest wymagana."
 
-#: .\bookkeeping\views.py:565
+#: .\bookkeeping\views.py:558
 msgid "Category name is too long."
 msgstr "Nazwa kategorii jest za długa."
 
-#: .\bookkeeping\views.py:570 .\bookkeeping\views.py:595
-#: .\bookkeeping\views.py:612
+#: .\bookkeeping\views.py:563 .\bookkeeping\views.py:588
+#: .\bookkeeping\views.py:605
 msgid "A category with this name already exists."
 msgstr "Kategoria o tej nazwie już istnieje."
 
-#: .\bookkeeping\views.py:604
+#: .\bookkeeping\views.py:597
 msgid "This category is protected and cannot be edited."
 msgstr "Ta kategoria jest chroniona i nie można jej edytować."
 
-#: .\bookkeeping\views.py:621
+#: .\bookkeeping\views.py:614
 msgid "This category is protected and cannot be deleted."
 msgstr "Ta kategoria jest chroniona i nie można jej usunąć."
 
-#: .\bookkeeping\views.py:657
+#: .\bookkeeping\views.py:650
 #: .\categories\templates\categories\_category_modal.html:14
 msgid "Add category"
 msgstr "Dodaj kategorię"
 
-#: .\bookkeeping\views.py:668
+#: .\bookkeeping\views.py:661
 #: .\categories\templates\categories\_category_filter.html:23
 #: .\categories\templates\categories\_category_modal.html:5
 msgid "Manage categories"
 msgstr "Zarządzaj kategoriami"
 
-#: .\bookkeeping\views.py:700
+#: .\bookkeeping\views.py:693
 msgid "Cannot delete category because it is used by transactions or payment plans. Reassign or remove those items first."
 msgstr "Nie można usunąć kategorii, ponieważ używają jej transakcje lub plany opłat. Najpierw zmień kategorię tych pozycji albo je usuń."
 
-#: .\bookkeeping\views.py:819
+#: .\bookkeeping\views.py:812
 msgid "Cannot delete partner while it is referenced by transactions, payment plans, or payment dues. Reassign or remove those references first."
 msgstr "Nie można usunąć partnera, ponieważ jest używany przez transakcje, plany płatności lub należności. Najpierw zmień albo usuń te powiązania."
 
-#: .\bookkeeping\views.py:1063
+#: .\bookkeeping\views.py:1056
 msgid "Payment plan created."
 msgstr "Utworzono plan opłat."
 
-#: .\bookkeeping\views.py:1084
+#: .\bookkeeping\views.py:1077
 msgid "Payment plan saved."
 msgstr "Zapisano plan opłat."
 
-#: .\bookkeeping\views.py:1092
+#: .\bookkeeping\views.py:1085
 msgid "Payment plan ended. Existing payment dues were preserved."
 msgstr "Zakończono plan opłat. Istniejące należności pozostawiono."
 
-#: .\bookkeeping\views.py:1118
+#: .\bookkeeping\views.py:1111
 msgid "Payment plan deleted. Paid transactions were preserved without the plan."
 msgstr "Usunięto plan opłat. Opłacone transakcje zachowano bez powiązania z planem."
 
-#: .\bookkeeping\views.py:1156
+#: .\bookkeeping\views.py:1149
 msgid "Payment confirmed and transaction recorded."
 msgstr "Potwierdzono płatność i zaksięgowano transakcję."
 
-#: .\bookkeeping\views.py:1168
+#: .\bookkeeping\views.py:1161
 msgid "Payment due cancelled."
 msgstr "Anulowano należność."
 

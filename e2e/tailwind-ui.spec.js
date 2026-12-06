@@ -93,6 +93,37 @@ test.describe('desktop', () => {
         });
     });
 
+    test('main navigation keeps module links on their own pages', async ({ page }) => {
+        await page.addInitScript(() => {
+            localStorage.setItem('wikikracja:prefs:board', JSON.stringify({ lastUrl: '/glosowania/proposition/' }));
+            localStorage.setItem('wikikracja:prefs:glosowania', JSON.stringify({ lastUrl: '/bookkeeping/transaction/' }));
+            localStorage.setItem('wikikracja:prefs:bookkeeping', JSON.stringify({ lastUrl: '/board/' }));
+        });
+        await page.goto('/');
+        await waitForLayout(page);
+
+        const documentsLink = page.locator('#sidebar a[data-prefs-link-scope="board"]');
+        const votingsLink = page.locator('#sidebar a[data-prefs-link-scope="glosowania"]');
+        const resourcesLink = page.locator('#sidebar a[href="/bookkeeping/resource/"]');
+
+        await expect(documentsLink).toHaveAttribute('href', '/board/');
+        await expect(votingsLink).toHaveAttribute('href', '/glosowania/proposition/');
+
+        await documentsLink.click();
+        await expect(page).toHaveURL(/\/board\/$/);
+
+        await votingsLink.click();
+        await expect(page).toHaveURL(/\/glosowania\/proposition\/$/);
+
+        await resourcesLink.click();
+        await expect(page).toHaveURL(/\/bookkeeping\/resource\/$/);
+        await expect(page.locator('html')).toHaveAttribute('data-prefs-tab', 'resources');
+
+        await expect(votingsLink).toHaveAttribute('href', '/glosowania/proposition/');
+        await votingsLink.click();
+        await expect(page).toHaveURL(/\/glosowania\/proposition\/$/);
+    });
+
     test('form page renders project form controls', async ({ page }) => {
         await page.goto('/glosowania/nowy/');
         await waitForLayout(page);
