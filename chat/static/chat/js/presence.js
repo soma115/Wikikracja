@@ -118,6 +118,7 @@ function initializePresence() {
             updatePresenceTitle(element);
         });
     };
+    document.addEventListener('wk:page-content-loaded', refreshPresenceStatuses);
 
     const handlePresenceMessage = (data) => {
         const presence = data.presence_update;

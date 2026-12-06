@@ -159,6 +159,7 @@
   } else {
     initAll();
   }
+  document.addEventListener('wk:page-content-loaded', initAll);
 
   window.TwTooltip = TwTooltip;
 })();

@@ -94,6 +94,7 @@
   } else {
     initAll();
   }
+  document.addEventListener('wk:page-content-loaded', initAll);
 
   document.addEventListener('click', function (e) {
     const trigger = e.target.closest('[data-tw-toggle="tab"]');

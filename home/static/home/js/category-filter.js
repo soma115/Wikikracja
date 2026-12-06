@@ -115,7 +115,7 @@ window.initCategoryFilter = function(options) {
     function fetchTasksList(url) {
         var container = document.getElementById('tw-tasks-list-container');
         if (!container) {
-            window.location.href = url;
+            window.wkNavigate(url);
             return;
         }
         if (typeof sessionStorage !== 'undefined') sessionStorage.setItem('catFilterOpen', '1');
@@ -135,7 +135,7 @@ window.initCategoryFilter = function(options) {
                     window.PagePrefs.saveCurrentFilters();
                 }
             })
-            .catch(function() { window.location.href = url; });
+            .catch(function() { window.wkNavigate(url); });
     }
 
     function updateHistory(reload) {
@@ -153,7 +153,7 @@ window.initCategoryFilter = function(options) {
             else if (pageScope === 'tasks') { fetchTasksList(url); }
             else {
                 if (typeof sessionStorage !== 'undefined') sessionStorage.setItem('catFilterOpen', '1');
-                window.location.href = url;
+                window.wkNavigate(url);
             }
         } else {
             history.pushState(null, '', url);

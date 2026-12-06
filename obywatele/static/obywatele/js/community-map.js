@@ -222,7 +222,8 @@
         if (displayOnly && root.dataset.mapFullUrl) {
           map.on('click', (event) => {
             if (event.originalEvent?.target?.closest?.('.leaflet-control')) return;
-            window.location.assign(root.dataset.mapFullUrl);
+            if (typeof window.wkNavigate === 'function') window.wkNavigate(root.dataset.mapFullUrl);
+            else window.location.assign(root.dataset.mapFullUrl);
           });
         }
         leaflet.tileLayer(root.dataset.mapTilesUrl, {

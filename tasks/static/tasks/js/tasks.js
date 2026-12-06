@@ -1,6 +1,11 @@
 (function () {
   'use strict';
 
+  function refreshCurrentPage() {
+    if (typeof window.wkNavigate === 'function') window.wkNavigate(window.location.href);
+    else window.location.reload();
+  }
+
   function setVoteBtnState(btn, isActive) {
     btn.classList.toggle('tw-active', isActive);
     var icon = btn.querySelector('i');
@@ -56,7 +61,7 @@
     var phaseChanged = data.phase && taskEl.dataset.taskPhase !== data.phase;
     var statusChanged = data.status && taskEl.dataset.taskStatus !== data.status;
     if (!phaseChanged && !statusChanged) return false;
-    window.location.reload();
+    refreshCurrentPage();
     return true;
   }
 
@@ -242,7 +247,7 @@
         if (!data || !data.ok) return;
         if (reloadOnTaskPhaseChange(data)) return;
         if (/\/resign\/?$/.test(action) || !form.closest('.tw-content-card')) {
-          window.location.reload();
+          refreshCurrentPage();
           return;
         }
         updateCoordinatorUI(form, data);
@@ -537,8 +542,8 @@
           updateNestedDropTargets(null, false);
           clearExpandedParent();
         },
-        onSaved: function () { window.location.reload(); },
-        onError: function () { window.location.reload(); },
+        onSaved: refreshCurrentPage,
+        onError: refreshCurrentPage,
       });
     });
   }

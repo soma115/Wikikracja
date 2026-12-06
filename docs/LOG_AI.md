@@ -1,3 +1,12 @@
+## 2026-12-06: Rozmowa głosowa podczas nawigacji
+
+- **Zmienione obszary:** wspólny layout, nawigacja HTMX, cykl życia wspólnych skryptów oraz kontroler LiveKit.
+- **Co się zmieniło:** dodano lokalnie serwowane HTMX 2.0.8. Wewnętrzne linki, jawne formularze GET i programowe odświeżenia podmieniają treść bez przeładowania dokumentu; przycisk mikrofonu, kontroler i odtwarzane ścieżki audio pozostają zachowane. Po podmianie inicjalizowane są ponownie kontrolki bieżącego widoku. Formularze POST pozostają natywne.
+- **Uzasadnienie:** pełne przeładowanie dokumentu zamykało strumień mikrofonu i połączenie LiveKit. Samo usunięcie obsługi `pagehide` nie zapewniałoby ciągłości.
+- **Weryfikacja:** pełny runner bez Playwright i kompilacji tłumaczeń: 1618 testów pytest, 346 Jest, Ruff, skan regresji, UI guard, kontrola CSS, Django check i collectstatic. `npm audit --omit=dev`: 0 podatności. Test Playwright dodano, ale nie uruchomiono bez `E2E_BASE_URL`.
+- **Ograniczenia:** przejście pełnym ładowaniem, w tym formularze POST i wychodząca nawigacja z modułu czatu, nadal może na chwilę rozłączyć rozmowę. Testów z prawdziwym LiveKit nie wykonano.
+- **Spodziewany efekt:** rozmowa i mikrofon pozostają aktywne podczas zwykłego przechodzenia linkami i formularzami GET między zalogowanymi podstronami; odświeżenie strony nadal powoduje ponowne połączenie.
+
 ## 2026-12-06: Stabilne porównanie wygenerowanego CSS w CI
 
 - **Zmienione obszary:** kontrola świeżości wygenerowanego CSS Tailwind.

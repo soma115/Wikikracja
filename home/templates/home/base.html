@@ -51,6 +51,12 @@
 	<link rel="stylesheet" type="text/css" href="{% static 'home/css/tokens.css' %}">
 	<link rel="stylesheet" type="text/css" href="{% static 'home/css/tailwind.build.css' %}">
 
+  <script src="{% static 'home/js/lib/htmx.min.js' %}"></script>
+  <script>
+    htmx.config.disableSelector = 'form:not([method="get"]), [hx-disable], [data-hx-disable]';
+    htmx.config.historyRestoreAsHxRequest = false;
+  </script>
+
   <!-- Main app script with config data -->
   <script>window.LINK_TITLES_URL = "{% url 'link_titles' %}";</script>
   <script src="{% static 'home/js/search-keys.js' %}"></script>
@@ -109,7 +115,7 @@
   {% block extra_css %}{% endblock %}
 </head>
 
-<body class="{% block body_class %}{% endblock %}">
+<body class="{% block body_class %}{% endblock %}"{% if user.is_authenticated and request.resolver_match.namespace != 'chat' %} hx-boost="true"{% endif %}>
 <div class="tw-layout-wrapper">
 
   {% if user.is_authenticated %}
@@ -136,7 +142,7 @@
              class="{% if item.active %}{{ item.active_class }}{% endif %}">
             <i class="fas fa-fw fa-{{ item.icon }} tw-nav-icon"></i>
             <span class="tw-nav-text">{{ item.label }}</span>
-            {% if item.namespace == 'obywatele' %}<span id="citizens-audio-sidebar-indicator" class="tw-d-none tw-text-success" title="{% trans 'Someone else is in the group conversation' %}" role="img" aria-label="{% trans 'Someone else is in the group conversation' %}"><i class="fas fa-volume-high" aria-hidden="true"></i></span>{% endif %}
+            {% if item.namespace == 'obywatele' %}<span id="citizens-audio-sidebar-indicator" hx-preserve class="tw-d-none tw-text-success" title="{% trans 'Someone else is in the group conversation' %}" role="img" aria-label="{% trans 'Someone else is in the group conversation' %}"><i class="fas fa-volume-high" aria-hidden="true"></i></span>{% endif %}
           </a>
         </li>{% endfor %}</ul>
     </nav>
@@ -181,7 +187,7 @@
     </script>
 
   </aside>
-  <div id="citizens-audio-tracks" class="tw-hidden" aria-hidden="true"></div>
+  <div id="citizens-audio-tracks" class="tw-hidden" aria-hidden="true" hx-preserve></div>
   <!-- ==================== END SIDEBAR ==================== -->
   {% endif %}
 
@@ -214,7 +220,7 @@
       </div>
 
       <div class="tw-flex tw-flex-none tw-items-center tw-gap-2">
-        <button id="global-citizens-audio-mute" type="button"
+        <button id="global-citizens-audio-mute" type="button" hx-preserve
                 class="tw-btn tw-btn-danger tw-btn-sm tw-w-8 tw-h-8 sm:tw-w-10 sm:tw-h-10 tw-p-0 tw-flex-none"
                 data-citizens-audio-mute
                 data-token-url="{% url 'obywatele:citizens_audio_token' %}"
@@ -230,7 +236,7 @@
 
       <!-- Search (always searches everywhere) -->
       <div class="tw-hidden sm:tw-block" id="topbar-search-wrapper">
-        <form method="get" action="{% url 'search' %}" id="topbar-search-form" autocomplete="off">
+        <form method="get" action="{% url 'search' %}" id="topbar-search-form" autocomplete="off" hx-preserve data-hx-allow>
           <div class="tw-quick-links-wrapper">
             <input type="search" name="q" id="topbar-q" class="tw-search-box"
                    value="{{ request.GET.q|default:'' }}"
@@ -251,7 +257,7 @@
       </a>
 
       <!-- Theme toggle -->
-      <button id="theme-toggle-btn" class="tw-notif-bell tw-icon-btn"
+      <button id="theme-toggle-btn" class="tw-notif-bell tw-icon-btn" hx-preserve
               data-url="{% url 'obywatele:toggle_notification' %}?type=theme"
               title="{% trans 'Toggle light / dark mode' %}">
         <i id="theme-toggle-icon" class="fas fa-circle-half-stroke"></i>
@@ -268,7 +274,7 @@
       </a>
 
       <!-- Current user display name and initials for JS (hidden) -->
-      <span class="tw-user-name tw-d-none" data-initials="{{ user|user_initials }}"{% if user.uzytkownik.avatar %} data-avatar="{{ user.uzytkownik.avatar.url }}"{% endif %}>{{ user|display_name }}</span>
+      <span id="current-user-display-name" class="tw-user-name tw-d-none" hx-preserve data-initials="{{ user|user_initials }}"{% if user.uzytkownik.avatar %} data-avatar="{{ user.uzytkownik.avatar.url }}"{% endif %}>{{ user|display_name }}</span>
 
     </header>
     {% endif %}
@@ -318,7 +324,7 @@
     <!-- Global notification permission banner -->
     {% if user.is_authenticated %}
     <div class="tw-notif-banner-wrap">
-      <div id="notification-permission-banner" class="tw-alert tw-alert-info tw-m-0 tw-text-center tw-rounded-none">
+      <div id="notification-permission-banner" hx-preserve class="tw-alert tw-alert-info tw-m-0 tw-text-center tw-rounded-none">
         <i class="far fa-bell-slash"></i>
         <span id="notification-banner-message">{% trans "Enable notifications to stay updated with new messages and activities" %}</span>
         <button type="button" class="tw-btn tw-btn-sm tw-btn-primary tw-mx-2" id="enable-notifications-global">
@@ -330,7 +336,7 @@
       </div>
     </div>
     <div class="tw-notif-banner-wrap">
-      <div id="notification-blocked-banner" class="tw-alert tw-alert-warning tw-m-0 tw-text-center tw-rounded-none">
+      <div id="notification-blocked-banner" hx-preserve class="tw-alert tw-alert-warning tw-m-0 tw-text-center tw-rounded-none">
         <i class="fas fa-triangle-exclamation"></i>
         <span>{% trans "Notifications are blocked. Please enable them in your browser settings" %}</span>
         <button type="button" class="tw-btn tw-btn-sm tw-btn-secondary tw-mx-2" id="dismiss-blocked-banner">
@@ -408,7 +414,7 @@
 <div class="tw-modal-backdrop-custom tw-d-none" id="sidebar-overlay">
 </div>
 
-{% if user.is_authenticated %}<script src="{% static 'obywatele/js/citizens_list.js' %}"></script>{% endif %}
+{% if user.is_authenticated %}<script id="citizens-audio-controller-script" src="{% static 'obywatele/js/citizens_list.js' %}" hx-preserve></script>{% endif %}
 
 {% block extra_body %}{% endblock %}
 {% block extra_js %}{% endblock %}

@@ -21,6 +21,7 @@
     "postcss-selector-parser": "7.1.6"
   },
   "dependencies": {
+    "htmx.org": "2.0.8",
     "leaflet": "^1.9.4"
   }
 }

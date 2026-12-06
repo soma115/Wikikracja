@@ -68,6 +68,30 @@ test.describe('desktop', () => {
         await expect(list).toHaveClass(/tw-proposals-list/);
     });
 
+    test('internal navigation preserves the authenticated audio document', async ({ page }) => {
+        await page.goto('/');
+        await waitForLayout(page);
+        await page.evaluate(() => {
+            window.__wkNavigationProbe = 'same-document';
+            document.getElementById('global-citizens-audio-mute').dataset.navigationProbe = 'preserved';
+        });
+
+        await page.locator('#sidebar a[href="/obywatele/"]').click();
+        await expect(page).toHaveURL(/\/obywatele\/$/);
+        await expect(page.locator('#citizens-search')).toBeVisible();
+
+        const state = await page.evaluate(() => ({
+            document: window.__wkNavigationProbe,
+            button: document.getElementById('global-citizens-audio-mute')?.dataset.navigationProbe,
+            htmx: window.htmx?.version,
+        }));
+        expect(state).toEqual({
+            document: 'same-document',
+            button: 'preserved',
+            htmx: '2.0.8',
+        });
+    });
+
     test('form page renders project form controls', async ({ page }) => {
         await page.goto('/glosowania/nowy/');
         await waitForLayout(page);

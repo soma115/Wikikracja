@@ -39,6 +39,7 @@
     } else {
         initAll();
     }
+    document.addEventListener('wk:page-content-loaded', () => initAll(document));
 
     window.TextareaCounter = { initAll, initOne };
 })();

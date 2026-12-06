@@ -1,9 +1,17 @@
 window.wkOnReady(function () {
+    if (window.wkCitizensListControllerInitialized) {
+        document.dispatchEvent(new CustomEvent('wk:page-content-loaded'));
+        return;
+    }
+    window.wkCitizensListControllerInitialized = true;
+
     const initializeAudioRoom = () => {
         const configButton = document.getElementById('global-citizens-audio-mute');
-        const muteButtons = Array.from(document.querySelectorAll('[data-citizens-audio-mute]'));
         const tracksContainer = document.getElementById('citizens-audio-tracks');
-        if (!configButton || !muteButtons.length || !tracksContainer) return;
+        if (!configButton || !tracksContainer || window.wkCitizensAudioRoomInitialized) return;
+        window.wkCitizensAudioRoomInitialized = true;
+
+        const getMuteButtons = () => Array.from(document.querySelectorAll('[data-citizens-audio-mute]'));
 
         const preferenceKey = `wikikracja:citizens-audio:muted:${document.documentElement.dataset.userId || 'anonymous'}`;
         let requestedMuted = false;
@@ -24,7 +32,7 @@ window.wkOnReady(function () {
         const setMicrophoneState = (isMuted) => {
             muted = isMuted;
             const label = muted ? configButton.dataset.labelOff : configButton.dataset.labelOn;
-            muteButtons.forEach((button) => {
+            getMuteButtons().forEach((button) => {
                 const labelElement = button.querySelector('[data-microphone-label]');
                 if (labelElement) labelElement.textContent = label;
                 button.setAttribute('aria-label', label);
@@ -38,7 +46,7 @@ window.wkOnReady(function () {
         };
 
         const setControlsDisabled = (disabled) => {
-            muteButtons.forEach((button) => {
+            getMuteButtons().forEach((button) => {
                 button.disabled = disabled;
             });
         };
@@ -61,7 +69,7 @@ window.wkOnReady(function () {
             document.querySelectorAll('[data-voice-listener-key]').forEach((marker) => {
                 marker.classList.toggle('tw-d-none', !listenerUserIds.has(marker.dataset.voiceListenerKey));
             });
-            muteButtons.forEach((button) => {
+            getMuteButtons().forEach((button) => {
                 button.classList.toggle('tw-animate-pulse', listenerUserIds.size > 0);
             });
         };
@@ -192,22 +200,21 @@ window.wkOnReady(function () {
             }
         };
 
-        muteButtons.forEach((muteButton) => {
-            muteButton.addEventListener('click', async () => {
-                if (!room || muteButton.disabled) return;
-                const enableMicrophone = muted;
-                setControlsDisabled(true);
-                try {
-                    await room.localParticipant.setMicrophoneEnabled(enableMicrophone);
-                    setMicrophoneState(!enableMicrophone);
-                    requestedMuted = !enableMicrophone;
-                    saveMutedPreference(requestedMuted);
-                } catch (_) {
-                    setMicrophoneState(muted);
-                } finally {
-                    setControlsDisabled(room?.state !== 'connected');
-                }
-            });
+        document.addEventListener('click', async (event) => {
+            const muteButton = event.target.closest('[data-citizens-audio-mute]');
+            if (!muteButton || !room || muteButton.disabled) return;
+            const enableMicrophone = muted;
+            setControlsDisabled(true);
+            try {
+                await room.localParticipant.setMicrophoneEnabled(enableMicrophone);
+                setMicrophoneState(!enableMicrophone);
+                requestedMuted = !enableMicrophone;
+                saveMutedPreference(requestedMuted);
+            } catch (_) {
+                setMicrophoneState(muted);
+            } finally {
+                setControlsDisabled(room?.state !== 'connected');
+            }
         });
 
         window.addEventListener('pagehide', () => {
@@ -234,6 +241,11 @@ window.wkOnReady(function () {
             if (!document.hidden) retryAudioPlayback();
         });
         document.addEventListener('wk:citizens-list-refreshed', updatePresence);
+        document.addEventListener('wk:page-content-loaded', () => {
+            setMicrophoneState(muted);
+            setControlsDisabled(room?.state !== 'connected');
+            updatePresence();
+        });
         window.setInterval(retryAudioPlayback, 5000);
         setMicrophoneState(true);
         connect();
@@ -242,7 +254,7 @@ window.wkOnReady(function () {
     let listView;
     let gridView;
     let countEl;
-    const searchInput = document.getElementById('citizens-search');
+    let searchInput;
     let refreshTimer;
     let refreshDebounce;
     let refreshInFlight = false;
@@ -252,6 +264,7 @@ window.wkOnReady(function () {
         listView = document.getElementById('citizens-list-view');
         gridView = document.getElementById('citizens-grid-view');
         countEl = document.getElementById('citizens-count');
+        searchInput = document.getElementById('citizens-search');
     };
 
     const getActivityFilter = () => new URL(window.location.href).searchParams.get('aktywnosc') || '';
@@ -322,6 +335,7 @@ window.wkOnReady(function () {
         window.clearTimeout(refreshDebounce);
         refreshDebounce = window.setTimeout(refreshList, 250);
     };
+    document.addEventListener('wk:presence-update', scheduleRefresh);
 
     const scheduleExpiryRefresh = () => {
         window.clearTimeout(refreshTimer);
@@ -334,20 +348,32 @@ window.wkOnReady(function () {
 
     updateReferences();
     initializeAudioRoom();
-    if (!document.getElementById('citizens-search')) return;
+    const initializeCitizensPage = () => {
+        updateReferences();
+        if (!searchInput) {
+            window.clearTimeout(refreshTimer);
+            return;
+        }
 
-    // ── Sync filter dropdown → PagePrefs (prevents head-script from restoring old filter) ──
-    document.querySelectorAll('[data-citizens-filter-menu] .tw-dropdown-item').forEach(link => {
-        link.addEventListener('click', function () {
-            if (!window.PagePrefs) return;
-            const url = new URL(this.href, window.location.origin);
-            const params = url.searchParams.toString();
-            window.PagePrefs.write({ filters: params ? '?' + params : '' });
+        document.querySelectorAll('[data-citizens-filter-menu] .tw-dropdown-item').forEach(link => {
+            if (link.dataset.citizensFilterInitialized === 'true') return;
+            link.dataset.citizensFilterInitialized = 'true';
+            link.addEventListener('click', function () {
+                if (!window.PagePrefs) return;
+                const url = new URL(this.href, window.location.origin);
+                const params = url.searchParams.toString();
+                window.PagePrefs.write({ filters: params ? '?' + params : '' });
+            });
         });
-    });
 
-    if (searchInput) searchInput.addEventListener('input', window.debounce(applySearch, 150));
+        if (searchInput.dataset.citizensSearchInitialized !== 'true') {
+            searchInput.dataset.citizensSearchInitialized = 'true';
+            searchInput.addEventListener('input', window.debounce(applySearch, 150));
+        }
 
-    document.addEventListener('wk:presence-update', scheduleRefresh);
-    scheduleExpiryRefresh();
+        scheduleExpiryRefresh();
+    };
+
+    document.addEventListener('wk:page-content-loaded', initializeCitizensPage);
+    initializeCitizensPage();
 });

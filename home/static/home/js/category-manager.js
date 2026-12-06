@@ -261,7 +261,7 @@
     });
     modalEl.addEventListener('hidden.tw.modal', function () {
       showError('');
-      window.location.reload();
+      window.wkNavigate(window.location.href);
     });
   };
 }());

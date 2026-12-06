@@ -39,6 +39,8 @@ describe('citizens list presence refresh', () => {
         jest.useRealTimers();
         jest.restoreAllMocks();
         delete window.LivekitClient;
+        delete window.wkCitizensListControllerInitialized;
+        delete window.wkCitizensAudioRoomInitialized;
     });
 
     test('refreshes both views after a presence update without reloading the page', async () => {
@@ -192,6 +194,23 @@ describe('citizens list presence refresh', () => {
         for (let index = 0; index < 8; index++) await Promise.resolve();
         expect(fetchMock).toHaveBeenCalledTimes(3);
         expect(mockRoom.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
+
+        const connectedRoom = mockRoom;
+        const navigationButton = document.createElement('button');
+        navigationButton.dataset.citizensAudioMute = '';
+        navigationButton.disabled = true;
+        navigationButton.innerHTML = '<i data-microphone-on></i><i data-microphone-off></i>';
+        document.body.appendChild(navigationButton);
+        document.dispatchEvent(new CustomEvent('wk:page-content-loaded'));
+        expect(navigationButton.disabled).toBe(false);
+        expect(navigationButton.getAttribute('aria-pressed')).toBe('false');
+
+        loadCitizensList();
+        expect(mockRoom).toBe(connectedRoom);
+        expect(fetchMock).toHaveBeenCalledTimes(3);
+        navigationButton.click();
+        for (let index = 0; index < 3; index++) await Promise.resolve();
+        expect(connectedRoom.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(true);
     });
 
     test('shows the sidebar speaker icon when the global presence endpoint finds another participant', async () => {
