@@ -65,7 +65,7 @@ window.wkNavigate = function(url) {
     window.htmx.ajax('GET', target.href, {
         target: 'body',
         swap: 'innerHTML',
-        pushURL: target.href,
+        push: target.href,
     });
 };
 

@@ -199,4 +199,41 @@ describe('community map marker positioning', () => {
     expect(document.body.textContent).not.toContain('Unmapped name');
     expect(document.getElementById('community-map-status')).toBeNull();
   });
+
+  test('initializes a newly inserted map after HTMX navigation only once', async () => {
+    const renderMap = () => {
+      document.body.innerHTML = `
+        <div id="community-map"
+          data-map-data-url="/obywatele/mapa/data/"
+          data-map-tiles-url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          data-map-member="false"
+          data-map-error="Map data could not be loaded."></div>
+      `;
+    };
+    const map = { setView: jest.fn().mockReturnThis() };
+    window.L = {
+      map: jest.fn(() => map),
+      tileLayer: jest.fn(() => ({ addTo: jest.fn() })),
+      layerGroup: jest.fn(() => ({ addTo: jest.fn().mockReturnThis() })),
+    };
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ points: [] }),
+    });
+
+    renderMap();
+    document.dispatchEvent(new CustomEvent('wk:page-content-loaded'));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    document.dispatchEvent(new CustomEvent('wk:page-content-loaded'));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(window.L.map).toHaveBeenCalledTimes(1);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+
+    renderMap();
+    document.dispatchEvent(new CustomEvent('wk:page-content-loaded'));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(window.L.map).toHaveBeenCalledTimes(2);
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+  });
 });

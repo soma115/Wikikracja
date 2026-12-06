@@ -38,6 +38,7 @@ test.describe('desktop', () => {
         const mapBounds = await page.locator('#community-map').boundingBox();
         await page.mouse.click(mapBounds.x + mapBounds.width / 2, mapBounds.y + mapBounds.height / 2);
         await expect(page).toHaveURL(/\/obywatele\/mapa\/$/);
+        await expect(page.locator('#community-map')).toHaveClass(/leaflet-container/);
     });
 
     test('theme toggle switches data-theme', async ({ page }) => {

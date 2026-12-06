@@ -15,6 +15,22 @@
 - **Weryfikacja:** kontrola świeżości CSS, skan regresji i UI guard.
 - **Spodziewany efekt:** build nie zgłasza fałszywej nieaktualności wynikającej wyłącznie z końcówek linii; rzeczywiste różnice w CSS nadal zawodzą kontrolę.
 
+## 2026-12-06: Inicjalizacja mapy po nawigacji HTMX
+
+- **Zmienione obszary:** cykl życia mapy społeczności na stronie obywateli i test nawigacji pulpitu.
+- **Co się zmieniło:** mapa inicjalizuje się także po zdarzeniu `wk:page-content-loaded`, a znacznik na elemencie zapobiega wielokrotnej inicjalizacji tej samej instancji.
+- **Uzasadnienie:** po nawigacji HTMX DOM mapy jest nowy, ale `DOMContentLoaded` nie uruchamia się ponownie.
+- **Weryfikacja:** pełny runner zaliczony: 1618 testów pytest, 347 Jest i 40 Playwright (17 pominięto zgodnie z warunkami testów); przeszły też Ruff, Django check, kontrole UI i CSS. Test E2E pulpit → pełna mapa potwierdza render Leaflet bez przeładowania strony.
+- **Spodziewany efekt:** mapa działa od razu po wejściu z kafelka pulpitu, bez ręcznego odświeżania.
+
+## 2026-12-06: Naprawa push URL dla nawigacji HTMX
+
+- **Zmienione obszary:** wspólna funkcja nawigacji `wkNavigate`.
+- **Co się zmieniło:** opcja `htmx.ajax` została zmieniona z nieobsługiwanego `pushURL` na właściwe `push`.
+- **Uzasadnienie:** HTMX ignorowało błędną nazwę opcji, więc treść mogła zostać podmieniona bez aktualizacji adresu; powodowało to błąd E2E przy przejściu z kafelka mapy do pełnej mapy.
+- **Weryfikacja:** Ruff check/format, pełne 1618 testów pytest, 346 testów Jest oraz 40 testów Playwright przechodzą; 17 testów E2E pominięto zgodnie z warunkami testów. Pozostałe kroki pełnego runnera również przeszły.
+- **Spodziewany efekt:** nawigacja HTMX podmienia treść i poprawnie zapisuje docelowy adres w historii przeglądarki.
+
 ## 2026-12-06: Wspólny kontekst kalendarza miesięcznego
 
 - **Zmienione obszary:** helpery kalendarza, pulpit wydarzeń, pełna strona kalendarza, fragment AJAX i testy.

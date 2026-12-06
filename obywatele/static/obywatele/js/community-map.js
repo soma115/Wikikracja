@@ -188,7 +188,8 @@
 
   function initializeMap() {
     const root = document.getElementById('community-map');
-    if (!root) return;
+    if (!root || root.dataset.mapInitialized === 'true') return;
+    root.dataset.mapInitialized = 'true';
 
     const status = document.getElementById('community-map-status');
     const empty = document.getElementById('community-map-empty');
@@ -291,6 +292,9 @@
   return { spreadOverlappingMarkers, haversineDistanceKm, initializeMap };
 });
 
-if (typeof window !== 'undefined') {
-  window.addEventListener('DOMContentLoaded', () => window.WikikracjaCommunityMap?.initializeMap());
+if (typeof window !== 'undefined' && !window.WikikracjaCommunityMapLifecycleInitialized) {
+  window.WikikracjaCommunityMapLifecycleInitialized = true;
+  const initializeMap = () => window.WikikracjaCommunityMap?.initializeMap();
+  window.addEventListener('DOMContentLoaded', initializeMap);
+  document.addEventListener('wk:page-content-loaded', initializeMap);
 }
