@@ -1,4 +1,3 @@
-from datetime import date as _date
 from datetime import datetime, time, timedelta
 from urllib.parse import urlencode
 
@@ -16,7 +15,7 @@ from django.views.generic import CreateView, DeleteView, DetailView, ListView, U
 from core.signals import event_created, event_updated
 from core.utils import build_detail_navigation, build_site_url, default_toolbar_views
 
-from .calendar import adjacent_months, build_calendar_grid, month_bounds, parse_month_param, year_options
+from .calendar import build_month_calendar_context, month_bounds, parse_month_param
 from .forms import EventForm
 from .models import Event
 
@@ -75,23 +74,11 @@ class EventListView(ListView):
         # Pre-render the selected month's mini-calendar grid.
         cal_year, cal_month = parse_month_param(self.request.GET.get('month', ''))
         events_qs = _visible_events(self.request)
-        prev_month, next_month = adjacent_months(cal_year, cal_month)
         toolbar_views = default_toolbar_views()
+        calendar_context = build_month_calendar_context(cal_year, cal_month, events_qs, include_year_options=True)
 
         context.update(
-            {
-                'current_month_iso': f'{cal_year}-{cal_month:02d}',
-                'today_month_iso': f'{local_now.year}-{local_now.month:02d}',
-                'current_month_weeks': build_calendar_grid(cal_year, cal_month, events_qs),
-                'current_month_first_day': _date(cal_year, cal_month, 1),
-                'current_month_year': cal_year,
-                'current_month_num': cal_month,
-                'current_month_prev': prev_month,
-                'current_month_next': next_month,
-                'year_options': year_options(cal_year),
-                'toolbar_views': toolbar_views,
-                'stepper': _events_stepper(),
-            }
+            {'current_month_iso': f'{cal_year}-{cal_month:02d}', 'today_month_iso': f'{local_now.year}-{local_now.month:02d}', 'toolbar_views': toolbar_views, 'stepper': _events_stepper(), **calendar_context}
         )
         return context
 
@@ -110,12 +97,7 @@ def calendar_partial_context(request: HttpRequest, events_qs=None):
         events_qs = _visible_events(request)
     elif not request.user.is_authenticated:
         events_qs = events_qs.filter(is_public=True)
-    cal_weeks = build_calendar_grid(cal_year, cal_month, events_qs)
-    prev_month, next_month = adjacent_months(cal_year, cal_month)
-    context = {'cal_weeks': cal_weeks, 'cal_year': cal_year, 'cal_month': cal_month, 'cal_first_day': _date(cal_year, cal_month, 1), 'prev_month': prev_month, 'next_month': next_month}
-    if request.GET.get('picker') == '1':
-        context['year_options'] = year_options(cal_year)
-    return context
+    return build_month_calendar_context(cal_year, cal_month, events_qs, include_year_options=request.GET.get('picker') == '1')
 
 
 def events_calendar(request: HttpRequest):

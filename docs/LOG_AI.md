@@ -1,3 +1,11 @@
+## 2026-12-06: Wspólny kontekst kalendarza miesięcznego
+
+- **Zmienione obszary:** helpery kalendarza, pulpit wydarzeń, pełna strona kalendarza, fragment AJAX i testy.
+- **Co się zmieniło:** dodano wspólne budowanie siatki, daty pierwszego dnia, nawigacji miesiąca i opcjonalnego selektora lat. Widok wydarzeń używa teraz tych samych kluczy kontekstu co pulpit i fragment kalendarza.
+- **Uzasadnienie:** usuwa powtórzone składanie prezentacyjnych danych bez przenoszenia zapytań, filtrów widoczności ani reguł agendy.
+- **Weryfikacja:** 27 testów widoków i kalendarza oraz pełny runner przechodzą: 1618 testów pytest, 346 testów Jest i 38 testów Playwright; 17 testów E2E pominięto zgodnie z warunkami testów. Ruff, Django check, skan regresji, UI guard i kontrola wygenerowanego CSS również przechodzą.
+- **Spodziewany efekt:** zmiana logiki siatki i nawigacji miesiąca jest obsługiwana w jednym miejscu, a zakres wydarzeń i ich widoczność pozostają bez zmian.
+
 ## 2026-12-06: Idempotentna inicjalizacja tooltipów
 
 - **Zmienione obszary:** wspólny komponent tooltipów, inicjalizacja wspólnego layoutu i odświeżanie kart zadań.

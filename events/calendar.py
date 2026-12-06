@@ -40,6 +40,15 @@ def build_calendar_grid(year, month, events):
     return weeks
 
 
+def build_month_calendar_context(year, month, events, *, include_year_options=False):
+    """Build the shared context for monthly calendar partials."""
+    prev_month, next_month = adjacent_months(year, month)
+    context = {'cal_weeks': build_calendar_grid(year, month, events), 'cal_year': year, 'cal_month': month, 'cal_first_day': date(year, month, 1), 'prev_month': prev_month, 'next_month': next_month}
+    if include_year_options:
+        context['year_options'] = year_options(year)
+    return context
+
+
 def parse_month_param(month_param):
     """Parse 'YYYY-MM' GET param into (year, month) tuple, fallback to current month."""
     now = timezone.localtime(timezone.now())

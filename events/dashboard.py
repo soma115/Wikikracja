@@ -1,9 +1,8 @@
-from datetime import date
 from datetime import timedelta as td
 
 from django.utils import timezone
 
-from .calendar import adjacent_months, build_calendar_grid, parse_month_param
+from .calendar import build_month_calendar_context, parse_month_param
 from .models import Event
 
 
@@ -21,15 +20,6 @@ def get_context(user, month_param: str = '') -> dict:
     upcoming_events = occurrences[:5]
 
     cal_year, cal_month = parse_month_param(month_param)
-    cal_weeks = build_calendar_grid(cal_year, cal_month, Event.objects.filter(is_active=True))
-    prev_month, next_month = adjacent_months(cal_year, cal_month)
+    calendar_context = build_month_calendar_context(cal_year, cal_month, Event.objects.filter(is_active=True))
 
-    return {
-        'upcoming_events': upcoming_events,
-        'cal_year': cal_year,
-        'cal_month': cal_month,
-        'cal_first_day': date(cal_year, cal_month, 1),
-        'cal_weeks': cal_weeks,
-        'prev_month': prev_month,
-        'next_month': next_month,
-    }
+    return {'upcoming_events': upcoming_events, **calendar_context}

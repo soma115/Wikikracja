@@ -5,6 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from events.dashboard import get_context as get_events_dashboard_context
 from events.models import Event
 
 
@@ -45,6 +46,19 @@ class CalendarPartialEmptyDayTest(TestCase):
         response = self.client.get(reverse('events:calendar') + '?picker=1&month=2026-06', HTTP_X_REQUESTED_WITH='XMLHttpRequest')
         self.assertContains(response, '<select class="tw-cal-year-select"')
         self.assertContains(response, '<option value="2026" selected>')
+
+    def test_dashboard_event_list_and_calendar_partial_share_month_context(self):
+        month = '2026-06'
+        Event.objects.create(title='Shared calendar event', start_date=timezone.make_aware(datetime(2026, 6, 15, 10)), frequency='once')
+
+        list_response = self.client.get(reverse('events:list'), {'month': month})
+        partial_response = self.client.get(reverse('events:calendar'), {'picker': '1', 'month': month}, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        dashboard_context = get_events_dashboard_context(self.user, month)
+
+        for key in ('cal_weeks', 'cal_year', 'cal_month', 'cal_first_day', 'prev_month', 'next_month'):
+            with self.subTest(key=key):
+                self.assertEqual(list_response.context[key], partial_response.context[key])
+                self.assertEqual(list_response.context[key], dashboard_context[key])
 
     def test_recurring_event_is_not_shown_before_its_start_month(self):
         Event.objects.create(title='Future recurring event', start_date=timezone.make_aware(datetime(2026, 7, 15, 10)), frequency='monthly')

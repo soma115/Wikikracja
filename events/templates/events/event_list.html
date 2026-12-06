@@ -15,7 +15,7 @@
 
 {# Stały mini-kalendarz — nawigacja zmienia tylko jego miesiąc. #}
 <div id="events-calendar" class="tw-w-full" data-month="{{ current_month_iso }}" data-today-month="{{ today_month_iso }}">
-  {% include 'obywatele/_calendar_partial.html' with cal_weeks=current_month_weeks cal_year=current_month_year cal_month=current_month_num cal_first_day=current_month_first_day prev_month=current_month_prev next_month=current_month_next %}
+  {% include 'obywatele/_calendar_partial.html' %}
 </div>
 
 <p class="tw-text-sm tw-text-muted tw-my-2">{% trans "The list shows events from the selected month's start through the next 31 days." %}</p>
