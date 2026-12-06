@@ -22,7 +22,7 @@ def main() -> int:
             sys.stderr.write(result.stderr)
             return result.returncode
 
-        if not GENERATED_CSS.exists() or GENERATED_CSS.read_bytes() != generated_copy.read_bytes():
+        if not GENERATED_CSS.exists() or GENERATED_CSS.read_bytes().replace(b"\r\n", b"\n") != generated_copy.read_bytes().replace(b"\r\n", b"\n"):
             print("Generated Tailwind CSS is out of date. Run `npm run build:css` and include the updated file.")
             return 1
 

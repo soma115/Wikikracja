@@ -1,3 +1,11 @@
+## 2026-12-06: Stabilne porównanie wygenerowanego CSS w CI
+
+- **Zmienione obszary:** kontrola świeżości wygenerowanego CSS Tailwind.
+- **Co się zmieniło:** kontrola normalizuje CRLF do LF przed porównaniem pliku z repozytorium z wynikiem buildu.
+- **Uzasadnienie:** importowany CSS Leaflet zachowuje końcówki CRLF; Git normalizuje zapisany plik do LF, przez co porównanie bajtowe zawodziło w CI mimo identycznej treści styli.
+- **Weryfikacja:** kontrola świeżości CSS, skan regresji i UI guard.
+- **Spodziewany efekt:** build nie zgłasza fałszywej nieaktualności wynikającej wyłącznie z końcówek linii; rzeczywiste różnice w CSS nadal zawodzą kontrolę.
+
 ## 2026-12-06: Wspólny kontekst kalendarza miesięcznego
 
 - **Zmienione obszary:** helpery kalendarza, pulpit wydarzeń, pełna strona kalendarza, fragment AJAX i testy.
