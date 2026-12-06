@@ -36,6 +36,18 @@
     return instance;
   };
 
+  TwTooltip.initAll = function (root, options) {
+    const selector = '[data-tw-toggle="tooltip"]';
+    const container = root || document;
+    const config = Object.assign({ trigger: 'hover' }, options || {});
+    if (container.matches && container.matches(selector)) {
+      TwTooltip.getOrCreateInstance(container, config);
+    }
+    container.querySelectorAll(selector).forEach(function (element) {
+      TwTooltip.getOrCreateInstance(element, config);
+    });
+  };
+
   TwTooltip.prototype._parseDataAttributes = function () {
     const el = this._element;
     if (el.dataset.twPlacement) this._config.placement = el.dataset.twPlacement;
@@ -139,9 +151,7 @@
 
   // Global auto-init
   function initAll() {
-    document.querySelectorAll('[data-tw-toggle="tooltip"]').forEach(function (el) {
-      TwTooltip.getOrCreateInstance(el);
-    });
+    TwTooltip.initAll(document);
   }
 
   if (document.readyState === 'loading') {

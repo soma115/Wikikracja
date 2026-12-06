@@ -1217,18 +1217,6 @@ document.addEventListener('click', function(e) {
     el.classList.toggle('tw-is-open');
 });
 
-// Globalna inicjalizacja Tailwind tooltipów — każdy [data-tw-toggle="tooltip"] działa
-// bez per-page boilerplate'u. Trigger 'hover' (bez focus) żeby chip nie zostawał
-// "kliknięty" po tap'ie na mobile.
-window.wkOnReady(function () {
-    if (typeof TwTooltip === 'undefined') return;
-    document.querySelectorAll('[data-tw-toggle="tooltip"]').forEach(function (el) {
-        var t = TwTooltip.getInstance(el);
-        if (t) t.dispose();
-        new TwTooltip(el, { trigger: 'hover' });
-    });
-});
-
 // Live countdown for surveys — updates [data-countdown] every second without seconds.
 window.wkOnReady(function () {
     var elements = document.querySelectorAll('[data-countdown]');

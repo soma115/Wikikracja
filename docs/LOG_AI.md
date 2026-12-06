@@ -1,3 +1,11 @@
+## 2026-12-06: Idempotentna inicjalizacja tooltipów
+
+- **Zmienione obszary:** wspólny komponent tooltipów, inicjalizacja wspólnego layoutu i odświeżanie kart zadań.
+- **Co się zmieniło:** komponent udostępnia idempotentne `TwTooltip.initAll(root)`. Automatyczna inicjalizacja i dynamiczne karty używają wspólnego mechanizmu zamiast niszczyć i odtwarzać istniejące instancje.
+- **Uzasadnienie:** wielokrotne skanowanie strony nie powoduje ponownego podpinania listenerów, a dynamicznie wstawione elementy są nadal obsługiwane.
+- **Weryfikacja:** pełny runner przeszedł: 1617 testów pytest, 346 testów Jest i 38 testów Playwright; 17 testów E2E pominięto zgodnie z warunkami testów. Ruff, Django check, skan regresji, UI guard i kontrola wygenerowanego CSS również przeszły.
+- **Spodziewany efekt:** tooltip zachowuje pojedynczą instancję; `data-tw-trigger="focus"` nadal działa z klawiatury, a domyślne tooltipy pozostają wyzwalane hoverem.
+
 ## 2026-12-06: Wspólna tabela zakładek profilu
 
 - **Zmienione obszary:** fragmenty zakładek Aktywność i Założono w profilu obywatela oraz test widoków.

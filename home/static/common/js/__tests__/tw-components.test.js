@@ -369,6 +369,30 @@ describe('Tailwind UI components', () => {
   });
 
   describe('TwTooltip', () => {
+    test('initAll is idempotent for dynamic elements and preserves focus triggers', () => {
+      const btn = document.createElement('button');
+      btn.dataset.twToggle = 'tooltip';
+      btn.dataset.twTrigger = 'focus';
+      btn.title = 'Focus tooltip';
+      document.body.appendChild(btn);
+
+      window.TwTooltip.initAll(btn);
+      const instance = window.TwTooltip.getInstance(btn);
+      window.TwTooltip.initAll(btn);
+
+      expect(window.TwTooltip.getInstance(btn)).toBe(instance);
+      expect(btn.hasAttribute('title')).toBe(false);
+
+      btn.dispatchEvent(new FocusEvent('focus'));
+      expect(document.querySelector('.tw-tooltip')?.textContent).toBe('Focus tooltip');
+
+      btn.dispatchEvent(new FocusEvent('blur'));
+      expect(document.querySelector('.tw-tooltip')).toBeNull();
+      instance.dispose();
+      expect(btn.getAttribute('title')).toBe('Focus tooltip');
+      btn.remove();
+    });
+
     test('mouseenter creates tooltip', () => {
       const btn = document.getElementById('tooltip-btn');
 

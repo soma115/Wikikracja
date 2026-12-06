@@ -749,14 +749,9 @@
   }
 
   window.reinitTaskCards = function() {
-    if (typeof TwTooltip === 'undefined' || typeof TwPopover === 'undefined') return;
+    if (typeof TwTooltip !== 'undefined') TwTooltip.initAll(document);
 
-    // Tooltips
-    document.querySelectorAll('[data-tw-toggle="tooltip"]').forEach(function (el) {
-      var t = TwTooltip.getInstance(el);
-      if (t) t.dispose();
-      new TwTooltip(el, { trigger: 'hover' });
-    });
+    if (typeof TwPopover === 'undefined') return;
 
     // Popovers
     initHelpersPopovers();
