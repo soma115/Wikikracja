@@ -139,6 +139,24 @@ def test_details_highlights_stepper_for_decision_status(sample_users):
 
 
 @pytest.mark.django_db
+def test_details_does_not_use_decision_text_as_avatar_element_id(sample_users):
+    author = sample_users[0]
+    profile = author.uzytkownik
+    profile.avatar = 'author-avatar.png'
+    profile.save(update_fields=['avatar'])
+    decision = Decyzja.objects.create(title='Closed loop money', tresc='1. Zamknięty obieg pieniądza', author=author)
+    client = Client()
+    client.force_login(author)
+
+    response = client.get(f'/glosowania/details/{decision.pk}/')
+    content = response.content.decode()
+
+    assert response.status_code == 200
+    assert f'id="{decision}"' not in content
+    assert 'class="tw-avatar tw-avatar-xs' in content
+
+
+@pytest.mark.django_db
 def test_details_shows_deleted_voter_initials(sample_users):
     voter = sample_users[0]
     viewer = sample_users[1]

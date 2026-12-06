@@ -1,3 +1,10 @@
+## 2026-12-06: Naprawa błędu HTMX przy otwieraniu części głosowań
+
+- **Przyczyna:** szczegóły głosowania przekazują obiekt decyzji w kontekście pod nazwą `id`; współdzielony partial awatara przypadkowo traktował odziedziczoną wartość jako identyfikator elementu. Przy awatarze tworzył `IMG` z długim tekstem decyzji w `id`, co powodowało nieprawidłowy selektor CSS w HTMX podczas zamiany treści.
+- **Co się zmieniło:** partial używa teraz jawnego parametru `avatar_id`; wywołanie profilu użytkownika z własnym ID zostało zaktualizowane. Dodano test szczegółów głosowania z awatarem.
+- **Weryfikacja:** ukierunkowany test widoku oraz `git diff --check`.
+- **Spodziewany efekt:** nawigacja HTMX otwiera szczegóły także tych głosowań, których treść wcześniej powodowała `htmx:swapError`.
+
 ## 2026-12-06: Trwałe zapamiętywanie stanu mikrofonu
 
 - **Zmienione obszary:** odczyt i zapis preferencji wyciszenia w globalnym kontrolerze LiveKit oraz testy Jest.

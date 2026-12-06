@@ -107,7 +107,7 @@
         <label class="tw-sr-only" for="avatar-input">{% trans "Avatar" %}</label>
         <input class="tw-d-none" type="file" id="avatar-input" name="avatar" accept="image/*">
         <div class="tw-avatar-upload-wrap" id="avatar-wrap">
-          {% include "home/_user_avatar.html" with user=user size="7xl" extra_class="tw-avatar-bordered" id="avatar-img" loading_lazy=False %}
+          {% include "home/_user_avatar.html" with user=user size="7xl" extra_class="tw-avatar-bordered" avatar_id="avatar-img" loading_lazy=False %}
           <div class="tw-avatar-overlay" id="avatar-overlay">
             <i class="fas fa-camera tw-avatar-overlay-icon"></i>
           </div>

@@ -5,9 +5,9 @@
 {% with presence_status=profile.last_presence_at|presence_status %}
 <span class="tw-avatar-presence">
   {% if profile.avatar %}
-    <img{% if id %} id="{{ id }}"{% endif %} class="tw-avatar tw-avatar-{{ size }}{% if extra_class %} {{ extra_class }}{% endif %}" src="{{ profile.avatar.url }}" alt="{{ display }}"{% if loading_lazy != False %} loading="lazy"{% endif %}>
+    <img{% if avatar_id %} id="{{ avatar_id }}"{% endif %} class="tw-avatar tw-avatar-{{ size }}{% if extra_class %} {{ extra_class }}{% endif %}" src="{{ profile.avatar.url }}" alt="{{ display }}"{% if loading_lazy != False %} loading="lazy"{% endif %}>
   {% else %}
-    <span{% if id %} id="{{ id }}"{% endif %} class="tw-avatar tw-avatar-{{ size }} tw-avatar-fallback {{ u.username|citizen_color_class }}{% if extra_class %} {{ extra_class }}{% endif %}" title="{{ display }}">
+    <span{% if avatar_id %} id="{{ avatar_id }}"{% endif %} class="tw-avatar tw-avatar-{{ size }} tw-avatar-fallback {{ u.username|citizen_color_class }}{% if extra_class %} {{ extra_class }}{% endif %}" title="{{ display }}">
       {{ u|user_initials }}
     </span>
   {% endif %}
