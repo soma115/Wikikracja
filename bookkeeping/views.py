@@ -370,6 +370,18 @@ def _can_manage_resource_entity(entity, user, profile):
     return entity.author_id == user.pk or entity.assigned_member_id == profile.pk or (entity.is_community_owned and user.is_active)
 
 
+def _managed_resource_entity(request, pk, *, legacy=False):
+    profile = request.user.uzytkownik
+    if legacy:
+        reference = get_object_or_404(LegacyEntityReference.objects.select_related('entity'), source_model=LEGACY_RESOURCE_LISTING_SOURCE, source_pk=pk, entity__entity_type=Entity.Type.RESOURCE)
+        entity = reference.entity
+    else:
+        entity = get_object_or_404(Entity, pk=pk, entity_type=Entity.Type.RESOURCE)
+    if not _can_manage_resource_entity(entity, request.user, profile):
+        raise Http404
+    return entity, profile
+
+
 def _can_assign_resource_entity(entity, user, profile):
     return entity.author_id == user.pk or (entity.author_id is None and entity.assigned_member_id == profile.pk) or (entity.is_community_owned and user.is_active)
 
@@ -450,23 +462,21 @@ def resource_create(request):
     return redirect('bookkeeping:resource_list')
 
 
+def _resource_update(request, pk, *, legacy=False):
+    entity, profile = _managed_resource_entity(request, pk, legacy=legacy)
+    route_name = 'bookkeeping:resource_update' if legacy else 'bookkeeping:resource_entity_update'
+    route_pk = pk if legacy else entity.pk
+    return _render_resource_update(request, entity, profile, form_action=reverse(route_name, kwargs={'pk': route_pk}))
+
+
 @login_required
 def resource_update(request, pk):
-    profile = request.user.uzytkownik
-    reference = get_object_or_404(LegacyEntityReference.objects.select_related('entity'), source_model=LEGACY_RESOURCE_LISTING_SOURCE, source_pk=pk, entity__entity_type=Entity.Type.RESOURCE)
-    entity = reference.entity
-    if not _can_manage_resource_entity(entity, request.user, profile):
-        raise Http404
-    return _render_resource_update(request, entity, profile, form_action=reverse('bookkeeping:resource_update', kwargs={'pk': pk}))
+    return _resource_update(request, pk, legacy=True)
 
 
 @login_required
 def resource_entity_update(request, pk):
-    profile = request.user.uzytkownik
-    entity = get_object_or_404(Entity, pk=pk, entity_type=Entity.Type.RESOURCE)
-    if not _can_manage_resource_entity(entity, request.user, profile):
-        raise Http404
-    return _render_resource_update(request, entity, profile, form_action=reverse('bookkeeping:resource_entity_update', kwargs={'pk': entity.pk}))
+    return _resource_update(request, pk)
 
 
 def _delete_resource_entity(entity):
@@ -474,27 +484,22 @@ def _delete_resource_entity(entity):
         entity.delete()
 
 
+def _resource_delete(request, pk, *, legacy=False):
+    entity, _profile = _managed_resource_entity(request, pk, legacy=legacy)
+    _delete_resource_entity(entity)
+    return redirect('bookkeeping:resource_list')
+
+
 @login_required
 @require_POST
 def resource_delete(request, pk):
-    profile = request.user.uzytkownik
-    reference = get_object_or_404(LegacyEntityReference.objects.select_related('entity'), source_model=LEGACY_RESOURCE_LISTING_SOURCE, source_pk=pk, entity__entity_type=Entity.Type.RESOURCE)
-    entity = reference.entity
-    if not _can_manage_resource_entity(entity, request.user, profile):
-        raise Http404
-    _delete_resource_entity(entity)
-    return redirect('bookkeeping:resource_list')
+    return _resource_delete(request, pk, legacy=True)
 
 
 @login_required
 @require_POST
 def resource_entity_delete(request, pk):
-    profile = request.user.uzytkownik
-    entity = get_object_or_404(Entity, pk=pk, entity_type=Entity.Type.RESOURCE)
-    if not _can_manage_resource_entity(entity, request.user, profile):
-        raise Http404
-    _delete_resource_entity(entity)
-    return redirect('bookkeeping:resource_list')
+    return _resource_delete(request, pk)
 
 
 def _set_resource_closed(entity, closed_value):
@@ -503,33 +508,25 @@ def _set_resource_closed(entity, closed_value):
         entity.save(update_fields=['is_closed', 'updated_at'])
 
 
-@login_required
-@require_POST
-def resource_toggle_closed(request, pk):
-    profile = request.user.uzytkownik
-    reference = get_object_or_404(LegacyEntityReference.objects.select_related('entity'), source_model=LEGACY_RESOURCE_LISTING_SOURCE, source_pk=pk, entity__entity_type=Entity.Type.RESOURCE)
-    entity = reference.entity
-    if not _can_manage_resource_entity(entity, request.user, profile):
-        raise Http404
+def _resource_toggle_closed(request, pk, *, legacy=False):
+    entity, _profile = _managed_resource_entity(request, pk, legacy=legacy)
     closed_value = request.POST.get('closed')
     if closed_value not in ('0', '1'):
         return HttpResponseBadRequest()
     _set_resource_closed(entity, closed_value == '1')
     return redirect('bookkeeping:resource_list')
+
+
+@login_required
+@require_POST
+def resource_toggle_closed(request, pk):
+    return _resource_toggle_closed(request, pk, legacy=True)
 
 
 @login_required
 @require_POST
 def resource_entity_toggle_closed(request, pk):
-    profile = request.user.uzytkownik
-    entity = get_object_or_404(Entity, pk=pk, entity_type=Entity.Type.RESOURCE)
-    if not _can_manage_resource_entity(entity, request.user, profile):
-        raise Http404
-    closed_value = request.POST.get('closed')
-    if closed_value not in ('0', '1'):
-        return HttpResponseBadRequest()
-    _set_resource_closed(entity, closed_value == '1')
-    return redirect('bookkeeping:resource_list')
+    return _resource_toggle_closed(request, pk)
 
 
 @login_required

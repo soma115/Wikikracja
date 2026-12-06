@@ -152,6 +152,25 @@ class BookkeepingViewTests(TestCase):
         self.assertEqual(self.asset.name, 'Legacy URL edit')
         self.assertTrue(LegacyEntityReference.objects.filter(entity=self.asset, source_model=LEGACY_FINANCIAL_ASSET_SOURCE, source_pk=self.asset.legacy_asset_pk).exists())
 
+    def test_canonical_asset_routes_resolve_entity_pk_when_legacy_pk_differs(self):
+        self.assertNotEqual(self.asset.pk, self.asset.legacy_asset_pk)
+
+        detail_response = self.client.get(reverse('bookkeeping:asset_entity_detail', args=[self.asset.pk]))
+        self.assertEqual(detail_response.status_code, 200)
+        self.assertEqual(detail_response.context['asset'].pk, self.asset.pk)
+
+        update_url = reverse('bookkeeping:asset_entity_update', args=[self.asset.pk])
+        update_response = self.client.get(update_url)
+        self.assertEqual(update_response.status_code, 200)
+        self.assertEqual(update_response.context['form'].instance.pk, self.asset.pk)
+
+        response = self.client.post(update_url, {'code': 'TST', 'name': 'Canonical URL edit', 'symbol': 'T', 'decimal_places': 2, 'is_currency': 'on'})
+
+        self.assertRedirects(response, reverse('bookkeeping:asset_list'))
+        self.asset.refresh_from_db()
+        self.assertEqual(self.asset.name, 'Canonical URL edit')
+        self.assertTrue(LegacyEntityReference.objects.filter(entity=self.asset, source_model=LEGACY_FINANCIAL_ASSET_SOURCE, source_pk=self.asset.legacy_asset_pk).exists())
+
     def test_deleting_unused_financial_entity(self):
         self.client.post(reverse('bookkeeping:asset_create'), {'code': 'DEL', 'name': 'Delete unit', 'symbol': 'D', 'decimal_places': 2})
         entity = Entity.objects.get(entity_type=Entity.Type.FINANCIAL_ASSET, code='DEL')
@@ -265,15 +284,19 @@ class BookkeepingViewTests(TestCase):
     def test_protected_delete_blocks_object_with_transactions(self):
         self._transaction()
 
-        res = self.client.post(reverse('bookkeeping:asset_delete', args=[self.asset.legacy_asset_pk]))
-        self.assertEqual(res.status_code, 302)
-        self.assertTrue(Entity.objects.filter(pk=self.asset.pk).exists())
+        routes = (('bookkeeping:asset_delete', self.asset.legacy_asset_pk), ('bookkeeping:asset_entity_delete', self.asset.pk))
+        for route_name, pk in routes:
+            url = reverse(route_name, args=[pk])
+            with self.subTest(route=route_name):
+                response = self.client.post(url)
+                self.assertEqual(response.status_code, 302)
+                self.assertTrue(Entity.objects.filter(pk=self.asset.pk).exists())
 
-        res = self.client.get(reverse('bookkeeping:asset_delete', args=[self.asset.legacy_asset_pk]))
-        self.assertTrue(res.context['has_dependencies'])
-        self.assertEqual(res.context['error'], str(AssetDeleteView.protect_message))
-        self.assertEqual(list(res.context['related_transactions']), list(Transaction.objects.all()))
-        self.assertEqual(res.context['cancel_url'], reverse('bookkeeping:asset_list'))
+                response = self.client.get(url)
+                self.assertTrue(response.context['has_dependencies'])
+                self.assertEqual(response.context['error'], str(AssetDeleteView.protect_message))
+                self.assertEqual(list(response.context['related_transactions']), list(Transaction.objects.all()))
+                self.assertEqual(response.context['cancel_url'], reverse('bookkeeping:asset_list'))
 
     def test_protected_delete_removes_unused_object(self):
         res = self.client.post(reverse('bookkeeping:category_delete', args=[self.category.pk]))
@@ -600,6 +623,33 @@ class ResourceListingViewTests(TestCase):
         entity.refresh_from_db()
         self.assertTrue(entity.is_closed)
 
+    def test_legacy_and_entity_update_routes_keep_their_form_actions(self):
+        legacy_pk = 900005
+        entity = self._legacy_resource(self.owner.uzytkownik, name='Shared update handler', kind=Entity.ResourceKind.BORROW, source_pk=legacy_pk)
+        routes = (('bookkeeping:resource_update', legacy_pk), ('bookkeeping:resource_entity_update', entity.pk))
+
+        for route_name, pk in routes:
+            url = reverse(route_name, args=[pk])
+            with self.subTest(route=route_name):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.context['resource_form_action'], url)
+                self.assertEqual(response.context['edit_listing'].pk, entity.pk)
+
+    def test_delete_and_close_routes_remain_post_only(self):
+        legacy_pk = 900006
+        entity = self._legacy_resource(self.owner.uzytkownik, name='Post-only listing', kind=Entity.ResourceKind.GIVE, source_pk=legacy_pk)
+        routes = (
+            ('bookkeeping:resource_delete', legacy_pk),
+            ('bookkeeping:resource_entity_delete', entity.pk),
+            ('bookkeeping:resource_toggle_closed', legacy_pk),
+            ('bookkeeping:resource_entity_toggle_closed', entity.pk),
+        )
+
+        for route_name, pk in routes:
+            with self.subTest(route=route_name):
+                self.assertEqual(self.client.get(reverse(route_name, args=[pk])).status_code, 405)
+
     def test_resource_address_is_optional_and_private(self):
         response = self.client.get(self.list_url)
         self.assertContains(response, '<details class="tw-mb-3">')
@@ -762,11 +812,24 @@ class ResourceListingViewTests(TestCase):
         self.assertEqual(listing.name, 'Rower')
 
     def test_only_owner_can_edit_or_delete_listing(self):
-        listing = self._legacy_resource(self.other_user.uzytkownik, name='Wiertarka', kind=Entity.ResourceKind.BORROW)
+        legacy_pk = 900007
+        listing = self._legacy_resource(self.other_user.uzytkownik, name='Wiertarka', kind=Entity.ResourceKind.BORROW, source_pk=legacy_pk)
+        routes = (
+            ('bookkeeping:resource_update', legacy_pk, 'get'),
+            ('bookkeeping:resource_entity_update', listing.pk, 'get'),
+            ('bookkeeping:resource_delete', legacy_pk, 'post'),
+            ('bookkeeping:resource_entity_delete', listing.pk, 'post'),
+            ('bookkeeping:resource_toggle_closed', legacy_pk, 'post'),
+            ('bookkeeping:resource_entity_toggle_closed', listing.pk, 'post'),
+        )
 
-        self.assertEqual(self.client.get(reverse('bookkeeping:resource_update', args=[listing.pk])).status_code, 404)
-        self.assertEqual(self.client.post(reverse('bookkeeping:resource_delete', args=[listing.pk])).status_code, 404)
+        for route_name, pk, method in routes:
+            with self.subTest(route=route_name):
+                response = getattr(self.client, method)(reverse(route_name, args=[pk]), {'closed': '1'} if method == 'post' else {})
+                self.assertEqual(response.status_code, 404)
         self.assertTrue(Entity.objects.filter(pk=listing.pk).exists())
+        listing.refresh_from_db()
+        self.assertFalse(listing.is_closed)
 
     def test_owner_can_delete_listing(self):
         self.client.post(

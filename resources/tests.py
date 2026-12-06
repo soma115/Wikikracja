@@ -158,7 +158,14 @@ class ResourceMatchingServiceTests(TestCase):
         self.assertEqual(match_active_offers_for_needs(user, user.uzytkownik), [])
 
 
-class PhysicalAssetMigrationTests(TransactionTestCase):
+class ResourceMigrationExecutorMixin:
+    def migrate(self, targets):
+        MigrationExecutor(connection).migrate(targets)
+        executor = MigrationExecutor(connection)
+        self.apps = executor.loader.project_state(list(executor.loader.applied_migrations)).apps
+
+
+class PhysicalAssetMigrationTests(ResourceMigrationExecutorMixin, TransactionTestCase):
     migrate_from = [('resources', '0002_legacyentityreference')]
     migrate_to = [('resources', '0003_copy_physical_assets')]
 
@@ -175,11 +182,6 @@ class PhysicalAssetMigrationTests(TransactionTestCase):
         self.asset = PhysicalAsset.objects.create(name='Migration map hall', country_id=country.pk, city='Gdańsk', street='Długa', house_number='4', apartment_number='2')
         self.old_pk = self.asset.pk
         self.migrate(self.migrate_to)
-
-    def migrate(self, targets):
-        MigrationExecutor(connection).migrate(targets)
-        executor = MigrationExecutor(connection)
-        self.apps = executor.loader.project_state(list(executor.loader.applied_migrations)).apps
 
     def test_forward_migration_copies_location_and_tracks_the_old_identity(self):
         EntityModel = self.apps.get_model('resources', 'Entity')
@@ -207,7 +209,7 @@ class PhysicalAssetMigrationTests(TransactionTestCase):
         self.migrate(self.migrate_to)
 
 
-class ResourceListingMigrationTests(TransactionTestCase):
+class ResourceListingMigrationTests(ResourceMigrationExecutorMixin, TransactionTestCase):
     migrate_from = [('resources', '0004_entity_entity_res_member_kind_uq_and_more')]
     migrate_to = [('resources', '0005_copy_resource_listings')]
 
@@ -231,11 +233,6 @@ class ResourceListingMigrationTests(TransactionTestCase):
         self.created_at = listing.created_at
         self.updated_at = listing.updated_at
         self.migrate(self.migrate_to)
-
-    def migrate(self, targets):
-        MigrationExecutor(connection).migrate(targets)
-        executor = MigrationExecutor(connection)
-        self.apps = executor.loader.project_state(list(executor.loader.applied_migrations)).apps
 
     def test_forward_migration_preserves_listing_fields_without_inventing_author(self):
         EntityModel = self.apps.get_model('resources', 'Entity')
@@ -263,7 +260,7 @@ class ResourceListingMigrationTests(TransactionTestCase):
         self.migrate(self.migrate_to)
 
 
-class FinancialAssetMigrationTests(TransactionTestCase):
+class FinancialAssetMigrationTests(ResourceMigrationExecutorMixin, TransactionTestCase):
     migrate_from = [('resources', '0005_copy_resource_listings')]
     migrate_to = [('resources', '0006_copy_financial_assets')]
 
@@ -286,11 +283,6 @@ class FinancialAssetMigrationTests(TransactionTestCase):
         self.asset_pk = self.asset.pk
         self.transaction_pk = self.transaction.pk
         self.migrate(self.migrate_to)
-
-    def migrate(self, targets):
-        MigrationExecutor(connection).migrate(targets)
-        executor = MigrationExecutor(connection)
-        self.apps = executor.loader.project_state(list(executor.loader.applied_migrations)).apps
 
     def test_forward_migration_copies_financial_fields_and_keeps_transaction_source(self):
         EntityModel = self.apps.get_model('resources', 'Entity')

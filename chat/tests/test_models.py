@@ -1,8 +1,32 @@
+from unittest.mock import patch
+
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 
 from chat.models import Message, MessageAttachment, MessageHistory, MessageHistoryEntry, MessageReadBy, Room
 from chat.tests.utils import make_user
+
+
+class FeedCacheInvalidationSignalTest(TestCase):
+    def setUp(self):
+        self.user = make_user("feed-cache-invalidation")
+        self.room = Room.objects.create(title="Feed cache invalidation room", public=True)
+        invalidation = patch("core.services.feed.invalidate_feed_cache")
+        self.invalidate_feed_cache = invalidation.start()
+        self.addCleanup(invalidation.stop)
+
+    def test_message_room_and_membership_changes_invalidate_feed_cache(self):
+        Message.objects.create(sender=self.user, room=self.room, text="Cache invalidation")
+        self.invalidate_feed_cache.assert_called_once()
+
+        self.invalidate_feed_cache.reset_mock()
+        self.room.title = "Updated cache invalidation room"
+        self.room.save(update_fields=["title"])
+        self.invalidate_feed_cache.assert_called_once()
+
+        self.invalidate_feed_cache.reset_mock()
+        self.room.allowed.add(self.user)
+        self.assertEqual(self.invalidate_feed_cache.call_count, 2)
 
 
 class RoomModelTest(TestCase):

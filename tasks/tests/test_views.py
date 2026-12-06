@@ -1210,6 +1210,14 @@ class CategoryAPITest(TestCase):
 
         self.assertEqual(response.status_code, 405)
 
+    def test_category_edit_response_includes_the_shared_slug_field(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(reverse("tasks:api_category_edit", kwargs={"pk": self.cat.pk}), {"name": "Updated", "description": "Changed"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["slug"], self.cat.slug)
+
     def test_edit_category_requires_csrf_when_checks_are_enabled(self):
         from django.test import Client
 

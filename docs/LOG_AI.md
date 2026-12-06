@@ -1,3 +1,27 @@
+## 2026-12-06: Zbiorcze porządki duplikacji helperów
+
+- **Zmienione obszary:** widok zamykania zadań, serializacja kategorii zadań, unieważnianie cache feedu czatu i helper testów migracyjnych zasobów.
+- **Co się zmieniło:** usunięto puste nadpisanie `TaskCloseView.form_valid`; współdzielono identyczną serializację `slug` dla obu API kategorii oraz jeden handler unieważniania cache dla tych samych sygnałów; trzy testy migracji używają wspólnego helpera `MigrationExecutor`.
+- **Zachowane kontrakty:** serializacja nadal zwraca `slug`, te same sygnały nadal unieważniają cache, a testy migracji zachowują swoje stany `from/to`. Nie zmieniano reguł autoryzacji ani logiki domenowej.
+- **Weryfikacja:** 44 testy dotkniętych obszarów; pełny runner `--no-playwright`: 1625 testów pytest i 355 Jest. Ruff, Django check, kompilacja tłumaczeń, `collectstatic` i kontrole UI/CSS przeszły.
+- **Spodziewany efekt:** mniej powielonego kodu i mniejsze ryzyko rozjazdu implementacji bez zmiany zachowania.
+
+## 2026-12-06: Przegląd tras aktywów finansowych
+
+- **Wynik przeglądu:** stare trasy `asset/<pk>/...` już korzystają ze wspólnych widoków bazowych z trasami `asset/entity/<pk>/...`; klasy `AssetEntity*View` nadpisują wyłącznie sposób pobrania encji. Nie było potrzeby dodawać kolejnej warstwy ani zmieniać widoków lub URL-i.
+- **Zachowany kontrakt:** legacy `source_pk` nadal mapuje przez `LegacyEntityReference`, canonical używa `Entity.pk`; wspólne formularze, komunikaty, przekierowania i ochrona przed usunięciem encji używanej przez transakcje pozostają bez zmian.
+- **Testy:** dodano pokrycie dla canonical `Entity.pk` różnego od legacy `source_pk` oraz potwierdzenie, że ochrona przed usunięciem działa na obu trasach.
+- **Weryfikacja:** pełny runner z `--no-playwright`: 1623 testy pytest i 355 Jest; Ruff, Django check, kompilacja tłumaczeń, `collectstatic` i kontrole UI/CSS przechodzą. Playwright pominięty, ponieważ nie zmieniano UI.
+- **Spodziewany efekt:** potwierdzono, że istniejący układ już ma postać cienkich adapterów; brak zmian logiki aktywów finansowych ogranicza ryzyko dla rozliczeń.
+
+## 2026-12-06: Wspólna obsługa tras zasobów
+
+- **Zmienione obszary:** operacje edycji, usuwania i zamykania ofert/potrzeb w `bookkeeping`; trasy kanoniczne `Entity` oraz zachowane trasy legacy.
+- **Co się zmieniło:** obie rodziny tras korzystają ze wspólnego resolvera encji i tej samej obsługi operacji. Resolver zachowuje osobne mapowanie legacy `source_pk` i kanoniczne `Entity.pk`; legacy endpointy nadal działają jako adaptery.
+- **Zachowany kontrakt:** sprawdzanie właściciela, formularz kierujący POST do właściwej trasy, metody POST dla usuwania i zamykania, kody błędów oraz przekierowanie na listę. Endpointów aktywów finansowych nie zmieniałem.
+- **Weryfikacja:** 66 testów `bookkeeping/tests/test_views.py`; pełny runner z `--no-playwright`: 1622 testy pytest i 355 Jest, wszystkie kontrole zakończone powodzeniem. Playwright pominięty, bo zmiana dotyczy wyłącznie widoków backendu.
+- **Spodziewany efekt:** mniej zduplikowanej obsługi bez usuwania starych adresów ani zmiany zachowania operacji.
+
 ## 2026-12-06: Migracja starych filtrów PagePrefs
 
 - **Zmienione obszary:** migracja danych `localStorage` w `PagePrefs`, wczesne odtworzenie URL-u Aktywności, link do zadań na pulpicie i testy Jest.

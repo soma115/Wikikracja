@@ -766,9 +766,6 @@ class TaskCloseView(LoginRequiredMixin, UpdateView):
             return redirect("tasks:detail", pk=task.pk)
         return super().dispatch(request, *args, **kwargs)
 
-    def form_valid(self, form):
-        return super().form_valid(form)
-
     def get_success_url(self):
         return reverse_lazy("tasks:detail", kwargs={"pk": self.object.pk})
 
@@ -880,15 +877,17 @@ def delete_task(request: HttpRequest, pk: int) -> HttpResponse:
     return redirect("tasks:list")
 
 
-class TaskCategoryAPI(CategoryAPIBase):
-    model = Category
-    related_count_field = "tasks"
-    order_field = "order"
-
+class TaskCategorySlugMixin:
     def serialize(self, cat):
         data = super().serialize(cat)
         data["slug"] = cat.slug
         return data
+
+
+class TaskCategoryAPI(TaskCategorySlugMixin, CategoryAPIBase):
+    model = Category
+    related_count_field = "tasks"
+    order_field = "order"
 
     def post(self, request):
         # Unikalny slug generuje Category.save() — tutaj tylko walidacja nazwy.
@@ -898,13 +897,8 @@ class TaskCategoryAPI(CategoryAPIBase):
         return super().post(request)
 
 
-class TaskCategoryEditAPI(CategoryEditAPI):
+class TaskCategoryEditAPI(TaskCategorySlugMixin, CategoryEditAPI):
     model = Category
-
-    def serialize(self, cat):
-        data = super().serialize(cat)
-        data["slug"] = cat.slug
-        return data
 
 
 class TaskCategoryDeleteAPI(CategoryDeleteAPI):
