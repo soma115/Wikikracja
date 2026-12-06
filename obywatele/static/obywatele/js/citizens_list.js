@@ -355,17 +355,6 @@ window.wkOnReady(function () {
             return;
         }
 
-        document.querySelectorAll('[data-citizens-filter-menu] .tw-dropdown-item').forEach(link => {
-            if (link.dataset.citizensFilterInitialized === 'true') return;
-            link.dataset.citizensFilterInitialized = 'true';
-            link.addEventListener('click', function () {
-                if (!window.PagePrefs) return;
-                const url = new URL(this.href, window.location.origin);
-                const params = url.searchParams.toString();
-                window.PagePrefs.write({ filters: params ? '?' + params : '' });
-            });
-        });
-
         if (searchInput.dataset.citizensSearchInitialized !== 'true') {
             searchInput.dataset.citizensSearchInitialized = 'true';
             searchInput.addEventListener('input', window.debounce(applySearch, 150));

@@ -131,8 +131,8 @@ window.initCategoryFilter = function(options) {
                     var p = window.PagePrefs.read();
                     window.PagePrefs.applyView((p.views && p.views[currentTab]) || p.view || 'list');
                 }
-                if (typeof window.PagePrefs !== 'undefined' && typeof window.PagePrefs.saveCurrentFilters === 'function') {
-                    window.PagePrefs.saveCurrentFilters();
+                if (typeof window.PagePrefs !== 'undefined' && typeof window.PagePrefs.saveCurrentUrl === 'function') {
+                    window.PagePrefs.saveCurrentUrl(true);
                 }
             })
             .catch(function() { window.wkNavigate(url); });
@@ -145,10 +145,6 @@ window.initCategoryFilter = function(options) {
         if (url === window.location.pathname + window.location.search) return;
 
         if (reload) {
-            // Save the new filter string before leaving so the next load/redirect uses it.
-            if (window.PagePrefs && typeof window.PagePrefs.write === 'function') {
-                window.PagePrefs.write({ lastUrl: url, filters: url.slice(window.location.pathname.length) });
-            }
             if (typeof onNavigate === 'function') { onNavigate(url); }
             else if (pageScope === 'tasks') { fetchTasksList(url); }
             else {
@@ -157,6 +153,9 @@ window.initCategoryFilter = function(options) {
             }
         } else {
             history.pushState(null, '', url);
+            if (typeof window.PagePrefs !== 'undefined' && typeof window.PagePrefs.saveCurrentUrl === 'function') {
+                window.PagePrefs.saveCurrentUrl(true);
+            }
         }
     }
 

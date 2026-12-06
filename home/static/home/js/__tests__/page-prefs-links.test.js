@@ -38,6 +38,19 @@ describe('PagePrefs patchSidebarLinks', () => {
         expect(link.getAttribute('href')).toBe('/obywatele/?aktywnosc=online&sort=last_name');
     });
 
+    test('keeps native history methods when PagePrefs initializes', () => {
+        if (typeof localStorage === 'undefined') return;
+        const nativePushState = history.pushState;
+        document.documentElement.setAttribute('data-prefs-scope', 'board');
+        document.body.innerHTML = '<div data-view-container></div>';
+
+        window.PagePrefs.init();
+
+        const initializedPushState = history.pushState;
+        history.pushState = nativePushState;
+        expect(initializedPushState).toBe(nativePushState);
+    });
+
     test('skips links when base href already contains a query string', () => {
         if (typeof localStorage === 'undefined') return;
         localStorage.setItem('wikikracja:prefs:tasks', JSON.stringify({ filters: '?tab=awaiting&category=1' }));
@@ -92,7 +105,27 @@ describe('PagePrefs patchSidebarLinks', () => {
         expect(link.getAttribute('href')).toBe('/obywatele/assets/');
     });
 
-    test('restores filters independently for each stepper tab', () => {
+    test('restores full saved URLs independently for each stepper tab', () => {
+        if (typeof localStorage === 'undefined') return;
+        document.documentElement.setAttribute('data-prefs-scope', 'board');
+        localStorage.setItem('wikikracja:prefs:board', JSON.stringify({
+            tabUrls: {
+                internal: '/board/?tab=internal&category=2',
+                public: '/board/?tab=public&sort=date&order=desc',
+            },
+        }));
+        document.body.innerHTML = `
+            <a id="internal" href="/board/?tab=internal" data-prefs-tab="internal">Internal</a>
+            <a id="public" href="/board/?tab=public" data-prefs-tab="public">Public</a>
+        `;
+
+        window.PagePrefs.init();
+
+        expect(document.getElementById('internal').getAttribute('href')).toBe('/board/?tab=internal&category=2');
+        expect(document.getElementById('public').getAttribute('href')).toBe('/board/?tab=public&sort=date&order=desc');
+    });
+
+    test('restores legacy filter queries into stepper URLs', () => {
         if (typeof localStorage === 'undefined') return;
         document.documentElement.setAttribute('data-prefs-scope', 'board');
         localStorage.setItem('wikikracja:prefs:board', JSON.stringify({
@@ -128,23 +161,26 @@ describe('PagePrefs patchSidebarLinks', () => {
         expect(document.querySelector('[data-view="grid"]').classList.contains('tw-active')).toBe(true);
     });
 
-    test('saves filter state under the active tab', () => {
+    test('saves the full URL per active tab without duplicate filter state', () => {
         if (typeof localStorage === 'undefined') return;
         document.documentElement.setAttribute('data-prefs-scope', 'board');
         const locationSpy = jest.spyOn(window, 'location', 'get');
-        locationSpy.mockReturnValue({ search: '?tab=internal&category=2' });
-        window.PagePrefs.write({ filters: '?tab=internal&category=2' });
-        locationSpy.mockReturnValue({ search: '?tab=public&sort=date' });
-        window.PagePrefs.write({ filters: '?tab=public&sort=date' });
+        locationSpy.mockReturnValue({ pathname: '/board/', search: '?tab=internal&category=2' });
+        window.PagePrefs.saveCurrentUrl();
+        locationSpy.mockReturnValue({ pathname: '/board/', search: '?tab=public&sort=date' });
+        window.PagePrefs.saveCurrentUrl();
 
         const data = JSON.parse(localStorage.getItem('wikikracja:prefs:board') || '{}');
-        expect(data.filtersByTab.internal).toBe('?tab=internal&category=2');
-        expect(data.filtersByTab.public).toBe('?tab=public&sort=date');
+        expect(data.lastUrl).toBe('/board/?tab=public&sort=date');
+        expect(data.tabUrls.internal).toBe('/board/?tab=internal&category=2');
+        expect(data.tabUrls.public).toBe('/board/?tab=public&sort=date');
+        expect(data.filters).toBeUndefined();
+        expect(data.filtersByTab).toBeUndefined();
 
         locationSpy.mockRestore();
     });
 
-    test('saveCurrentFilters writes lastUrl under base scope for multi-page scope', () => {
+    test('saveCurrentUrl writes lastUrl under base scope for multi-page scope', () => {
         if (typeof localStorage === 'undefined') return;
         document.documentElement.setAttribute('data-prefs-scope', 'bookkeeping');
         document.documentElement.setAttribute('data-prefs-tab', 'transactions');
@@ -154,17 +190,18 @@ describe('PagePrefs patchSidebarLinks', () => {
             href: 'http://localhost/bookkeeping/transaction/?sort=date&order=asc',
         });
 
-        window.PagePrefs.saveCurrentFilters();
+        window.PagePrefs.saveCurrentUrl();
 
         const parentData = JSON.parse(localStorage.getItem('wikikracja:prefs:bookkeeping') || '{}');
         const subData = JSON.parse(localStorage.getItem('wikikracja:prefs:bookkeeping:transaction') || '{}');
         expect(parentData.lastUrl).toBe('/bookkeeping/transaction/?sort=date&order=asc');
-        expect(subData.filters).toBe('?sort=date&order=asc');
+        expect(parentData.tabUrls.transactions).toBe('/bookkeeping/transaction/?sort=date&order=asc');
+        expect(subData.lastUrl).toBeUndefined();
 
         locationSpy.mockRestore();
     });
 
-    test('saveCurrentFilters writes lastUrl for subpage without query', () => {
+    test('saveCurrentUrl writes lastUrl for subpage without query', () => {
         if (typeof localStorage === 'undefined') return;
         document.documentElement.setAttribute('data-prefs-scope', 'glosowania');
         const locationSpy = jest.spyOn(window, 'location', 'get').mockReturnValue({
@@ -173,17 +210,17 @@ describe('PagePrefs patchSidebarLinks', () => {
             href: 'http://localhost/glosowania/proposition/',
         });
 
-        window.PagePrefs.saveCurrentFilters();
+        window.PagePrefs.saveCurrentUrl();
 
         const parentData = JSON.parse(localStorage.getItem('wikikracja:prefs:glosowania') || '{}');
         const subData = JSON.parse(localStorage.getItem('wikikracja:prefs:glosowania:proposition') || '{}');
         expect(parentData.lastUrl).toBe('/glosowania/proposition/');
-        expect(subData.filters).toBeUndefined();
+        expect(subData.lastUrl).toBeUndefined();
 
         locationSpy.mockRestore();
     });
 
-    test('saveCurrentFilters does not store a cross-module HTMX destination', () => {
+    test('saveCurrentUrl does not store a cross-module HTMX destination', () => {
         if (typeof localStorage === 'undefined') return;
         document.documentElement.setAttribute('data-prefs-scope', 'glosowania');
         localStorage.setItem('wikikracja:prefs:glosowania', JSON.stringify({ lastUrl: '/glosowania/discussion/' }));
@@ -193,7 +230,7 @@ describe('PagePrefs patchSidebarLinks', () => {
             href: 'http://localhost/bookkeeping/resource/',
         });
 
-        window.PagePrefs.saveCurrentFilters();
+        window.PagePrefs.saveCurrentUrl();
 
         const data = JSON.parse(localStorage.getItem('wikikracja:prefs:glosowania') || '{}');
         expect(data.lastUrl).toBe('/glosowania/discussion/');
@@ -211,7 +248,7 @@ describe('PagePrefs patchSidebarLinks', () => {
             href: 'http://localhost/bookkeeping/transaction/42/',
         });
 
-        window.PagePrefs.saveCurrentFilters();
+        window.PagePrefs.saveCurrentUrl();
 
         const data = JSON.parse(localStorage.getItem('wikikracja:prefs:bookkeeping') || '{}');
         expect(data.lastUrl).toBe('/bookkeeping/partner/');
@@ -230,7 +267,7 @@ describe('PagePrefs patchSidebarLinks', () => {
         expect(link.getAttribute('href')).toBe('/bookkeeping/transaction/?q=recent');
     });
 
-    test('saveCurrentFilters writes lastUrl for obywatele subpage', () => {
+    test('saveCurrentUrl writes lastUrl for obywatele subpage', () => {
         if (typeof localStorage === 'undefined') return;
         document.documentElement.setAttribute('data-prefs-scope', 'obywatele');
         const locationSpy = jest.spyOn(window, 'location', 'get').mockReturnValue({
@@ -239,17 +276,17 @@ describe('PagePrefs patchSidebarLinks', () => {
             href: 'http://localhost/obywatele/poczekalnia/',
         });
 
-        window.PagePrefs.saveCurrentFilters();
+        window.PagePrefs.saveCurrentUrl();
 
         const parentData = JSON.parse(localStorage.getItem('wikikracja:prefs:obywatele') || '{}');
         const subData = JSON.parse(localStorage.getItem('wikikracja:prefs:obywatele:poczekalnia') || '{}');
         expect(parentData.lastUrl).toBe('/obywatele/poczekalnia/');
-        expect(subData.filters).toBeUndefined();
+        expect(subData.lastUrl).toBeUndefined();
 
         locationSpy.mockRestore();
     });
 
-    test('saveCurrentFilters does not overwrite lastUrl on base scope with empty query', () => {
+    test('saveCurrentUrl does not overwrite lastUrl on base scope with empty query', () => {
         if (typeof localStorage === 'undefined') return;
         document.documentElement.setAttribute('data-prefs-scope', 'tasks');
         localStorage.setItem('wikikracja:prefs:tasks', JSON.stringify({ lastUrl: '/tasks/?tab=mine&category=1' }));
@@ -259,10 +296,28 @@ describe('PagePrefs patchSidebarLinks', () => {
             href: 'http://localhost/tasks/',
         });
 
-        window.PagePrefs.saveCurrentFilters();
+        window.PagePrefs.saveCurrentUrl();
 
         const data = JSON.parse(localStorage.getItem('wikikracja:prefs:tasks') || '{}');
         expect(data.lastUrl).toBe('/tasks/?tab=mine&category=1');
+
+        locationSpy.mockRestore();
+    });
+
+    test('explicit URL updates can remember clearing filters on a base page', () => {
+        if (typeof localStorage === 'undefined') return;
+        document.documentElement.setAttribute('data-prefs-scope', 'board');
+        localStorage.setItem('wikikracja:prefs:board', JSON.stringify({ lastUrl: '/board/?category=2' }));
+        const locationSpy = jest.spyOn(window, 'location', 'get').mockReturnValue({
+            pathname: '/board/',
+            search: '',
+            href: 'http://localhost/board/',
+        });
+
+        window.PagePrefs.saveCurrentUrl(true);
+
+        const data = JSON.parse(localStorage.getItem('wikikracja:prefs:board') || '{}');
+        expect(data.lastUrl).toBe('/board/');
 
         locationSpy.mockRestore();
     });

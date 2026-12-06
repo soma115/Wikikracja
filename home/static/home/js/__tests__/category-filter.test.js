@@ -208,7 +208,7 @@ describe('initCategoryFilter', () => {
         expect(cards[1].classList.contains('tw-d-none')).toBe(false);
     });
 
-    test('tasks scope reloads, saves filters and passes navigation to onNavigate', () => {
+    test('tasks scope passes the URL to onNavigate without pre-saving duplicate filters', () => {
         document.documentElement.setAttribute('data-prefs-scope', 'tasks');
         document.body.innerHTML = `
             <div class="proposals-list">
@@ -228,7 +228,7 @@ describe('initCategoryFilter', () => {
 
         click(urgentRow);
 
-        expect(writeSpy).toHaveBeenCalledWith({ filters: '?category=urgent', lastUrl: '/?category=urgent' });
+        expect(writeSpy).not.toHaveBeenCalled();
         expect(onNavigate).toHaveBeenCalledWith('/?category=urgent');
 
         const cards = Array.from(document.querySelectorAll('.tw-content-card[data-card-type="task"]'));
@@ -279,7 +279,7 @@ describe('initCategoryFilter', () => {
         window.fetch = fetchMock;
         window.reinitTaskCards = jest.fn();
         const applyViewSpy = jest.spyOn(window.PagePrefs, 'applyView');
-        const saveFiltersSpy = jest.spyOn(window.PagePrefs, 'saveCurrentFilters');
+        const saveUrlSpy = jest.spyOn(window.PagePrefs, 'saveCurrentUrl');
 
         window.initCategoryFilter();
         click(document.querySelector('.tw-cat-filter-item:not(.tw-cat-filter-all)'));
@@ -297,7 +297,20 @@ describe('initCategoryFilter', () => {
         );
         expect(window.reinitTaskCards).toHaveBeenCalled();
         expect(applyViewSpy).toHaveBeenCalled();
-        expect(saveFiltersSpy).toHaveBeenCalled();
+        expect(saveUrlSpy).toHaveBeenCalledWith(true);
+    });
+
+    test('board filter pushes its URL then explicitly saves the current location', () => {
+        document.documentElement.setAttribute('data-prefs-scope', 'board');
+        document.body.innerHTML = '<div class="tw-board-category-group" data-category-pk="1">Board group</div>';
+        document.body.insertAdjacentHTML('beforeend', buildCatFilter(document.querySelectorAll('.tw-board-category-group')));
+        const saveUrlSpy = jest.spyOn(window.PagePrefs, 'saveCurrentUrl');
+
+        window.initCategoryFilter();
+        click(document.querySelector('.tw-cat-filter-item:not(.tw-cat-filter-all)'));
+
+        expect(history.pushState).toHaveBeenCalled();
+        expect(saveUrlSpy).toHaveBeenCalled();
     });
 
     test('initializes and toggles panel even when there are no items to filter', () => {

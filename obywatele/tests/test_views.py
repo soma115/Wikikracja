@@ -1267,6 +1267,8 @@ class CitizenTabContentTest(TestCase):
                         self.assertEqual(response.context['target_user'], self.user)
                         self.assertEqual(response.context['is_own'], viewer == self.user)
                         self.assertEqual(list(response.context[context_key]), [])
+                        if tab == 'zadania':
+                            self.assertContains(response, 'No activities found.')
 
     def test_aktywnosc_filters_all_sources_and_sorts_dated_items_before_signatures(self):
         task = Task.objects.create(title='Created and assigned', created_by=self.user, assigned_to=self.user)
@@ -1340,13 +1342,34 @@ class CitizenTabContentTest(TestCase):
         for day, task in enumerate((assigned, both, created)):
             Task.objects.filter(pk=task.pk).update(created_at=self.start + timedelta(days=day), updated_at=self.start - timedelta(days=day))
 
+        url = reverse('obywatele:citizen_zadania', kwargs={'pk': self.user.pk})
         response = self.get_tab('zadania')
+        full_response = self.client.get(url)
 
         self.assertEqual(list(response.context['tasks']), [created, both, assigned])
         for task in (created, both, assigned):
+            task_url = reverse('tasks:detail', kwargs={'pk': task.pk})
             self.assertContains(response, task.title)
-            self.assertContains(response, reverse('tasks:detail', kwargs={'pk': task.pk}))
+            self.assertContains(full_response, task.title)
+            self.assertContains(response, task_url)
+            self.assertContains(full_response, task_url)
+            self.assertContains(response, task.get_status_display())
+            self.assertContains(full_response, task.get_status_display())
+        for response_variant in (response, full_response):
+            self.assertContains(response_variant, 'Author')
+            self.assertContains(response_variant, 'Assignee')
+            self.assertContains(response_variant, 'Author & assignee')
+
+        self.assertTemplateUsed(response, 'obywatele/_citizen_zadania_table.html')
+        self.assertTemplateUsed(full_response, 'obywatele/_citizen_zadania_table.html')
+        self.assertContains(response, 'tw-table-hover')
+        self.assertNotContains(full_response, 'tw-table-hover')
+        self.assertContains(response, f'data-detail-url="{reverse("tasks:detail", kwargs={"pk": created.pk})}" role="link" tabindex="0"')
+        self.assertNotContains(full_response, f'data-detail-url="{reverse("tasks:detail", kwargs={"pk": created.pk})}"')
+        self.assertContains(response, '03.01.2024')
+        self.assertContains(full_response, '2024-01-03')
         self.assertNotContains(response, unrelated.title)
+        self.assertNotContains(full_response, unrelated.title)
 
     def test_zalozono_filters_founders_and_includes_generated_public_rooms(self):
         task = Task.objects.create(title='Founded activity', created_by=self.user)

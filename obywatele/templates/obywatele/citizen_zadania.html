@@ -22,48 +22,7 @@
     </div>
     <div class="tw-card-body tw-p-0">
       {% if tasks %}
-        <div class="tw-citizens-table-wrap">
-          <table class="tw-citizens-table tw-table-sm tw-mb-0">
-            <thead>
-              <tr>
-                <th>{% trans "Title" %}</th>
-                <th>{% trans "Status" %}</th>
-                <th>{% trans "Role" %}</th>
-                <th>{% trans "Date" %}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for task in tasks %}
-                <tr>
-                  <td>
-                    <a href="{% url 'tasks:detail' pk=task.pk %}">{{ task.title }}</a>
-                  </td>
-                  <td>
-                    {% if task.status == 'active' %}
-                      <span class="tw-badge-status tw-badge-success">{{ task.get_status_display }}</span>
-                    {% elif task.status == 'completed' %}
-                      <span class="tw-badge-status tw-badge-primary">{{ task.get_status_display }}</span>
-                    {% elif task.status == 'cancelled' %}
-                      <span class="tw-badge-status tw-badge-secondary">{{ task.get_status_display }}</span>
-                    {% else %}
-                      <span class="tw-badge-status tw-badge-danger">{{ task.get_status_display }}</span>
-                    {% endif %}
-                  </td>
-                  <td>
-                    {% if task.created_by == target_user and task.assigned_to == target_user %}
-                      <span class="tw-badge-status tw-badge-info">{% trans "Author & assignee" %}</span>
-                    {% elif task.created_by == target_user %}
-                      <span class="tw-badge-status tw-badge-info">{% trans "Author" %}</span>
-                    {% elif task.assigned_to == target_user %}
-                      <span class="tw-badge-status tw-badge-warning">{% trans "Assignee" %}</span>
-                    {% endif %}
-                  </td>
-                  <td class="tw-text-muted tw-text-sm">{{ task.created_at|date:"Y-m-d" }}</td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
+        {% include 'obywatele/_citizen_zadania_table.html' with interactive=False date_format="Y-m-d" %}
       {% else %}
         <p class="tw-text-muted tw-p-3 tw-mb-0">{% trans "No activities found." %}</p>
       {% endif %}

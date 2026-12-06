@@ -664,11 +664,11 @@ window.wkOnReady(function() {
 // ============================================================
 // PagePrefs — globalny system zapamiętywania ustawień strony
 // ------------------------------------------------------------
-// Per-scope JSON w localStorage: { view, filters, tab }
+// Per-scope JSON w localStorage: { view, views, tab, lastUrl, tabUrls }
 //   - scope ustawia szablon przez `data-prefs-scope` na <html>
-//   - tasks używa jednego scope 'tasks'; zakładka i kategoria trzymane są w 'filters'
+//   - aktywne filtry są częścią URL-a, nie osobnym stanem PagePrefs
 //   - dla glosowan scope jest wzbogacany o podstronę (glosowania:proposition)
-//   - filtry (URL params) restore'owane są w head-script (anti-FOUC)
+//   - lastUrl przywraca ostatnią ścieżkę modułu; tabUrls zachowuje URL-e kart
 //   - widok lista/grid/compact: data-view="list|grid|compact" + [data-view-container]
 //   - tab persistence: Tailwind tabs auto-wired
 // ============================================================
@@ -676,7 +676,6 @@ window.wkOnReady(function() {
     'use strict';
 
     var KEY_PREFIX = 'wikikracja:prefs:';
-    var historyPatched = false;
 
     function baseScope() {
         return document.documentElement.dataset.prefsScope || '';
@@ -704,12 +703,6 @@ window.wkOnReady(function() {
     function writeTo(scopeName, patch) {
         if (!scopeName) return;
         var data = Object.assign(read(scopeName), patch);
-        if (Object.prototype.hasOwnProperty.call(patch, 'filters')) {
-            var tab = new URLSearchParams(window.location.search).get('tab') || '__default';
-            var filtersByTab = data.filtersByTab || {};
-            filtersByTab[tab] = patch.filters || '';
-            data.filtersByTab = filtersByTab;
-        }
         localStorage.setItem(KEY_PREFIX + scopeName, JSON.stringify(data));
     }
 
@@ -761,17 +754,25 @@ window.wkOnReady(function() {
         }
     }
 
-    function saveCurrentFilters() {
+    function saveCurrentUrl(force) {
         var b = baseScope();
         if (!b || !pathMatchesScope(window.location.pathname, b)) return;
         var s = scope();
         if (!s) return;
-        var filters = window.location.search;
-        if (filters) write({ filters: filters });
-        var canSaveParentUrl = b !== 'bookkeeping' || document.documentElement.dataset.prefsTab;
-        if (canSaveParentUrl && (s !== b || filters || document.documentElement.dataset.prefsTab)) {
-            writeTo(b, { lastUrl: window.location.pathname + filters });
+        var currentUrl = window.location.pathname + window.location.search;
+        var queryTab = new URLSearchParams(window.location.search).get('tab');
+        var pageTab = queryTab || document.documentElement.dataset.prefsTab;
+        var parentPatch = {};
+        if (pageTab) {
+            var tabUrls = read(b).tabUrls || {};
+            tabUrls[pageTab] = currentUrl;
+            parentPatch.tabUrls = tabUrls;
         }
+        var canSaveParentUrl = b !== 'bookkeeping' || document.documentElement.dataset.prefsTab;
+        if (canSaveParentUrl && (force || s !== b || window.location.search || document.documentElement.dataset.prefsTab)) {
+            parentPatch.lastUrl = currentUrl;
+        }
+        if (Object.keys(parentPatch).length) writeTo(b, parentPatch);
     }
 
     // One-shot migracja starych kluczy → nowy format JSON per scope
@@ -798,19 +799,35 @@ window.wkOnReady(function() {
         });
     }
 
-    function restoreTabFilters() {
-        var data = read();
-        var filtersByTab = data.filtersByTab || {};
+    function restoreTabUrls() {
+        var b = baseScope();
+        if (!b) return;
+        var scopeData = read(scope());
+        var baseData = read(b);
+        var tabUrls = Object.assign({}, baseData.tabUrls || {}, scopeData.tabUrls || {});
+        var legacyFiltersByTab = Object.assign({}, baseData.filtersByTab || {}, scopeData.filtersByTab || {});
+        var migratedTabUrls = false;
         document.querySelectorAll('[data-prefs-tab]').forEach(function(link) {
             var tab = link.dataset.prefsTab;
-            var savedFilters = filtersByTab[tab];
-            if (!savedFilters) return;
+            var savedUrl = tabUrls[tab];
+            if (!savedUrl && legacyFiltersByTab[tab]) {
+                try {
+                    var legacyUrl = new URL(link.href, window.location.href);
+                    legacyUrl.search = legacyFiltersByTab[tab];
+                    savedUrl = legacyUrl.pathname + legacyUrl.search + legacyUrl.hash;
+                    if (pathMatchesScope(savedUrl, b)) {
+                        tabUrls[tab] = savedUrl;
+                        migratedTabUrls = true;
+                    }
+                } catch (e) {}
+            }
+            if (!savedUrl || !pathMatchesScope(savedUrl, b)) return;
             try {
-                var url = new URL(link.href, window.location.href);
-                url.search = savedFilters;
-                link.href = url.pathname + url.search + url.hash;
+                var url = new URL(savedUrl, window.location.href);
+                if (url.origin === window.location.origin) link.href = url.pathname + url.search + url.hash;
             } catch (e) {}
         });
+        if (migratedTabUrls) writeTo(b, { tabUrls: tabUrls });
     }
 
     function init() {
@@ -828,21 +845,9 @@ window.wkOnReady(function() {
         }
         applyView(savedView);
 
-        // 2. Zapisz aktualny URL (gdy ma params — pokrywa reload, klik linka sortowania)
-        saveCurrentFilters();
-        restoreTabFilters();
-
-        // 3. Patch history.pushState — łapie zmiany URL przez JS (kategoria filter w tasks/board)
-        if (!historyPatched) {
-            var origPush = history.pushState;
-            history.pushState = function() {
-                var ret = origPush.apply(this, arguments);
-                saveCurrentFilters();
-                return ret;
-            };
-            window.addEventListener('popstate', saveCurrentFilters);
-            historyPatched = true;
-        }
+        // URL changes are saved explicitly by their owner or after an HTMX page swap.
+        saveCurrentUrl();
+        restoreTabUrls();
 
         // 4. Auto-wire view toggle buttons
         document.querySelectorAll('[data-view]').forEach(function(btn) {
@@ -893,6 +898,7 @@ window.wkOnReady(function() {
                 link.setAttribute('href', lastUrl);
                 return;
             }
+            if (data && data.lastUrl) return;
             if (!data || !data.filters || data.filters === '?') return;
             var filters = data.filters;
             if (filters.charAt(0) !== '?') return;
@@ -911,7 +917,7 @@ window.wkOnReady(function() {
         read: read,
         write: write,
         clear: clear,
-        saveCurrentFilters: saveCurrentFilters,
+        saveCurrentUrl: saveCurrentUrl,
         patchSidebarLinks: patchSidebarLinks
     };
 

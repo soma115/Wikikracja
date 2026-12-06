@@ -124,6 +124,23 @@ test.describe('desktop', () => {
         await expect(page).toHaveURL(/\/glosowania\/proposition\/$/);
     });
 
+    test('boosted board tabs follow browser back and forward', async ({ page }) => {
+        await page.goto('/board/');
+        await waitForLayout(page);
+
+        await page.locator('.tw-stepper-step[data-prefs-tab="group"]').click();
+        await expect(page).toHaveURL(/\/board\/\?tab=group$/);
+        await expect(page.locator('.tw-stepper-step-wrap.tw-active a')).toHaveAttribute('data-prefs-tab', 'group');
+
+        await page.goBack();
+        await expect(page).toHaveURL(/\/board\/$/);
+        await expect(page.locator('.tw-stepper-step-wrap.tw-active a')).toHaveAttribute('data-prefs-tab', 'public');
+
+        await page.goForward();
+        await expect(page).toHaveURL(/\/board\/\?tab=group$/);
+        await expect(page.locator('.tw-stepper-step-wrap.tw-active a')).toHaveAttribute('data-prefs-tab', 'group');
+    });
+
     test('form page renders project form controls', async ({ page }) => {
         await page.goto('/glosowania/nowy/');
         await waitForLayout(page);

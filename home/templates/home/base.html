@@ -25,7 +25,7 @@
 
 	<!-- Anti-FOUC: restore theme before CSS loads -->
 	<script>(function(){var root=document.documentElement;var p=root.dataset.themePreference;if(p){localStorage.setItem('app-theme',p);}else{p=localStorage.getItem('app-theme')||'auto';}var t=p==='auto'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'tokyo-night':'light'):p==='light'?'light':'tokyo-night';root.setAttribute('data-theme',t);})();</script>
-	<!-- Anti-FOUC: restore saved activity filters when no query string is present -->
+	<!-- Restore the saved activity URL before rendering its filters. -->
 	<script>
 	(function() {
 		if (window.location.search) return;
@@ -35,8 +35,11 @@
 			var raw = localStorage.getItem('wikikracja:prefs:' + scope);
 			if (!raw) return;
 			var data = JSON.parse(raw);
-			if (data.filters && data.filters.length > 1) {
-				window.location.replace(window.location.pathname + data.filters);
+			var savedUrl = data.lastUrl || (data.filters ? window.location.pathname + data.filters : '');
+			if (!savedUrl) return;
+			var url = new URL(savedUrl, window.location.href);
+			if (url.origin === window.location.origin && url.pathname === window.location.pathname && url.search) {
+				window.location.replace(url.pathname + url.search);
 			}
 		} catch (e) {}
 	})();
@@ -177,7 +180,7 @@
       </ul>
     </div>
 
-    <!-- Restore saved filters into sidebar links before first paint -->
+    <!-- Restore saved module URLs into sidebar links before first paint -->
     <script>
     (function() {
         if (window.PagePrefs && typeof window.PagePrefs.patchSidebarLinks === 'function') {

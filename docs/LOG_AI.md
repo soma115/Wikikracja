@@ -1,3 +1,19 @@
+## 2026-12-06: Wspólna tabela zadań w profilu obywatela
+
+- **Zmienione obszary:** pełny widok zadań obywatela, fragment AJAX, wspólny fragment tabeli i testy widoków.
+- **Co się zmieniło:** statusy, role, nagłówki i wiersze tabeli są renderowane przez jeden partial. Zachowano formaty dat `Y-m-d` i `d.m.Y`, a także hover i klikalne wiersze wyłącznie w AJAX-ie; pełny widok i AJAX nadal mają własne puste stany.
+- **Uzasadnienie:** wspólna prezentacja ogranicza ryzyko rozjazdu statusów i ról bez zmian w zapytaniach, uprawnieniach ani zachowaniu endpointu.
+- **Weryfikacja:** pełny runner: 1620 testów pytest, 353 Jest i 44 Playwright; 17 testów E2E pominięto zgodnie z warunkami. Ruff, Django check, kompilacja tłumaczeń, `collectstatic`, skany UI i kontrola wygenerowanego CSS przechodzą.
+- **Spodziewany efekt:** zmiana etykiet lub wyglądu tabeli zadań profilu wymaga edycji jednego szablonu, przy zachowaniu różnic prezentacyjnych pełnej strony i AJAX-u.
+
+## 2026-12-06: Uproszczenie PagePrefs i stanu filtrów
+
+- **Zmienione obszary:** `PagePrefs`, zapis URL-i po zmianie filtrów kategorii, odtwarzanie URL-i w menu i zakładkach, testy Jest i Playwright.
+- **Co się zmieniło:** usunięto globalne opakowanie `history.pushState` i listener `popstate`. Aktywne filtry pozostają w URL-u; `PagePrefs` zapisuje pełne `lastUrl`/`tabUrls` oraz preferencje widoku. Modułowe zmiany historii zapisują URL jawnie, a nawigacja HTMX zapisuje go po podmianie strony. Filtry zapisane przez starszą wersję są nadal odczytywane jako zgodnościowy fallback.
+- **Uzasadnienie:** globalny hook dublował zapis z modułów i mógł zapisać docelowy adres HTMX pod zakresem poprzedniej strony.
+- **Weryfikacja:** pełny runner: 1620 testów pytest, 353 Jest i 44 Playwright; 17 testów E2E pominięto zgodnie z warunkami. Ruff, Django check, kompilacja tłumaczeń, `collectstatic`, skany UI i kontrola wygenerowanego CSS przechodzą.
+- **Spodziewany efekt:** brak globalnej ingerencji w historię przeglądarki, brak nowego równoległego zapisu filtrów do `localStorage`, zachowane URL-e zakładek, menu oraz nawigacja Wstecz/Dalej.
+
 ## 2026-12-06: Naprawa linków głównego menu
 
 - **Zmienione obszary:** główna nawigacja, zapamiętywanie ostatniego URL-a przez `PagePrefs` oraz testy Django, Jest i Playwright.
