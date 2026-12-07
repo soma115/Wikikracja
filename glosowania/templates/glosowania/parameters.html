@@ -5,48 +5,75 @@
 {% block prefs_scope %}glosowania{% endblock %}
 
 {% block glosowania %}
-  <div class="tw-container tw-mt-4">
-    <div class="tw-text-center tw-mb-4">
-      <h5 class="tw-text-lg tw-font-semibold">{% trans 'Voting parameters' %}</h5>
+  <div class="tw-container tw-my-4">
+    <div class="tw-mb-4">
+      <h1 class="tw-section-heading tw-mb-0">{% trans 'Voting parameters' %}</h1>
     </div>
-  </div>
 
-  <p class="tw-mb-2">
-    {% trans 'New proposal needs to gather' %} <span class="tw-badge-status tw-badge-primary tw-rounded-full">{{ signatures }}</span> {% trans 'signature in order to trigger referendum. This number should remain low enough for any sensible proposal to be voted on, and only high enough to filter out obvious spam.' %}
-  </p>
-  <p class="tw-mb-2">
-    {% trans 'Maximum time to gather signatures is' %} <span class="tw-badge-status tw-badge-primary tw-rounded-full">{{ signatures_span }}</span> {% trans 'days. If there is not enough signatures - after this time, proposal is rejected.' %}
-  </p>
-  <p class="tw-mb-2">
-    {% trans 'Queue and discussion before referendum lasts' %} <span class="tw-badge-status tw-badge-primary tw-rounded-full">{{ queue_span }}</span> {% trans 'days' %}
-  </p>
-  <p class="tw-mb-2">
-    {% trans 'The discussion phase starts once the proposal has gathered the required signatures and 2 days have passed since its last modification.' %}
-  </p>
-  <p class="tw-mb-2">
-    {% trans 'Referendum lasts for' %} <span class="tw-badge-status tw-badge-primary tw-rounded-full">{{ referendum_span }}</span> {% trans 'days' %}
-  </p>
-  <p class="tw-mb-4">
-    {% trans 'If you want to change any of' %} <span class="tw-badge-status tw-badge-primary tw-rounded-full">{% trans 'marked' %}</span> {% trans 'parameters - create referendum.' %}
-  </p>
+    <div class="tw-grid tw-grid-cols-1 lg:tw-grid-cols-3 tw-gap-3 tw-mb-4">
+      <section class="tw-card">
+        <div class="tw-card-body">
+          <h2 class="tw-text-base tw-font-semibold tw-mb-3">{% trans 'Signature collection' %}</h2>
+          <p class="tw-mb-2">
+            {% trans 'New proposal needs to gather' %} <span class="tw-badge-status tw-badge-primary tw-rounded-full">{{ signatures }}</span> {% trans 'signature in order to trigger referendum. This number should remain low enough for any sensible proposal to be voted on, and only high enough to filter out obvious spam.' %}
+          </p>
+          <p class="tw-text-sm tw-text-muted tw-mb-0">
+            {% trans 'Maximum time to gather signatures is' %} <span class="tw-badge-status tw-badge-primary tw-rounded-full">{{ signatures_span }}</span> {% trans 'days. If there is not enough signatures - after this time, proposal is rejected.' %}
+          </p>
+        </div>
+      </section>
 
-  <div class="tw-container tw-mb-4">
-    <div class="tw-text-center tw-mb-3">
+      <section class="tw-card">
+        <div class="tw-card-body">
+          <h2 class="tw-text-base tw-font-semibold tw-mb-3">{% trans 'Discussion phase' %}</h2>
+          <p class="tw-mb-2">
+            {% trans 'Queue and discussion before referendum lasts' %} <span class="tw-badge-status tw-badge-primary tw-rounded-full">{{ queue_span }}</span> {% trans 'days' %}
+          </p>
+          <p class="tw-text-sm tw-text-muted tw-mb-0">
+            {% trans 'The discussion phase starts once the proposal has gathered the required signatures and 2 days have passed since its last modification.' %}
+          </p>
+        </div>
+      </section>
+
+      <section class="tw-card">
+        <div class="tw-card-body">
+          <h2 class="tw-text-base tw-font-semibold tw-mb-3">{% trans 'Referendum' %}</h2>
+          <p class="tw-mb-0">
+            {% trans 'Referendum lasts for' %} <span class="tw-badge-status tw-badge-primary tw-rounded-full">{{ referendum_span }}</span> {% trans 'days' %}
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <section class="tw-card tw-mb-4">
+      <div class="tw-card-header">
+        <h2 class="tw-section-heading tw-text-base tw-mb-0">{% trans 'Current parameter values' %}</h2>
+      </div>
+      <div class="tw-card-body">
+        <p class="tw-text-sm tw-text-muted">
+          {% trans 'If you want to change any of' %} <span class="tw-badge-status tw-badge-primary tw-rounded-full">{% trans 'marked' %}</span> {% trans 'parameters - create referendum.' %}
+        </p>
+        {% for label, items in parameter_groups %}
+          <h3 class="tw-mt-3 tw-mb-2 tw-text-base tw-font-semibold">{{ label }}</h3>
+          <ul class="tw-list-group tw-mb-3">
+            {% for spec, value in items %}
+              <li class="tw-list-group-item tw-flex tw-items-center tw-justify-between tw-gap-3">
+                <span class="tw-min-w-0">{{ spec.label }}</span>
+                <span class="tw-badge-status tw-badge-primary tw-rounded-full tw-shrink-0">
+                  {% if spec.kind == 'bool' %}{% if value %}{% trans 'Yes' %}{% else %}{% trans 'No' %}{% endif %}{% else %}{{ value }}{% if spec.unit %} {{ spec.unit }}{% endif %}{% endif %}
+                </span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endfor %}
+      </div>
+    </section>
+    <div class="tw-flex tw-flex-col tw-items-center tw-gap-1 tw-mt-3 tw-mb-4">
       <a href="{% url 'glosowania:parameters_propose' %}" class="tw-btn tw-btn-primary">
         <i class="fas fa-sliders-h tw-me-1"></i>{% trans 'Create referendum on system parameters' %}
       </a>
       <div class="tw-form-text tw-text-sm">{% trans 'Open the form to start a referendum changing system parameters.' %}</div>
     </div>
-
-    {% for label, items in parameter_groups %}
-      <h6 class="tw-mt-3 tw-text-base tw-font-semibold">{{ label }}</h6>
-      <ul class="tw-list-group tw-mb-2">{% for spec, value in items %}<li class="tw-list-group-item">
-            <span>{{ spec.label }}</span>
-            <span class="tw-badge-status tw-badge-primary tw-rounded-full">
-              {% if spec.kind == 'bool' %}{% if value %}{% trans 'Yes' %}{% else %}{% trans 'No' %}{% endif %}{% else %}{{ value }}{% if spec.unit %} {{ spec.unit }}{% endif %}{% endif %}
-            </span>
-      </li>{% endfor %}</ul>
-    {% endfor %}
   </div>
 
   <div class="tw-container">

@@ -501,6 +501,13 @@
 - **Uzasadnienie:** użytkownik poprosił o doprecyzowanie zasad rozpoczęcia dyskusji na stronie `/glosowania/parameters/`.
 - **Spodziewany efekt:** osoby przeglądające parametry głosowań wiedzą, kiedy rozpoczyna się faza dyskusji.
 
+## 2026-12-07: Czytelniejszy układ parametrów głosowań
+
+- **Zmienione obszary:** widok `/glosowania/parameters/` i polskie tłumaczenia.
+- **Co się zmieniło:** zasady procesu głosowania podzielono na responsywne karty trzech etapów, aktualne parametry zebrano w osobnej karcie z czytelnymi wierszami, a akcję zmiany parametrów umieszczono pod tabelą wartości.
+- **Uzasadnienie:** użytkownik poprosił o poprawę czytelności działu parametrów głosowań.
+- **Spodziewany efekt:** zasady przebiegu głosowania i bieżące wartości są łatwiejsze do zeskanowania na desktopie i urządzeniach mobilnych.
+
 ## 2026-11-07: Przyszłe transakcje dla planów cyklicznych
 
 - **Zmienione obszary:** modele i migracja bookkeeping, widoki/formularze/templates Finansów, dispatcher powiadomień, scheduler, tłumaczenia i testy.
