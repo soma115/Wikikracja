@@ -494,6 +494,13 @@
 
 # LOG_AI
 
+## 2026-12-07: Informacja o rozpoczęciu fazy dyskusji
+
+- **Zmienione obszary:** opis parametrów głosowań i polskie tłumaczenie.
+- **Co się zmieniło:** dodano informację, że faza dyskusji rozpoczyna się po zebraniu wymaganej liczby podpisów i upływie 2 dni od ostatniej modyfikacji propozycji.
+- **Uzasadnienie:** użytkownik poprosił o doprecyzowanie zasad rozpoczęcia dyskusji na stronie `/glosowania/parameters/`.
+- **Spodziewany efekt:** osoby przeglądające parametry głosowań wiedzą, kiedy rozpoczyna się faza dyskusji.
+
 ## 2026-11-07: Przyszłe transakcje dla planów cyklicznych
 
 - **Zmienione obszary:** modele i migracja bookkeeping, widoki/formularze/templates Finansów, dispatcher powiadomień, scheduler, tłumaczenia i testy.

@@ -3686,6 +3686,10 @@ msgstr "dni. Jeśli nie ma wystarczającej liczby podpisów - po tym czasie prop
 msgid "Queue and discussion before referendum lasts"
 msgstr "Czas na dyskusję trwa"
 
+#: .\glosowania\templates\glosowania\parameters.html:24
+msgid "The discussion phase starts once the proposal has gathered the required signatures and 2 days have passed since its last modification."
+msgstr "Faza dyskusji rozpoczyna się po zebraniu wymaganej liczby podpisów i upływie 2 dni od ostatniej modyfikacji propozycji."
+
 #: .\glosowania\templates\glosowania\parameters.html:21
 #: .\glosowania\templates\glosowania\parameters.html:24
 #: .\obywatele\templates\obywatele\parameters.html:21
