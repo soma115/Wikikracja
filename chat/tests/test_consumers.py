@@ -32,6 +32,14 @@ class NotificationWebSocketDispatchTest(TestCase):
 
         consumer.send_json.assert_awaited_once_with({'notification': notification})
 
+    async def test_audio_mute_preference_relays_to_user_session(self):
+        consumer = ChatConsumer()
+        consumer.send_json = AsyncMock()
+
+        await consumer.citizens_audio_mute_updated({'muted': True})
+
+        consumer.send_json.assert_awaited_once_with({'citizens_audio_mute': {'muted': True}})
+
 
 class InactiveWebSocketAccessTest(TestCase):
     def setUp(self):

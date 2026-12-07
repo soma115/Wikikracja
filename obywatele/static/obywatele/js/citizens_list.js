@@ -16,11 +16,16 @@ window.wkOnReady(function () {
             /^citizens-audio-([a-f0-9]{32})-/.exec(participant?.identity || '')?.[1] || '';
 
         const preferenceKey = `wikikracja:citizens-audio:muted:${document.documentElement.dataset.userId || 'anonymous'}`;
-        let requestedMuted = false;
-        try {
-            requestedMuted = window.localStorage.getItem(preferenceKey) === 'true';
-        } catch (_) {
-        }
+        const readMutedPreference = () => {
+            try {
+                const stored = window.localStorage.getItem(preferenceKey);
+                if (stored === 'true') return true;
+                if (stored === 'false') return false;
+            } catch (_) {
+            }
+            return null;
+        };
+        let requestedMuted = readMutedPreference() ?? true;
         let room;
         let muted = true;
         let connecting = false;
@@ -56,6 +61,59 @@ window.wkOnReady(function () {
         const saveMutedPreference = (isMuted) => {
             try {
                 window.localStorage.setItem(preferenceKey, String(isMuted));
+            } catch (_) {
+            }
+        };
+
+        const postMutedPreference = async (isMuted, initialize = false) => {
+            const response = await window.apiFetch(configButton.dataset.preferenceUrl, {
+                method: 'POST',
+                body: {muted: isMuted, initialize},
+            });
+            if (!response.ok) throw new Error('Audio preference could not be saved.');
+            const result = await response.json();
+            if (typeof result.muted !== 'boolean') throw new Error('Audio preference response was invalid.');
+            return result;
+        };
+
+        const resolveMutedPreference = async (state) => {
+            if (state.preference_configured === true && typeof state.muted === 'boolean') return state.muted;
+            const legacyPreference = readMutedPreference();
+            if (legacyPreference === null) return true;
+            try {
+                const saved = await postMutedPreference(legacyPreference, true);
+                return saved.muted;
+            } catch (_) {
+                return legacyPreference;
+            }
+        };
+
+        const applyMutedPreference = async (isMuted) => {
+            if (typeof isMuted !== 'boolean') return;
+            requestedMuted = isMuted;
+            saveMutedPreference(isMuted);
+            if (room?.state !== 'connected') {
+                setMicrophoneState(true);
+                return;
+            }
+            try {
+                if (muted !== isMuted) await room.localParticipant.setMicrophoneEnabled(!isMuted);
+                setMicrophoneState(isMuted);
+            } catch (_) {
+                setMicrophoneState(true);
+            }
+        };
+
+        const syncMutedPreference = async () => {
+            try {
+                const response = await fetch(configButton.dataset.preferenceUrl, {
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    headers: {Accept: 'application/json'},
+                });
+                if (!response.ok) return;
+                const state = await response.json();
+                await applyMutedPreference(await resolveMutedPreference(state));
             } catch (_) {
             }
         };
@@ -147,6 +205,8 @@ window.wkOnReady(function () {
                 if (!response.ok) throw new Error('Voice token is unavailable.');
 
                 const credentials = await response.json();
+                requestedMuted = await resolveMutedPreference(credentials);
+                saveMutedPreference(requestedMuted);
                 currentPresenceKey = /^[a-f0-9]{32}$/.test(credentials.presence_key || '') ? credentials.presence_key : '';
                 const sdk = await loadLiveKitSdk();
                 room = new sdk.Room();
@@ -206,18 +266,24 @@ window.wkOnReady(function () {
         document.addEventListener('click', async (event) => {
             const muteButton = event.target.closest('[data-citizens-audio-mute]');
             if (!muteButton || !room || muteButton.disabled) return;
-            const enableMicrophone = muted;
+            const nextMuted = !requestedMuted;
             setControlsDisabled(true);
             try {
-                await room.localParticipant.setMicrophoneEnabled(enableMicrophone);
-                setMicrophoneState(!enableMicrophone);
-                requestedMuted = !enableMicrophone;
-                saveMutedPreference(requestedMuted);
+                if (nextMuted) await applyMutedPreference(true);
+                const state = await postMutedPreference(nextMuted);
+                await applyMutedPreference(state.muted);
             } catch (_) {
-                setMicrophoneState(muted);
+                if (nextMuted) await applyMutedPreference(true);
             } finally {
                 setControlsDisabled(room?.state !== 'connected');
             }
+        });
+
+        document.addEventListener('wk:citizens-audio-mute', (event) => {
+            void applyMutedPreference(event.detail);
+        });
+        document.addEventListener('wk:shared-websocket-open', () => {
+            void syncMutedPreference();
         });
 
         window.addEventListener('pagehide', () => {

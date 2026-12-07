@@ -120,6 +120,9 @@ class Uzytkownik(models.Model):
     # UI theme
     theme = models.CharField(max_length=10, choices=Theme.choices, default=Theme.AUTO, help_text=_('Preferred UI theme for web and emails'), verbose_name=_('Theme'))
 
+    # None means no explicit voice preference; clients default to muted.
+    citizens_audio_muted = models.BooleanField(null=True, blank=True, default=None)
+
     # Push notification preferences
     muted_push_users = models.ManyToManyField(User, blank=True, related_name='push_muted_by', verbose_name=_('Muted people'))
     push_notifications_obywatele = models.BooleanField(default=False, help_text=_('Receive push notifications about new citizens and membership requests'), verbose_name=_('Push citizenship notifications'))

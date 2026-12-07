@@ -54,7 +54,9 @@ function handleNotificationMessage(data) {
         return;
     }
 
-    if (data.notification) {
+    if (typeof data.citizens_audio_mute?.muted === 'boolean') {
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-mute', {detail: data.citizens_audio_mute.muted}));
+    } else if (data.notification) {
         let notif = data.notification;
         onReceiveNotification(notif);
     } else if (data.unread_count !== undefined) {
@@ -71,6 +73,9 @@ window.wkOnReady(function() {
     // Get shared WebSocket connection and register handler
     let ws = getSharedWebSocket();
     ws.subscribeMessages(handleNotificationMessage);
+    ws.subscribeConnection({
+        onOpen: () => document.dispatchEvent(new CustomEvent('wk:shared-websocket-open')),
+    });
     console.debug('[NOTIFDBG] WebSocket notification handler registered, permission:', Notification?.permission);
 });
 

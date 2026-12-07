@@ -1,3 +1,10 @@
+## 2026-12-07: Globalna preferencja wyciszenia mikrofonu
+
+- **Zmienione obszary:** profil obywatela, endpointy LiveKit, wspólny WebSocket użytkownika oraz kontroler audio.
+- **Co się zmieniło:** nowa preferencja w bazie domyślnie oznacza wyciszenie; jawny wcześniejszy wybór z `localStorage` jest przenoszony przy pierwszej synchronizacji. Zmiana zapisana przez jedno urządzenie jest rozsyłana do pozostałych sesji tego użytkownika.
+- **Weryfikacja:** testy stanu domyślnego, migracji wcześniejszego wyboru, zapisu/broadcastu i obsługi zdarzenia WebSocket; pełny runner projektu.
+- **Spodziewany efekt:** mikrofon nie nadaje domyślnie, a wyciszenie lub włączenie mikrofonu synchronizuje wszystkie otwarte karty i urządzenia.
+
 ## 2026-12-06: Naprawa błędu HTMX przy otwieraniu części głosowań
 
 - **Przyczyna:** szczegóły głosowania przekazują obiekt decyzji w kontekście pod nazwą `id`; współdzielony partial awatara przypadkowo traktował odziedziczoną wartość jako identyfikator elementu. Przy awatarze tworzył `IMG` z długim tekstem decyzji w `id`, co powodowało nieprawidłowy selektor CSS w HTMX podczas zamiany treści.

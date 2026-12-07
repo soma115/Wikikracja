@@ -9,6 +9,8 @@ import httpx
 import jwt
 from allauth.account.models import EmailAddress
 from allauth.account.signals import email_confirmed, user_signed_up
+from asgiref.sync import async_to_sync
+from channels.layers import get_channel_layer
 from django.conf import settings as s
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.forms import PasswordChangeForm
@@ -77,6 +79,25 @@ def _get_livekit_config():
     if not s.LIVEKIT_API_KEY or not s.LIVEKIT_API_SECRET or not valid_url or parsed_url.username or parsed_url.password:
         return None
     return livekit_url, parsed_url
+
+
+def _get_citizens_audio_profile(user):
+    return Uzytkownik.objects.only('pk', 'citizens_audio_muted').filter(uid_id=user.pk).first()
+
+
+def _citizens_audio_mute_state(profile):
+    preference = profile.citizens_audio_muted if profile else None
+    return {'muted': True if preference is None else preference, 'preference_configured': preference is not None}
+
+
+def _broadcast_citizens_audio_mute(user_id, muted):
+    channel_layer = get_channel_layer()
+    if channel_layer is None:
+        return
+    try:
+        async_to_sync(channel_layer.group_send)(f'user_{user_id}', {'type': 'citizens_audio_mute_updated', 'muted': muted})
+    except Exception:
+        log.warning('Could not broadcast citizens audio mute preference for user %s.', user_id, exc_info=True)
 
 
 def _get_citizens_audio_presence_keys():
@@ -428,7 +449,53 @@ def citizens_audio_token(request: HttpRequest):
         'video': {'roomJoin': True, 'room': room_name, 'canPublish': True, 'canPublishSources': ['microphone'], 'canPublishData': False, 'canSubscribe': True},
     }
     token = jwt.encode(claims, s.LIVEKIT_API_SECRET, algorithm='HS256')
-    return JsonResponse({'url': livekit_url, 'token': token, 'presence_key': presence_key})
+    profile = _get_citizens_audio_profile(request.user)
+    return JsonResponse({'url': livekit_url, 'token': token, 'presence_key': presence_key, **_citizens_audio_mute_state(profile)})
+
+
+@login_required
+@require_http_methods(['GET', 'POST'])
+@never_cache
+def citizens_audio_preference(request: HttpRequest):
+    if not request.user.is_active:
+        return JsonResponse({'error': 'audio_unavailable'}, status=403)
+
+    profile = _get_citizens_audio_profile(request.user)
+    if profile is None:
+        return JsonResponse({'error': 'audio_unavailable'}, status=503)
+
+    if request.method == 'GET':
+        return JsonResponse(_citizens_audio_mute_state(profile))
+
+    try:
+        payload = json.loads(request.body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({'error': 'invalid_preference'}, status=400)
+
+    if not isinstance(payload, dict) or type(payload.get('muted')) is not bool:
+        return JsonResponse({'error': 'invalid_preference'}, status=400)
+    initialize = payload.get('initialize', False)
+    if type(initialize) is not bool:
+        return JsonResponse({'error': 'invalid_preference'}, status=400)
+
+    muted = payload['muted']
+    if initialize:
+        changed = Uzytkownik.objects.filter(pk=profile.pk, citizens_audio_muted__isnull=True).update(citizens_audio_muted=muted)
+        profile.refresh_from_db(fields=['citizens_audio_muted'])
+    else:
+        changed = profile.citizens_audio_muted != muted
+        if changed:
+            Uzytkownik.objects.filter(pk=profile.pk).update(citizens_audio_muted=muted)
+            profile.citizens_audio_muted = muted
+
+    canonical_muted = profile.citizens_audio_muted
+    if canonical_muted is None:
+        canonical_muted = True
+    else:
+        canonical_muted = bool(canonical_muted)
+    if changed:
+        _broadcast_citizens_audio_mute(request.user.pk, canonical_muted)
+    return JsonResponse({'muted': canonical_muted, 'preference_configured': profile.citizens_audio_muted is not None})
 
 
 @login_required

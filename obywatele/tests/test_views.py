@@ -8,7 +8,7 @@ import io
 import json
 from datetime import datetime, timedelta, timezone
 from tempfile import TemporaryDirectory
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, call, patch
 from urllib.error import URLError
 from urllib.parse import parse_qs, urlsplit
 
@@ -921,6 +921,7 @@ class CitizenAudioTokenViewTest(TestCase):
         self.user = User.objects.create_user(username='voice-member', password='secret', is_active=True)
         self.client.force_login(self.user)
         self.url = reverse('obywatele:citizens_audio_token')
+        self.preference_url = reverse('obywatele:citizens_audio_preference')
         self.presence_url = reverse('obywatele:citizens_audio_presence')
         cache.delete('citizens-audio-1:participant-keys')
 
@@ -931,6 +932,8 @@ class CitizenAudioTokenViewTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn('no-store', response['Cache-Control'])
         self.assertEqual(response.json()['url'], 'wss://voice.example.test')
+        self.assertTrue(response.json()['muted'])
+        self.assertFalse(response.json()['preference_configured'])
         claims = jwt.decode(response.json()['token'], 'test-secret-key-for-voice-chat-jwt-32-bytes', algorithms=['HS256'])
         presence_key = response.json()['presence_key']
         self.assertEqual(claims['iss'], 'test-key')
@@ -942,6 +945,37 @@ class CitizenAudioTokenViewTest(TestCase):
         self.assertRegex(presence_key, r'^[a-f0-9]{32}$')
         self.assertRegex(claims['sub'], rf'^citizens-audio-{presence_key}-[A-Za-z0-9]+$')
         self.assertLessEqual(claims['exp'] - claims['iat'], 10 * 60)
+
+    @override_settings(LIVEKIT_URL='wss://voice.example.test', LIVEKIT_API_KEY='test-key', LIVEKIT_API_SECRET='test-secret-key-for-voice-chat-jwt-32-bytes')
+    def test_token_uses_saved_unmuted_preference(self):
+        profile = self.user.uzytkownik
+        profile.citizens_audio_muted = False
+        profile.save(update_fields=['citizens_audio_muted'])
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()['muted'])
+        self.assertTrue(response.json()['preference_configured'])
+
+    def test_audio_preference_can_be_initialized_once_and_updated(self):
+        with patch('obywatele.views._broadcast_citizens_audio_mute') as broadcast:
+            first = self.client.post(self.preference_url, json.dumps({'muted': False, 'initialize': True}), content_type='application/json')
+            second = self.client.post(self.preference_url, json.dumps({'muted': True, 'initialize': True}), content_type='application/json')
+            updated = self.client.post(self.preference_url, json.dumps({'muted': True}), content_type='application/json')
+
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(first.json(), {'muted': False, 'preference_configured': True})
+        self.assertFalse(second.json()['muted'])
+        self.assertTrue(updated.json()['muted'])
+        self.assertTrue(Uzytkownik.objects.get(uid=self.user).citizens_audio_muted)
+        self.assertEqual(broadcast.call_args_list, [call(self.user.pk, False), call(self.user.pk, True)])
+
+    def test_audio_preference_rejects_non_boolean_values(self):
+        response = self.client.post(self.preference_url, json.dumps({'muted': 'false'}), content_type='application/json')
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIsNone(self.user.uzytkownik.citizens_audio_muted)
 
     @override_settings(LIVEKIT_URL='wss://voice.example.test', LIVEKIT_API_KEY='test-key', LIVEKIT_API_SECRET='test-secret-key-for-voice-chat-jwt-32-bytes', LIVEKIT_INSTANCE_NUMBER='23')
     def test_presence_reports_other_room_participants_but_not_the_current_user(self):
@@ -1049,6 +1083,7 @@ class CitizenListViewTest(TestCase):
         self.assertContains(response, 'Rozmowa grupowa')
         self.assertContains(response, 'Mikrofon wyłączony')
         self.assertContains(response, f'data-token-url="{reverse("obywatele:citizens_audio_token")}"')
+        self.assertContains(response, f'data-preference-url="{reverse("obywatele:citizens_audio_preference")}"')
         self.assertContains(response, f'data-audio-presence-url="{reverse("obywatele:citizens_audio_presence")}"')
         self.assertContains(response, 'id="citizens-audio-sidebar-indicator"')
         self.assertContains(response, 'id="global-citizens-audio-mute"')

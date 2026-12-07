@@ -161,6 +161,10 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
         """Channel layer handler — relays unread count to the WebSocket client."""
         await self.send_json({"unread_count": event["count"]})
 
+    async def citizens_audio_mute_updated(self, event):
+        """Relay the user's persisted microphone preference to all their sessions."""
+        await self.send_json({"citizens_audio_mute": {"muted": bool(event["muted"])}})
+
     async def chat_room_unread(self, event):
         """Relay a per-room unread counter update to every user's tab."""
         if event["room_id"] in self.rooms.items():
