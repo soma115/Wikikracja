@@ -9,7 +9,7 @@ from django.test import TestCase as DjangoTestCase
 from django.utils import timezone
 
 from events.models import Event
-from zzz.scheduler import _acquire_scheduler_lock, _run_command, _start_scheduler, run_delete_archived_posts, run_meeting_notification, should_start_scheduler
+from zzz.scheduler import _acquire_scheduler_lock, _get_staggered_minute_fields, _run_command, _start_scheduler, run_delete_archived_posts, run_meeting_notification, should_start_scheduler
 
 
 class MeetingNotificationTest(DjangoTestCase):
@@ -48,6 +48,30 @@ class MeetingNotificationTest(DjangoTestCase):
 
 
 class SchedulerStartGuardTest(TestCase):
+    def test_heavy_jobs_run_every_ten_minutes_with_instance_offsets(self):
+        scheduler = MagicMock()
+        with (
+            patch.dict(os.environ, {'SCHEDULER_INSTANCE': 'instance-6'}),
+            patch('zzz.scheduler._acquire_scheduler_lock', return_value=object()),
+            patch('zzz.scheduler.BackgroundScheduler', return_value=scheduler),
+            patch('zzz.scheduler._scheduler_lock_fd', None),
+        ):
+            _start_scheduler()
+
+        triggers = {call.kwargs['id']: call.kwargs['trigger'] for call in scheduler.add_job.call_args_list if call.kwargs.get('id') in {'chat_rooms', 'count_citizens', 'meeting_notification'}}
+        now = timezone.make_aware(datetime(2026, 1, 8, 9, 1))
+
+        count_first = triggers['count_citizens'].get_next_fire_time(None, now)
+        count_second = triggers['count_citizens'].get_next_fire_time(count_first, count_first)
+        chat_first = triggers['chat_rooms'].get_next_fire_time(None, now)
+        chat_second = triggers['chat_rooms'].get_next_fire_time(chat_first, chat_first)
+        meeting_first = triggers['meeting_notification'].get_next_fire_time(None, now)
+
+        self.assertEqual(_get_staggered_minute_fields('instance-6'), {'count_citizens': '5,15,25,35,45,55', 'chat_rooms': '0,10,20,30,40,50'})
+        self.assertEqual((count_first.minute, count_second.minute), (5, 15))
+        self.assertEqual((chat_first.minute, chat_second.minute), (10, 20))
+        self.assertEqual(meeting_first.minute, 1)
+
     def test_schedules_archived_document_cleanup(self):
         scheduler = MagicMock()
         with patch('zzz.scheduler._acquire_scheduler_lock', return_value=object()), patch('zzz.scheduler.BackgroundScheduler', return_value=scheduler), patch('zzz.scheduler._scheduler_lock_fd', None):

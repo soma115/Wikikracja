@@ -1,3 +1,11 @@
+## 2026-12-07: Rozłożenie zadań schedulera co 10 minut
+
+- **Zmienione obszary:** harmonogram APScheduler i konfiguracja Deploymentów schedulerów aktywnych instancji.
+- **Co się zmieniło:** `count_citizens` oraz `chat_rooms` uruchamiają się co 10 minut. Ich fazy są deterministycznie przesuwane według etykiety instancji; sprawdzanie wydarzeń co minutę pozostaje bez zmian.
+- **Uzasadnienie:** ograniczenie jednoczesnych szczytów CPU przy zachowaniu osobnego schedulera dla każdej bazy/instancji.
+- **Weryfikacja:** test harmonogramu i offsetów dla instancji 6, pozostałe testy schedulera, kontrola stylu oraz parsowanie 13 manifestów YAML.
+- **Spodziewany efekt:** ciężkie zadania rozkładają się między minuty zamiast startować jednocześnie dla wszystkich instancji.
+
 ## 2026-12-07: Globalna preferencja wyciszenia mikrofonu
 
 - **Zmienione obszary:** profil obywatela, endpointy LiveKit, wspólny WebSocket użytkownika oraz kontroler audio.

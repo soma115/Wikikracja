@@ -23,6 +23,8 @@ _scheduler = None
 _scheduler_lock = threading.Lock()
 _scheduler_lock_fd = None
 
+SCHEDULER_JOB_INTERVAL_MINUTES = 10
+
 
 def _acquire_scheduler_lock(lock_file_path):
     """Acquire a non-blocking process lock and keep its descriptor open."""
@@ -58,6 +60,26 @@ def should_start_scheduler():
     return command == 'runserver' and os.getenv('RUN_MAIN') == 'true'
 
 
+def _get_staggered_minute_fields(instance_label):
+    """Return ten-minute cron fields for count_citizens and chat_rooms."""
+    try:
+        prefix, number = instance_label.rsplit('-', 1)
+        instance_number = int(number)
+        if prefix != 'instance' or instance_number < 1:
+            raise ValueError
+    except (AttributeError, ValueError):
+        log.warning('Invalid SCHEDULER_INSTANCE=%r; using instance-1 offsets', instance_label)
+        instance_number = 1
+
+    count_offset = (instance_number - 1) % SCHEDULER_JOB_INTERVAL_MINUTES
+    chat_rooms_offset = (count_offset + SCHEDULER_JOB_INTERVAL_MINUTES // 2) % SCHEDULER_JOB_INTERVAL_MINUTES
+
+    def minute_field(offset):
+        return ','.join(str(minute) for minute in range(offset, 60, SCHEDULER_JOB_INTERVAL_MINUTES))
+
+    return {'count_citizens': minute_field(count_offset), 'chat_rooms': minute_field(chat_rooms_offset)}
+
+
 def start_scheduler():
     """Start the process-local scheduler once when this process is allowed to run it."""
     global _scheduler
@@ -77,9 +99,9 @@ def _start_scheduler():
     Uses file-based lock to ensure only one scheduler instance runs across multiple workers.
     Replaces cron jobs:
     - 30 8 * * * -> send_email_digest
-    - */5 * * * * -> chat_rooms (every 5 minutes)
+    - chat_rooms -> every 10 minutes, staggered by instance
     - 5 8 * * * -> vote
-    - */5 * * * * -> count_citizens (every 5 minutes)
+    - count_citizens -> every 10 minutes, staggered by instance
     - 2 * * * * -> update_site (every hour)
     - 15 8 * * * -> process_payment_reminders
     """
@@ -93,10 +115,12 @@ def _start_scheduler():
     log.info('Acquired scheduler lock: %s', lock_file_path)
 
     scheduler = BackgroundScheduler(timezone=settings.TIME_ZONE)
+    instance_label = os.getenv('SCHEDULER_INSTANCE', 'instance-1')
+    minute_fields = _get_staggered_minute_fields(instance_label)
 
-    # Chat rooms - runs every 5 minutes
-    scheduler.add_job(run_chat_rooms, trigger=CronTrigger(minute='*/5'), id='chat_rooms', name='Create/Delete/Archive chat rooms', replace_existing=True)
-    log.info("Scheduled job: chat_rooms every 5 minutes")
+    # Spread the database-heavy jobs across instances while preserving their cadence.
+    scheduler.add_job(run_chat_rooms, trigger=CronTrigger(minute=minute_fields['chat_rooms']), id='chat_rooms', name='Create/Delete/Archive chat rooms', replace_existing=True)
+    log.info('Scheduled job: chat_rooms every 10 minutes at minutes %s', minute_fields['chat_rooms'])
 
     # Vote - runs daily at 08:05
     scheduler.add_job(run_vote, trigger=CronTrigger(hour=8, minute=5), id='vote', name='Process voting and create 1-to-1 rooms', replace_existing=True)
@@ -112,9 +136,9 @@ def _start_scheduler():
     scheduler.add_job(run_send_email_digest, trigger=CronTrigger(hour=8, minute=30), id='send_email_digest', name='Send email activity digests', replace_existing=True)
     log.info("Scheduled job: send_email_digest at 08:30 daily")
 
-    # Count citizens - runs every 5 minutes
-    scheduler.add_job(run_count_citizens, trigger=CronTrigger(minute='*/5'), id='count_citizens', name='Count citizens and manage reputation', replace_existing=True)
-    log.info("Scheduled job: count_citizens every 5 minutes")
+    # Count citizens - staggered separately from chat room maintenance.
+    scheduler.add_job(run_count_citizens, trigger=CronTrigger(minute=minute_fields['count_citizens']), id='count_citizens', name='Count citizens and manage reputation', replace_existing=True)
+    log.info('Scheduled job: count_citizens every 10 minutes at minutes %s', minute_fields['count_citizens'])
 
     # Update site - runs every hour
     scheduler.add_job(run_update_site, trigger=CronTrigger(minute=2), id='update_site', name='Update Site domain and name from environment variables', replace_existing=True)
