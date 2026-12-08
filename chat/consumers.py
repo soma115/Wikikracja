@@ -6,6 +6,7 @@ from django.contrib.auth import get_user_model
 
 from core.notifications import NOTIF_LOG_TAG
 from core.presence import PRESENCE_GROUP, get_presence_status, record_presence
+from obywatele.services import citizens_audio_room_state_group_name
 
 from .command_handlers import ChatCommandHandlers
 from .exceptions import ClientError
@@ -66,6 +67,8 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
 
             # join personal group for user-targeted pushes (e.g. unread count)
             await self.channel_layer.group_add(f"user_{self.scope['user'].id}", self.channel_name)
+            self.citizens_audio_room_group = citizens_audio_room_state_group_name()
+            await self.channel_layer.group_add(self.citizens_audio_room_group, self.channel_name)
 
             # send current unread count and own presence immediately on connect
             count = await self.room_repo.get_unread_count()
@@ -100,6 +103,9 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
                 pass
 
         await self.channel_layer.group_discard(PRESENCE_GROUP, self.channel_name)
+        room_group = getattr(self, 'citizens_audio_room_group', None)
+        if room_group:
+            await self.channel_layer.group_discard(room_group, self.channel_name)
         # leave personal group
         await self.channel_layer.group_discard(f"user_{self.scope['user'].id}", self.channel_name)
 
@@ -168,6 +174,10 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
     async def citizens_audio_disconnect_all(self, event):
         """Relay a cross-device request to leave the citizens voice room."""
         await self.send_json({"citizens_audio_disconnect_all": {'generation': event['generation']}})
+
+    async def citizens_audio_room_state_updated(self, event):
+        """Relay the shared readiness quorum without exposing participant identifiers."""
+        await self.send_json({'citizens_audio_room_state': {'room_active': bool(event.get('room_active')), 'ready_account_count': int(event.get('ready_account_count', 0))}})
 
     async def chat_room_unread(self, event):
         """Relay a per-room unread counter update to every user's tab."""

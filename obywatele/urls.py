@@ -10,6 +10,7 @@ urlpatterns = (
     path('audio/preference/', v.citizens_audio_preference, name='citizens_audio_preference'),
     path('audio/leave/', v.citizens_audio_leave_all, name='citizens_audio_leave_all'),
     path('audio/presence/', v.citizens_audio_presence, name='citizens_audio_presence'),
+    path('audio/session/', v.citizens_audio_session, name='citizens_audio_session'),
     path('mapa/', v.community_map, name='mapa'),
     path('mapa/data/', v.community_map_data, name='mapa_data'),
     path('onboarding/', v.onboarding_details, name='onboarding_details'),

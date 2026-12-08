@@ -45,7 +45,7 @@ from obywatele.forms import EmailChangeForm, OnboardingDetailsForm, ProfileForm,
 from obywatele.map_data import build_map_payload, get_map_location_records, location_key, normalize_city, normalize_country
 from obywatele.map_geocoding import geocode_location
 from obywatele.models import CitizenActivity, Country, DeletionRequest, PrivateNote, Rate, Region, Uzytkownik
-from obywatele.services import get_citizen_activity, get_citizen_created_items
+from obywatele.services import citizens_audio_room_state_group_name, get_citizen_activity, get_citizen_created_items, update_citizens_audio_session
 from obywatele.views import _remove_citizens_audio_user_participants, citizens_audio_presence_key, is_email_confirmed_for_candidate
 from resources.models import Entity
 from tasks.activity import get_user_tasks
@@ -924,11 +924,18 @@ class CitizenAudioTokenViewTest(TestCase):
         self.preference_url = reverse('obywatele:citizens_audio_preference')
         self.leave_url = reverse('obywatele:citizens_audio_leave_all')
         self.presence_url = reverse('obywatele:citizens_audio_presence')
-        cache.delete('citizens-audio-1:participant-microphone-states')
+        self.session_url = reverse('obywatele:citizens_audio_session')
+        cache.delete('citizens-audio-1:ready-sessions')
+        cache.delete('citizens-audio-1:ready-sessions:aggregate')
+        cache.delete('citizens-audio-1:ready-sessions:lock')
 
     @override_settings(LIVEKIT_URL='wss://voice.example.test', LIVEKIT_API_KEY='test-key', LIVEKIT_API_SECRET='test-secret-key-for-voice-chat-jwt-32-bytes')
     def test_active_member_gets_short_lived_audio_only_room_token(self):
-        response = self.client.get(self.url)
+        other_user = User.objects.create_user(username='voice-ready-other', password='secret', is_active=True)
+        session_id = 'a' * 32
+        update_citizens_audio_session('citizens-audio-1', session_id, self.user.pk, citizens_audio_presence_key(self.user.pk), True, True)
+        update_citizens_audio_session('citizens-audio-1', 'b' * 32, other_user.pk, citizens_audio_presence_key(other_user.pk), True, False)
+        response = self.client.get(self.url, {'session_id': session_id})
 
         self.assertEqual(response.status_code, 200)
         self.assertIn('no-store', response['Cache-Control'])
@@ -952,8 +959,12 @@ class CitizenAudioTokenViewTest(TestCase):
         profile = self.user.uzytkownik
         profile.citizens_audio_muted = False
         profile.save(update_fields=['citizens_audio_muted'])
+        other_user = User.objects.create_user(username='voice-ready-other', password='secret', is_active=True)
+        session_id = 'a' * 32
+        update_citizens_audio_session('citizens-audio-1', session_id, self.user.pk, citizens_audio_presence_key(self.user.pk), True, False)
+        update_citizens_audio_session('citizens-audio-1', 'b' * 32, other_user.pk, citizens_audio_presence_key(other_user.pk), True, True)
 
-        response = self.client.get(self.url)
+        response = self.client.get(self.url, {'session_id': session_id})
 
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.json()['muted'])
@@ -979,6 +990,7 @@ class CitizenAudioTokenViewTest(TestCase):
         self.assertIsNone(self.user.uzytkownik.citizens_audio_muted)
 
     def test_leave_all_increments_generation_broadcasts_and_removes_room_sessions(self):
+        update_citizens_audio_session('citizens-audio-1', 'a' * 32, self.user.pk, citizens_audio_presence_key(self.user.pk), True, True)
         with patch('obywatele.views._broadcast_citizens_audio_disconnect') as broadcast, patch('obywatele.views._remove_citizens_audio_user_participants') as remove_sessions:
             response = self.client.post(self.leave_url)
 
@@ -987,6 +999,7 @@ class CitizenAudioTokenViewTest(TestCase):
         self.assertEqual(Uzytkownik.objects.get(uid=self.user).citizens_audio_disconnect_generation, 1)
         broadcast.assert_called_once_with(self.user.pk, 1)
         remove_sessions.assert_called_once_with(self.user.pk)
+        self.assertEqual(self.client.get(self.presence_url).json()['ready_account_count'], 0)
 
     @override_settings(LIVEKIT_URL='wss://voice.example.test', LIVEKIT_API_KEY='test-key', LIVEKIT_API_SECRET='test-secret-key-for-voice-chat-jwt-32-bytes', LIVEKIT_INSTANCE_NUMBER='1')
     def test_remove_sessions_targets_only_this_user_and_all_its_tabs(self):
@@ -1010,45 +1023,51 @@ class CitizenAudioTokenViewTest(TestCase):
         self.assertEqual(removed_identities, [f'citizens-audio-{own_key}-firsttab', f'citizens-audio-{own_key}-mobile'])
 
     @override_settings(LIVEKIT_URL='wss://voice.example.test', LIVEKIT_API_KEY='test-key', LIVEKIT_API_SECRET='test-secret-key-for-voice-chat-jwt-32-bytes', LIVEKIT_INSTANCE_NUMBER='23')
-    def test_presence_reports_other_room_participants_but_not_the_current_user(self):
+    def test_presence_reports_ready_accounts_and_microphone_intent_without_counting_duplicate_sessions(self):
         other_user = User.objects.create_user(username='voice-listener', password='secret', is_active=True)
-        cache.delete('citizens-audio-23:participant-microphone-states')
+        cache.delete('citizens-audio-23:ready-sessions')
+        cache.delete('citizens-audio-23:ready-sessions:aggregate')
         own_key = citizens_audio_presence_key(self.user.pk)
         other_key = citizens_audio_presence_key(other_user.pk)
-        livekit_response = MagicMock()
-        livekit_response.json.return_value = {
-            'participants': [
-                {'identity': f'citizens-audio-{own_key}-currenttab', 'tracks': [{'source': 'MICROPHONE', 'muted': True}]},
-                {'identity': f'citizens-audio-{other_key}-remotetab', 'tracks': [{'source': 'MICROPHONE', 'muted': False}]},
-                {'identity': f'citizens-audio-{other_key}-mutedtab', 'tracks': [{'source': 2, 'muted': True}]},
-            ]
-        }
+        update_citizens_audio_session('citizens-audio-23', 'c' * 32, self.user.pk, own_key, True, False)
+        update_citizens_audio_session('citizens-audio-23', 'd' * 32, other_user.pk, other_key, True, True)
+        update_citizens_audio_session('citizens-audio-23', 'e' * 32, other_user.pk, other_key, True, False)
 
-        with patch('obywatele.views.httpx.post', return_value=livekit_response) as api_post:
-            response = self.client.get(self.presence_url)
+        response = self.client.get(self.presence_url)
 
-            self.assertEqual(response.status_code, 200)
-            expected_presence = {'present': True, 'presence_keys': [other_key], 'microphone_states': {other_key: True}}
-            self.assertEqual(response.json(), expected_presence)
-            self.assertEqual(self.client.get(self.presence_url).json(), expected_presence)
-            self.assertEqual(api_post.call_count, 1)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {'present': True, 'presence_keys': [other_key], 'microphone_states': {other_key: True}, 'ready_account_count': 2, 'room_active': True})
+        update_citizens_audio_session('citizens-audio-23', 'd' * 32, other_user.pk, other_key, True, False)
+        self.assertFalse(self.client.get(self.presence_url).json()['room_active'])
 
-            api_token = api_post.call_args.kwargs['headers']['Authorization'].removeprefix('Bearer ')
-            api_claims = jwt.decode(api_token, 'test-secret-key-for-voice-chat-jwt-32-bytes', algorithms=['HS256'])
-            self.assertEqual(api_claims['video'], {'roomAdmin': True, 'room': 'citizens-audio-23'})
-            self.assertEqual(api_post.call_args.kwargs['json'], {'room': 'citizens-audio-23'})
+    def test_audio_session_requires_two_accounts_and_one_unmuted_microphone(self):
+        session_id = 'a' * 32
+        payload = {'session_id': session_id, 'ready': True, 'microphone_enabled': True, 'disconnect_generation': 0}
+        response = self.client.post(self.session_url, json.dumps(payload), content_type='application/json')
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()['room_active'])
+        self.assertNotIn('presence_keys', response.json())
 
-            cache.delete('citizens-audio-23:participant-microphone-states')
-            livekit_response.json.return_value = {'participants': [{'identity': f'citizens-audio-{own_key}-currenttab', 'tracks': [{'source': 'MICROPHONE', 'muted': False}]}]}
-            self.assertEqual(self.client.get(self.presence_url).json(), {'present': False, 'presence_keys': [], 'microphone_states': {}})
-            cache.delete('citizens-audio-23:participant-microphone-states')
-            livekit_response.json.return_value = {'participants': [{'identity': f'citizens-audio-{other_key}-mutedtab', 'tracks': [{'source': 'MICROPHONE', 'muted': True}]}]}
-            self.assertEqual(self.client.get(self.presence_url).json(), {'present': True, 'presence_keys': [other_key], 'microphone_states': {other_key: False}})
-            self.assertEqual(api_post.call_count, 3)
+        other_user = User.objects.create_user(username='voice-quorum-other', password='secret', is_active=True)
+        update_citizens_audio_session('citizens-audio-1', 'b' * 32, other_user.pk, citizens_audio_presence_key(other_user.pk), True, False)
+        self.assertTrue(self.client.get(self.presence_url).json()['room_active'])
+
+        payload['microphone_enabled'] = False
+        response = self.client.post(self.session_url, json.dumps(payload), content_type='application/json')
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()['room_active'])
+
+    @override_settings(LIVEKIT_INSTANCE_NUMBER='23')
+    def test_audio_room_state_group_isolated_by_instance_number(self):
+        self.assertEqual(citizens_audio_room_state_group_name(), 'citizens_audio_state_23')
 
     @override_settings(LIVEKIT_URL='wss://voice.example.test', LIVEKIT_API_KEY='test-key', LIVEKIT_API_SECRET='test-secret-key-for-voice-chat-jwt-32-bytes', LIVEKIT_INSTANCE_NUMBER='42')
     def test_token_room_uses_the_configured_instance_number(self):
-        response = self.client.get(self.url)
+        other_user = User.objects.create_user(username='voice-ready-other-42', password='secret', is_active=True)
+        session_id = 'a' * 32
+        update_citizens_audio_session('citizens-audio-42', session_id, self.user.pk, citizens_audio_presence_key(self.user.pk), True, True)
+        update_citizens_audio_session('citizens-audio-42', 'b' * 32, other_user.pk, citizens_audio_presence_key(other_user.pk), True, False)
+        response = self.client.get(self.url, {'session_id': session_id})
 
         self.assertEqual(response.status_code, 200)
         claims = jwt.decode(response.json()['token'], 'test-secret-key-for-voice-chat-jwt-32-bytes', algorithms=['HS256'])
@@ -1067,7 +1086,7 @@ class CitizenAudioTokenViewTest(TestCase):
             response = self.client.get(self.presence_url)
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {'present': False, 'presence_keys': [], 'microphone_states': {}})
+        self.assertEqual(response.json(), {'present': False, 'presence_keys': [], 'microphone_states': {}, 'ready_account_count': 0, 'room_active': False})
         api_post.assert_not_called()
 
     @override_settings(LIVEKIT_URL='wss://voice.example.test', LIVEKIT_API_KEY='', LIVEKIT_API_SECRET='')
@@ -1134,6 +1153,7 @@ class CitizenListViewTest(TestCase):
         self.assertContains(response, f'data-token-url="{reverse("obywatele:citizens_audio_token")}"')
         self.assertContains(response, f'data-preference-url="{reverse("obywatele:citizens_audio_preference")}"')
         self.assertContains(response, f'data-leave-url="{reverse("obywatele:citizens_audio_leave_all")}"')
+        self.assertContains(response, f'data-session-url="{reverse("obywatele:citizens_audio_session")}"')
         self.assertContains(response, f'data-audio-presence-url="{reverse("obywatele:citizens_audio_presence")}"')
         self.assertContains(response, 'id="citizens-audio-sidebar-indicator"')
         self.assertContains(response, 'id="global-citizens-audio-mute"')

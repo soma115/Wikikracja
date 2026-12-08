@@ -35,6 +35,9 @@ window.wkOnReady(function () {
         let connecting = false;
         let joining = false;
         let joined = false;
+        let roomActive = false;
+        let audioSessionId = '';
+        let roomActivationGeneration = 0;
         let joinedGeneration = null;
         let latestDisconnectGeneration = 0;
         let currentPresenceKey = '';
@@ -61,7 +64,7 @@ window.wkOnReady(function () {
         const readSavedSession = () => {
             try {
                 const saved = JSON.parse(window.sessionStorage.getItem(sessionKey) || 'null');
-                if (!Number.isInteger(saved?.generation) || !Number.isFinite(saved?.lastActivityAt)) {
+                if (!Number.isInteger(saved?.generation) || !Number.isFinite(saved?.lastActivityAt) || !/^[a-f0-9]{32}$/.test(saved?.sessionId || '')) {
                     clearSavedSession();
                     return null;
                 }
@@ -77,14 +80,37 @@ window.wkOnReady(function () {
         };
 
         const saveJoinedSession = () => {
-            if (!joined || !Number.isInteger(joinedGeneration)) {
+            if (!joined || !Number.isInteger(joinedGeneration) || !audioSessionId) {
                 clearSavedSession();
                 return;
             }
             try {
-                window.sessionStorage.setItem(sessionKey, JSON.stringify({generation: joinedGeneration, lastActivityAt}));
+                window.sessionStorage.setItem(sessionKey, JSON.stringify({generation: joinedGeneration, lastActivityAt, sessionId: audioSessionId}));
             } catch (_) {
             }
+        };
+
+        const createAudioSessionId = () => {
+            const bytes = new Uint8Array(16);
+            window.crypto.getRandomValues(bytes);
+            return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+        };
+
+        const publishReadyState = async (isReady, handoff = false, generation = joinedGeneration) => {
+            if (!audioSessionId) return null;
+            const response = await window.apiFetch(joinConfigButton.dataset.sessionUrl, {
+                method: 'POST',
+                body: {
+                    session_id: audioSessionId,
+                    ready: isReady,
+                    microphone_enabled: !requestedMuted,
+                    disconnect_generation: Number.isInteger(generation) ? generation : latestDisconnectGeneration,
+                    handoff,
+                },
+                fetchOptions: handoff ? {keepalive: true} : undefined,
+            });
+            if (!response.ok) throw new Error('Audio readiness could not be updated.');
+            return response.json();
         };
 
         const setMicrophoneState = (isMuted) => {
@@ -111,7 +137,6 @@ window.wkOnReady(function () {
 
         const setJoinState = (isJoined) => {
             joined = isJoined;
-            const roomConnected = joined && room?.state === 'connected';
             const label = joined ? joinConfigButton.dataset.leaveLabel : joinConfigButton.dataset.joinLabel;
             getJoinButtons().forEach((button) => {
                 button.setAttribute('aria-label', label);
@@ -120,8 +145,8 @@ window.wkOnReady(function () {
                 button.classList.toggle('tw-btn-success', joined);
                 button.classList.toggle('tw-btn-primary', !joined);
                 button.querySelector('[data-audio-join-label]')?.replaceChildren(document.createTextNode(label));
-                button.querySelector('[data-audio-room-on]')?.classList.toggle('tw-d-none', !roomConnected);
-                button.querySelector('[data-audio-room-off]')?.classList.toggle('tw-d-none', roomConnected);
+                button.querySelector('[data-audio-room-on]')?.classList.toggle('tw-d-none', !joined);
+                button.querySelector('[data-audio-room-off]')?.classList.toggle('tw-d-none', joined);
             });
         };
 
@@ -160,12 +185,19 @@ window.wkOnReady(function () {
             requestedMuted = isMuted;
             saveMutedPreference(isMuted);
             if (room?.state !== 'connected') {
-                setMicrophoneState(true);
+                setMicrophoneState(joined ? isMuted : true);
+                if (joined) {
+                    try {
+                        applyRoomState(await publishReadyState(true));
+                    } catch (_) {
+                    }
+                }
                 return;
             }
             try {
                 if (muted !== isMuted) await room.localParticipant.setMicrophoneEnabled(!isMuted);
                 setMicrophoneState(isMuted);
+                if (joined) applyRoomState(await publishReadyState(true));
             } catch (_) {
                 setMicrophoneState(true);
             }
@@ -222,6 +254,8 @@ window.wkOnReady(function () {
         };
 
         const leaveLocalSession = () => {
+            const generation = joinedGeneration;
+            if (joined) void publishReadyState(false, false, generation).catch(() => {});
             joinedGeneration = null;
             setJoinState(false);
             setControlsDisabled(false);
@@ -273,6 +307,7 @@ window.wkOnReady(function () {
                         return;
                     }
                     lastActivityAt = restoreSession.lastActivityAt;
+                    audioSessionId = restoreSession.sessionId;
                     requestedMuted = await resolveMutedPreference(state);
                     saveMutedPreference(requestedMuted);
                 } else {
@@ -285,18 +320,25 @@ window.wkOnReady(function () {
                 }
                 latestDisconnectGeneration = generation;
                 joinedGeneration = generation;
+                audioSessionId = restoring ? restoreSession.sessionId : createAudioSessionId();
                 setJoinState(true);
                 setJoinControlsDisabled(false);
                 scheduleIdleDisconnect();
-                await connect();
+                saveJoinedSession();
+                applyRoomState(await publishReadyState(true));
             } catch (_) {
-                setJoinState(false);
-                joinedGeneration = null;
+                if (joined) {
+                    leaveLocalSession();
+                } else {
+                    setJoinState(false);
+                    joinedGeneration = null;
+                    clearSavedSession();
+                }
                 setControlsDisabled(false);
             } finally {
                 joining = false;
                 setJoinControlsDisabled(false);
-                if (!joined) setControlsDisabled(false);
+                setControlsDisabled(connecting);
             }
         };
 
@@ -356,8 +398,33 @@ window.wkOnReady(function () {
             });
         };
 
+        const disconnectLocalRoom = () => {
+            roomActivationGeneration += 1;
+            window.clearTimeout(retryTimer);
+            retryTimer = null;
+            const activeRoom = room;
+            room = null;
+            activeRoom?.disconnect?.();
+            voiceActivity = false;
+            setControlsDisabled(false);
+            setMicrophoneState(joined ? requestedMuted : true);
+            updatePresence();
+        };
+
+        const applyRoomState = (state) => {
+            if (typeof state?.room_active !== 'boolean') return;
+            const changed = roomActive !== state.room_active;
+            roomActive = state.room_active;
+            if (changed && roomActive) roomActivationGeneration += 1;
+            if (!roomActive) {
+                if (changed || room || retryTimer) disconnectLocalRoom();
+            } else if (joined && room?.state !== 'connected') {
+                void connect();
+            }
+        };
+
         const scheduleReconnect = () => {
-            if (!joined || leavingPage || retryTimer) return;
+            if (!joined || !roomActive || leavingPage || retryTimer) return;
             retryTimer = window.setTimeout(() => {
                 retryTimer = null;
                 connect();
@@ -414,17 +481,20 @@ window.wkOnReady(function () {
         };
 
         const connect = async () => {
-            if (!joined || leavingPage || connecting || room?.state === 'connected') return;
+            if (!joined || !roomActive || leavingPage || connecting || room?.state === 'connected') return;
             if (!voiceActivity && Date.now() - lastActivityAt >= audioInactivityTimeoutMs) {
                 leaveLocalSession();
                 return;
             }
             const generationAtStart = joinedGeneration;
+            const activationAtStart = roomActivationGeneration;
             connecting = true;
             setControlsDisabled(true);
 
             try {
-                const response = await fetch(configButton.dataset.tokenUrl, {
+                const tokenUrl = new URL(configButton.dataset.tokenUrl, window.location.href);
+                tokenUrl.searchParams.set('session_id', audioSessionId);
+                const response = await fetch(tokenUrl, {
                     credentials: 'same-origin',
                     cache: 'no-store',
                     headers: {Accept: 'application/json'},
@@ -433,17 +503,17 @@ window.wkOnReady(function () {
 
                 const credentials = await response.json();
                 const tokenGeneration = Number(credentials.disconnect_generation);
-                if (!joined || generationAtStart !== joinedGeneration) return;
+                if (!joined || !roomActive || activationAtStart !== roomActivationGeneration || generationAtStart !== joinedGeneration) return;
                 if (!Number.isInteger(tokenGeneration) || tokenGeneration !== joinedGeneration) {
                     applyDisconnectGeneration(Number.isInteger(tokenGeneration) ? tokenGeneration : latestDisconnectGeneration + 1);
                     return;
                 }
                 requestedMuted = await resolveMutedPreference(credentials);
-                if (!joined || generationAtStart !== joinedGeneration) return;
+                if (!joined || !roomActive || activationAtStart !== roomActivationGeneration || generationAtStart !== joinedGeneration) return;
                 saveMutedPreference(requestedMuted);
                 currentPresenceKey = /^[a-f0-9]{32}$/.test(credentials.presence_key || '') ? credentials.presence_key : '';
                 const sdk = await loadLiveKitSdk();
-                if (!joined || generationAtStart !== joinedGeneration) return;
+                if (!joined || !roomActive || activationAtStart !== roomActivationGeneration || generationAtStart !== joinedGeneration) return;
                 room = new sdk.Room();
                 room
                     .on(sdk.RoomEvent.TrackSubscribed, (track, _publication, participant) => {
@@ -468,16 +538,16 @@ window.wkOnReady(function () {
                     .on(sdk.RoomEvent.ParticipantDisconnected, updatePresence)
                     .on(sdk.RoomEvent.ActiveSpeakersChanged, updateVoiceActivity)
                     .on(sdk.RoomEvent.Disconnected, () => {
-                        setControlsDisabled(joined);
+                        setControlsDisabled(false);
                         setJoinState(joined);
                         voiceActivity = false;
-                        setMicrophoneState(true);
+                        setMicrophoneState(joined ? requestedMuted : true);
                         updatePresence();
                         scheduleReconnect();
                     });
 
                 await room.connect(credentials.url, credentials.token);
-                if (!joined || generationAtStart !== joinedGeneration) {
+                if (!joined || !roomActive || activationAtStart !== roomActivationGeneration || generationAtStart !== joinedGeneration) {
                     room.disconnect();
                     room = null;
                     return;
@@ -501,11 +571,12 @@ window.wkOnReady(function () {
                     room = null;
                 }
                 setJoinState(joined);
-                setMicrophoneState(true);
+                setMicrophoneState(joined ? requestedMuted : true);
                 updatePresence();
                 scheduleReconnect();
             } finally {
                 connecting = false;
+                if (joined && roomActive && room?.state !== 'connected') scheduleReconnect();
             }
         };
 
@@ -519,12 +590,12 @@ window.wkOnReady(function () {
 
             const muteButton = event.target.closest('[data-citizens-audio-mute]');
             if (!muteButton || muteButton.disabled) return;
-            if (!joined || room?.state !== 'connected') {
+            if (!joined) {
                 void joinLocalSession();
                 return;
             }
             const nextMuted = !requestedMuted;
-            setControlsDisabled(true);
+            setControlsDisabled(room?.state === 'connected');
             try {
                 if (nextMuted) await applyMutedPreference(true);
                 const state = await postMutedPreference(nextMuted);
@@ -532,7 +603,7 @@ window.wkOnReady(function () {
             } catch (_) {
                 if (nextMuted) await applyMutedPreference(true);
             } finally {
-                setControlsDisabled(joined && room?.state !== 'connected');
+                setControlsDisabled(connecting);
             }
         });
 
@@ -554,7 +625,11 @@ window.wkOnReady(function () {
             externalMicrophoneStates = new Map(
                 Object.entries(states).filter(([key, enabled]) => externalPresenceKeys.has(key) && typeof enabled === 'boolean'),
             );
+            applyRoomState(detail);
             updatePresence();
+        });
+        document.addEventListener('wk:citizens-audio-room-state', (event) => {
+            applyRoomState(event.detail);
         });
         document.addEventListener('wk:shared-websocket-open', () => {
             void syncMutedPreference();
@@ -563,6 +638,7 @@ window.wkOnReady(function () {
         window.addEventListener('pagehide', () => {
             leavingPage = true;
             saveJoinedSession();
+            if (joined) void publishReadyState(true, true).catch(() => {});
             window.clearTimeout(retryTimer);
             retryTimer = null;
             room?.disconnect?.();
@@ -570,7 +646,7 @@ window.wkOnReady(function () {
         window.addEventListener('pageshow', (event) => {
             if (!event.persisted) return;
             leavingPage = false;
-            if (room?.state !== 'connected') connect();
+            if (joined) void publishReadyState(true).then(applyRoomState).catch(() => {});
         });
         window.addEventListener('online', () => {
             if (room?.state === 'connected' || leavingPage) return;
@@ -589,7 +665,7 @@ window.wkOnReady(function () {
             setJoinState(joined);
             setJoinControlsDisabled(false);
             setMicrophoneState(muted);
-            setControlsDisabled(joined && room?.state !== 'connected');
+            setControlsDisabled(connecting);
             updatePresence();
         });
         ['click', 'input', 'keydown', 'pointerdown', 'scroll'].forEach((eventName) => {
@@ -599,6 +675,9 @@ window.wkOnReady(function () {
             if (!document.hidden) scheduleIdleDisconnect();
         });
         window.setInterval(retryAudioPlayback, 5000);
+        window.setInterval(() => {
+            if (joined && !leavingPage) void publishReadyState(true).then(applyRoomState).catch(() => {});
+        }, 30000);
         setJoinState(false);
         setJoinControlsDisabled(false);
         setMicrophoneState(true);

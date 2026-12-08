@@ -16,7 +16,6 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.models import User
 from django.contrib.messages import error, success
-from django.core.cache import cache
 from django.core.mail import send_mail
 from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
 from django.db import DatabaseError, transaction
@@ -45,7 +44,17 @@ from obywatele.forms import AvatarForm, EmailChangeForm, OnboardingDetailsForm, 
 from obywatele.map_data import build_map_payload, get_map_location_records
 from obywatele.map_geocoding import geocode_location, get_cached_coordinates
 from obywatele.models import CitizenActivity, DeletionRequest, PrivateNote, Rate, Uzytkownik
-from obywatele.services import get_citizen_activity, get_citizen_created_items, invalidate_user_sessions, publish_deletion_feedback
+from obywatele.services import (
+    citizens_audio_room_state_group_name,
+    citizens_audio_session_can_connect,
+    get_citizen_activity,
+    get_citizen_created_items,
+    get_citizens_audio_state,
+    invalidate_user_sessions,
+    publish_deletion_feedback,
+    remove_citizens_audio_user_sessions,
+    update_citizens_audio_session,
+)
 from site_settings.params import get_param
 from tasks.activity import get_active_coordinated_tasks_by_user_ids, get_user_tasks
 
@@ -110,6 +119,18 @@ def _broadcast_citizens_audio_disconnect(user_id, generation):
         log.warning('Could not broadcast citizens audio disconnect for user %s.', user_id, exc_info=True)
 
 
+def _broadcast_citizens_audio_room_state(state):
+    channel_layer = get_channel_layer()
+    if channel_layer is None:
+        return
+    try:
+        async_to_sync(channel_layer.group_send)(
+            citizens_audio_room_state_group_name(), {'type': 'citizens_audio_room_state_updated', 'room_active': bool(state.get('room_active')), 'ready_account_count': int(state.get('ready_account_count', 0))}
+        )
+    except Exception:
+        log.warning('Could not broadcast citizens audio room state.', exc_info=True)
+
+
 def _get_citizens_audio_room_service_credentials():
     room_name = citizens_audio_room_name()
     livekit_config = _get_livekit_config()
@@ -158,40 +179,6 @@ def _remove_citizens_audio_user_participants(user_id):
             response.raise_for_status()
         except httpx.HTTPError:
             log.warning('Could not remove a citizens audio participant for user %s.', user_id, exc_info=True)
-
-
-def _citizens_audio_microphone_enabled(participant):
-    tracks = participant.get('tracks')
-    if not isinstance(tracks, list):
-        return False
-    return any(isinstance(track, dict) and track.get('source') in ('MICROPHONE', 2) and track.get('muted') is not True for track in tracks)
-
-
-def _get_citizens_audio_microphone_states():
-    room_name = citizens_audio_room_name()
-    if not room_name:
-        return {}
-    cache_key = f'{room_name}:participant-microphone-states'
-    try:
-        cached_states = cache.get(cache_key)
-    except Exception:
-        cached_states = None
-    if isinstance(cached_states, dict):
-        return cached_states
-
-    participants = _list_citizens_audio_participants(_get_citizens_audio_room_service_credentials())
-    microphone_states = {}
-    for participant in participants:
-        match = CITIZENS_AUDIO_IDENTITY_PATTERN.fullmatch(participant['identity'])
-        if match:
-            presence_key = match.group(1)
-            microphone_states[presence_key] = microphone_states.get(presence_key, False) or _citizens_audio_microphone_enabled(participant)
-
-    try:
-        cache.set(cache_key, microphone_states, timeout=2)
-    except Exception:
-        log.warning('Could not cache citizens audio microphone states.')
-    return microphone_states
 
 
 def is_email_confirmed_for_candidate(user: User, profile: Uzytkownik) -> bool:
@@ -478,6 +465,16 @@ def citizens_audio_token(request: HttpRequest):
         return JsonResponse({'error': 'audio_unavailable'}, status=503)
     livekit_url, _ = livekit_config
 
+    session_id = request.GET.get('session_id', '')
+    if not re.fullmatch(r'[a-f0-9]{32}', session_id):
+        return JsonResponse({'error': 'audio_not_ready'}, status=409)
+    try:
+        if not citizens_audio_session_can_connect(citizens_audio_room_name(), session_id, request.user.pk):
+            return JsonResponse({'error': 'audio_not_ready'}, status=409)
+    except Exception:
+        log.warning('Could not validate citizens audio readiness for user %s.', request.user.pk, exc_info=True)
+        return JsonResponse({'error': 'audio_state_unavailable'}, status=503)
+
     issued_at = int(timezone.now().timestamp())
     presence_key = citizens_audio_presence_key(request.user.pk)
     room_name = citizens_audio_room_name()
@@ -553,6 +550,12 @@ def citizens_audio_leave_all(request: HttpRequest):
     Uzytkownik.objects.filter(pk=profile.pk).update(citizens_audio_disconnect_generation=F('citizens_audio_disconnect_generation') + 1)
     profile.refresh_from_db(fields=['citizens_audio_disconnect_generation'])
     generation = profile.citizens_audio_disconnect_generation
+    try:
+        state = remove_citizens_audio_user_sessions(citizens_audio_room_name(), request.user.pk)
+        if state.pop('state_changed', False):
+            _broadcast_citizens_audio_room_state(state)
+    except Exception:
+        log.warning('Could not clear citizens audio readiness for user %s.', request.user.pk, exc_info=True)
     _broadcast_citizens_audio_disconnect(request.user.pk, generation)
     _remove_citizens_audio_user_participants(request.user.pk)
     return JsonResponse({'disconnect_generation': generation})
@@ -563,11 +566,68 @@ def citizens_audio_leave_all(request: HttpRequest):
 @never_cache
 def citizens_audio_presence(request: HttpRequest):
     if not request.user.is_active:
-        return JsonResponse({'present': False, 'presence_keys': [], 'microphone_states': {}}, status=403)
+        return JsonResponse({'present': False, 'presence_keys': [], 'microphone_states': {}, 'ready_account_count': 0, 'room_active': False}, status=403)
     own_presence_key = citizens_audio_presence_key(request.user.pk)
-    microphone_states = _get_citizens_audio_microphone_states()
+    room_name = citizens_audio_room_name()
+    try:
+        state = get_citizens_audio_state(room_name) if room_name else {}
+    except Exception:
+        log.warning('Could not retrieve citizens audio readiness.')
+        return JsonResponse({'error': 'audio_state_unavailable'}, status=503)
+    if state.pop('state_changed', False):
+        _broadcast_citizens_audio_room_state(state)
+    microphone_states = state.get('microphone_states', {})
     presence_keys = sorted(key for key in microphone_states if key != own_presence_key)
-    return JsonResponse({'present': bool(presence_keys), 'presence_keys': presence_keys, 'microphone_states': {key: microphone_states[key] for key in presence_keys}})
+    return JsonResponse(
+        {
+            'present': bool(presence_keys),
+            'presence_keys': presence_keys,
+            'microphone_states': {key: microphone_states[key] for key in presence_keys},
+            'ready_account_count': state.get('ready_account_count', 0),
+            'room_active': state.get('room_active', False),
+        }
+    )
+
+
+@login_required
+@require_POST
+@never_cache
+def citizens_audio_session(request: HttpRequest):
+    if not request.user.is_active:
+        return JsonResponse({'error': 'audio_unavailable'}, status=403)
+    profile = _get_citizens_audio_profile(request.user)
+    room_name = citizens_audio_room_name()
+    if profile is None or not room_name:
+        return JsonResponse({'error': 'audio_unavailable'}, status=503)
+    try:
+        payload = json.loads(request.body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({'error': 'invalid_session'}, status=400)
+    if (
+        not isinstance(payload, dict)
+        or not isinstance(payload.get('session_id'), str)
+        or not re.fullmatch(r'[a-f0-9]{32}', payload['session_id'])
+        or type(payload.get('ready')) is not bool
+        or type(payload.get('microphone_enabled')) is not bool
+        or type(payload.get('disconnect_generation')) is not int
+        or type(payload.get('handoff', False)) is not bool
+    ):
+        return JsonResponse({'error': 'invalid_session'}, status=400)
+    generation = profile.citizens_audio_disconnect_generation
+    if payload['ready'] and payload['disconnect_generation'] != generation:
+        return JsonResponse({'error': 'session_expired', 'disconnect_generation': generation}, status=409)
+    try:
+        state = update_citizens_audio_session(
+            room_name, payload['session_id'], request.user.pk, citizens_audio_presence_key(request.user.pk), payload['ready'], payload['microphone_enabled'], payload.get('handoff', False)
+        )
+    except ValueError:
+        return JsonResponse({'error': 'invalid_session'}, status=409)
+    except Exception:
+        log.warning('Could not update citizens audio readiness for user %s.', request.user.pk, exc_info=True)
+        return JsonResponse({'error': 'audio_state_unavailable'}, status=503)
+    if state.pop('state_changed', False):
+        _broadcast_citizens_audio_room_state(state)
+    return JsonResponse({'room_active': state['room_active'], 'ready_account_count': state['ready_account_count'], 'disconnect_generation': generation})
 
 
 @login_required

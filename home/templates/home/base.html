@@ -155,7 +155,7 @@
              class="{% if item.active %}{{ item.active_class }}{% endif %}">
             <i class="fas fa-fw fa-{{ item.icon }} tw-nav-icon"></i>
             <span class="tw-nav-text">{{ item.label }}</span>
-            {% if item.namespace == 'obywatele' %}<span id="citizens-audio-sidebar-indicator" hx-preserve class="tw-d-none tw-text-success" title="{% trans 'Someone else is in the group conversation' %}" role="img" aria-label="{% trans 'Someone else is in the group conversation' %}"><i class="fas fa-volume-high" aria-hidden="true"></i></span>{% endif %}
+            {% if item.namespace == 'obywatele' %}<span id="citizens-audio-sidebar-indicator" hx-preserve class="tw-d-none tw-text-success" title="{% trans 'Someone else is ready for a group conversation' %}" role="img" aria-label="{% trans 'Someone else is ready for a group conversation' %}"><i class="fas fa-volume-high" aria-hidden="true"></i></span>{% endif %}
           </a>
         </li>{% endfor %}</ul>
     </nav>
@@ -237,6 +237,7 @@
                 class="tw-btn tw-btn-primary tw-btn-sm tw-w-8 tw-h-8 tw-p-0 tw-flex-none"
                 data-citizens-audio-join
                 data-leave-url="{% url 'obywatele:citizens_audio_leave_all' %}"
+                data-session-url="{% url 'obywatele:citizens_audio_session' %}"
                 data-join-label="{% trans 'Join group conversation' %}"
                 data-leave-label="{% trans 'Leave group conversation on all devices' %}"
                 title="{% trans 'Join group conversation' %}"

@@ -1,9 +1,14 @@
+import re
+import time
 from datetime import datetime, timezone
 
 from asgiref.sync import async_to_sync
+from django.conf import settings
 from django.contrib.auth import SESSION_KEY
 from django.contrib.sessions.models import Session
+from django.core.cache import cache
 from django.db import transaction
+from django.utils.crypto import get_random_string
 from django.utils.translation import gettext as _
 
 from chat.models import Room
@@ -12,6 +17,120 @@ from glosowania import activity as voting_activity
 from tasks import activity as task_activity
 
 from .models import CitizenActivity
+
+AUDIO_READY_SESSION_TTL_SECONDS = 120
+AUDIO_READY_HANDOFF_TTL_SECONDS = 10
+
+
+def citizens_audio_room_state_group_name():
+    instance_number = str(getattr(settings, 'LIVEKIT_INSTANCE_NUMBER', '')).strip()
+    if not re.fullmatch(r'\d{1,10}', instance_number):
+        return 'citizens_audio_state_disabled'
+    return f'citizens_audio_state_{instance_number}'
+
+
+def _audio_ready_state(sessions, now):
+    active = {}
+    for session_id, session in sessions.items():
+        if not isinstance(session, dict):
+            continue
+        try:
+            expires_at = float(session.get('expires_at', 0))
+        except (TypeError, ValueError):
+            continue
+        if expires_at > now:
+            active[session_id] = session
+    users = {}
+    for session in active.values():
+        key = session.get('presence_key')
+        if not isinstance(key, str):
+            continue
+        users[key] = users.get(key, False) or session.get('microphone_enabled') is True
+    presence_keys = sorted(users)
+    return {'presence_keys': presence_keys, 'microphone_states': users, 'ready_account_count': len(users), 'room_active': len(users) >= 2 and any(users.values())}
+
+
+def _mutate_citizens_audio_sessions(room_name, mutate):
+    cache_key = f'{room_name}:ready-sessions'
+    aggregate_key = f'{cache_key}:aggregate'
+    lock_key = f'{cache_key}:lock'
+    lock_token = get_random_string(32)
+    deadline = time.monotonic() + 1
+    while not cache.add(lock_key, lock_token, timeout=5):
+        if time.monotonic() >= deadline:
+            raise TimeoutError('Citizens audio session state is busy.')
+        time.sleep(0.01)
+    try:
+        now = time.time()
+        sessions = cache.get(cache_key, {})
+        sessions = sessions if isinstance(sessions, dict) else {}
+        sessions = {session_id: session for session_id, session in sessions.items() if isinstance(session, dict) and session.get('expires_at', 0) > now}
+        previous_state = cache.get(aggregate_key)
+        if not isinstance(previous_state, dict):
+            previous_state = _audio_ready_state(sessions, now)
+        mutate(sessions, now)
+        cache.set(cache_key, sessions, timeout=AUDIO_READY_SESSION_TTL_SECONDS + 15)
+        state = _audio_ready_state(sessions, now)
+        cache.set(aggregate_key, state, timeout=AUDIO_READY_SESSION_TTL_SECONDS + 15)
+        return {**state, 'state_changed': state != previous_state}
+    finally:
+        try:
+            if cache.get(lock_key) == lock_token:
+                cache.delete(lock_key)
+        except Exception:
+            pass
+
+
+def update_citizens_audio_session(room_name, session_id, user_id, presence_key, ready, microphone_enabled, handoff=False):
+    def mutate(sessions, now):
+        existing = sessions.get(session_id)
+        if existing and existing.get('user_id') != user_id:
+            raise ValueError('Citizens audio session belongs to another user.')
+        if not ready:
+            sessions.pop(session_id, None)
+            return
+        ttl = AUDIO_READY_HANDOFF_TTL_SECONDS if handoff else AUDIO_READY_SESSION_TTL_SECONDS
+        sessions[session_id] = {'user_id': user_id, 'presence_key': presence_key, 'microphone_enabled': microphone_enabled, 'expires_at': now + ttl}
+
+    return _mutate_citizens_audio_sessions(room_name, mutate)
+
+
+def get_citizens_audio_state(room_name):
+    now = time.time()
+    cache_key = f'{room_name}:ready-sessions'
+    sessions = cache.get(cache_key, {})
+    state = _audio_ready_state(sessions if isinstance(sessions, dict) else {}, now)
+    aggregate_key = f'{cache_key}:aggregate'
+    previous_state = cache.get(aggregate_key)
+    if isinstance(previous_state, dict) and state != previous_state:
+        cache.set(aggregate_key, state, timeout=AUDIO_READY_SESSION_TTL_SECONDS + 15)
+        state['state_changed'] = True
+    return state
+
+
+def citizens_audio_session_can_connect(room_name, session_id, user_id):
+    now = time.time()
+    sessions = cache.get(f'{room_name}:ready-sessions', {})
+    if not isinstance(sessions, dict):
+        return False
+    session = sessions.get(session_id)
+    if not isinstance(session, dict) or session.get('user_id') != user_id:
+        return False
+    try:
+        if float(session.get('expires_at', 0)) <= now:
+            return False
+    except (TypeError, ValueError):
+        return False
+    return _audio_ready_state(sessions, now)['room_active']
+
+
+def remove_citizens_audio_user_sessions(room_name, user_id):
+    def mutate(sessions, _now):
+        for session_id, session in list(sessions.items()):
+            if isinstance(session, dict) and session.get('user_id') == user_id:
+                sessions.pop(session_id, None)
+
+    return _mutate_citizens_audio_sessions(room_name, mutate)
 
 
 def invalidate_user_sessions(user):

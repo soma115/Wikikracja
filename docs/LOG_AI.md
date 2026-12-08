@@ -1,3 +1,18 @@
+## 2026-12-08: Uruchamianie LiveKit dopiero po spełnieniu warunków rozmowy
+
+- **Zmienione obszary:** gotowość i obecność rozmowy audio, sterowanie połączeniem LiveKit, wskaźniki użytkowników i testy.
+- **Co się zmieniło:** kliknięcie „Dołącz do rozmowy” rejestruje gotowość aktywnej karty, bez łączenia z LiveKit. Kanał uruchamia się dopiero przy co najmniej dwóch różnych gotowych kontach i włączonym mikrofonie przynajmniej jednej osoby; zamyka się natychmiast, gdy którykolwiek warunek przestaje być spełniony.
+- **Stan i propagacja:** gotowość jest krótkotrwała i współdzielona przez cache; zmiany stanu kanału trafiają do klientów przez istniejący WebSocket, a token LiveKit wymaga aktywnego quorum. Bez zmian schematu bazy.
+- **Uzasadnienie:** LiveKit nalicza minuty połączeń uczestników, także gdy mikrofony są wyciszone.
+- **Spodziewany efekt:** gotowość sama nie zużywa minut uczestnika; połączenia działają tylko, gdy spełniony jest próg rozmowy. Gotowość wygasa po 30 minutach bezczynności i jest odtwarzana po przeładowaniu strony.
+
+## 2026-12-08: Link do formularza kontaktowego po wysłaniu e-maila resetującego
+
+- **Zmienione obszary:** komunikat potwierdzenia resetu hasła i jego polskie tłumaczenie.
+- **Co się zmieniło:** tekst „Skontaktuj się z nami” prowadzi do formularza kontaktowego.
+- **Uzasadnienie:** użytkownik poprosił o dodanie linku do formularza w komunikacie o niewysłanym lub nieotrzymanym e-mailu.
+- **Spodziewany efekt:** odbiorca może przejść bezpośrednio do formularza kontaktowego, jeśli e-mail nie dotrze.
+
 ## 2026-12-08: Spójny wygląd wyciszonych ikon audio
 
 - **Zmienione obszary:** przyciski mikrofonu w pasku globalnym i na stronie obywateli oraz ich testy.
