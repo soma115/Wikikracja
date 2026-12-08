@@ -11,7 +11,10 @@
     <div class="tw-min-w-0 tw-flex-1">
       <h2 class="tw-mb-0 tw-text-lg tw-font-semibold">{% trans 'Group conversation' %}</h2>
     </div>
-    <button id="citizens-audio-mute" type="button" data-citizens-audio-mute class="tw-btn tw-btn-danger tw-btn-sm" aria-label="{% trans 'Microphone off' %}" title="{% trans 'Microphone off' %}" aria-pressed="false" disabled>
+    <button id="citizens-audio-join" type="button" data-citizens-audio-join class="tw-btn tw-btn-primary tw-btn-sm" aria-label="{% trans 'Join group conversation' %}" title="{% trans 'Join group conversation' %}" aria-pressed="false">
+      <span data-audio-join-label>{% trans 'Join group conversation' %}</span>
+    </button>
+    <button id="citizens-audio-mute" type="button" data-citizens-audio-mute class="tw-btn tw-btn-danger tw-btn-sm" aria-label="{% trans 'Microphone off' %}" title="{% trans 'Microphone off' %}" aria-pressed="false">
       <span data-microphone-label>{% trans 'Microphone off' %}</span>
     </button>
   </div>

@@ -40,6 +40,14 @@ class NotificationWebSocketDispatchTest(TestCase):
 
         consumer.send_json.assert_awaited_once_with({'citizens_audio_mute': {'muted': True}})
 
+    async def test_audio_leave_all_relays_generation_to_user_session(self):
+        consumer = ChatConsumer()
+        consumer.send_json = AsyncMock()
+
+        await consumer.citizens_audio_disconnect_all({'generation': 7})
+
+        consumer.send_json.assert_awaited_once_with({'citizens_audio_disconnect_all': {'generation': 7}})
+
 
 class InactiveWebSocketAccessTest(TestCase):
     def setUp(self):

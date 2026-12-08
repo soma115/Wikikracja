@@ -56,6 +56,8 @@ function handleNotificationMessage(data) {
 
     if (typeof data.citizens_audio_mute?.muted === 'boolean') {
         document.dispatchEvent(new CustomEvent('wk:citizens-audio-mute', {detail: data.citizens_audio_mute.muted}));
+    } else if (Number.isInteger(data.citizens_audio_disconnect_all?.generation)) {
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-disconnect-all', {detail: data.citizens_audio_disconnect_all.generation}));
     } else if (data.notification) {
         let notif = data.notification;
         onReceiveNotification(notif);

@@ -8,6 +8,7 @@ urlpatterns = (
     path('', v.obywatele, name='obywatele'),
     path('audio/token/', v.citizens_audio_token, name='citizens_audio_token'),
     path('audio/preference/', v.citizens_audio_preference, name='citizens_audio_preference'),
+    path('audio/leave/', v.citizens_audio_leave_all, name='citizens_audio_leave_all'),
     path('audio/presence/', v.citizens_audio_presence, name='citizens_audio_presence'),
     path('mapa/', v.community_map, name='mapa'),
     path('mapa/data/', v.community_map_data, name='mapa_data'),

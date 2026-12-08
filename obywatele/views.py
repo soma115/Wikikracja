@@ -82,12 +82,12 @@ def _get_livekit_config():
 
 
 def _get_citizens_audio_profile(user):
-    return Uzytkownik.objects.only('pk', 'citizens_audio_muted').filter(uid_id=user.pk).first()
+    return Uzytkownik.objects.only('pk', 'citizens_audio_muted', 'citizens_audio_disconnect_generation').filter(uid_id=user.pk).first()
 
 
 def _citizens_audio_mute_state(profile):
     preference = profile.citizens_audio_muted if profile else None
-    return {'muted': True if preference is None else preference, 'preference_configured': preference is not None}
+    return {'muted': True if preference is None else preference, 'preference_configured': preference is not None, 'disconnect_generation': profile.citizens_audio_disconnect_generation if profile else 0}
 
 
 def _broadcast_citizens_audio_mute(user_id, muted):
@@ -100,57 +100,98 @@ def _broadcast_citizens_audio_mute(user_id, muted):
         log.warning('Could not broadcast citizens audio mute preference for user %s.', user_id, exc_info=True)
 
 
-def _get_citizens_audio_presence_keys():
-    room_name = citizens_audio_room_name()
-    if not room_name:
-        return []
-    cache_key = f'{room_name}:participant-keys'
+def _broadcast_citizens_audio_disconnect(user_id, generation):
+    channel_layer = get_channel_layer()
+    if channel_layer is None:
+        return
     try:
-        cached_keys = cache.get(cache_key)
+        async_to_sync(channel_layer.group_send)(f'user_{user_id}', {'type': 'citizens_audio_disconnect_all', 'generation': generation})
     except Exception:
-        cached_keys = None
-    if isinstance(cached_keys, list):
-        return cached_keys
+        log.warning('Could not broadcast citizens audio disconnect for user %s.', user_id, exc_info=True)
 
+
+def _get_citizens_audio_room_service_credentials():
+    room_name = citizens_audio_room_name()
     livekit_config = _get_livekit_config()
-    if not livekit_config:
-        return []
-
+    if not room_name or not livekit_config:
+        return None
     _, parsed_url = livekit_config
     issued_at = int(timezone.now().timestamp())
     api_token = jwt.encode(
-        {'iss': s.LIVEKIT_API_KEY, 'sub': 'citizens-audio-presence', 'iat': issued_at, 'nbf': issued_at - 5, 'exp': issued_at + 30, 'video': {'roomAdmin': True, 'room': room_name}},
+        {'iss': s.LIVEKIT_API_KEY, 'sub': 'citizens-audio-service', 'iat': issued_at, 'nbf': issued_at - 5, 'exp': issued_at + 5 * 60, 'video': {'roomAdmin': True, 'room': room_name}},
         s.LIVEKIT_API_SECRET,
         algorithm='HS256',
     )
     api_scheme = 'https' if parsed_url.scheme == 'wss' else 'http'
     api_base = parsed_url._replace(scheme=api_scheme, query='', fragment='').geturl().rstrip('/')
+    return room_name, api_base, {'Authorization': f'Bearer {api_token}'}
+
+
+def _list_citizens_audio_participants(credentials):
+    if not credentials:
+        return []
+    room_name, api_base, headers = credentials
     try:
-        response = httpx.post(f'{api_base}/twirp/livekit.RoomService/ListParticipants', json={'room': room_name}, headers={'Authorization': f'Bearer {api_token}'}, timeout=2)
+        response = httpx.post(f'{api_base}/twirp/livekit.RoomService/ListParticipants', json={'room': room_name}, headers=headers, timeout=2)
         response.raise_for_status()
         payload = response.json()
         participants = payload.get('participants', []) if isinstance(payload, dict) else []
-        if not isinstance(participants, list):
-            participants = []
-        presence_keys = []
-        for participant in participants:
-            if not isinstance(participant, dict):
-                continue
-            identity = participant.get('identity')
-            if not isinstance(identity, str):
-                continue
-            match = CITIZENS_AUDIO_IDENTITY_PATTERN.fullmatch(identity)
-            if match:
-                presence_keys.append(match.group(1))
+        return [participant for participant in participants if isinstance(participant, dict) and isinstance(participant.get('identity'), str)]
     except (httpx.HTTPError, ValueError, TypeError):
-        log.warning('Could not retrieve citizens audio room presence.')
-        presence_keys = []
+        log.warning('Could not retrieve citizens audio room participants.')
+        return []
+
+
+def _remove_citizens_audio_user_participants(user_id):
+    credentials = _get_citizens_audio_room_service_credentials()
+    if not credentials:
+        return
+    room_name, api_base, headers = credentials
+    own_presence_key = citizens_audio_presence_key(user_id)
+    for participant in _list_citizens_audio_participants(credentials):
+        identity = participant['identity']
+        match = CITIZENS_AUDIO_IDENTITY_PATTERN.fullmatch(identity)
+        if not match or match.group(1) != own_presence_key:
+            continue
+        try:
+            response = httpx.post(f'{api_base}/twirp/livekit.RoomService/RemoveParticipant', json={'room': room_name, 'identity': identity}, headers=headers, timeout=2)
+            response.raise_for_status()
+        except httpx.HTTPError:
+            log.warning('Could not remove a citizens audio participant for user %s.', user_id, exc_info=True)
+
+
+def _citizens_audio_microphone_enabled(participant):
+    tracks = participant.get('tracks')
+    if not isinstance(tracks, list):
+        return False
+    return any(isinstance(track, dict) and track.get('source') in ('MICROPHONE', 2) and track.get('muted') is not True for track in tracks)
+
+
+def _get_citizens_audio_microphone_states():
+    room_name = citizens_audio_room_name()
+    if not room_name:
+        return {}
+    cache_key = f'{room_name}:participant-microphone-states'
+    try:
+        cached_states = cache.get(cache_key)
+    except Exception:
+        cached_states = None
+    if isinstance(cached_states, dict):
+        return cached_states
+
+    participants = _list_citizens_audio_participants(_get_citizens_audio_room_service_credentials())
+    microphone_states = {}
+    for participant in participants:
+        match = CITIZENS_AUDIO_IDENTITY_PATTERN.fullmatch(participant['identity'])
+        if match:
+            presence_key = match.group(1)
+            microphone_states[presence_key] = microphone_states.get(presence_key, False) or _citizens_audio_microphone_enabled(participant)
 
     try:
-        cache.set(cache_key, presence_keys, timeout=8)
+        cache.set(cache_key, microphone_states, timeout=2)
     except Exception:
-        log.warning('Could not cache citizens audio room presence.')
-    return presence_keys
+        log.warning('Could not cache citizens audio microphone states.')
+    return microphone_states
 
 
 def is_email_confirmed_for_candidate(user: User, profile: Uzytkownik) -> bool:
@@ -499,14 +540,34 @@ def citizens_audio_preference(request: HttpRequest):
 
 
 @login_required
+@require_POST
+@never_cache
+def citizens_audio_leave_all(request: HttpRequest):
+    if not request.user.is_active:
+        return JsonResponse({'error': 'audio_unavailable'}, status=403)
+
+    profile = _get_citizens_audio_profile(request.user)
+    if profile is None:
+        return JsonResponse({'error': 'audio_unavailable'}, status=503)
+
+    Uzytkownik.objects.filter(pk=profile.pk).update(citizens_audio_disconnect_generation=F('citizens_audio_disconnect_generation') + 1)
+    profile.refresh_from_db(fields=['citizens_audio_disconnect_generation'])
+    generation = profile.citizens_audio_disconnect_generation
+    _broadcast_citizens_audio_disconnect(request.user.pk, generation)
+    _remove_citizens_audio_user_participants(request.user.pk)
+    return JsonResponse({'disconnect_generation': generation})
+
+
+@login_required
 @require_GET
 @never_cache
 def citizens_audio_presence(request: HttpRequest):
     if not request.user.is_active:
-        return JsonResponse({'present': False}, status=403)
+        return JsonResponse({'present': False, 'presence_keys': [], 'microphone_states': {}}, status=403)
     own_presence_key = citizens_audio_presence_key(request.user.pk)
-    present = any(key != own_presence_key for key in _get_citizens_audio_presence_keys())
-    return JsonResponse({'present': present})
+    microphone_states = _get_citizens_audio_microphone_states()
+    presence_keys = sorted(key for key in microphone_states if key != own_presence_key)
+    return JsonResponse({'present': bool(presence_keys), 'presence_keys': presence_keys, 'microphone_states': {key: microphone_states[key] for key in presence_keys}})
 
 
 @login_required

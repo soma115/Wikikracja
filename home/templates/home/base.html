@@ -233,8 +233,20 @@
       </div>
 
       <div class="tw-flex tw-flex-none tw-items-center tw-gap-2">
+        <button id="global-citizens-audio-join" type="button" hx-preserve
+                class="tw-btn tw-btn-primary tw-btn-sm tw-w-8 tw-h-8 tw-p-0 tw-flex-none"
+                data-citizens-audio-join
+                data-leave-url="{% url 'obywatele:citizens_audio_leave_all' %}"
+                data-join-label="{% trans 'Join group conversation' %}"
+                data-leave-label="{% trans 'Leave group conversation on all devices' %}"
+                title="{% trans 'Join group conversation' %}"
+                aria-label="{% trans 'Join group conversation' %}"
+                aria-pressed="false">
+          <i data-audio-room-on class="fas fa-volume-high tw-text-base tw-d-none" aria-hidden="true"></i>
+          <i data-audio-room-off class="fas fa-volume-xmark tw-text-base tw-text-danger" aria-hidden="true"></i>
+        </button>
         <button id="global-citizens-audio-mute" type="button" hx-preserve
-                class="tw-btn tw-btn-danger tw-btn-sm tw-w-8 tw-h-8 sm:tw-w-10 sm:tw-h-10 tw-p-0 tw-flex-none"
+                class="tw-btn tw-btn-danger tw-btn-sm tw-w-8 tw-h-8 tw-p-0 tw-flex-none"
                 data-citizens-audio-mute
                 data-token-url="{% url 'obywatele:citizens_audio_token' %}"
                 data-preference-url="{% url 'obywatele:citizens_audio_preference' %}"
@@ -243,7 +255,7 @@
                 data-label-off="{% trans 'Microphone off' %}"
                 title="{% trans 'Microphone off' %}"
                 aria-label="{% trans 'Microphone off' %}"
-                aria-pressed="false" disabled>
+                aria-pressed="false">
           <i data-microphone-on class="fas fa-microphone tw-text-base tw-d-none" aria-hidden="true"></i>
           <i data-microphone-off class="fas fa-microphone-slash tw-text-base" aria-hidden="true"></i>
         </button>

@@ -156,6 +156,11 @@ function initializeCitizensAudioPresence() {
     if (!citizensLink || !indicator) return;
 
     let inFlight = false;
+    const publishPresence = (keys, microphoneStates) => {
+        window.wkCitizensAudioPresenceKeys = keys;
+        window.wkCitizensAudioMicrophoneStates = microphoneStates;
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-presence', {detail: {presenceKeys: keys, microphoneStates}}));
+    };
     const refresh = async () => {
         if (document.hidden || inFlight) return;
         inFlight = true;
@@ -167,9 +172,21 @@ function initializeCitizensAudioPresence() {
             });
             if (!response.ok) {
                 indicator.classList.add('tw-d-none');
+                publishPresence([], {});
                 return;
             }
             const data = await response.json();
+            const presenceKeys = Array.isArray(data.presence_keys)
+                ? data.presence_keys.filter((key) => typeof key === 'string' && /^[a-f0-9]{32}$/.test(key))
+                : [];
+            const validKeys = new Set(presenceKeys);
+            const microphoneStates = {};
+            if (data.microphone_states && typeof data.microphone_states === 'object' && !Array.isArray(data.microphone_states)) {
+                Object.entries(data.microphone_states).forEach(([key, enabled]) => {
+                    if (validKeys.has(key) && typeof enabled === 'boolean') microphoneStates[key] = enabled;
+                });
+            }
+            publishPresence(presenceKeys, microphoneStates);
             if (typeof data.present === 'boolean') {
                 indicator.classList.toggle('tw-d-none', !data.present);
             } else {
@@ -177,13 +194,14 @@ function initializeCitizensAudioPresence() {
             }
         } catch (_) {
             indicator.classList.add('tw-d-none');
+            publishPresence([], {});
         } finally {
             inFlight = false;
         }
     };
 
     refresh();
-    window.setInterval(refresh, 15000);
+    window.setInterval(refresh, 1000);
     document.addEventListener('visibilitychange', () => {
         if (!document.hidden) refresh();
     });

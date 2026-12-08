@@ -18,7 +18,10 @@
     document.addEventListener('htmx:beforeSwap', function(event) {
         if (event.detail.target !== document.body || !event.detail.xhr?.responseText) return;
         nextPageDocument = new DOMParser().parseFromString(event.detail.xhr.responseText, 'text/html');
-        if (!nextPageDocument.getElementById('global-citizens-audio-mute')) {
+        if (
+            !nextPageDocument.getElementById('global-citizens-audio-join') ||
+            !nextPageDocument.getElementById('global-citizens-audio-mute')
+        ) {
             event.detail.shouldSwap = false;
             window.location.assign(
                 event.detail.xhr.responseURL || event.detail.pathInfo?.requestPath || window.location.href

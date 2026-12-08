@@ -6,6 +6,67 @@
 - **Weryfikacja:** test harmonogramu i offsetów dla instancji 6, pozostałe testy schedulera, kontrola stylu oraz parsowanie 13 manifestów YAML.
 - **Spodziewany efekt:** ciężkie zadania rozkładają się między minuty zamiast startować jednocześnie dla wszystkich instancji.
 
+## 2026-12-08: Szybsze odświeżanie obecności w pokoju
+
+- **Zmienione obszary:** polling wskaźnika obecności i krótki cache stanu uczestników LiveKit.
+- **Co się zmieniło:** widoczna karta odświeża obecność co sekundę, a współdzielony cache LiveKit ma 2 sekundy zamiast 8; ukryte karty nadal odświeżają stan po powrocie na stronę.
+- **Spodziewany efekt:** wskaźnik w bocznym menu powinien reagować zwykle w ciągu kilku sekund zamiast kilkunastu, bez dołączania widzów do LiveKit.
+
+## 2026-12-08: Stan mikrofonu na liście użytkowników
+
+- **Zmienione obszary:** endpoint obecności LiveKit, odświeżanie stanu i wskaźniki na liście obywateli.
+- **Co się zmieniło:** lista pokazuje zielony mikrofon przy publikującym uczestniku i czerwony przekreślony mikrofon przy wyciszonym; dla wielu sesji jednego użytkownika stan jest włączony, jeśli choć jedna sesja nadaje.
+- **Spodziewany efekt:** osoby na liście widzą, kto jest w pokoju oraz czy aktualnie nadaje mikrofon, także bez własnego dołączenia.
+
+## 2026-12-08: Przywracanie pokoju po odświeżeniu
+
+- **Zmienione obszary:** cykl życia sesji LiveKit w przeglądarce.
+- **Co się zmieniło:** przy opuszczeniu dokumentu zapisywany jest identyfikator generacji i czas ostatniej aktywności; po rzeczywistym odświeżeniu karta odtwarza sesję, jeśli nadal jest aktualna. Zachowuje bieżącą preferencję mikrofonu.
+- **Spodziewany efekt:** odświeżenie powoduje krótkie ponowne łączenie zamiast trwałego opuszczenia pokoju; stare sesje nie wracają po globalnym rozłączeniu ani po upływie limitu bezczynności.
+
+## 2026-12-08: Automatyczne rozłączanie po bezczynności
+
+- **Zmienione obszary:** kontroler sesji LiveKit i testy klienta.
+- **Co się zmieniło:** sesja rozłącza się po 30 minutach bez interakcji w danej karcie; aktywność mowy wykryta w pokoju przedłuża timer. Automatyczne rozłączenie dotyczy tylko tej sesji.
+- **Spodziewany efekt:** bezczynne karty zwalniają połączenie LiveKit, a aktywna rozmowa i inne urządzenia pozostają podłączone.
+
+## 2026-12-08: Ikona głośnika dla stanu pokoju
+
+- **Zmienione obszary:** przycisk pokoju głosowego w górnej belce i słownik ikon.
+- **Co się zmieniło:** przy rozłączonym lub łączącym się stanie pokazuje przekreślony, czerwony głośnik; zwykły głośnik pojawia się dopiero po zestawieniu połączenia.
+- **Spodziewany efekt:** ikona odzwierciedla faktyczne połączenie, a nie tylko zamiar dołączenia.
+
+## 2026-12-08: Wzajemne powiązanie dołączania i mikrofonu
+
+- **Zmienione obszary:** globalna kontrolka mikrofonu i kontroler sesji LiveKit.
+- **Co się zmieniło:** dołączenie do pokoju automatycznie zapisuje i włącza mikrofon; kliknięcie wyciszonego mikrofonu poza pokojem najpierw dołącza, a stan mikrofonu można niezależnie przełączać podczas rozmowy.
+- **Spodziewany efekt:** oba sposoby rozpoczęcia rozmowy uruchamiają audio, a połączenie i nadawanie pozostają oddzielnymi stanami po dołączeniu.
+
+## 2026-12-08: Wskaźniki obecności rozmowy dla widzów
+
+- **Zmienione obszary:** endpoint obecności LiveKit, cykliczny odczyt obecności oraz ikony na liście obywateli.
+- **Co się zmieniło:** endpoint zwraca pseudonimowe klucze uczestników (bez klucza bieżącego użytkownika); istniejący polling przekazuje je do listy.
+- **Spodziewany efekt:** ikony głośnika pokazują połączonych użytkowników także wtedy, gdy oglądający nie dołączył do pokoju i nie zużywa minut LiveKit.
+
+## 2026-12-08: Mniejszy przycisk mikrofonu w belce
+
+- **Zmienione obszary:** globalny przycisk wyciszenia oraz test jego wymiarów.
+- **Co się zmieniło:** przycisk ma teraz stały rozmiar 32×32 px również na większych ekranach, zamiast rosnąć do 40×40 px.
+- **Spodziewany efekt:** przycisk jest zbliżony wysokością do sąsiedniego pola wyszukiwania i nie rozciąga belki.
+
+## 2026-12-08: Mniejszy przycisk rozmowy
+
+- **Zmienione obszary:** globalny przycisk dołączania/opuszczania pokoju głosowego.
+- **Co się zmieniło:** przycisk ma rozmiar 32×32 px i ikonę głośnika zamiast ikon wejścia/wyjścia.
+- **Spodziewany efekt:** element jest tak samo kompaktowy jak mikrofon i czytelnie oznacza rozmowę głosową.
+
+## 2026-12-08: Jawne dołączanie do rozmowy LiveKit
+
+- **Zmienione obszary:** globalne i obywatelskie kontrolki rozmowy, kontroler LiveKit, Django Channels oraz obsługa uczestników LiveKit.
+- **Co się zmieniło:** pokój nie łączy już użytkowników automatycznie. Dołączenie jest osobne dla karty/urządzenia, bez limitu liczby sesji. „Opuść rozmowę” zwiększa wersję rozłączenia użytkownika, rozsyła zdarzenie do jego kart i usuwa wszystkie jego uczestnictwa z LiveKit; klient nie łączy ich ponownie samoczynnie.
+- **Weryfikacja:** testy tokenu i rozłączenia wszystkich sesji, testy kontrolera JS, test zachowania HTMX oraz pełny runner projektu.
+- **Spodziewany efekt:** samo przeglądanie strony ani pozostawienie mikrofonu wyciszonego nie zużywa minut LiveKit; połączenie działa tylko po świadomym dołączeniu.
+
 ## 2026-12-07: Globalna preferencja wyciszenia mikrofonu
 
 - **Zmienione obszary:** profil obywatela, endpointy LiveKit, wspólny WebSocket użytkownika oraz kontroler audio.

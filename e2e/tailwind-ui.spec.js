@@ -75,6 +75,7 @@ test.describe('desktop', () => {
         await page.evaluate(() => {
             window.__wkNavigationProbe = 'same-document';
             document.getElementById('global-citizens-audio-mute').dataset.navigationProbe = 'preserved';
+            document.getElementById('global-citizens-audio-join').dataset.navigationProbe = 'preserved';
         });
 
         await page.locator('#sidebar a[href="/obywatele/"]').click();
@@ -84,11 +85,13 @@ test.describe('desktop', () => {
         const state = await page.evaluate(() => ({
             document: window.__wkNavigationProbe,
             button: document.getElementById('global-citizens-audio-mute')?.dataset.navigationProbe,
+            joinButton: document.getElementById('global-citizens-audio-join')?.dataset.navigationProbe,
             htmx: window.htmx?.version,
         }));
         expect(state).toEqual({
             document: 'same-document',
             button: 'preserved',
+            joinButton: 'preserved',
             htmx: '2.0.8',
         });
     });

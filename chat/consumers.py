@@ -165,6 +165,10 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
         """Relay the user's persisted microphone preference to all their sessions."""
         await self.send_json({"citizens_audio_mute": {"muted": bool(event["muted"])}})
 
+    async def citizens_audio_disconnect_all(self, event):
+        """Relay a cross-device request to leave the citizens voice room."""
+        await self.send_json({"citizens_audio_disconnect_all": {'generation': event['generation']}})
+
     async def chat_room_unread(self, event):
         """Relay a per-room unread counter update to every user's tab."""
         if event["room_id"] in self.rooms.items():

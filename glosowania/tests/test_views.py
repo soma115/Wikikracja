@@ -726,7 +726,8 @@ def test_edit_parameters_form_uses_responsive_actions(sample_users):
     assert response.status_code == 200
     content = response.content.decode()
     assert 'tw-flex tw-flex-wrap tw-gap-2' in content
-    assert 'tw-btn tw-btn-primary tw-btn-sm' not in content
+    form_actions = content.split('<div class="tw-flex tw-flex-wrap tw-gap-2">', 1)[1].split('</div>', 1)[0]
+    assert 'tw-btn tw-btn-primary tw-btn-sm' not in form_actions
     assert 'name="znosi"' in content
     assert content.index('name="znosi"') < content.index('name="uzasadnienie"')
     assert '/glosowania/parameters/' in content

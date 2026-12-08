@@ -4398,6 +4398,15 @@ msgstr "Mikrofon włączony"
 msgid "Microphone off"
 msgstr "Mikrofon wyłączony"
 
+#: .\home\templates\home\base.html
+#: .\obywatele\templates\obywatele\start.html
+msgid "Join group conversation"
+msgstr "Dołącz do rozmowy"
+
+#: .\home\templates\home\base.html
+msgid "Leave group conversation on all devices"
+msgstr "Opuść rozmowę na wszystkich urządzeniach"
+
 #: .\home\templates\home\base.html:276
 msgid "Toggle light / dark mode"
 msgstr "Przełącz tryb jasny/ciemny"
