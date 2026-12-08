@@ -51,6 +51,7 @@ load_dotenv(path.join(BASE_DIR, '.env'))
 # LiveKit credentials are optional locally; the voice room is unavailable until
 # all three values are configured.
 LIVEKIT_URL = getenv('LIVEKIT_URL', '').strip()
+LIVEKIT_API_URL = getenv('LIVEKIT_API_URL', '').strip()
 LIVEKIT_API_KEY = getenv('LIVEKIT_API_KEY', '').strip()
 LIVEKIT_API_SECRET = getenv('LIVEKIT_API_SECRET', '').strip()
 # Unique logical Wikikracja instance number. All pods for one deployment share it.

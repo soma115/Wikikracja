@@ -1,3 +1,10 @@
+## 2026-12-08: Oddzielny wewnętrzny endpoint API LiveKit
+
+- **Zmienione obszary:** konfiguracja integracji LiveKit w Django i testy widoku audio.
+- **Co się zmieniło:** dodano opcjonalne `LIVEKIT_API_URL` dla serwerowych wywołań RoomService. Gdy ustawienie jest puste, aplikacja zachowuje dotychczasowe wyliczanie API z publicznego `LIVEKIT_URL`.
+- **Uzasadnienie:** w self-hosted wdrożeniu przeglądarka łączy się przez publiczny WSS, natomiast pody Django powinny wywoływać LiveKit przez wewnętrzny Service Kubernetes, bez zależności od NAT loopback.
+- **Spodziewany efekt:** można używać publicznego `wss://livekit.wikikracja.pl` dla klientów i wewnętrznego `http://livekit.livekit.svc.cluster.local:7880` dla API, bez zmiany sposobu wydawania tokenów.
+
 ## 2026-12-08: Uruchamianie LiveKit dopiero po spełnieniu warunków rozmowy
 
 - **Zmienione obszary:** gotowość i obecność rozmowy audio, sterowanie połączeniem LiveKit, wskaźniki użytkowników i testy.

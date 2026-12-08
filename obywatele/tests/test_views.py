@@ -46,7 +46,7 @@ from obywatele.map_data import build_map_payload, get_map_location_records, loca
 from obywatele.map_geocoding import geocode_location
 from obywatele.models import CitizenActivity, Country, DeletionRequest, PrivateNote, Rate, Region, Uzytkownik
 from obywatele.services import citizens_audio_room_state_group_name, get_citizen_activity, get_citizen_created_items, update_citizens_audio_session
-from obywatele.views import _remove_citizens_audio_user_participants, citizens_audio_presence_key, is_email_confirmed_for_candidate
+from obywatele.views import _get_citizens_audio_room_service_credentials, _remove_citizens_audio_user_participants, citizens_audio_presence_key, is_email_confirmed_for_candidate
 from resources.models import Entity
 from tasks.activity import get_user_tasks
 from tasks.models import Task, TaskEvaluation, TaskVote
@@ -915,7 +915,7 @@ class MapGeocodingTests(TestCase):
         self.assertTrue(any(call.args[1] is None and call.args[2] == 15 * 60 for call in cache_set.call_args_list))
 
 
-@override_settings(LIVEKIT_INSTANCE_NUMBER='1')
+@override_settings(LIVEKIT_INSTANCE_NUMBER='1', LIVEKIT_API_URL='')
 class CitizenAudioTokenViewTest(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='voice-member', password='secret', is_active=True)
@@ -1021,6 +1021,30 @@ class CitizenAudioTokenViewTest(TestCase):
         self.assertEqual(api_post.call_count, 3)
         removed_identities = [call.kwargs['json']['identity'] for call in api_post.call_args_list[1:]]
         self.assertEqual(removed_identities, [f'citizens-audio-{own_key}-firsttab', f'citizens-audio-{own_key}-mobile'])
+
+    @override_settings(
+        LIVEKIT_URL='wss://livekit.wikikracja.pl',
+        LIVEKIT_API_URL='http://livekit.livekit.svc.cluster.local:7880',
+        LIVEKIT_API_KEY='test-key',
+        LIVEKIT_API_SECRET='test-secret-key-for-voice-chat-jwt-32-bytes',
+        LIVEKIT_INSTANCE_NUMBER='1',
+    )
+    def test_room_service_uses_internal_api_url_when_configured(self):
+        credentials = _get_citizens_audio_room_service_credentials()
+
+        self.assertIsNotNone(credentials)
+        self.assertEqual(credentials[0], 'citizens-audio-1')
+        self.assertEqual(credentials[1], 'http://livekit.livekit.svc.cluster.local:7880')
+
+    @override_settings(
+        LIVEKIT_URL='wss://livekit.wikikracja.pl',
+        LIVEKIT_API_URL='https://user:password@livekit.wikikracja.pl',
+        LIVEKIT_API_KEY='test-key',
+        LIVEKIT_API_SECRET='test-secret-key-for-voice-chat-jwt-32-bytes',
+        LIVEKIT_INSTANCE_NUMBER='1',
+    )
+    def test_room_service_rejects_api_url_with_embedded_credentials(self):
+        self.assertIsNone(_get_citizens_audio_room_service_credentials())
 
     @override_settings(LIVEKIT_URL='wss://voice.example.test', LIVEKIT_API_KEY='test-key', LIVEKIT_API_SECRET='test-secret-key-for-voice-chat-jwt-32-bytes', LIVEKIT_INSTANCE_NUMBER='23')
     def test_presence_reports_ready_accounts_and_microphone_intent_without_counting_duplicate_sessions(self):

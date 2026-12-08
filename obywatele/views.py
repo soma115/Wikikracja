@@ -90,6 +90,32 @@ def _get_livekit_config():
     return livekit_url, parsed_url
 
 
+def _get_livekit_api_base(parsed_url):
+    configured_api_url = s.LIVEKIT_API_URL.strip()
+    if not configured_api_url:
+        api_scheme = 'https' if parsed_url.scheme == 'wss' else 'http'
+        return parsed_url._replace(scheme=api_scheme, query='', fragment='').geturl().rstrip('/')
+
+    try:
+        parsed_api_url = urlsplit(configured_api_url)
+        invalid_port = parsed_api_url.port == 0
+    except ValueError:
+        return None
+
+    if (
+        parsed_api_url.scheme not in {'http', 'https'}
+        or not parsed_api_url.hostname
+        or parsed_api_url.username
+        or parsed_api_url.password
+        or parsed_api_url.path not in {'', '/'}
+        or parsed_api_url.query
+        or parsed_api_url.fragment
+        or invalid_port
+    ):
+        return None
+    return parsed_api_url._replace(path='', query='', fragment='').geturl().rstrip('/')
+
+
 def _get_citizens_audio_profile(user):
     return Uzytkownik.objects.only('pk', 'citizens_audio_muted', 'citizens_audio_disconnect_generation').filter(uid_id=user.pk).first()
 
@@ -137,14 +163,15 @@ def _get_citizens_audio_room_service_credentials():
     if not room_name or not livekit_config:
         return None
     _, parsed_url = livekit_config
+    api_base = _get_livekit_api_base(parsed_url)
+    if not api_base:
+        return None
     issued_at = int(timezone.now().timestamp())
     api_token = jwt.encode(
         {'iss': s.LIVEKIT_API_KEY, 'sub': 'citizens-audio-service', 'iat': issued_at, 'nbf': issued_at - 5, 'exp': issued_at + 5 * 60, 'video': {'roomAdmin': True, 'room': room_name}},
         s.LIVEKIT_API_SECRET,
         algorithm='HS256',
     )
-    api_scheme = 'https' if parsed_url.scheme == 'wss' else 'http'
-    api_base = parsed_url._replace(scheme=api_scheme, query='', fragment='').geturl().rstrip('/')
     return room_name, api_base, {'Authorization': f'Bearer {api_token}'}
 
 
