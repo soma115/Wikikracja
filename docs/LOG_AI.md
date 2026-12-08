@@ -1,3 +1,10 @@
+## 2026-12-08: Spójny wygląd wyciszonych ikon audio
+
+- **Zmienione obszary:** przyciski mikrofonu w pasku globalnym i na stronie obywateli oraz ich testy.
+- **Co się zmieniło:** stan wyciszenia używa tego samego niebieskiego przycisku co sterowanie pokojem, z czerwoną ikoną; stan aktywnego mikrofonu pozostaje zielony.
+- **Uzasadnienie:** użytkownik poprosił o ujednolicenie wyglądu wyłączonych ikon mikrofonu i głośnika.
+- **Spodziewany efekt:** wyciszony mikrofon wizualnie pasuje do nieaktywnej ikony głośnika, bez zmiany zachowania sterowania audio.
+
 ## 2026-12-07: Rozłożenie zadań schedulera co 10 minut
 
 - **Zmienione obszary:** harmonogram APScheduler i konfiguracja Deploymentów schedulerów aktywnych instancji.

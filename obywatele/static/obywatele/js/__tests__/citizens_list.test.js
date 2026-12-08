@@ -179,6 +179,7 @@ describe('citizens list presence refresh', () => {
         expect(muteButton.classList.contains('tw-btn-success')).toBe(true);
         expect(globalMuteButton.getAttribute('aria-label')).toBe('Microphone on');
         expect(globalMuteButton.getAttribute('aria-pressed')).toBe('true');
+        expect(globalMuteButton.classList.contains('tw-btn-success')).toBe(true);
         expect(globalMuteButton.querySelector('[data-microphone-on]').classList.contains('tw-d-none')).toBe(false);
         expect(document.getElementById('citizens-audio-unlock')).toBeNull();
         expect(document.getElementById('citizens-audio-retry')).toBeNull();
@@ -234,9 +235,10 @@ describe('citizens list presence refresh', () => {
         expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
         expect(muteButton.querySelector('[data-microphone-label]').textContent).toBe('Microphone off');
         expect(muteButton.getAttribute('aria-pressed')).toBe('false');
-        expect(muteButton.classList.contains('tw-btn-danger')).toBe(true);
+        expect(muteButton.classList.contains('tw-btn-primary')).toBe(true);
         expect(globalMuteButton.getAttribute('aria-label')).toBe('Microphone off');
         expect(globalMuteButton.getAttribute('aria-pressed')).toBe('false');
+        expect(globalMuteButton.classList.contains('tw-btn-primary')).toBe(true);
         expect(window.localStorage.getItem('wikikracja:citizens-audio:muted:anonymous')).toBe('true');
         expect(document.getElementById('global-citizens-audio-join').getAttribute('aria-pressed')).toBe('true');
 

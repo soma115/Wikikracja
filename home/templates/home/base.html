@@ -246,7 +246,7 @@
           <i data-audio-room-off class="fas fa-volume-xmark tw-text-base tw-text-danger" aria-hidden="true"></i>
         </button>
         <button id="global-citizens-audio-mute" type="button" hx-preserve
-                class="tw-btn tw-btn-danger tw-btn-sm tw-w-8 tw-h-8 tw-p-0 tw-flex-none"
+                class="tw-btn tw-btn-primary tw-btn-sm tw-w-8 tw-h-8 tw-p-0 tw-flex-none"
                 data-citizens-audio-mute
                 data-token-url="{% url 'obywatele:citizens_audio_token' %}"
                 data-preference-url="{% url 'obywatele:citizens_audio_preference' %}"
@@ -257,7 +257,7 @@
                 aria-label="{% trans 'Microphone off' %}"
                 aria-pressed="false">
           <i data-microphone-on class="fas fa-microphone tw-text-base tw-d-none" aria-hidden="true"></i>
-          <i data-microphone-off class="fas fa-microphone-slash tw-text-base" aria-hidden="true"></i>
+          <i data-microphone-off class="fas fa-microphone-slash tw-text-base tw-text-danger" aria-hidden="true"></i>
         </button>
 
       <!-- Search (always searches everywhere) -->

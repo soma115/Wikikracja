@@ -96,7 +96,7 @@ window.wkOnReady(function () {
                 button.setAttribute('aria-label', label);
                 button.setAttribute('title', label);
                 button.setAttribute('aria-pressed', String(!muted));
-                button.classList.toggle('tw-btn-danger', muted);
+                button.classList.toggle('tw-btn-primary', muted);
                 button.classList.toggle('tw-btn-success', !muted);
                 button.querySelector('[data-microphone-on]')?.classList.toggle('tw-d-none', muted);
                 button.querySelector('[data-microphone-off]')?.classList.toggle('tw-d-none', !muted);
