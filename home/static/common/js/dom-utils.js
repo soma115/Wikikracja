@@ -18,7 +18,7 @@
     window.wkOnReady = function wkOnReady(callback) {
         if (typeof callback !== 'function') return;
         if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', callback, {once: true});
+            document.addEventListener('DOMContentLoaded', function () { callback(); }, {once: true});
         } else {
             callback();
         }

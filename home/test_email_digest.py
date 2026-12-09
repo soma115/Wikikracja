@@ -87,6 +87,56 @@ def test_build_user_digest_includes_and_groups_new_voting_arguments(digest_user,
 
 
 @pytest.mark.django_db
+def test_digest_decision_shows_status_and_new_discussion_argument_hint(digest_user, another_user):
+    since = timezone.now() - td(days=1)
+    decision = DecyzjaFactory(author=another_user, title='Discussion status proposal', status=Decyzja.Status.DISCUSSION, data_zebrania_podpisow=timezone.localdate())
+
+    item = next(item for item in build_user_digest(digest_user, since) if item['content_type'] == 'decision' and item['object_id'] == decision.pk)
+
+    assert item['discussion_started_on'] == timezone.localdate()
+    with override('en'):
+        context = Command()._build_digest_context(digest_user, [item])
+        text = render_to_string('emails/digest.txt', context)
+        html = render_to_string('emails/digest.html', context)
+
+    description = context['sections'][0]['items'][0]['description']
+    assert description.startswith('Status: Discussion\nYou can now add arguments for and against it.')
+    assert 'Status: Discussion' in text
+    assert 'You can now add arguments for and against it.' in text
+    assert 'You can now add arguments for and against it.' in html
+
+
+@pytest.mark.django_db
+def test_digest_decision_omits_argument_hint_when_discussion_started_before_digest_window(digest_user, another_user):
+    since = timezone.now() - td(days=1)
+    decision = DecyzjaFactory(author=another_user, title='Earlier discussion proposal', status=Decyzja.Status.DISCUSSION, data_zebrania_podpisow=timezone.localdate() - td(days=2))
+
+    item = next(item for item in build_user_digest(digest_user, since) if item['content_type'] == 'decision' and item['object_id'] == decision.pk)
+
+    with override('en'):
+        context = Command()._build_digest_context(digest_user, [item])
+
+    description = context['sections'][0]['items'][0]['description']
+    assert description.startswith('Status: Discussion')
+    assert 'You can now add arguments for and against it.' not in description
+
+
+@pytest.mark.django_db
+def test_digest_decision_omits_argument_hint_after_discussion_stage(digest_user, another_user):
+    since = timezone.now() - td(days=1)
+    decision = DecyzjaFactory(author=another_user, title='Referendum status proposal', status=Decyzja.Status.REFERENDUM, data_zebrania_podpisow=timezone.localdate())
+
+    item = next(item for item in build_user_digest(digest_user, since) if item['content_type'] == 'decision' and item['object_id'] == decision.pk)
+
+    with override('en'):
+        context = Command()._build_digest_context(digest_user, [item])
+
+    description = context['sections'][0]['items'][0]['description']
+    assert description.startswith('Status: Referendum')
+    assert 'You can now add arguments for and against it.' not in description
+
+
+@pytest.mark.django_db
 def test_build_user_digest_includes_recent_votes_on_actions(digest_user, another_user):
     task = Task.objects.create(title='Digest task vote', description='Task description', created_by=another_user, assigned_to=another_user)
     since = timezone.now() - td(hours=1)
@@ -616,6 +666,24 @@ class SendEmailDigestCommandTest(TransactionTestCase):
         assert 'Referendum ending yesterday' not in email.body
         assert 'Referendum ending tomorrow' not in email.body
         assert 'Discussion ending today' not in email.body
+
+    def test_digest_email_shows_new_discussion_status_and_argument_hint(self):
+        user = self._make_active_user('discussion-digest-recipient', 'discussion-digest@example.com')
+        decision = Decyzja.objects.create(title='Discussion started today', status=Decyzja.Status.DISCUSSION, data_zebrania_podpisow=timezone.localdate(FIXED_NOW))
+        Decyzja.objects.filter(pk=decision.pk).update(data_ostatniej_modyfikacji=FIXED_NOW - td(hours=1))
+
+        self._run_digest()
+
+        email = next(email for email in mail.outbox if user.email in email.to)
+        html = email.alternatives[0][0]
+        with override('pl'):
+            status_line = f'{_("Status")}: {Decyzja.Status.DISCUSSION.label}'
+            argument_hint = str(_('You can now add arguments for and against it.'))
+        assert 'Discussion started today' in email.body
+        assert status_line in email.body
+        assert argument_hint in email.body
+        assert status_line in html
+        assert argument_hint in html
 
     def test_digest_places_pending_team_requests_with_the_activity(self):
         coordinator = self._make_active_user('team-coordinator', 'coordinator@example.com')

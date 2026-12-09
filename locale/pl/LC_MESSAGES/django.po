@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 11:13+0100\n"
+"POT-Creation-Date: 2026-12-09 20:12+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -278,6 +278,8 @@ msgstr "Zakończone"
 #: .\bookkeeping\templates\bookkeeping\payment_plan_detail.html:12
 #: .\events\templates\events\_event_detail_badges.html:10
 #: .\glosowania\templates\glosowania\_detail_meta.html:51
+#: .\home\management\commands\send_email_digest.py:304
+#: .\home\test_email_digest.py:682
 #: .\obywatele\templates\obywatele\_citizen_zadania_table.html:7
 #: .\tasks\templates\tasks\_task_detail_meta.html:18
 #: .\tasks\templates\tasks\_task_detail_meta.html:20
@@ -1485,7 +1487,7 @@ msgstr "Anulowane"
 
 #: .\bookkeeping\templates\bookkeeping\_payment_due_card.html:29
 #: .\bookkeeping\templates\bookkeeping\payment_due_detail.html:16
-#: .\home\management\commands\send_email_digest.py:329
+#: .\home\management\commands\send_email_digest.py:337
 msgid "Overdue"
 msgstr "Po terminie"
 
@@ -2589,7 +2591,7 @@ msgstr "Pokój czatu"
 #: .\chat\notifications.py:67 .\chat\tests\test_consumers.py:265
 #: .\chat\tests\test_consumers.py:266
 #: .\home\management\commands\send_email_digest.py:288
-#: .\home\test_email_digest.py:394
+#: .\home\test_email_digest.py:446
 msgid "mentioned you"
 msgstr "wzmianka o Tobie"
 
@@ -2665,7 +2667,7 @@ msgstr "Inne grupy Wikikracji"
 
 #: .\chat\templates\chat\chat.html:136 .\chat\templates\chat\chat.html:370
 #: .\home\management\commands\send_email_digest.py:276 .\home\navigation.py:10
-#: .\home\services\dashboard.py:27 .\home\test_email_digest.py:643
+#: .\home\services\dashboard.py:27 .\home\test_email_digest.py:713
 #: .\home\views.py:37 .\home\views.py:298
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:75
 #: .\obywatele\templates\obywatele\szczegoly.html:201 .\obywatele\views.py:884
@@ -3249,8 +3251,8 @@ msgid "Last day to vote on proposal no."
 msgstr "Ostatni dzień głosowania nad propozycją nr."
 
 #: .\glosowania\management\commands\vote.py:97
-#: .\home\management\commands\send_email_digest.py:325
-#: .\home\test_email_digest.py:615
+#: .\home\management\commands\send_email_digest.py:333
+#: .\home\test_email_digest.py:667
 msgid "This is the last day to vote!"
 msgstr "Dzisiaj jest ostatni dzień głosowania!"
 
@@ -4101,8 +4103,8 @@ msgid "System parameters change"
 msgstr "Zmiana parametrów systemu"
 
 #: .\home\management\commands\send_email_digest.py:99
-#: .\home\management\commands\send_email_digest.py:330
-#: .\home\test_email_digest.py:642
+#: .\home\management\commands\send_email_digest.py:338
+#: .\home\test_email_digest.py:712
 msgid "People who want to join your teams"
 msgstr "Osoby, które chcą dołączyć do Twoich zespołów"
 
@@ -4124,44 +4126,49 @@ msgstr "wiadomości"
 msgid "updates"
 msgstr "aktualizacje"
 
-#: .\home\management\commands\send_email_digest.py:319
+#: .\home\management\commands\send_email_digest.py:307
+#: .\home\test_email_digest.py:683
+msgid "You can now add arguments for and against it."
+msgstr "Można już dodawać argumenty Za i Przeciw."
+
+#: .\home\management\commands\send_email_digest.py:327
 msgid "Activity digest"
 msgstr "Podsumowanie aktywności"
 
-#: .\home\management\commands\send_email_digest.py:320
+#: .\home\management\commands\send_email_digest.py:328
 #, python-format
 msgid "Activity digest since %(date)s"
 msgstr "Podsumowanie aktywności od %(date)s"
 
-#: .\home\management\commands\send_email_digest.py:322
-#: .\home\test_email_digest.py:487 .\home\test_email_digest.py:547
-#: .\home\test_email_digest.py:550
+#: .\home\management\commands\send_email_digest.py:330
+#: .\home\test_email_digest.py:539 .\home\test_email_digest.py:599
+#: .\home\test_email_digest.py:602
 msgid "Important: voting was restarted after a technical failure"
 msgstr "Ważne: głosowanie zostało wznowione po awarii technicznej"
 
-#: .\home\management\commands\send_email_digest.py:323
+#: .\home\management\commands\send_email_digest.py:331
 msgid "Votes cast before the failure were lost and these referenda have started again. Please vote again:"
 msgstr "Głosy oddane przed awarią zostały utracone, a te referenda rozpoczęły się ponownie. Zagłosuj ponownie:"
 
-#: .\home\management\commands\send_email_digest.py:327
-#: .\home\test_email_digest.py:486
+#: .\home\management\commands\send_email_digest.py:335
+#: .\home\test_email_digest.py:538
 msgid "Important: unpaid membership payments"
 msgstr "Ważne: nieopłacone składki"
 
-#: .\home\management\commands\send_email_digest.py:328
+#: .\home\management\commands\send_email_digest.py:336
 msgid "Please settle the following membership payments:"
 msgstr "Ureguluj poniższe składki członkowskie:"
 
-#: .\home\management\commands\send_email_digest.py:331
+#: .\home\management\commands\send_email_digest.py:339
 msgid "No activity in this section."
 msgstr "Brak aktywności w tej sekcji."
 
-#: .\home\management\commands\send_email_digest.py:332
-#: .\home\test_email_digest.py:536
+#: .\home\management\commands\send_email_digest.py:340
+#: .\home\test_email_digest.py:588
 msgid "Manage email notifications"
 msgstr "Zarządzaj powiadomieniami"
 
-#: .\home\management\commands\send_email_digest.py:333
+#: .\home\management\commands\send_email_digest.py:341
 msgid "Unsubscribe from all notifications"
 msgstr "Wyłącz wszystkie powiadomienia"
 

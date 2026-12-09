@@ -557,6 +557,7 @@ window.wkOnReady(function () {
                 joinedGeneration = generation;
                 audioSessionId = restoring ? restoreSession.sessionId : createAudioSessionId();
                 setJoinState(true);
+                setMicrophoneState(requestedMuted);
                 setJoinControlsDisabled(false);
                 scheduleIdleDisconnect();
                 saveJoinedSession();

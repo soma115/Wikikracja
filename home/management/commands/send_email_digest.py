@@ -298,6 +298,14 @@ class Command(TranslatedCommand):
                     description = html.unescape(strip_tags(str(raw_description or ''))).strip()
                 if content_type == 'citizen' and author:
                     description = description.replace(user_display_name(author), user_initials(author))
+                if content_type == 'decision':
+                    status_label = Decyzja.Status(item['status']).label if item.get('status') is not None else item.get('status_label')
+                    if status_label:
+                        status_description = f'{_("Status")}: {status_label}'
+                        discussion_started_on = item.get('discussion_started_on')
+                        if item.get('status') == Decyzja.Status.DISCUSSION and discussion_started_on and since_dt and discussion_started_on >= timezone.localdate(since_dt):
+                            status_description = f'{status_description}\n{_("You can now add arguments for and against it.")}'
+                        description = f'{status_description}\n{description}' if description else status_description
                 description = _collapse_excess_newlines(description)
 
                 section['items'].append(

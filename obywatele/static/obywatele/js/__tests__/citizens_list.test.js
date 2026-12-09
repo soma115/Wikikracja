@@ -734,6 +734,8 @@ describe('citizens list presence refresh', () => {
 
         expect(document.getElementById('global-citizens-audio-join').getAttribute('aria-pressed')).toBe('true');
         expect(document.querySelector('[data-audio-room-on]').classList.contains('tw-d-none')).toBe(false);
+        expect(document.getElementById('global-citizens-audio-mute').getAttribute('aria-pressed')).toBe('true');
+        expect(document.getElementById('global-citizens-audio-mute').classList.contains('tw-btn-success')).toBe(true);
         expect(fetchMock).not.toHaveBeenCalledWith(expect.any(URL), expect.anything());
         expect(room).toBeUndefined();
 

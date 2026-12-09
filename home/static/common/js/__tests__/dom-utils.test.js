@@ -4,6 +4,23 @@
 
 require('../dom-utils.js');
 
+describe('wkOnReady', () => {
+  afterEach(() => {
+    delete document.readyState;
+  });
+
+  test('calls DOMContentLoaded callbacks without the event as an argument', () => {
+    Object.defineProperty(document, 'readyState', { configurable: true, value: 'loading' });
+    const callback = jest.fn();
+
+    window.wkOnReady(callback);
+    document.dispatchEvent(new Event('DOMContentLoaded'));
+
+    expect(callback).toHaveBeenCalledTimes(1);
+    expect(callback.mock.calls[0]).toHaveLength(0);
+  });
+});
+
 describe('submit-once button', () => {
   test('submits through requestSubmit so form submit handlers run', () => {
     document.body.innerHTML = '<form><button type="submit" data-tw-submit-once>Save</button></form>';

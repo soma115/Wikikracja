@@ -1,3 +1,19 @@
+## 2026-12-09: Etap głosowania w digeście e-mail
+
+- **Zmienione obszary:** feed głosowań, budowanie digestu e-mail, tłumaczenia PL, dokumentacja powiadomień, testy digestu oraz ten log.
+- **Co się zmieniło:** pozycje głosowań w mailu zaczynają się od `Status: …` z aktualnym etapem decyzji. Jeśli data rozpoczęcia dyskusji mieści się w objętym digestem okresie i decyzja nadal jest w dyskusji, mail dodaje informację, że można już dodawać argumenty Za i Przeciw. Feed przenosi neutralny językowo numer statusu oraz datę rozpoczęcia dyskusji, dzięki czemu etykieta etapu jest tłumaczona zgodnie z językiem odbiorcy.
+- **Uzasadnienie:** zmiany etapu zapisywane przez `vote` trafiały już do digestu jako zwykła aktywność, ale bez kontekstu stanu; informacja o możliwości dodawania argumentów ma trafić do uczestników w regularnym mailu, bez osobnej wysyłki.
+- **Weryfikacja:** przeszły 47 testów `home/test_email_digest.py`, Ruff check/format dla zmienionych plików, Django check, `makemessages`/`compilemessages` oraz `scripts/regression_scan.py`.
+- **Spodziewany efekt:** codzienny digest pokazuje aktualny etap każdej aktywnej decyzji, a rozpoczęcie dyskusji jasno informuje o możliwości dodawania argumentów za i przeciw.
+
+## 2026-12-09: Natychmiastowy stan mikrofonu i poprawione wywołanie wkOnReady
+
+- **Zmienione obszary:** wspólny `dom-utils.js`, frontend LiveKit (`citizens_list.js`), testy Jest oraz ten log.
+- **Co się zmieniło:** `wkOnReady` nie przekazuje już zdarzenia `DOMContentLoaded` do callbacku, więc funkcje inicjalizujące zawsze uruchamiają się bezargumentowo. Kliknięcie gotowości do rozmowy od razu pokazuje żądany stan mikrofonu, zanim kworum uruchomi połączenie LiveKit.
+- **Uzasadnienie:** zdarzenie przekazywane jako `root` do `initExclusiveInputs` powodowało `TypeError`, bo obiekt zdarzenia nie ma `querySelectorAll`. Ikona mikrofonu odzwierciedla preferencję uczestnika; opóźnienie jej zmiany do chwili połączenia wyglądało jak brak reakcji.
+- **Weryfikacja:** dodano regresyjne testy argumentu callbacku `wkOnReady` oraz stanu mikrofonu przed osiągnięciem kworum. Cały zestaw Jest (364 testy) oraz `scripts/regression_scan.py` przechodzą.
+- **Spodziewany efekt:** konsola pozostaje czysta przy starcie strony, a włączenie rozmowy natychmiast zapala zieloną ikonę mikrofonu bez konieczności odświeżania.
+
 ## 2026-12-09: Wyciszeni uczestnicy raportują jakość z pomiaru downlinku
 
 - **Zmienione obszary:** frontend LiveKit (`citizens_list.js`), testy Jest oraz ten log.
