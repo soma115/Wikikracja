@@ -111,12 +111,12 @@ describe('citizens list presence refresh', () => {
             <span data-voice-listener-key="${ownPresenceKey}" class="tw-d-none"></span>
             <div id="citizens-list-view">
                 <span data-voice-quality-key="${remotePresenceKey}" class="tw-d-none">
-                    <i data-voice-quality-icon></i><span data-voice-quality-loss></span>
+                    <span data-voice-quality-bars><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span></span><span data-voice-quality-loss></span>
                 </span>
             </div>
             <div id="citizens-grid-view">
                 <span data-voice-quality-key="${remotePresenceKey}" class="tw-d-none">
-                    <i data-voice-quality-icon></i><span data-voice-quality-loss></span>
+                    <span data-voice-quality-bars><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span></span><span data-voice-quality-loss></span>
                 </span>
             </div>
             <div id="citizens-audio-tracks"></div>
@@ -187,7 +187,8 @@ describe('citizens list presence refresh', () => {
         qualityMarkers.forEach((marker) => {
             expect(marker.classList.contains('tw-d-none')).toBe(false);
             expect(marker.getAttribute('aria-label')).toBe('Connection quality unknown');
-            expect(marker.querySelector('[data-voice-quality-icon]')).not.toBeNull();
+            expect(marker.querySelectorAll('.tw-voice-bar')).toHaveLength(4);
+            expect(marker.querySelectorAll('.tw-voice-bar-on')).toHaveLength(0);
         });
         expect(document.querySelector('[data-audio-room-on]').classList.contains('tw-d-none')).toBe(false);
         expect(document.querySelector('[data-audio-room-off]').classList.contains('tw-d-none')).toBe(true);
@@ -228,7 +229,7 @@ describe('citizens list presence refresh', () => {
         qualityMarkers.forEach((marker) => {
             expect(marker.classList.contains('tw-d-none')).toBe(false);
             expect(marker.getAttribute('aria-label')).toBe('Very good connection');
-            expect(marker.querySelector('[data-voice-quality-icon]')).not.toBeNull();
+            expect(marker.querySelectorAll('.tw-voice-bar-on')).toHaveLength(4);
         });
 
         const refreshedMarker = document.createElement('span');
@@ -238,7 +239,7 @@ describe('citizens list presence refresh', () => {
         const refreshedQualityMarker = document.createElement('span');
         refreshedQualityMarker.dataset.voiceQualityKey = remotePresenceKey;
         refreshedQualityMarker.className = 'tw-d-none';
-        refreshedQualityMarker.innerHTML = '<i data-voice-quality-icon></i><span data-voice-quality-loss></span>';
+        refreshedQualityMarker.innerHTML = '<span data-voice-quality-bars><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span></span><span data-voice-quality-loss></span>';
         document.querySelector('#citizens-list-view').appendChild(refreshedQualityMarker);
         document.dispatchEvent(new CustomEvent('wk:citizens-list-refreshed'));
         expect(refreshedMarker.classList.contains('tw-d-none')).toBe(false);
@@ -283,11 +284,13 @@ describe('citizens list presence refresh', () => {
         qualityMarkers.forEach((marker) => {
             expect(marker.classList.contains('tw-d-none')).toBe(false);
             expect(marker.getAttribute('aria-label')).toContain('Poor connection');
+            expect(marker.querySelectorAll('.tw-voice-bar-on')).toHaveLength(1);
             expect(marker.querySelector('[data-voice-quality-loss]').textContent.replace(',', '.')).toBe('5.0%');
         });
         handlers[roomEvent.TrackUnsubscribed](remoteAudioTrack);
         qualityMarkers.forEach((marker) => {
             expect(marker.getAttribute('aria-label')).toBe('Very good connection');
+            expect(marker.querySelectorAll('.tw-voice-bar-on')).toHaveLength(4);
             expect(marker.querySelector('[data-voice-quality-loss]').textContent).toBe('');
         });
 

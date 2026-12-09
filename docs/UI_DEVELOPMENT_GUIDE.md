@@ -310,6 +310,7 @@ Current icon conventions include:
 - `fa-sort` with `fa-arrow-up` / `fa-arrow-down` — sorting state.
 - `fa-microphone` / `fa-microphone-slash` — microphone enabled/muted state.
 - `fa-volume-high` — a user connected to the group voice room; this does not guarantee audible playback.
+- `.tw-voice-bars` / `.tw-voice-bar` — GSM-style voice connection quality: the number of filled bars (`.tw-voice-bar-on`, toggled by JS) reflects the quality level and the marker's text color class reflects the state; never the sole carrier of meaning (pair with tooltip/`aria-label`).
 
 ## 8. Responsive behavior
 

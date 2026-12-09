@@ -132,6 +132,17 @@ window.wkOnReady(function () {
                         : quality === 'excellent' || quality === 'good' || packetLossPercent !== undefined
                             ? 'tw-text-success'
                             : 'tw-text-muted';
+                const barsFilled = quality === 'lost'
+                    ? 0
+                    : isPoor
+                        ? 1
+                        : isDegraded
+                            ? 2
+                            : quality === 'excellent'
+                                ? 4
+                                : quality === 'good' || packetLossPercent !== undefined
+                                    ? 3
+                                    : 0;
                 const lossLabel = packetLossPercent === undefined
                     ? ''
                     : `${packetLossPercent.toLocaleString(document.documentElement.lang || undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1})}%`;
@@ -146,6 +157,9 @@ window.wkOnReady(function () {
                 marker.setAttribute('title', accessibleLabel);
                 const lossText = marker.querySelector('[data-voice-quality-loss]');
                 if (lossText) lossText.textContent = lossLabel;
+                marker.querySelectorAll('.tw-voice-bar').forEach((bar, index) => {
+                    bar.classList.toggle('tw-voice-bar-on', index < barsFilled);
+                });
             });
         };
 

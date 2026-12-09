@@ -8720,6 +8720,36 @@ body.tw-post-content {
   color: var(--text-muted);
 }
 
+.tw-voice-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.tw-voice-bar {
+  width: 3px;
+  height: 4px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.25;
+}
+
+.tw-voice-bar:nth-child(2) {
+  height: 7px;
+}
+
+.tw-voice-bar:nth-child(3) {
+  height: 10px;
+}
+
+.tw-voice-bar:nth-child(4) {
+  height: 13px;
+}
+
+.tw-voice-bar-on {
+  opacity: 1;
+}
+
 .tw-width-30 {
   width: 30%;
   min-width: 180px;

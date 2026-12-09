@@ -1,3 +1,11 @@
+## 2026-12-09: Belki siły sygnału dla jakości połączenia głosowego
+
+- **Zmienione obszary:** lista i siatka obywateli, frontend LiveKit, wspólne style, testy Jest, dokumentacja UI oraz ten log.
+- **Co się zmieniło:** ikona jakości połączenia została zastąpiona czterema belkami w stylu wskaźnika zasięgu GSM (`.tw-voice-bars`/`.tw-voice-bar`). Liczba wypełnionych belek (`.tw-voice-bar-on`) odzwierciedla poziom jakości: 0 dla utraconego lub nieznanego połączenia, 1 dla słabego, 2 dla pogorszonego, 3 dla dobrego i 4 dla bardzo dobrego; kolor całości nadal pokazuje stan, a procent utraty pakietów pozostaje obok.
+- **Uzasadnienie:** belki o rosnącej wysokości czyta się szybciej niż sam kolor ikony; cztery belki mapują się wprost na cztery rozróżniane poziomy jakości.
+- **Weryfikacja:** testy Jest sprawdzają liczbę wypełnionych belek dla stanów nieznanego, bardzo dobrego i słabego połączenia; `npm run build:css`, `check_generated_css.py` i `regression_scan.py` przechodzą.
+- **Spodziewany efekt:** przy nazwie rozmówcy widać siłę połączenia jak zasięg GSM, ze słownym opisem w tooltipie i dla czytników ekranu.
+
 ## 2026-12-09: Inicjalizacja mapy po nawigacji HTMX
 
 - **Zmienione obszary:** inicjalizacja mapy społeczności oraz testy Jest i Playwright.
