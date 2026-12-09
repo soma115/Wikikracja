@@ -226,7 +226,7 @@ describe('community map marker positioning', () => {
     expect(document.getElementById('community-map-empty').classList.contains('tw-d-none')).toBe(false);
   });
 
-  test('initializes a newly inserted map after HTMX navigation only once', async () => {
+  test('initializes a newly inserted map only once and only after HTMX settles', async () => {
     const renderMap = () => {
       document.body.innerHTML = `
         <div id="community-map"
@@ -257,6 +257,13 @@ describe('community map marker positioning', () => {
     expect(global.fetch).toHaveBeenCalledTimes(1);
 
     renderMap();
+    window.htmx = { config: { swappingClass: 'htmx-swapping', settlingClass: 'htmx-settling' } };
+    document.body.classList.add('htmx-settling');
+    document.dispatchEvent(new CustomEvent('wk:page-content-loaded'));
+    document.body.classList.remove('htmx-settling');
+    delete window.htmx;
+    expect(document.getElementById('community-map').dataset.mapInitialized).toBeUndefined();
+
     document.dispatchEvent(new CustomEvent('wk:page-content-loaded'));
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(window.L.map).toHaveBeenCalledTimes(2);

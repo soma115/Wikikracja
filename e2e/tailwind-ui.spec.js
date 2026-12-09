@@ -38,6 +38,8 @@ test.describe('desktop', () => {
         const mapBounds = await page.locator('#community-map').boundingBox();
         await page.mouse.click(mapBounds.x + mapBounds.width / 2, mapBounds.y + mapBounds.height / 2);
         await expect(page).toHaveURL(/\/obywatele\/mapa\/$/);
+        await expect(page.locator('#community-map')).toHaveAttribute('data-map-display-only', 'false');
+        await expect(page.locator('body')).not.toHaveClass(/\bhtmx-settling\b/);
         await expect(page.locator('#community-map')).toHaveClass(/leaflet-container/);
     });
 

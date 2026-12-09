@@ -1,3 +1,10 @@
+## 2026-12-09: Inicjalizacja mapy po nawigacji HTMX
+
+- **Zmienione obszary:** inicjalizacja mapy społeczności oraz testy Jest i Playwright.
+- **Co się zmieniło:** mapa pomija przedwczesne zdarzenie gotowości strony podczas podmiany HTMX i inicjalizuje się, gdy podmiana się zakończy.
+- **Uzasadnienie:** skrypt listy obywateli może wysłać zdarzenie gotowości przed zakończeniem podmiany. HTMX nadpisywał potem klasy dodane przez Leaflet, gdy kafelek pulpitu i pełna mapa miały ten sam identyfikator.
+- **Spodziewany efekt:** po kliknięciu kafelka pełna mapa zachowuje klasy Leaflet. Playwright sprawdza je po zakończeniu podmiany, nie na podstawie klas odziedziczonych z kafelka.
+
 ## 2026-12-09: Mapa pozostaje widoczna przy błędzie danych
 
 - **Zmienione obszary:** inicjalizacja mapy społeczności i testy JavaScript.

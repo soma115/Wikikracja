@@ -299,5 +299,11 @@ if (typeof window !== 'undefined' && !window.WikikracjaCommunityMapLifecycleInit
   window.WikikracjaCommunityMapLifecycleInitialized = true;
   const initializeMap = () => window.WikikracjaCommunityMap?.initializeMap();
   window.addEventListener('DOMContentLoaded', initializeMap);
-  document.addEventListener('wk:page-content-loaded', initializeMap);
+  document.addEventListener('wk:page-content-loaded', () => {
+    const config = window.htmx?.config;
+    const classes = document.body.classList;
+    // HTMX can still restore the map's classes before the settled page event.
+    if (config && (classes.contains(config.swappingClass) || classes.contains(config.settlingClass))) return;
+    initializeMap();
+  });
 }
