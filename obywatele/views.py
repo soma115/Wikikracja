@@ -45,6 +45,7 @@ from obywatele.map_data import build_map_payload, get_map_location_records
 from obywatele.map_geocoding import geocode_location, get_cached_coordinates
 from obywatele.models import CitizenActivity, DeletionRequest, PrivateNote, Rate, Uzytkownik
 from obywatele.services import (
+    citizens_audio_instance_number,
     citizens_audio_room_state_group_name,
     citizens_audio_session_can_connect,
     get_citizen_activity,
@@ -66,8 +67,8 @@ CITIZENS_AUDIO_IDENTITY_PATTERN = re.compile(r'^citizens-audio-([a-f0-9]{32})-[A
 
 
 def citizens_audio_room_name():
-    instance_number = str(s.LIVEKIT_INSTANCE_NUMBER).strip()
-    if not re.fullmatch(r'\d{1,10}', instance_number):
+    instance_number = citizens_audio_instance_number()
+    if not instance_number:
         return ''
     return f'{CITIZENS_AUDIO_ROOM_PREFIX}{instance_number}'
 

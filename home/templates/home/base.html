@@ -240,6 +240,13 @@
                 data-session-url="{% url 'obywatele:citizens_audio_session' %}"
                 data-join-label="{% trans 'Join group conversation' %}"
                 data-leave-label="{% trans 'Leave group conversation on all devices' %}"
+                data-quality-label-excellent="{% trans 'Very good connection' %}"
+                data-quality-label-good="{% trans 'Good connection' %}"
+                data-quality-label-degraded="{% trans 'Connection quality degraded' %}"
+                data-quality-label-poor="{% trans 'Poor connection' %}"
+                data-quality-label-lost="{% trans 'Connection lost' %}"
+                data-quality-label-unknown="{% trans 'Connection quality unknown' %}"
+                data-quality-loss-label="{% trans 'Incoming audio packet loss' %}"
                 title="{% trans 'Join group conversation' %}"
                 aria-label="{% trans 'Join group conversation' %}"
                 aria-pressed="false">
@@ -260,7 +267,6 @@
           <i data-microphone-on class="fas fa-microphone tw-text-base tw-d-none" aria-hidden="true"></i>
           <i data-microphone-off class="fas fa-microphone-slash tw-text-base tw-text-danger" aria-hidden="true"></i>
         </button>
-
       <!-- Search (always searches everywhere) -->
       <div class="tw-hidden sm:tw-block" id="topbar-search-wrapper">
         <form method="get" action="{% url 'search' %}" id="topbar-search-form" autocomplete="off" hx-preserve data-hx-allow>

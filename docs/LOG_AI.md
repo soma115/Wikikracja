@@ -1,3 +1,32 @@
+## 2026-12-09: Usunięcie kafelka rozmowy grupowej
+
+- **Zmienione obszary:** widok listy obywateli i test renderowania.
+- **Co się zmieniło:** usunięto kartę „Rozmowa grupowa” oraz jej lokalne przyciski dołączania i wyciszania. Globalne sterowanie audio w górnym pasku pozostaje dostępne.
+- **Uzasadnienie:** ograniczenie powielonych kontrolek; sterowanie rozmową jest już dostępne globalnie.
+- **Spodziewany efekt:** na stronie obywateli nie ma dodatkowej karty ani jej przycisków, a globalna obsługa audio nie zmienia się.
+
+## 2026-12-09: Wskaźnik jakości i utraty pakietów LiveKit
+
+- **Zmienione obszary:** lista i siatka obywateli, frontend LiveKit, testy, polskie tłumaczenia oraz ten log.
+- **Co się zmieniło:** każdy uczestnik rozmowy ma własną ikonę jakości przy nazwie. Kolor ikony pokazuje jakość LiveKit także dla połączeń bardzo dobrych; dla aktywnej obecności głosowej bez pomiaru ikona oznacza stan „nieznany” (z opisem dostępnym po najechaniu i dla czytników ekranu), a przy dostępnych statystykach obok pojawia się procent utraty pakietów odbieranego audio. Statystyki są próbkowane co 2 sekundy i agregowane w 10-sekundowym oknie.
+- **Uzasadnienie:** użytkownik chce porównać jakość połączenia poszczególnych rozmówców na liście.
+- **Ograniczenie:** procent utraty dotyczy odbioru wskazanego rozmówcy na bieżącym urządzeniu; nie lokalizuje źródła problemu ani nie mierzy jego uplinku z perspektywy innych odbiorców.
+- **Spodziewany efekt:** aktywna obecność głosowa jest oznaczona ikoną przy użytkowniku już przed pierwszym pomiarem; po otrzymaniu jakości LiveKit kolor ikony odzwierciedla zmierzony stan.
+
+## 2026-12-09: Odświeżenie stanu po odrzuconym tokenie audio
+
+- **Zmienione obszary:** obsługa połączenia LiveKit i test klienta audio.
+- **Co się zmieniło:** po odpowiedzi HTTP 409 przy pobieraniu tokenu klient ponownie publikuje swoją gotowość i synchronizuje stan pokoju z serwerem, zamiast bezwarunkowo ponawiać połączenie na podstawie nieaktualnego stanu.
+- **Uzasadnienie:** zapobiega rozjazdowi między zielonym stanem „dołączono” w UI a pokojem, który serwer uznaje za nieaktywny.
+- **Spodziewany efekt:** klient czeka na aktualny stan quorum i podejmuje ponowne połączenie dopiero wtedy, gdy serwer potwierdzi gotowość pokoju.
+
+## 2026-12-09: Wspólna walidacja numeru instancji audio
+
+- **Zmienione obszary:** współdzielone usługi audio, nazwa pokoju LiveKit i test widoku.
+- **Co się zmieniło:** wydzielono jedną funkcję walidującą `LIVEKIT_INSTANCE_NUMBER`, używaną przez nazwy pokoju i kanału stanu.
+- **Uzasadnienie:** uniknięcie rozjazdu walidacji i formatowania nazw między widokami a usługami.
+- **Spodziewany efekt:** obie nazwy zawsze używają tego samego poprawnego numeru instancji.
+
 ## 2026-12-08: Oddzielny wewnętrzny endpoint API LiveKit
 
 - **Zmienione obszary:** konfiguracja integracji LiveKit w Django i testy widoku audio.
@@ -280,7 +309,7 @@
 - **Zmienione obszary:** lista `/obywatele/`, autoryzacja tokenu LiveKit, ustawienia środowiskowe, testy i tłumaczenie.
 - **Co się zmieniło:** wspólny pokój głosowy dołącza automatycznie na każdej zalogowanej podstronie. Panel obywateli i globalny przycisk mikrofonu w górnej belce współdzielą stan, który pozostaje wyciszony podczas przejścia między stronami; przycisk pokazuje wyłącznie ikonę. Dolne przyciski nawigacyjne menu mają kompaktowe, równe pola równomiernie rozłożone w istniejącej szerokości, bez zmiany lewego wyrównania głównej nawigacji i bez poszerzania sidebaru. Wskaźnik głośnika jest bezpośrednio za imieniem i nazwiskiem. Ikony głośnika przy obywatelu i w lewym menu wskazują połączenie z pokojem głosowym, nie potwierdzają fizycznej słyszalności. Token jest krótkotrwały, ogranicza publikację do mikrofonu i nie zezwala na wysyłanie danych.
 - **Uzasadnienie:** audio wieloosobowe korzysta z SFU zamiast przesyłać media przez Django Channels; obecność uczestników rozmowy nie jest mylona z 15-minutowym statusem aktywności aplikacji.
-- **Konfiguracja:** `LIVEKIT_URL`, `LIVEKIT_API_KEY` i `LIVEKIT_API_SECRET` w środowisku serwera; sekret nie trafia do przeglądarki. Dźwięk jest jawnie oznaczony jako obsługiwany przez LiveKit Cloud.
+- **Konfiguracja:** `LIVEKIT_URL`, `LIVEKIT_API_KEY` i `LIVEKIT_API_SECRET` w środowisku serwera; sekret nie trafia do przeglądarki. Dźwięk korzysta z serwera LiveKit wskazanego przez konfigurację wdrożenia.
 - **Weryfikacja:** pełny runner bez Playwright: Ruff, formatowanie, regression scan, UI guard, Tailwind, Django check, tłumaczenia, collectstatic, 1614 testów pytest i 344 testy Jest przechodzą. Playwright pominięty, ponieważ `.env.local` nie ma `E2E_BASE_URL`.
 - **Spodziewany efekt:** po wejściu do działu obywateli użytkownik słyszy uczestników bez ręcznego dołączania, widzi czy jego mikrofon jest włączony i może go wyciszyć; brak połączenia nie wymaga ręcznego ponawiania.
 

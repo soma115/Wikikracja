@@ -22,9 +22,14 @@ AUDIO_READY_SESSION_TTL_SECONDS = 120
 AUDIO_READY_HANDOFF_TTL_SECONDS = 10
 
 
-def citizens_audio_room_state_group_name():
+def citizens_audio_instance_number():
     instance_number = str(getattr(settings, 'LIVEKIT_INSTANCE_NUMBER', '')).strip()
-    if not re.fullmatch(r'\d{1,10}', instance_number):
+    return instance_number if re.fullmatch(r'\d{1,10}', instance_number) else ''
+
+
+def citizens_audio_room_state_group_name():
+    instance_number = citizens_audio_instance_number()
+    if not instance_number:
         return 'citizens_audio_state_disabled'
     return f'citizens_audio_state_{instance_number}'
 

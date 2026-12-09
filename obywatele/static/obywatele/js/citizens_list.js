@@ -7,6 +7,10 @@ window.wkOnReady(function () {
 
     const initializeAudioRoom = () => {
         const audioInactivityTimeoutMs = 30 * 60 * 1000;
+        const audioStatsIntervalMs = 2000;
+        const audioStatsWindowMs = 10000;
+        const degradedPacketLossPercent = 1;
+        const poorPacketLossPercent = 5;
         const configButton = document.getElementById('global-citizens-audio-mute');
         const joinConfigButton = document.getElementById('global-citizens-audio-join');
         const tracksContainer = document.getElementById('citizens-audio-tracks');
@@ -53,6 +57,187 @@ window.wkOnReady(function () {
         let lastActivityAt = Date.now();
         let voiceActivity = false;
         const pendingAudio = new WeakSet();
+        const participantQualities = new Map();
+        const remoteAudioTracks = new Map();
+        const previousAudioStats = new Map();
+        const packetLossSamples = [];
+        let audioStatsTimer;
+        let samplingAudioStats = false;
+        const getPacketLossPercentByPresenceKey = () => {
+            const now = Date.now();
+            while (packetLossSamples.length && now - packetLossSamples[0].at > audioStatsWindowMs) packetLossSamples.shift();
+            const totals = new Map();
+            packetLossSamples.forEach(({presenceKey, lost, received}) => {
+                const total = totals.get(presenceKey) || {lost: 0, received: 0};
+                total.lost += lost;
+                total.received += received;
+                totals.set(presenceKey, total);
+            });
+            return new Map(Array.from(totals, ([presenceKey, total]) => [
+                presenceKey,
+                total.lost + total.received ? (total.lost / (total.lost + total.received)) * 100 : null,
+            ]));
+        };
+
+        const getWorstConnectionQuality = (presenceKey) => {
+            const qualities = participantQualities.get(presenceKey);
+            if (!qualities?.size) return null;
+            const severity = {unknown: 0, excellent: 1, good: 2, poor: 3, lost: 4};
+            return Array.from(qualities.values()).reduce((worst, quality) =>
+                (severity[quality] ?? 0) > (severity[worst] ?? 0) ? quality : worst, 'unknown');
+        };
+
+        const getActiveVoicePresenceKeys = () => {
+            if (!joined) return new Set();
+            const presenceKeys = new Set(externalPresenceKeys);
+            if (currentPresenceKey) presenceKeys.add(currentPresenceKey);
+            room?.remoteParticipants.forEach((participant) => {
+                const presenceKey = getParticipantPresenceKey(participant);
+                if (presenceKey) presenceKeys.add(presenceKey);
+            });
+            return presenceKeys;
+        };
+
+        const updateVoiceQualityMarkers = () => {
+            const packetLossByPresenceKey = getPacketLossPercentByPresenceKey();
+            const activePresenceKeys = getActiveVoicePresenceKeys();
+            document.querySelectorAll('[data-voice-quality-key]').forEach((marker) => {
+                const presenceKey = marker.dataset.voiceQualityKey;
+                const measuredQuality = getWorstConnectionQuality(presenceKey);
+                const quality = measuredQuality ?? (activePresenceKeys.has(presenceKey) ? 'unknown' : null);
+                const packetLossPercent = packetLossByPresenceKey.get(presenceKey);
+                if (quality === null && packetLossPercent === undefined) {
+                    marker.classList.add('tw-d-none');
+                    return;
+                }
+
+                const isPoor = quality === 'lost' || quality === 'poor' || packetLossPercent >= poorPacketLossPercent;
+                const isDegraded = !isPoor && packetLossPercent >= degradedPacketLossPercent;
+                const labelKey = quality === 'lost'
+                    ? 'qualityLabelLost'
+                    : isPoor
+                        ? 'qualityLabelPoor'
+                        : isDegraded
+                            ? 'qualityLabelDegraded'
+                            : quality === 'excellent'
+                                ? 'qualityLabelExcellent'
+                                : quality === 'good' || packetLossPercent !== undefined
+                                    ? 'qualityLabelGood'
+                                    : 'qualityLabelUnknown';
+                const label = joinConfigButton.dataset[labelKey];
+                const colorClass = isPoor || quality === 'lost'
+                    ? 'tw-text-danger'
+                    : isDegraded
+                        ? 'tw-text-warning'
+                        : quality === 'excellent' || quality === 'good' || packetLossPercent !== undefined
+                            ? 'tw-text-success'
+                            : 'tw-text-muted';
+                const lossLabel = packetLossPercent === undefined
+                    ? ''
+                    : `${packetLossPercent.toLocaleString(document.documentElement.lang || undefined, {minimumFractionDigits: 1, maximumFractionDigits: 1})}%`;
+                const accessibleLabel = packetLossPercent === undefined
+                    ? label
+                    : `${label}. ${joinConfigButton.dataset.qualityLossLabel}: ${lossLabel}`;
+
+                marker.classList.remove('tw-text-danger', 'tw-text-warning', 'tw-text-success', 'tw-text-muted');
+                marker.classList.add(colorClass);
+                marker.classList.remove('tw-d-none');
+                marker.setAttribute('aria-label', accessibleLabel);
+                marker.setAttribute('title', accessibleLabel);
+                const lossText = marker.querySelector('[data-voice-quality-loss]');
+                if (lossText) lossText.textContent = lossLabel;
+            });
+        };
+
+        const setParticipantConnectionQuality = (participant, quality) => {
+            const presenceKey = getParticipantPresenceKey(participant);
+            if (!presenceKey) return;
+            const participantKey = participant.identity || presenceKey;
+            const qualities = participantQualities.get(presenceKey) || new Map();
+            qualities.set(participantKey, ['excellent', 'good', 'poor', 'lost'].includes(quality) ? quality : 'unknown');
+            participantQualities.set(presenceKey, qualities);
+            updateVoiceQualityMarkers();
+        };
+
+        const removeParticipantConnectionQuality = (participant) => {
+            const presenceKey = getParticipantPresenceKey(participant);
+            const qualities = participantQualities.get(presenceKey);
+            if (!qualities) return;
+            qualities.delete(participant.identity);
+            if (!qualities.size) participantQualities.delete(presenceKey);
+            updateVoiceQualityMarkers();
+        };
+
+        const resetAudioQuality = () => {
+            window.clearInterval(audioStatsTimer);
+            audioStatsTimer = null;
+            remoteAudioTracks.clear();
+            previousAudioStats.clear();
+            packetLossSamples.length = 0;
+            participantQualities.clear();
+            updateVoiceQualityMarkers();
+        };
+
+        const sampleAudioPacketLoss = async () => {
+            if (samplingAudioStats || !remoteAudioTracks.size) return;
+            samplingAudioStats = true;
+            const deltasByPresenceKey = new Map();
+
+            try {
+                await Promise.all(Array.from(remoteAudioTracks, async ([track, presenceKey]) => {
+                    let report;
+                    try {
+                        report = await track.getRTCStatsReport();
+                    } catch (_) {
+                        return;
+                    }
+                    if (!report || !remoteAudioTracks.has(track)) return;
+
+                    const previous = previousAudioStats.get(track) || new Map();
+                    const current = new Map();
+                    let lostDelta = 0;
+                    let receivedDelta = 0;
+                    for (const stat of report.values()) {
+                        if (stat.type !== 'inbound-rtp' || (stat.kind || stat.mediaType) !== 'audio') continue;
+                        if (!Number.isFinite(stat.packetsLost) || !Number.isFinite(stat.packetsReceived)) continue;
+
+                        const id = stat.id || String(stat.ssrc || 'audio');
+                        const lost = Math.max(0, stat.packetsLost);
+                        const received = Math.max(0, stat.packetsReceived);
+                        const previousStat = previous.get(id);
+                        if (previousStat && lost >= previousStat.lost && received >= previousStat.received) {
+                            lostDelta += lost - previousStat.lost;
+                            receivedDelta += received - previousStat.received;
+                        }
+                        current.set(id, {lost, received});
+                    }
+                    previousAudioStats.set(track, current);
+                    if (lostDelta + receivedDelta > 0) {
+                        const total = deltasByPresenceKey.get(presenceKey) || {lost: 0, received: 0};
+                        total.lost += lostDelta;
+                        total.received += receivedDelta;
+                        deltasByPresenceKey.set(presenceKey, total);
+                    }
+                }));
+            } finally {
+                samplingAudioStats = false;
+            }
+            if (!joined || !room || room.state !== 'connected') return;
+
+            const now = Date.now();
+            deltasByPresenceKey.forEach(({lost, received}, presenceKey) => {
+                packetLossSamples.push({presenceKey, lost, received, at: now});
+            });
+            updateVoiceQualityMarkers();
+        };
+
+        const startAudioStatsSampling = (track, presenceKey) => {
+            if (!presenceKey || typeof track.getRTCStatsReport !== 'function') return;
+            remoteAudioTracks.set(track, presenceKey);
+            if (!audioStatsTimer) {
+                audioStatsTimer = window.setInterval(sampleAudioPacketLoss, audioStatsIntervalMs);
+            }
+        };
 
         const clearSavedSession = () => {
             try {
@@ -137,6 +322,7 @@ window.wkOnReady(function () {
 
         const setJoinState = (isJoined) => {
             joined = isJoined;
+            if (!joined) resetAudioQuality();
             const label = joined ? joinConfigButton.dataset.leaveLabel : joinConfigButton.dataset.joinLabel;
             getJoinButtons().forEach((button) => {
                 button.setAttribute('aria-label', label);
@@ -148,6 +334,7 @@ window.wkOnReady(function () {
                 button.querySelector('[data-audio-room-on]')?.classList.toggle('tw-d-none', !joined);
                 button.querySelector('[data-audio-room-off]')?.classList.toggle('tw-d-none', joined);
             });
+            updateVoiceQualityMarkers();
         };
 
         const saveMutedPreference = (isMuted) => {
@@ -396,12 +583,14 @@ window.wkOnReady(function () {
             getMuteButtons().forEach((button) => {
                 button.classList.toggle('tw-animate-pulse', listenerUserIds.size > 0);
             });
+            updateVoiceQualityMarkers();
         };
 
         const disconnectLocalRoom = () => {
             roomActivationGeneration += 1;
             window.clearTimeout(retryTimer);
             retryTimer = null;
+            resetAudioQuality();
             const activeRoom = room;
             room = null;
             activeRoom?.disconnect?.();
@@ -499,6 +688,13 @@ window.wkOnReady(function () {
                     cache: 'no-store',
                     headers: {Accept: 'application/json'},
                 });
+                if (response.status === 409) {
+                    // The room may have stopped being ready while a websocket update was in flight.
+                    const state = await publishReadyState(true);
+                    if (!joined || activationAtStart !== roomActivationGeneration || generationAtStart !== joinedGeneration) return;
+                    applyRoomState(state);
+                    return;
+                }
                 if (!response.ok) throw new Error('Voice token is unavailable.');
 
                 const credentials = await response.json();
@@ -519,6 +715,7 @@ window.wkOnReady(function () {
                     .on(sdk.RoomEvent.TrackSubscribed, (track, _publication, participant) => {
                         const participantPresenceKey = getParticipantPresenceKey(participant);
                         if (track.kind !== 'audio' || (currentPresenceKey && participantPresenceKey === currentPresenceKey)) return;
+                        startAudioStatsSampling(track, participantPresenceKey);
                         const attached = track.attach();
                         const elements = Array.isArray(attached) ? attached : [attached];
                         elements.forEach((audio) => {
@@ -529,15 +726,35 @@ window.wkOnReady(function () {
                         });
                     })
                     .on(sdk.RoomEvent.TrackUnsubscribed, (track) => {
+                        const presenceKey = remoteAudioTracks.get(track);
+                        remoteAudioTracks.delete(track);
+                        previousAudioStats.delete(track);
+                        if (presenceKey && !Array.from(remoteAudioTracks.values()).includes(presenceKey)) {
+                            for (let index = packetLossSamples.length - 1; index >= 0; index--) {
+                                if (packetLossSamples[index].presenceKey === presenceKey) packetLossSamples.splice(index, 1);
+                            }
+                        }
+                        if (!remoteAudioTracks.size) {
+                            window.clearInterval(audioStatsTimer);
+                            audioStatsTimer = null;
+                        }
+                        updateVoiceQualityMarkers();
                         track.detach().forEach((audio) => {
                             pendingAudio.delete(audio);
                             audio.remove();
                         });
                     })
-                    .on(sdk.RoomEvent.ParticipantConnected, updatePresence)
-                    .on(sdk.RoomEvent.ParticipantDisconnected, updatePresence)
+                    .on(sdk.RoomEvent.ParticipantConnected, (participant) => {
+                        setParticipantConnectionQuality(participant, participant?.connectionQuality);
+                        updatePresence();
+                    })
+                    .on(sdk.RoomEvent.ParticipantDisconnected, (participant) => {
+                        removeParticipantConnectionQuality(participant);
+                        updatePresence();
+                    })
                     .on(sdk.RoomEvent.ActiveSpeakersChanged, updateVoiceActivity)
                     .on(sdk.RoomEvent.Disconnected, () => {
+                        resetAudioQuality();
                         setControlsDisabled(false);
                         setJoinState(joined);
                         voiceActivity = false;
@@ -545,6 +762,11 @@ window.wkOnReady(function () {
                         updatePresence();
                         scheduleReconnect();
                     });
+                if (sdk.RoomEvent.ConnectionQualityChanged) {
+                    room.on(sdk.RoomEvent.ConnectionQualityChanged, (quality, participant) => {
+                        setParticipantConnectionQuality(participant, quality);
+                    });
+                }
 
                 await room.connect(credentials.url, credentials.token);
                 if (!joined || !roomActive || activationAtStart !== roomActivationGeneration || generationAtStart !== joinedGeneration) {
@@ -557,6 +779,10 @@ window.wkOnReady(function () {
                 retryDelayMs = 1000;
                 setControlsDisabled(false);
                 setJoinState(joined);
+                setParticipantConnectionQuality(room.localParticipant, room.localParticipant.connectionQuality);
+                room.remoteParticipants.forEach((participant) => {
+                    setParticipantConnectionQuality(participant, participant.connectionQuality);
+                });
                 updatePresence();
                 scheduleIdleDisconnect();
                 try {
@@ -566,6 +792,7 @@ window.wkOnReady(function () {
                     setMicrophoneState(true);
                 }
             } catch (_) {
+                resetAudioQuality();
                 if (room) {
                     room.disconnect();
                     room = null;
@@ -641,6 +868,7 @@ window.wkOnReady(function () {
             if (joined) void publishReadyState(true, true).catch(() => {});
             window.clearTimeout(retryTimer);
             retryTimer = null;
+            resetAudioQuality();
             room?.disconnect?.();
         });
         window.addEventListener('pageshow', (event) => {
@@ -660,13 +888,17 @@ window.wkOnReady(function () {
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden) retryAudioPlayback();
         });
-        document.addEventListener('wk:citizens-list-refreshed', updatePresence);
+        document.addEventListener('wk:citizens-list-refreshed', () => {
+            updatePresence();
+            updateVoiceQualityMarkers();
+        });
         document.addEventListener('wk:page-content-loaded', () => {
             setJoinState(joined);
             setJoinControlsDisabled(false);
             setMicrophoneState(muted);
             setControlsDisabled(connecting);
             updatePresence();
+            updateVoiceQualityMarkers();
         });
         ['click', 'input', 'keydown', 'pointerdown', 'scroll'].forEach((eventName) => {
             window.addEventListener(eventName, markAudioActivity, {capture: true, passive: true});

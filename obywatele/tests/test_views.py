@@ -46,7 +46,7 @@ from obywatele.map_data import build_map_payload, get_map_location_records, loca
 from obywatele.map_geocoding import geocode_location
 from obywatele.models import CitizenActivity, Country, DeletionRequest, PrivateNote, Rate, Region, Uzytkownik
 from obywatele.services import citizens_audio_room_state_group_name, get_citizen_activity, get_citizen_created_items, update_citizens_audio_session
-from obywatele.views import _get_citizens_audio_room_service_credentials, _remove_citizens_audio_user_participants, citizens_audio_presence_key, is_email_confirmed_for_candidate
+from obywatele.views import _get_citizens_audio_room_service_credentials, _remove_citizens_audio_user_participants, citizens_audio_presence_key, citizens_audio_room_name, is_email_confirmed_for_candidate
 from resources.models import Entity
 from tasks.activity import get_user_tasks
 from tasks.models import Task, TaskEvaluation, TaskVote
@@ -1085,6 +1085,11 @@ class CitizenAudioTokenViewTest(TestCase):
     def test_audio_room_state_group_isolated_by_instance_number(self):
         self.assertEqual(citizens_audio_room_state_group_name(), 'citizens_audio_state_23')
 
+    @override_settings(LIVEKIT_INSTANCE_NUMBER='23')
+    def test_audio_room_and_state_group_share_validated_instance_number(self):
+        self.assertEqual(citizens_audio_room_name(), 'citizens-audio-23')
+        self.assertEqual(citizens_audio_room_state_group_name(), 'citizens_audio_state_23')
+
     @override_settings(LIVEKIT_URL='wss://voice.example.test', LIVEKIT_API_KEY='test-key', LIVEKIT_API_SECRET='test-secret-key-for-voice-chat-jwt-32-bytes', LIVEKIT_INSTANCE_NUMBER='42')
     def test_token_room_uses_the_configured_instance_number(self):
         other_user = User.objects.create_user(username='voice-ready-other-42', password='secret', is_active=True)
@@ -1138,6 +1143,8 @@ class CitizenAudioTokenViewTest(TestCase):
         self.assertContains(response, 'form:not([method="get"])')
         self.assertContains(response, 'id="global-citizens-audio-join" type="button" hx-preserve')
         self.assertContains(response, 'id="global-citizens-audio-mute" type="button" hx-preserve')
+        self.assertContains(response, 'data-quality-label-excellent="Bardzo dobra jakość połączenia"')
+        self.assertNotContains(response, 'id="global-citizens-audio-quality"')
         self.assertContains(response, 'id="citizens-audio-tracks" class="tw-hidden" aria-hidden="true" hx-preserve')
         self.assertContains(response, 'id="citizens-audio-controller-script"')
         self.assertContains(response, 'obywatele/js/citizens_list.js', count=1)
@@ -1172,7 +1179,7 @@ class CitizenListViewTest(TestCase):
         response = self.client.get(reverse('obywatele:obywatele'))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Rozmowa grupowa')
+        self.assertNotContains(response, 'id="citizens-audio-chat"')
         self.assertContains(response, 'Mikrofon wyłączony')
         self.assertContains(response, f'data-token-url="{reverse("obywatele:citizens_audio_token")}"')
         self.assertContains(response, f'data-preference-url="{reverse("obywatele:citizens_audio_preference")}"')
@@ -1182,11 +1189,13 @@ class CitizenListViewTest(TestCase):
         self.assertContains(response, 'id="citizens-audio-sidebar-indicator"')
         self.assertContains(response, 'id="global-citizens-audio-mute"')
         self.assertContains(response, 'id="global-citizens-audio-join"')
-        self.assertContains(response, 'data-citizens-audio-mute', count=2)
+        self.assertContains(response, 'data-citizens-audio-mute', count=1)
         self.assertContains(response, 'obywatele/js/citizens_list.js', count=1)
-        self.assertContains(response, 'id="citizens-audio-mute"')
+        self.assertNotContains(response, 'id="citizens-audio-mute"')
+        self.assertNotContains(response, 'id="citizens-audio-join"')
         self.assertContains(response, f'data-voice-listener-key="{citizens_audio_presence_key(viewer.pk)}"', count=2)
         self.assertContains(response, f'data-voice-microphone-key="{citizens_audio_presence_key(viewer.pk)}"', count=2)
+        self.assertContains(response, f'data-voice-quality-key="{citizens_audio_presence_key(viewer.pk)}"', count=2)
         self.assertContains(response, 'class="tw-stepper-step-count">2</span>')
         self.assertContains(response, 'class="tw-stepper-step-count">3</span>')
         rendered_html = response.content.decode()

@@ -85,6 +85,13 @@ describe('citizens list presence refresh', () => {
                 data-leave-url="/obywatele/audio/leave/"
                 data-join-label="Join group conversation"
                 data-leave-label="Leave group conversation on all devices"
+                data-quality-label-excellent="Very good connection"
+                data-quality-label-good="Good connection"
+                data-quality-label-degraded="Connection quality degraded"
+                data-quality-label-poor="Poor connection"
+                data-quality-label-lost="Connection lost"
+                data-quality-label-unknown="Connection quality unknown"
+                data-quality-loss-label="Incoming audio packet loss"
                 aria-pressed="false">
                 <i data-audio-room-on class="fas fa-volume-high tw-d-none"></i>
                 <i data-audio-room-off class="fas fa-volume-xmark tw-text-danger"></i>
@@ -100,19 +107,18 @@ describe('citizens list presence refresh', () => {
                 <i data-microphone-on class="tw-d-none"></i>
                 <i data-microphone-off></i>
             </button>
-            <section id="citizens-audio-chat"
-                >
-                <h2>Group conversation</h2>
-                <button id="citizens-audio-join" data-citizens-audio-join aria-pressed="false">
-                    <span data-audio-join-label>Join group conversation</span>
-                </button>
-                <button id="citizens-audio-mute" data-citizens-audio-mute aria-pressed="false">
-                    <span data-microphone-label>Microphone off</span>
-                </button>
-                <span data-voice-listener-key="${remotePresenceKey}" class="tw-d-none"></span>
-                <span data-voice-listener-key="${ownPresenceKey}" class="tw-d-none"></span>
-                <div id="citizens-list-view"></div>
-            </section>
+            <span data-voice-listener-key="${remotePresenceKey}" class="tw-d-none"></span>
+            <span data-voice-listener-key="${ownPresenceKey}" class="tw-d-none"></span>
+            <div id="citizens-list-view">
+                <span data-voice-quality-key="${remotePresenceKey}" class="tw-d-none">
+                    <i data-voice-quality-icon></i><span data-voice-quality-loss></span>
+                </span>
+            </div>
+            <div id="citizens-grid-view">
+                <span data-voice-quality-key="${remotePresenceKey}" class="tw-d-none">
+                    <i data-voice-quality-icon></i><span data-voice-quality-loss></span>
+                </span>
+            </div>
             <div id="citizens-audio-tracks"></div>
         `;
 
@@ -137,10 +143,11 @@ describe('citizens list presence refresh', () => {
             ParticipantConnected: 'participantConnected',
             ParticipantDisconnected: 'participantDisconnected',
             Disconnected: 'disconnected',
+            ConnectionQualityChanged: 'connectionQualityChanged',
         };
         const fetchMock = jest.fn()
             .mockResolvedValueOnce({ok: true, json: async () => ({disconnect_generation: 0})})
-            .mockResolvedValueOnce({ok: false})
+            .mockResolvedValueOnce({ok: false, status: 409})
             .mockResolvedValueOnce({
                 ok: true,
                 json: async () => ({url: 'wss://voice.example.test', token: 'signed-token', presence_key: ownPresenceKey, muted: false, preference_configured: true, disconnect_generation: 0}),
@@ -150,6 +157,7 @@ describe('citizens list presence refresh', () => {
                 json: async () => ({url: 'wss://voice.example.test', token: 'signed-token', presence_key: ownPresenceKey, muted: true, preference_configured: true, disconnect_generation: 0}),
             });
         window.localStorage.setItem('wikikracja:citizens-audio:muted:anonymous', 'true');
+        window.wkCitizensAudioPresenceKeys = [remotePresenceKey];
         let mockRoom;
         window.fetch = fetchMock;
         global.fetch = fetchMock;
@@ -174,20 +182,23 @@ describe('citizens list presence refresh', () => {
         for (let index = 0; index < 8; index++) await Promise.resolve();
 
         const room = mockRoom;
-        const muteButton = document.getElementById('citizens-audio-mute');
         const globalMuteButton = document.getElementById('global-citizens-audio-mute');
+        const qualityMarkers = document.querySelectorAll(`[data-voice-quality-key="${remotePresenceKey}"]`);
+        qualityMarkers.forEach((marker) => {
+            expect(marker.classList.contains('tw-d-none')).toBe(false);
+            expect(marker.getAttribute('aria-label')).toBe('Connection quality unknown');
+            expect(marker.querySelector('[data-voice-quality-icon]')).not.toBeNull();
+        });
         expect(document.querySelector('[data-audio-room-on]').classList.contains('tw-d-none')).toBe(false);
         expect(document.querySelector('[data-audio-room-off]').classList.contains('tw-d-none')).toBe(true);
-        expect(document.querySelector('#citizens-audio-chat h2').textContent).toBe('Group conversation');
+        expect(document.getElementById('citizens-audio-chat')).toBeNull();
         expect(fetchMock).toHaveBeenCalledTimes(3);
         expect(fetchMock.mock.calls.at(-1)[0].toString()).toContain('/obywatele/audio/token/?session_id=');
         expect(fetchMock).toHaveBeenLastCalledWith(expect.any(URL), expect.objectContaining({cache: 'no-store'}));
+        expect(window.apiFetch.mock.calls.filter(([url]) => url.endsWith('/session/'))).toHaveLength(2);
+        expect(document.getElementById('global-citizens-audio-join').disabled).toBe(false);
         expect(room.connect).toHaveBeenCalledWith('wss://voice.example.test', 'signed-token');
         expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenCalledWith(true);
-        expect(muteButton.disabled).toBe(false);
-        expect(muteButton.querySelector('[data-microphone-label]').textContent).toBe('Microphone on');
-        expect(muteButton.getAttribute('aria-pressed')).toBe('true');
-        expect(muteButton.classList.contains('tw-btn-success')).toBe(true);
         expect(globalMuteButton.getAttribute('aria-label')).toBe('Microphone on');
         expect(globalMuteButton.getAttribute('aria-pressed')).toBe('true');
         expect(globalMuteButton.classList.contains('tw-btn-success')).toBe(true);
@@ -198,36 +209,65 @@ describe('citizens list presence refresh', () => {
         document.dispatchEvent(new CustomEvent('wk:citizens-audio-mute', {detail: true}));
         await Promise.resolve();
         expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
-        expect(muteButton.getAttribute('aria-pressed')).toBe('false');
+        expect(globalMuteButton.getAttribute('aria-pressed')).toBe('false');
         document.dispatchEvent(new CustomEvent('wk:citizens-audio-mute', {detail: false}));
         await Promise.resolve();
         expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(true);
-        expect(muteButton.getAttribute('aria-pressed')).toBe('true');
+        expect(globalMuteButton.getAttribute('aria-pressed')).toBe('true');
 
-        room.remoteParticipants.set('another-person', {identity: `citizens-audio-${remotePresenceKey}-random-id`});
-        handlers[roomEvent.ParticipantConnected]();
-        expect(muteButton.classList.contains('tw-animate-pulse')).toBe(true);
+        const remoteParticipant = {
+            identity: `citizens-audio-${remotePresenceKey}-random-id`,
+            connectionQuality: 'excellent',
+        };
+        room.remoteParticipants.set('another-person', remoteParticipant);
+        handlers[roomEvent.ParticipantConnected](remoteParticipant);
+        expect(globalMuteButton.classList.contains('tw-animate-pulse')).toBe(true);
         expect(document.querySelector(`[data-voice-listener-key="${remotePresenceKey}"]`).classList.contains('tw-d-none')).toBe(false);
         expect(document.querySelector(`[data-voice-listener-key="${ownPresenceKey}"]`).classList.contains('tw-d-none')).toBe(true);
+        expect(qualityMarkers).toHaveLength(2);
+        qualityMarkers.forEach((marker) => {
+            expect(marker.classList.contains('tw-d-none')).toBe(false);
+            expect(marker.getAttribute('aria-label')).toBe('Very good connection');
+            expect(marker.querySelector('[data-voice-quality-icon]')).not.toBeNull();
+        });
 
         const refreshedMarker = document.createElement('span');
         refreshedMarker.dataset.voiceListenerKey = remotePresenceKey;
         refreshedMarker.classList.add('tw-d-none');
         document.querySelector('#citizens-list-view').appendChild(refreshedMarker);
+        const refreshedQualityMarker = document.createElement('span');
+        refreshedQualityMarker.dataset.voiceQualityKey = remotePresenceKey;
+        refreshedQualityMarker.className = 'tw-d-none';
+        refreshedQualityMarker.innerHTML = '<i data-voice-quality-icon></i><span data-voice-quality-loss></span>';
+        document.querySelector('#citizens-list-view').appendChild(refreshedQualityMarker);
         document.dispatchEvent(new CustomEvent('wk:citizens-list-refreshed'));
         expect(refreshedMarker.classList.contains('tw-d-none')).toBe(false);
+        expect(refreshedQualityMarker.classList.contains('tw-d-none')).toBe(false);
+        expect(refreshedQualityMarker.getAttribute('aria-label')).toBe('Very good connection');
         room.remoteParticipants.delete('another-person');
-        handlers[roomEvent.ParticipantDisconnected]();
-        expect(document.querySelector(`[data-voice-listener-key="${remotePresenceKey}"]`).classList.contains('tw-d-none')).toBe(true);
-        expect(muteButton.classList.contains('tw-animate-pulse')).toBe(false);
+        handlers[roomEvent.ParticipantDisconnected](remoteParticipant);
+        expect(document.querySelector(`[data-voice-listener-key="${remotePresenceKey}"]`).classList.contains('tw-d-none')).toBe(false);
+        expect(refreshedQualityMarker.classList.contains('tw-d-none')).toBe(false);
+        expect(refreshedQualityMarker.getAttribute('aria-label')).toBe('Connection quality unknown');
+        expect(globalMuteButton.classList.contains('tw-animate-pulse')).toBe(true);
 
         const audio = document.createElement('audio');
         audio.play = jest.fn().mockResolvedValue(undefined);
+        const audioStats = jest.fn()
+            .mockResolvedValueOnce(new Map([['audio', {id: 'audio', type: 'inbound-rtp', kind: 'audio', packetsLost: 0, packetsReceived: 100}]]))
+            .mockResolvedValueOnce(new Map([['audio', {id: 'audio', type: 'inbound-rtp', kind: 'audio', packetsLost: 5, packetsReceived: 195}]]));
+        const remoteAudioTrack = {
+            kind: 'audio',
+            attach: () => audio,
+            detach: () => [audio],
+            getRTCStatsReport: audioStats,
+        };
         handlers[roomEvent.TrackSubscribed](
-            {kind: 'audio', attach: () => audio},
+            remoteAudioTrack,
             {},
-            {identity: `citizens-audio-${remotePresenceKey}-remote-session`},
+            remoteParticipant,
         );
+        handlers[roomEvent.ConnectionQualityChanged]('excellent', remoteParticipant);
         expect(audio.play).toHaveBeenCalledTimes(1);
         const ownAudio = document.createElement('audio');
         const ownTrack = {kind: 'audio', attach: jest.fn(() => ownAudio)};
@@ -240,13 +280,20 @@ describe('citizens list presence refresh', () => {
         expect(document.getElementById('citizens-audio-tracks').contains(ownAudio)).toBe(false);
         await jest.advanceTimersByTimeAsync(5000);
         expect(audio.play).toHaveBeenCalledTimes(2);
+        qualityMarkers.forEach((marker) => {
+            expect(marker.classList.contains('tw-d-none')).toBe(false);
+            expect(marker.getAttribute('aria-label')).toContain('Poor connection');
+            expect(marker.querySelector('[data-voice-quality-loss]').textContent.replace(',', '.')).toBe('5.0%');
+        });
+        handlers[roomEvent.TrackUnsubscribed](remoteAudioTrack);
+        qualityMarkers.forEach((marker) => {
+            expect(marker.getAttribute('aria-label')).toBe('Very good connection');
+            expect(marker.querySelector('[data-voice-quality-loss]').textContent).toBe('');
+        });
 
-        muteButton.click();
+        globalMuteButton.click();
         for (let index = 0; index < 3; index++) await Promise.resolve();
         expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
-        expect(muteButton.querySelector('[data-microphone-label]').textContent).toBe('Microphone off');
-        expect(muteButton.getAttribute('aria-pressed')).toBe('false');
-        expect(muteButton.classList.contains('tw-btn-primary')).toBe(true);
         expect(globalMuteButton.getAttribute('aria-label')).toBe('Microphone off');
         expect(globalMuteButton.getAttribute('aria-pressed')).toBe('false');
         expect(globalMuteButton.classList.contains('tw-btn-primary')).toBe(true);
@@ -255,7 +302,7 @@ describe('citizens list presence refresh', () => {
 
         room.state = 'disconnected';
         handlers[roomEvent.Disconnected]();
-        expect(muteButton.disabled).toBe(false);
+        expect(globalMuteButton.disabled).toBe(false);
         await jest.advanceTimersByTimeAsync(1000);
         for (let index = 0; index < 8; index++) await Promise.resolve();
         expect(fetchMock).toHaveBeenCalledTimes(4);
