@@ -20,6 +20,8 @@ from .models import CitizenActivity
 
 AUDIO_READY_SESSION_TTL_SECONDS = 120
 AUDIO_READY_HANDOFF_TTL_SECONDS = 10
+AUDIO_CONNECTION_QUALITY_VALUES = frozenset({'excellent', 'good', 'poor', 'lost'})
+_AUDIO_CONNECTION_QUALITY_SEVERITY = {'excellent': 1, 'good': 2, 'poor': 3, 'lost': 4}
 
 
 def citizens_audio_instance_number():
@@ -46,13 +48,17 @@ def _audio_ready_state(sessions, now):
         if expires_at > now:
             active[session_id] = session
     users = {}
+    qualities = {}
     for session in active.values():
         key = session.get('presence_key')
         if not isinstance(key, str):
             continue
         users[key] = users.get(key, False) or session.get('microphone_enabled') is True
+        quality = session.get('connection_quality')
+        if _AUDIO_CONNECTION_QUALITY_SEVERITY.get(quality, 0) > _AUDIO_CONNECTION_QUALITY_SEVERITY.get(qualities.get(key), 0):
+            qualities[key] = quality
     presence_keys = sorted(users)
-    return {'presence_keys': presence_keys, 'microphone_states': users, 'ready_account_count': len(users), 'room_active': len(users) >= 2 and any(users.values())}
+    return {'presence_keys': presence_keys, 'microphone_states': users, 'qualities': qualities, 'ready_account_count': len(users), 'room_active': len(users) >= 2 and any(users.values())}
 
 
 def _mutate_citizens_audio_sessions(room_name, mutate):
@@ -86,7 +92,7 @@ def _mutate_citizens_audio_sessions(room_name, mutate):
             pass
 
 
-def update_citizens_audio_session(room_name, session_id, user_id, presence_key, ready, microphone_enabled, handoff=False):
+def update_citizens_audio_session(room_name, session_id, user_id, presence_key, ready, microphone_enabled, handoff=False, connection_quality=None):
     def mutate(sessions, now):
         existing = sessions.get(session_id)
         if existing and existing.get('user_id') != user_id:
@@ -95,7 +101,13 @@ def update_citizens_audio_session(room_name, session_id, user_id, presence_key, 
             sessions.pop(session_id, None)
             return
         ttl = AUDIO_READY_HANDOFF_TTL_SECONDS if handoff else AUDIO_READY_SESSION_TTL_SECONDS
-        sessions[session_id] = {'user_id': user_id, 'presence_key': presence_key, 'microphone_enabled': microphone_enabled, 'expires_at': now + ttl}
+        sessions[session_id] = {
+            'user_id': user_id,
+            'presence_key': presence_key,
+            'microphone_enabled': microphone_enabled,
+            'connection_quality': connection_quality if connection_quality in AUDIO_CONNECTION_QUALITY_VALUES else None,
+            'expires_at': now + ttl,
+        }
 
     return _mutate_citizens_audio_sessions(room_name, mutate)
 

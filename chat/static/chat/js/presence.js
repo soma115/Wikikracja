@@ -156,10 +156,11 @@ function initializeCitizensAudioPresence() {
     if (!citizensLink || !indicator) return;
 
     let inFlight = false;
-    const publishPresence = (keys, microphoneStates, roomActive = false, readyAccountCount = 0) => {
+    const publishPresence = (keys, microphoneStates, qualities = {}, roomActive = false, readyAccountCount = 0) => {
         window.wkCitizensAudioPresenceKeys = keys;
         window.wkCitizensAudioMicrophoneStates = microphoneStates;
-        document.dispatchEvent(new CustomEvent('wk:citizens-audio-presence', {detail: {presenceKeys: keys, microphoneStates, roomActive, readyAccountCount}}));
+        window.wkCitizensAudioQualities = qualities;
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-presence', {detail: {presenceKeys: keys, microphoneStates, qualities, roomActive, readyAccountCount}}));
     };
     const refresh = async () => {
         if (document.hidden || inFlight) return;
@@ -172,7 +173,7 @@ function initializeCitizensAudioPresence() {
             });
             if (!response.ok) {
                 indicator.classList.add('tw-d-none');
-                publishPresence([], {}, false, 0);
+                publishPresence([], {}, {}, false, 0);
                 return;
             }
             const data = await response.json();
@@ -186,7 +187,13 @@ function initializeCitizensAudioPresence() {
                     if (validKeys.has(key) && typeof enabled === 'boolean') microphoneStates[key] = enabled;
                 });
             }
-            publishPresence(presenceKeys, microphoneStates, data.room_active === true, Number.isInteger(data.ready_account_count) ? data.ready_account_count : 0);
+            const qualities = {};
+            if (data.qualities && typeof data.qualities === 'object' && !Array.isArray(data.qualities)) {
+                Object.entries(data.qualities).forEach(([key, quality]) => {
+                    if (validKeys.has(key) && ['excellent', 'good', 'poor', 'lost'].includes(quality)) qualities[key] = quality;
+                });
+            }
+            publishPresence(presenceKeys, microphoneStates, qualities, data.room_active === true, Number.isInteger(data.ready_account_count) ? data.ready_account_count : 0);
             if (typeof data.present === 'boolean') {
                 indicator.classList.toggle('tw-d-none', !data.present);
             } else {
@@ -194,7 +201,7 @@ function initializeCitizensAudioPresence() {
             }
         } catch (_) {
             indicator.classList.add('tw-d-none');
-            publishPresence([], {}, false, 0);
+            publishPresence([], {}, {}, false, 0);
         } finally {
             inFlight = false;
         }

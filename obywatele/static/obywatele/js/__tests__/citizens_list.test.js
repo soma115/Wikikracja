@@ -127,7 +127,7 @@ describe('citizens list presence refresh', () => {
             constructor() {
                 this.state = 'connected';
                 this.remoteParticipants = new Map();
-                this.localParticipant = {setMicrophoneEnabled: jest.fn().mockResolvedValue(undefined)};
+                this.localParticipant = {connectionQuality: 'excellent', setMicrophoneEnabled: jest.fn().mockResolvedValue(undefined)};
                 mockRoom = this;
             }
             on(event, callback) {
@@ -270,6 +270,17 @@ describe('citizens list presence refresh', () => {
         );
         handlers[roomEvent.ConnectionQualityChanged]('excellent', remoteParticipant);
         expect(audio.play).toHaveBeenCalledTimes(1);
+
+        room.localParticipant.connectionQuality = 'good';
+        const sessionCallsBefore = window.apiFetch.mock.calls.filter(([url]) => url.endsWith('/session/')).length;
+        handlers[roomEvent.ConnectionQualityChanged]('good', room.localParticipant);
+        await Promise.resolve();
+        const sessionCalls = window.apiFetch.mock.calls.filter(([url]) => url.endsWith('/session/'));
+        expect(sessionCalls.length).toBe(sessionCallsBefore + 1);
+        expect(sessionCalls.at(-1)[1].body.connection_quality).toBe('good');
+        handlers[roomEvent.ConnectionQualityChanged]('good', room.localParticipant);
+        await Promise.resolve();
+        expect(window.apiFetch.mock.calls.filter(([url]) => url.endsWith('/session/')).length).toBe(sessionCallsBefore + 1);
         const ownAudio = document.createElement('audio');
         const ownTrack = {kind: 'audio', attach: jest.fn(() => ownAudio)};
         handlers[roomEvent.TrackSubscribed](
@@ -293,6 +304,11 @@ describe('citizens list presence refresh', () => {
             expect(marker.querySelectorAll('.tw-voice-bar-on')).toHaveLength(4);
             expect(marker.querySelector('[data-voice-quality-loss]').textContent).toBe('');
         });
+
+        room.localParticipant.connectionQuality = 'poor';
+        handlers[roomEvent.ConnectionQualityChanged]('poor', room.localParticipant);
+        for (let index = 0; index < 3; index++) await Promise.resolve();
+        expect(window.apiFetch.mock.calls.at(-1)[1].body.connection_quality).toBe('poor');
 
         globalMuteButton.click();
         for (let index = 0; index < 3; index++) await Promise.resolve();
@@ -600,7 +616,14 @@ describe('citizens list presence refresh', () => {
             <button id="global-citizens-audio-join"
                 data-citizens-audio-join data-preference-url="/obywatele/audio/preference/"
                 data-session-url="/obywatele/audio/session/"
-                data-leave-url="/obywatele/audio/leave/" data-join-label="Join" data-leave-label="Leave"></button>
+                data-leave-url="/obywatele/audio/leave/" data-join-label="Join" data-leave-label="Leave"
+                data-quality-label-excellent="Very good connection"
+                data-quality-label-good="Good connection"
+                data-quality-label-degraded="Connection quality degraded"
+                data-quality-label-poor="Poor connection"
+                data-quality-label-lost="Connection lost"
+                data-quality-label-unknown="Connection quality unknown"
+                data-quality-loss-label="Packet loss"></button>
             <button id="global-citizens-audio-mute"
                 data-citizens-audio-mute data-preference-url="/obywatele/audio/preference/"
                 data-token-url="/obywatele/audio/token/" data-label-on="Microphone on" data-label-off="Microphone off"></button>
@@ -608,6 +631,9 @@ describe('citizens list presence refresh', () => {
             <span data-voice-listener-key="${speakerKey}" class="tw-d-none"></span>
             <span data-voice-microphone-key="${speakerKey}" data-label-on="Microphone on" data-label-off="Microphone off" class="tw-d-none">
                 <i data-voice-microphone-enabled class="tw-d-none"></i><i data-voice-microphone-muted></i>
+            </span>
+            <span data-voice-quality-key="${speakerKey}" class="tw-d-none">
+                <span data-voice-quality-bars><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span></span><span data-voice-quality-loss></span>
             </span>
             <a data-audio-presence-url="/obywatele/audio/presence/">
                 <span id="citizens-audio-sidebar-indicator" class="tw-d-none"></span>
@@ -622,7 +648,7 @@ describe('citizens list presence refresh', () => {
         const getSharedWebSocket = jest.fn(() => websocket);
         const fetchMock = jest.fn().mockResolvedValue({
             ok: true,
-            json: async () => ({present: true, presence_keys: [speakerKey], microphone_states: {[speakerKey]: true}}),
+            json: async () => ({present: true, presence_keys: [speakerKey], microphone_states: {[speakerKey]: true}, qualities: {[speakerKey]: 'good'}}),
         });
         window.fetch = fetchMock;
         global.fetch = fetchMock;
@@ -639,9 +665,14 @@ describe('citizens list presence refresh', () => {
         expect(microphoneMarker.classList.contains('tw-d-none')).toBe(false);
         expect(microphoneMarker.querySelector('[data-voice-microphone-enabled]').classList.contains('tw-d-none')).toBe(false);
         expect(microphoneMarker.querySelector('[data-voice-microphone-muted]').classList.contains('tw-d-none')).toBe(true);
+        const qualityMarker = document.querySelector(`[data-voice-quality-key="${speakerKey}"]`);
+        expect(qualityMarker.classList.contains('tw-d-none')).toBe(false);
+        expect(qualityMarker.getAttribute('aria-label')).toBe('Good connection');
+        expect(qualityMarker.querySelectorAll('.tw-voice-bar-on')).toHaveLength(3);
         document.dispatchEvent(new CustomEvent('wk:citizens-audio-presence', {
             detail: {presenceKeys: [speakerKey], microphoneStates: {[speakerKey]: false}},
         }));
+        expect(qualityMarker.classList.contains('tw-d-none')).toBe(true);
         expect(microphoneMarker.querySelector('[data-voice-microphone-enabled]').classList.contains('tw-d-none')).toBe(true);
         expect(microphoneMarker.querySelector('[data-voice-microphone-muted]').classList.contains('tw-d-none')).toBe(false);
         expect(document.getElementById('global-citizens-audio-join').getAttribute('aria-pressed')).toBe('false');

@@ -1,3 +1,20 @@
+## 2026-12-09: Jakość połączenia zgłaszana przez uczestników
+
+- **Zmienione obszary:** kontrakt sesji gotowości audio (`citizens_audio_session`, `citizens_audio_presence`), agregacja stanu pokoju, polling obecności, frontend LiveKit, testy Django i Jest oraz ten log.
+- **Co się zmieniło:** klient dołącza własną jakość połączenia z LiveKit (`localParticipant.connectionQuality`) do okresowego heartbeat gotowości; publikuje ją także od razu po zmianie jakości. Serwer waliduje pole `connection_quality`, agreguje najgorszą wartość między sesjami użytkownika i zwraca ją jako `qualities` w odpowiedzi presence. Belki jakości używają pomiaru LiveKit, a gdy go brak — jakości zgłoszonej przez rozmówcę.
+- **Uzasadnienie:** serwer LiveKit wysyła jakość uczestnika tylko do klientów subskrybujących jego ścieżkę; uczestnik z wyciszonym mikrofonem niczego nie publikuje, więc jego belki pokazywały „nieznane”. Zgłaszanie własnej jakości przez kanał obecności dostarcza realny pomiar dla wszystkich uczestników pokoju, a także obserwatorom listy.
+- **Ograniczenie:** jakość zgłoszona przez rozmówcę odświeża się w rytmie heartbeatu (ok. 30–35 s) i nie zawiera procentu utraty pakietów, który nadal pochodzi wyłącznie z lokalnego odbioru ścieżek.
+- **Weryfikacja:** testy Django sprawdzają walidację pola i agregację najgorszej jakości; testy Jest sprawdzają belki z zgłoszonej jakości bez dołączania oraz publikację własnej jakości przy zmianie.
+- **Spodziewany efekt:** każdy uczestnik pokoju ma widoczną realną jakość połączenia, również z wyłączonym mikrofonem.
+
+## 2026-12-09: Jakość połączenia zgłaszana przez klientów dla wyciszonych uczestników
+
+- **Zmienione obszary:** sesja gotowości audio (serwer), endpoint obecności, polling obecności w `presence.js`, frontend LiveKit, testy oraz ten log.
+- **Co się zmieniło:** heartbeat gotowości przesyła dodatkowo własną jakość połączenia raportowaną przez LiveKit (`connection_quality`, opcjonalnie). Serwer agreguje ją worst-case między sesjami użytkownika i zwraca jako `qualities` w `citizens_audio_presence`. Belki jakości używają pomiaru LiveKit, a gdy go brak — jakości zgłoszonej przez rozmówcę.
+- **Uzasadnienie:** serwer LiveKit wysyła jakość uczestnika tylko do subskrybentów jego ścieżek, więc uczestnik z wyłączonym mikrofonem (nic nie publikujący) pokazywał „nieznany". Własna jakość jest klientowi znana zawsze, więc self-reporting domyka lukę dla wyciszonych i obserwujących bez dodatkowego kanału.
+- **Ograniczenie:** dla uczestników bez publikowanego audio belki aktualizują się w rytmie heartbeatu (~30 s) zamiast w czasie rzeczywistym; procent utraty pakietów nadal wymaga odebranego strumienia audio.
+- **Weryfikacja:** testy `CitizenAudioTokenViewTest` (walidacja pola, zwracane `qualities`, worst-case między sesjami) oraz Jest (belki z raportu obecności bez dołączania, publikacja jakości przy zmianie) przechodzą.
+
 ## 2026-12-09: Belki siły sygnału dla jakości połączenia głosowego
 
 - **Zmienione obszary:** lista i siatka obywateli, frontend LiveKit, wspólne style, testy Jest, dokumentacja UI oraz ten log.

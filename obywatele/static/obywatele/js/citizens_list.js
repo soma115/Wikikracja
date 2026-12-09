@@ -49,6 +49,11 @@ window.wkOnReady(function () {
         let externalMicrophoneStates = new Map(
             Object.entries(window.wkCitizensAudioMicrophoneStates || {}).filter(([key, enabled]) => /^[a-f0-9]{32}$/.test(key) && typeof enabled === 'boolean'),
         );
+        const reportedQualityValues = ['excellent', 'good', 'poor', 'lost'];
+        let externalQualities = new Map(
+            Object.entries(window.wkCitizensAudioQualities || {}).filter(([key, quality]) => /^[a-f0-9]{32}$/.test(key) && reportedQualityValues.includes(quality)),
+        );
+        let lastReportedQuality;
         let liveKitSdkPromise;
         let retryTimer;
         let retryDelayMs = 1000;
@@ -103,7 +108,7 @@ window.wkOnReady(function () {
             const activePresenceKeys = getActiveVoicePresenceKeys();
             document.querySelectorAll('[data-voice-quality-key]').forEach((marker) => {
                 const presenceKey = marker.dataset.voiceQualityKey;
-                const measuredQuality = getWorstConnectionQuality(presenceKey);
+                const measuredQuality = getWorstConnectionQuality(presenceKey) ?? externalQualities.get(presenceKey) ?? null;
                 const quality = measuredQuality ?? (activePresenceKeys.has(presenceKey) ? 'unknown' : null);
                 const packetLossPercent = packetLossByPresenceKey.get(presenceKey);
                 if (quality === null && packetLossPercent === undefined) {
@@ -189,6 +194,7 @@ window.wkOnReady(function () {
             previousAudioStats.clear();
             packetLossSamples.length = 0;
             participantQualities.clear();
+            lastReportedQuality = undefined;
             updateVoiceQualityMarkers();
         };
 
@@ -295,8 +301,14 @@ window.wkOnReady(function () {
             return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
         };
 
+        const ownReportedQuality = () => {
+            const quality = room?.state === 'connected' ? room.localParticipant?.connectionQuality : null;
+            return reportedQualityValues.includes(quality) ? quality : null;
+        };
+
         const publishReadyState = async (isReady, handoff = false, generation = joinedGeneration) => {
             if (!audioSessionId) return null;
+            lastReportedQuality = ownReportedQuality();
             const response = await window.apiFetch(joinConfigButton.dataset.sessionUrl, {
                 method: 'POST',
                 body: {
@@ -305,6 +317,7 @@ window.wkOnReady(function () {
                     microphone_enabled: !requestedMuted,
                     disconnect_generation: Number.isInteger(generation) ? generation : latestDisconnectGeneration,
                     handoff,
+                    connection_quality: lastReportedQuality,
                 },
                 fetchOptions: handoff ? {keepalive: true} : undefined,
             });
@@ -779,6 +792,9 @@ window.wkOnReady(function () {
                 if (sdk.RoomEvent.ConnectionQualityChanged) {
                     room.on(sdk.RoomEvent.ConnectionQualityChanged, (quality, participant) => {
                         setParticipantConnectionQuality(participant, quality);
+                        if (participant === room.localParticipant && joined && ownReportedQuality() !== lastReportedQuality) {
+                            void publishReadyState(true).then(applyRoomState).catch(() => {});
+                        }
                     });
                 }
 
@@ -865,6 +881,10 @@ window.wkOnReady(function () {
             const states = !Array.isArray(detail) && detail.microphoneStates && typeof detail.microphoneStates === 'object' ? detail.microphoneStates : {};
             externalMicrophoneStates = new Map(
                 Object.entries(states).filter(([key, enabled]) => externalPresenceKeys.has(key) && typeof enabled === 'boolean'),
+            );
+            const reportedQualities = !Array.isArray(detail) && detail.qualities && typeof detail.qualities === 'object' ? detail.qualities : {};
+            externalQualities = new Map(
+                Object.entries(reportedQualities).filter(([key, quality]) => externalPresenceKeys.has(key) && reportedQualityValues.includes(quality)),
             );
             applyRoomState(detail);
             updatePresence();

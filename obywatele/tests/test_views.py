@@ -1060,9 +1060,38 @@ class CitizenAudioTokenViewTest(TestCase):
         response = self.client.get(self.presence_url)
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {'present': True, 'presence_keys': [other_key], 'microphone_states': {other_key: True}, 'ready_account_count': 2, 'room_active': True})
+        self.assertEqual(response.json(), {'present': True, 'presence_keys': [other_key], 'microphone_states': {other_key: True}, 'qualities': {}, 'ready_account_count': 2, 'room_active': True})
         update_citizens_audio_session('citizens-audio-23', 'd' * 32, other_user.pk, other_key, True, False)
         self.assertFalse(self.client.get(self.presence_url).json()['room_active'])
+
+    def test_presence_reports_self_reported_connection_quality_and_excludes_own(self):
+        other_user = User.objects.create_user(username='voice-quality-other', password='secret', is_active=True)
+        own_key = citizens_audio_presence_key(self.user.pk)
+        other_key = citizens_audio_presence_key(other_user.pk)
+        update_citizens_audio_session('citizens-audio-1', 'c' * 32, self.user.pk, own_key, True, True, connection_quality='excellent')
+        update_citizens_audio_session('citizens-audio-1', 'd' * 32, other_user.pk, other_key, True, False, connection_quality='poor')
+
+        response = self.client.get(self.presence_url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['qualities'], {other_key: 'poor'})
+
+    def test_presence_reports_worst_self_reported_quality_across_sessions(self):
+        other_user = User.objects.create_user(username='voice-quality-multi', password='secret', is_active=True)
+        other_key = citizens_audio_presence_key(other_user.pk)
+        update_citizens_audio_session('citizens-audio-1', 'd' * 32, other_user.pk, other_key, True, False, connection_quality='excellent')
+        update_citizens_audio_session('citizens-audio-1', 'e' * 32, other_user.pk, other_key, True, False, connection_quality='poor')
+
+        self.assertEqual(self.client.get(self.presence_url).json()['qualities'], {other_key: 'poor'})
+
+    def test_audio_session_accepts_valid_connection_quality_and_rejects_invalid(self):
+        payload = {'session_id': 'a' * 32, 'ready': True, 'microphone_enabled': True, 'disconnect_generation': 0, 'connection_quality': 'good'}
+        response = self.client.post(self.session_url, json.dumps(payload), content_type='application/json')
+        self.assertEqual(response.status_code, 200)
+
+        payload['connection_quality'] = 'loud'
+        response = self.client.post(self.session_url, json.dumps(payload), content_type='application/json')
+        self.assertEqual(response.status_code, 400)
 
     def test_audio_session_requires_two_accounts_and_one_unmuted_microphone(self):
         session_id = 'a' * 32
@@ -1080,6 +1109,30 @@ class CitizenAudioTokenViewTest(TestCase):
         response = self.client.post(self.session_url, json.dumps(payload), content_type='application/json')
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.json()['room_active'])
+
+    def test_audio_session_reports_worst_connection_quality_per_account(self):
+        other_user = User.objects.create_user(username='voice-quality-other', password='secret', is_active=True)
+        own_key = citizens_audio_presence_key(self.user.pk)
+        other_key = citizens_audio_presence_key(other_user.pk)
+        update_citizens_audio_session('citizens-audio-1', 'a' * 32, self.user.pk, own_key, True, True, connection_quality='excellent')
+        update_citizens_audio_session('citizens-audio-1', 'b' * 32, other_user.pk, other_key, True, False, connection_quality='good')
+        update_citizens_audio_session('citizens-audio-1', 'c' * 32, other_user.pk, other_key, True, False, connection_quality='poor')
+        update_citizens_audio_session('citizens-audio-1', 'd' * 32, other_user.pk, other_key, True, False, connection_quality=None)
+
+        response = self.client.get(self.presence_url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['qualities'], {other_key: 'poor'})
+
+    def test_audio_session_accepts_reported_connection_quality(self):
+        payload = {'session_id': 'a' * 32, 'ready': True, 'microphone_enabled': True, 'disconnect_generation': 0, 'connection_quality': 'good'}
+        response = self.client.post(self.session_url, json.dumps(payload), content_type='application/json')
+        self.assertEqual(response.status_code, 200)
+
+    def test_audio_session_rejects_invalid_connection_quality(self):
+        payload = {'session_id': 'a' * 32, 'ready': True, 'microphone_enabled': True, 'disconnect_generation': 0, 'connection_quality': 'amazing'}
+        response = self.client.post(self.session_url, json.dumps(payload), content_type='application/json')
+        self.assertEqual(response.status_code, 400)
 
     @override_settings(LIVEKIT_INSTANCE_NUMBER='23')
     def test_audio_room_state_group_isolated_by_instance_number(self):
@@ -1115,7 +1168,7 @@ class CitizenAudioTokenViewTest(TestCase):
             response = self.client.get(self.presence_url)
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {'present': False, 'presence_keys': [], 'microphone_states': {}, 'ready_account_count': 0, 'room_active': False})
+        self.assertEqual(response.json(), {'present': False, 'presence_keys': [], 'microphone_states': {}, 'qualities': {}, 'ready_account_count': 0, 'room_active': False})
         api_post.assert_not_called()
 
     @override_settings(LIVEKIT_URL='wss://voice.example.test', LIVEKIT_API_KEY='', LIVEKIT_API_SECRET='')

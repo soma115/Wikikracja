@@ -45,6 +45,7 @@ from obywatele.map_data import build_map_payload, get_map_location_records
 from obywatele.map_geocoding import geocode_location, get_cached_coordinates
 from obywatele.models import CitizenActivity, DeletionRequest, PrivateNote, Rate, Uzytkownik
 from obywatele.services import (
+    AUDIO_CONNECTION_QUALITY_VALUES,
     citizens_audio_instance_number,
     citizens_audio_room_state_group_name,
     citizens_audio_session_can_connect,
@@ -594,7 +595,7 @@ def citizens_audio_leave_all(request: HttpRequest):
 @never_cache
 def citizens_audio_presence(request: HttpRequest):
     if not request.user.is_active:
-        return JsonResponse({'present': False, 'presence_keys': [], 'microphone_states': {}, 'ready_account_count': 0, 'room_active': False}, status=403)
+        return JsonResponse({'present': False, 'presence_keys': [], 'microphone_states': {}, 'qualities': {}, 'ready_account_count': 0, 'room_active': False}, status=403)
     own_presence_key = citizens_audio_presence_key(request.user.pk)
     room_name = citizens_audio_room_name()
     try:
@@ -605,12 +606,14 @@ def citizens_audio_presence(request: HttpRequest):
     if state.pop('state_changed', False):
         _broadcast_citizens_audio_room_state(state)
     microphone_states = state.get('microphone_states', {})
+    qualities = state.get('qualities', {})
     presence_keys = sorted(key for key in microphone_states if key != own_presence_key)
     return JsonResponse(
         {
             'present': bool(presence_keys),
             'presence_keys': presence_keys,
             'microphone_states': {key: microphone_states[key] for key in presence_keys},
+            'qualities': {key: qualities[key] for key in presence_keys if key in qualities},
             'ready_account_count': state.get('ready_account_count', 0),
             'room_active': state.get('room_active', False),
         }
@@ -639,6 +642,7 @@ def citizens_audio_session(request: HttpRequest):
         or type(payload.get('microphone_enabled')) is not bool
         or type(payload.get('disconnect_generation')) is not int
         or type(payload.get('handoff', False)) is not bool
+        or (payload.get('connection_quality') is not None and payload['connection_quality'] not in AUDIO_CONNECTION_QUALITY_VALUES)
     ):
         return JsonResponse({'error': 'invalid_session'}, status=400)
     generation = profile.citizens_audio_disconnect_generation
@@ -646,7 +650,14 @@ def citizens_audio_session(request: HttpRequest):
         return JsonResponse({'error': 'session_expired', 'disconnect_generation': generation}, status=409)
     try:
         state = update_citizens_audio_session(
-            room_name, payload['session_id'], request.user.pk, citizens_audio_presence_key(request.user.pk), payload['ready'], payload['microphone_enabled'], payload.get('handoff', False)
+            room_name,
+            payload['session_id'],
+            request.user.pk,
+            citizens_audio_presence_key(request.user.pk),
+            payload['ready'],
+            payload['microphone_enabled'],
+            payload.get('handoff', False),
+            payload.get('connection_quality'),
         )
     except ValueError:
         return JsonResponse({'error': 'invalid_session'}, status=409)
