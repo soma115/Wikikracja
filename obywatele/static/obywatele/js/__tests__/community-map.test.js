@@ -200,6 +200,32 @@ describe('community map marker positioning', () => {
     expect(document.getElementById('community-map-status')).toBeNull();
   });
 
+  test('keeps the base map visible when map data cannot be loaded', async () => {
+    document.body.innerHTML = `
+      <div id="community-map"
+        data-map-data-url="/obywatele/mapa/data/"
+        data-map-tiles-url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        data-map-error="Map data could not be loaded."></div>
+      <div id="community-map-empty" class="tw-d-none"></div>
+      <p id="community-map-status" class="tw-d-none"></p>
+    `;
+    const map = { setView: jest.fn().mockReturnThis() };
+    const tileLayer = { addTo: jest.fn() };
+    window.L = {
+      map: jest.fn(() => map),
+      tileLayer: jest.fn(() => tileLayer),
+      layerGroup: jest.fn(() => ({ addTo: jest.fn().mockReturnThis() })),
+    };
+    global.fetch = jest.fn().mockRejectedValue(new Error('Network failure'));
+
+    await window.WikikracjaCommunityMap.initializeMap();
+
+    expect(window.L.map).toHaveBeenCalledWith(document.getElementById('community-map'), { scrollWheelZoom: true });
+    expect(tileLayer.addTo).toHaveBeenCalledWith(map);
+    expect(document.getElementById('community-map-status').textContent).toBe('Map data could not be loaded.');
+    expect(document.getElementById('community-map-empty').classList.contains('tw-d-none')).toBe(false);
+  });
+
   test('initializes a newly inserted map after HTMX navigation only once', async () => {
     const renderMap = () => {
       document.body.innerHTML = `

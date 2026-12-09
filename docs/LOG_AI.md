@@ -1,3 +1,11 @@
+## 2026-12-09: Mapa pozostaje widoczna przy błędzie danych
+
+- **Zmienione obszary:** inicjalizacja mapy społeczności i testy JavaScript.
+- **Co się zmieniło:** Leaflet i warstwa kafelków są inicjalizowane przed pobraniem danych lokalizacji; błąd API nadal pokazuje komunikat, ale nie blokuje wyświetlenia bazowej mapy.
+- **Uzasadnienie:** awaria lub chwilowa niedostępność endpointu danych nie powinna uniemożliwiać nawigacji po mapie, w szczególności z podglądu pulpitu do pełnego widoku.
+- **Weryfikacja:** test Jest sprawdza bazową mapę i komunikat błędu przy odrzuconym żądaniu danych.
+- **Spodziewany efekt:** mapa pozostaje użyteczna przy chwilowym błędzie API, bez zmiany zakresu ani widoczności danych lokalizacji.
+
 ## 2026-12-09: Usunięcie kafelka rozmowy grupowej
 
 - **Zmienione obszary:** widok listy obywateli i test renderowania.

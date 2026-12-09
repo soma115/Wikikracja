@@ -200,6 +200,30 @@
       status.textContent = root.dataset.mapError;
       status.classList.remove('tw-d-none');
     };
+    const leaflet = window.L;
+    let map;
+    let markersLayer;
+    if (leaflet) {
+      const initialZoom = displayOnly ? DASHBOARD_TILE_ZOOM : INITIAL_ZOOM;
+      map = leaflet.map(root, { scrollWheelZoom: !displayOnly }).setView(INITIAL_CENTER, initialZoom);
+      if (displayOnly && root.dataset.mapFullUrl) {
+        map.on('click', (event) => {
+          if (event.originalEvent?.target?.closest?.('.leaflet-control')) return;
+          if (typeof window.wkNavigate === 'function') window.wkNavigate(root.dataset.mapFullUrl);
+          else window.location.assign(root.dataset.mapFullUrl);
+        });
+      }
+      leaflet.tileLayer(root.dataset.mapTilesUrl, {
+        maxZoom: 19,
+        noWrap: true,
+        keepBuffer: 0,
+        updateWhenIdle: true,
+        updateInterval: 1000,
+        referrerPolicy: 'origin',
+        attribution: root.dataset.mapTilesAttribution,
+      }).addTo(map);
+      markersLayer = leaflet.layerGroup().addTo(map);
+    }
 
     return fetch(root.dataset.mapDataUrl, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
       .then((response) => {
@@ -210,33 +234,12 @@
         const records = showDetails ? detailRecords(data) : [];
         if (showDetails) renderDetailsList(records, root);
 
-        const leaflet = window.L;
         if (!leaflet) {
           reportError();
           if (showDetails) renderDetailsList(records, root, { allRecords: true });
           if (empty) empty.classList.toggle('tw-d-none', records.length > 0);
           return;
         }
-
-        const initialZoom = displayOnly ? DASHBOARD_TILE_ZOOM : INITIAL_ZOOM;
-        const map = leaflet.map(root, { scrollWheelZoom: !displayOnly }).setView(INITIAL_CENTER, initialZoom);
-        if (displayOnly && root.dataset.mapFullUrl) {
-          map.on('click', (event) => {
-            if (event.originalEvent?.target?.closest?.('.leaflet-control')) return;
-            if (typeof window.wkNavigate === 'function') window.wkNavigate(root.dataset.mapFullUrl);
-            else window.location.assign(root.dataset.mapFullUrl);
-          });
-        }
-        leaflet.tileLayer(root.dataset.mapTilesUrl, {
-          maxZoom: 19,
-          noWrap: true,
-          keepBuffer: 0,
-          updateWhenIdle: true,
-          updateInterval: 1000,
-          referrerPolicy: 'origin',
-          attribution: root.dataset.mapTilesAttribution,
-        }).addTo(map);
-        const markersLayer = leaflet.layerGroup().addTo(map);
 
         if (showDetails) {
           const markers = data.markers || [];
