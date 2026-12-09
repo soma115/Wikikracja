@@ -45,6 +45,7 @@ describe('citizens list presence refresh', () => {
         delete window.wkCitizensAudioRoomInitialized;
         delete window.wkCitizensAudioPresenceKeys;
         delete window.wkCitizensAudioMicrophoneStates;
+        delete window.wkCitizensAudioQualities;
         delete window.performance.getEntriesByType;
     });
 
@@ -807,5 +808,141 @@ describe('citizens list presence refresh', () => {
         }));
 
         expect(window.sessionStorage.getItem('wikikracja:citizens-audio:session:anonymous')).toBe(JSON.stringify({generation, lastActivityAt, sessionId}));
+    });
+
+    test('reports downlink audio quality while muted and prefers self-reported quality over unknown', async () => {
+        const ownPresenceKey = 'b'.repeat(32);
+        const speakerPresenceKey = 'a'.repeat(32);
+        const mutedPresenceKey = 'd'.repeat(32);
+        document.body.innerHTML = `
+            <button id="global-citizens-audio-join"
+                data-citizens-audio-join
+                data-preference-url="/obywatele/audio/preference/"
+                data-session-url="/obywatele/audio/session/"
+                data-leave-url="/obywatele/audio/leave/"
+                data-join-label="Join group conversation"
+                data-leave-label="Leave group conversation on all devices"
+                data-quality-label-excellent="Very good connection"
+                data-quality-label-good="Good connection"
+                data-quality-label-degraded="Connection quality degraded"
+                data-quality-label-poor="Poor connection"
+                data-quality-label-lost="Connection lost"
+                data-quality-label-unknown="Connection quality unknown"
+                data-quality-loss-label="Incoming audio packet loss"
+                aria-pressed="false">
+                <i data-audio-room-on class="fas fa-volume-high tw-d-none"></i>
+                <i data-audio-room-off class="fas fa-volume-xmark tw-text-danger"></i>
+            </button>
+            <button id="global-citizens-audio-mute"
+                data-citizens-audio-mute
+                data-token-url="/obywatele/audio/token/"
+                data-preference-url="/obywatele/audio/preference/"
+                data-sdk-url="https://cdn.example.test/livekit.js"
+                data-label-on="Microphone on"
+                data-label-off="Microphone off"
+                aria-pressed="false">
+                <i data-microphone-on class="tw-d-none"></i>
+                <i data-microphone-off></i>
+            </button>
+            <span data-voice-quality-key="${ownPresenceKey}" class="tw-d-none">
+                <span data-voice-quality-bars><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span></span><span data-voice-quality-loss></span>
+            </span>
+            <span data-voice-quality-key="${speakerPresenceKey}" class="tw-d-none">
+                <span data-voice-quality-bars><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span></span><span data-voice-quality-loss></span>
+            </span>
+            <span data-voice-quality-key="${mutedPresenceKey}" class="tw-d-none">
+                <span data-voice-quality-bars><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span></span><span data-voice-quality-loss></span>
+            </span>
+            <div id="citizens-audio-tracks"></div>
+        `;
+        const handlers = {};
+        let room;
+        class MockRoom {
+            constructor() {
+                this.state = 'connected';
+                this.remoteParticipants = new Map();
+                this.localParticipant = {connectionQuality: 'unknown', setMicrophoneEnabled: jest.fn().mockResolvedValue(undefined)};
+                this.connect = jest.fn().mockResolvedValue(undefined);
+                this.disconnect = jest.fn();
+                room = this;
+            }
+            on(event, callback) {
+                handlers[event] = callback;
+                return this;
+            }
+        }
+        const roomEvent = {
+            TrackSubscribed: 'trackSubscribed',
+            TrackUnsubscribed: 'trackUnsubscribed',
+            ParticipantConnected: 'participantConnected',
+            ParticipantDisconnected: 'participantDisconnected',
+            Disconnected: 'disconnected',
+            ConnectionQualityChanged: 'connectionQualityChanged',
+        };
+        const fetchMock = jest.fn()
+            .mockResolvedValueOnce({ok: true, json: async () => ({disconnect_generation: 0})})
+            .mockResolvedValue({ok: true, json: async () => ({url: 'wss://voice.example.test', token: 'signed-token', presence_key: ownPresenceKey, muted: false, preference_configured: true, disconnect_generation: 0})});
+        window.fetch = fetchMock;
+        global.fetch = fetchMock;
+        window.apiFetch = jest.fn((url, {body}) => Promise.resolve({
+            ok: true,
+            json: async () => url.endsWith('/session/')
+                ? {room_active: true, ready_account_count: 2}
+                : {muted: body.muted, preference_configured: true},
+        }));
+        window.LivekitClient = {Room: MockRoom, RoomEvent: roomEvent};
+
+        loadCitizensList();
+        document.getElementById('global-citizens-audio-join').click();
+        for (let index = 0; index < 24; index++) await Promise.resolve();
+
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-mute', {detail: true}));
+        for (let index = 0; index < 4; index++) await Promise.resolve();
+        expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
+
+        const mutedParticipant = {identity: `citizens-audio-${mutedPresenceKey}-random`, connectionQuality: 'unknown'};
+        room.remoteParticipants.set('muted-remote', mutedParticipant);
+        handlers[roomEvent.ParticipantConnected](mutedParticipant);
+
+        let lostDelta = 0;
+        let packetsLost = 0;
+        let packetsReceived = 0;
+        const audioStats = jest.fn().mockImplementation(async () => {
+            packetsLost += lostDelta;
+            packetsReceived += 100;
+            return new Map([['audio', {id: 'audio', type: 'inbound-rtp', kind: 'audio', packetsLost, packetsReceived}]]);
+        });
+        const audio = document.createElement('audio');
+        audio.play = jest.fn().mockResolvedValue(undefined);
+        const speakerParticipant = {identity: `citizens-audio-${speakerPresenceKey}-random`, connectionQuality: 'excellent'};
+        room.remoteParticipants.set('speaker-remote', speakerParticipant);
+        handlers[roomEvent.ParticipantConnected](speakerParticipant);
+        handlers[roomEvent.TrackSubscribed](
+            {kind: 'audio', attach: () => audio, detach: () => [audio], getRTCStatsReport: audioStats},
+            {},
+            speakerParticipant,
+        );
+
+        const ownQualityMarker = document.querySelector(`[data-voice-quality-key="${ownPresenceKey}"]`);
+        const mutedQualityMarker = document.querySelector(`[data-voice-quality-key="${mutedPresenceKey}"]`);
+
+        await jest.advanceTimersByTimeAsync(4000);
+        expect(ownQualityMarker.getAttribute('aria-label')).toContain('Very good connection');
+        expect(mutedQualityMarker.getAttribute('aria-label')).toBe('Connection quality unknown');
+
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-presence', {
+            detail: {presenceKeys: [speakerPresenceKey, mutedPresenceKey], qualities: {[mutedPresenceKey]: 'good'}},
+        }));
+        expect(mutedQualityMarker.getAttribute('aria-label')).toBe('Good connection');
+
+        await jest.advanceTimersByTimeAsync(30000);
+        const sessionCalls = () => window.apiFetch.mock.calls.filter(([url]) => url.endsWith('/session/'));
+        expect(sessionCalls().at(-1)[1].body.connection_quality).toBe('excellent');
+
+        lostDelta = 10;
+        await jest.advanceTimersByTimeAsync(14000);
+        expect(ownQualityMarker.getAttribute('aria-label')).toContain('Poor connection');
+        await jest.advanceTimersByTimeAsync(30000);
+        expect(sessionCalls().at(-1)[1].body.connection_quality).toBe('poor');
     });
 });

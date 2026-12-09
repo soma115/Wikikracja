@@ -1,3 +1,12 @@
+## 2026-12-09: Wyciszeni uczestnicy raportują jakość z pomiaru downlinku
+
+- **Zmienione obszary:** frontend LiveKit (`citizens_list.js`), testy Jest oraz ten log.
+- **Co się zmieniło:** gdy `localParticipant.connectionQuality` jest `unknown` (typowe dla uczestnika bez publikowanego audio), klient wylicza własną jakość z łącznej utraty pakietów `inbound-rtp` zbieranych już co 2 s w oknie 10 s (`>=5%` → `poor`, `>=1%` → `good`, poniżej → `excellent`) i przesyła ją w heartbeatzie jak dotychczas. Dodatkowo pomiar `unknown` nie przesłania już jakości zgłoszonej przez rozmówcę ani własnej — wcześniej belki podłączonych obserwatorów zawsze pokazywały „nieznany” dla wyciszonego uczestnika, bo nikt nie subskrybuje jego ścieżek. Marker własny używa tej samej wartości, którą klient wysyła na serwer.
+- **Uzasadnienie:** serwer LiveKit raportuje jakość własną uczestnikowi zależnie od wersji i opublikowanych ścieżek; wyciszony klient i tak odbiera audio (pokój wymaga ≥1 aktywnego mikrofonu), więc pomiar downlinku jest wiarygodnym sygnałem jego połączenia niezależnie od wersji serwera.
+- **Ograniczenie:** pomiar downlinku nie rozróżnia utraty na naszym odbiorze od utraty na uplinku nadawcy; gdy żadne zdalne audio nie płynie, jakość pozostaje „nieznana”. Zgłoszona jakość propaguje się w rytmie heartbeatu (≤30 s + ~1 s obecności), nie w czasie rzeczywistym.
+- **Weryfikacja:** nowy test Jest obejmuje raportowanie jakości z downlinku przy wyciszonym mikrofonie, przechodzenie `good`/`poor` wraz z próbkami oraz pierwszeństwo self-reportu nad serwerowym `unknown`; naprawiono też wyciek `window.wkCitizensAudioQualities` między testami. Cały zestaw Jest (363 testy) przechodzi.
+- **Spodziewany efekt:** uczestnicy z wyłączonym mikrofonem mają widoczną realną jakość połączenia na belkach u wszystkich obserwatorów, a nie stan „nieznany”.
+
 ## 2026-12-09: Jakość połączenia zgłaszana przez uczestników
 
 - **Zmienione obszary:** kontrakt sesji gotowości audio (`citizens_audio_session`, `citizens_audio_presence`), agregacja stanu pokoju, polling obecności, frontend LiveKit, testy Django i Jest oraz ten log.

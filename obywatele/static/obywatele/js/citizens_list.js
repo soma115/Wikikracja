@@ -92,6 +92,22 @@ window.wkOnReady(function () {
                 (severity[quality] ?? 0) > (severity[worst] ?? 0) ? quality : worst, 'unknown');
         };
 
+        const getDownlinkAudioQuality = () => {
+            const now = Date.now();
+            let lost = 0;
+            let received = 0;
+            packetLossSamples.forEach((sample) => {
+                if (now - sample.at <= audioStatsWindowMs) {
+                    lost += sample.lost;
+                    received += sample.received;
+                }
+            });
+            const total = lost + received;
+            if (!total) return null;
+            const percent = (lost / total) * 100;
+            return percent >= poorPacketLossPercent ? 'poor' : percent >= degradedPacketLossPercent ? 'good' : 'excellent';
+        };
+
         const getActiveVoicePresenceKeys = () => {
             if (!joined) return new Set();
             const presenceKeys = new Set(externalPresenceKeys);
@@ -108,8 +124,11 @@ window.wkOnReady(function () {
             const activePresenceKeys = getActiveVoicePresenceKeys();
             document.querySelectorAll('[data-voice-quality-key]').forEach((marker) => {
                 const presenceKey = marker.dataset.voiceQualityKey;
-                const measuredQuality = getWorstConnectionQuality(presenceKey) ?? externalQualities.get(presenceKey) ?? null;
-                const quality = measuredQuality ?? (activePresenceKeys.has(presenceKey) ? 'unknown' : null);
+                const measuredQuality = getWorstConnectionQuality(presenceKey);
+                const reportedQuality = presenceKey === currentPresenceKey ? ownReportedQuality() : externalQualities.get(presenceKey);
+                const quality = (measuredQuality && measuredQuality !== 'unknown' ? measuredQuality : null)
+                    ?? reportedQuality
+                    ?? (activePresenceKeys.has(presenceKey) ? 'unknown' : null);
                 const packetLossPercent = packetLossByPresenceKey.get(presenceKey);
                 if (quality === null && packetLossPercent === undefined) {
                     marker.classList.add('tw-d-none');
@@ -302,8 +321,10 @@ window.wkOnReady(function () {
         };
 
         const ownReportedQuality = () => {
-            const quality = room?.state === 'connected' ? room.localParticipant?.connectionQuality : null;
-            return reportedQualityValues.includes(quality) ? quality : null;
+            if (room?.state !== 'connected') return null;
+            const quality = room.localParticipant?.connectionQuality;
+            // LiveKit reports quality only for participants that publish media; when muted, fall back to the measured downlink packet loss.
+            return reportedQualityValues.includes(quality) ? quality : getDownlinkAudioQuality();
         };
 
         const publishReadyState = async (isReady, handoff = false, generation = joinedGeneration) => {
