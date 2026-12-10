@@ -1,3 +1,11 @@
+## 2026-12-10: Przypomnienia o wydarzeniach dzień wcześniej
+
+- **Zmienione obszary:** okno nadchodzących wydarzeń w e-mailowym digeście, testy digestu oraz ten log.
+- **Co się zmieniło:** nadchodzące wystąpienia wydarzeń trafiają do digestu do końca następnego lokalnego dnia (z wyłączną granicą o północy kolejnego dnia); świeże zmiany wydarzeń nadal są widoczne niezależnie od terminu, a push/WebSocket wysyłane w chwili rozpoczęcia pozostają bez zmian.
+- **Uzasadnienie:** ruchome 24 godziny pomijały część jutrzejszych wydarzeń, a czas lokalny następnego dnia może trwać 23 lub 25 godzin podczas zmiany czasu.
+- **Weryfikacja:** 49 testów `home/test_email_digest.py` (w tym przejście na czas letni i zimowy), Ruff dla zmienionych plików i Django check przechodzą.
+- **Spodziewany efekt:** każde jutrzejsze wystąpienie pojawia się w dzisiejszym digeście niezależnie od godziny i zmiany czasu; dalszy termin może nadal pojawić się jako świeża zmiana wydarzenia.
+
 ## 2026-12-10: Klikalne pozycje digestu e-mail
 
 - **Zmienione obszary:** renderowanie HTML i tekstu digestu, testy maila, dokumentacja powiadomień oraz ten log.

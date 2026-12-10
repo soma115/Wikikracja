@@ -386,13 +386,19 @@ def test_digest_groups_citizen_activities_by_user_and_keeps_latest(digest_user, 
 
 
 @pytest.mark.django_db
-def test_digest_includes_calendar_changes_and_only_nearby_occurrences(digest_user):
-    now = timezone.now()
-    since = now - td(hours=1)
-    within = Event.objects.create(title='Within', start_date=now + td(days=2), frequency='once', is_active=True)
-    too_late = Event.objects.create(title='Too late', start_date=now + td(days=3), frequency='once', is_active=True)
+@pytest.mark.parametrize(
+    ('now_local', 'next_day_event_local'), [(datetime(2026, 3, 28, 8, 30), datetime(2026, 3, 29, 23, 30)), (datetime(2026, 10, 24, 8, 30), datetime(2026, 10, 25, 23, 30))], ids=('spring-forward', 'fall-back')
+)
+def test_digest_includes_all_of_next_local_day_and_excludes_the_following_day(digest_user, now_local, next_day_event_local):
+    with timezone.override('Europe/Warsaw'):
+        now = timezone.make_aware(now_local)
+        next_day_event = timezone.make_aware(next_day_event_local)
+        following_day_start = timezone.make_aware(datetime.combine(next_day_event_local.date() + td(days=1), datetime.min.time()))
+        within = Event.objects.create(title='Within', start_date=next_day_event, frequency='once', is_active=True)
+        too_late = Event.objects.create(title='Too late', start_date=following_day_start, frequency='once', is_active=True)
 
-    items = [item for item in build_user_digest(digest_user, since) if item['content_type'] == 'event']
+        with patch('core.services.feed.timezone.now', return_value=now):
+            items = [item for item in build_user_digest(digest_user, now - td(hours=1)) if item['content_type'] == 'event']
     within_items = [item for item in items if item['object_id'] == within.pk]
     too_late_items = [item for item in items if item['object_id'] == too_late.pk]
 
@@ -405,8 +411,8 @@ def test_digest_includes_calendar_changes_and_only_nearby_occurrences(digest_use
 @pytest.mark.django_db
 def test_digest_sorts_newest_posts_first_then_upcoming_events(digest_user):
     now = timezone.now()
-    later = Event.objects.create(title='Later', start_date=now + td(days=2), frequency='once', is_active=True)
-    earlier = Event.objects.create(title='Earlier', start_date=now + td(days=1), frequency='once', is_active=True)
+    later = Event.objects.create(title='Later', start_date=now + td(hours=12), frequency='once', is_active=True)
+    earlier = Event.objects.create(title='Earlier', start_date=now + td(hours=6), frequency='once', is_active=True)
     older = PostFactory(author=digest_user)
     newer = PostFactory(author=digest_user)
     Post.objects.filter(pk=older.pk).update(updated=now - td(minutes=2))

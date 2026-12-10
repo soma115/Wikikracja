@@ -1,4 +1,5 @@
 import logging
+from datetime import datetime
 from datetime import timedelta as td
 from datetime import timezone as dt_timezone
 
@@ -281,9 +282,10 @@ def build_user_digest(user, since):
         user_items.append(item)
 
     now = timezone.now()
-    event_horizon = now + td(days=2)
+    next_day = timezone.localdate(now) + td(days=1)
+    event_horizon = timezone.make_aware(datetime.combine(next_day + td(days=1), datetime.min.time()))
     upcoming_event_ids = {
-        item['object_id'] for item in user_items if item['content_type'] == 'event' and item.get('activity_kind') != 'change' and item.get('timestamp') is not None and now <= item['timestamp'] <= event_horizon
+        item['object_id'] for item in user_items if item['content_type'] == 'event' and item.get('activity_kind') != 'change' and item.get('timestamp') is not None and now <= item['timestamp'] < event_horizon
     }
     user_items = [item for item in user_items if not (item['content_type'] == 'event' and item.get('activity_kind') == 'change' and item['object_id'] in upcoming_event_ids)]
 
@@ -300,10 +302,10 @@ def build_user_digest(user, since):
     for key, item in grouped.items():
         item = {**item, 'update_count': counts[key]}
         item.pop(DIGEST_GROUP_ID, None)
-        # Keep only calendar events that start within the next 2 days.
+        # Include all of tomorrow in the current timezone, even across DST changes.
         if item['content_type'] == 'event' and item.get('activity_kind') != 'change':
             ts = item.get('timestamp')
-            if ts is None or ts < now or ts > event_horizon:
+            if ts is None or ts < now or ts >= event_horizon:
                 continue
         aggregated.append(item)
 
