@@ -894,9 +894,11 @@ describe('citizens list presence refresh', () => {
         expect(fetchMock).toHaveBeenCalledTimes(1);
         expect(window.apiFetch).not.toHaveBeenCalled();
         expect(document.getElementById('global-citizens-audio-join').getAttribute('aria-pressed')).toBe('false');
+        await jest.advanceTimersByTimeAsync(60000);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
-    test('does not leave the voice room when restoring fails before joining', async () => {
+    test('retries restoring the saved joined state after temporary unavailability', async () => {
         window.performance.getEntriesByType = jest.fn().mockReturnValue([{type: 'navigate'}]);
         document.body.innerHTML = `
             <button id="global-citizens-audio-join" data-citizens-audio-join
@@ -909,16 +911,32 @@ describe('citizens list presence refresh', () => {
                 data-label-on="Microphone on" data-label-off="Microphone off"></button>
             <div id="citizens-audio-tracks"></div>
         `;
-        const fetchMock = jest.fn().mockResolvedValue({ok: true, json: async () => ({disconnect_generation: 7, muted: true, preference_configured: true, joined: true})});
+        const fetchMock = jest.fn()
+            .mockRejectedValueOnce(new Error('offline'))
+            .mockResolvedValue({ok: true, json: async () => ({disconnect_generation: 7, muted: true, preference_configured: true, joined: true})});
         window.fetch = fetchMock;
         global.fetch = fetchMock;
-        window.apiFetch = jest.fn().mockRejectedValue(new Error('offline'));
+        window.apiFetch = jest.fn().mockResolvedValue({
+            ok: true,
+            json: async () => ({room_active: false, ready_account_count: 1}),
+        });
 
         loadCitizensList();
         for (let index = 0; index < 12; index++) await Promise.resolve();
 
         expect(document.getElementById('global-citizens-audio-join').getAttribute('aria-pressed')).toBe('false');
-        expect(window.apiFetch.mock.calls.every(([url]) => url === '/obywatele/audio/session/')).toBe(true);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(window.apiFetch).not.toHaveBeenCalled();
+
+        await jest.advanceTimersByTimeAsync(1000);
+        for (let index = 0; index < 12; index++) await Promise.resolve();
+
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        expect(document.getElementById('global-citizens-audio-join').getAttribute('aria-pressed')).toBe('true');
+        expect(window.apiFetch).toHaveBeenCalledWith('/obywatele/audio/session/', expect.objectContaining({
+            method: 'POST',
+            body: expect.objectContaining({ready: true, disconnect_generation: 7}),
+        }));
         expect(window.apiFetch.mock.calls.some(([url]) => url === '/obywatele/audio/leave/')).toBe(false);
     });
 

@@ -22,6 +22,14 @@
 - **Weryfikacja:** wszystkie 48 testów `home/test_email_digest.py` przechodzi; zaliczone są też Ruff, Django check, build i kontrola wygenerowanego CSS, `scripts/regression_scan.py`, `scripts/ui_guard.py` oraz `git diff --check`. Testy sprawdzają pełny klikalny wpis HTML, linki wyróżnionych przypomnień, konkretny adres wiadomości czatu i adres w wersji tekstowej.
 - **Spodziewany efekt:** każda treść z digestu otwiera właściwą stronę lub konkretną wiadomość z dowolnego miejsca jej kafla.
 
+## 2026-12-10: Ponawianie odtworzenia rozmowy głosowej po restarcie
+
+- **Zmienione obszary:** odtwarzanie zapisanego stanu rozmowy, test kontrolera audio oraz ten log.
+- **Co się zmieniło:** jeśli strona została załadowana z włączonym nasłuchem zapisanym w bazie, a odczyt preferencji lub odtworzenie gotowości chwilowo zawiedzie, klient ponawia próbę z rosnącym odstępem do 30 sekund. Ponawianie kończy się po potwierdzeniu w bazie, że nasłuch został wyłączony; nie zmienia osobnej preferencji mikrofonu.
+- **Uzasadnienie:** restart lub chwilowa niedostępność instancji nie może trwale pozostawić kontrolki w stanie wyłączonym, gdy zapis konta nadal mówi, że nasłuch ma być włączony.
+- **Weryfikacja:** pełny runner przeszedł: Ruff, kontrole UI/Tailwind, Django check, kompilacja tłumaczeń, collectstatic, 1659 testów pytest, 371 testów Jest oraz 46 testów Playwright (17 pominięto zgodnie z warunkami projektów). Build CSS, regression scan, UI guard i kontrola wygenerowanego CSS również przeszły.
+- **Spodziewany efekt:** zapisany stan głośniczka sam wraca po odzyskaniu dostępności serwera, a jawne opuszczenie rozmowy nadal wygrywa z ponawianiem.
+
 ## 2026-12-10: Zakładki wiadomości w czacie
 
 - **Zmienione obszary:** akcje wiadomości w czacie (również embedded), wspólny stan bookmarków aktywności, pobieranie wiadomości i testy.

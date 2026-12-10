@@ -42,6 +42,9 @@ window.wkOnReady(function () {
         let connecting = false;
         let joining = false;
         let joined = false;
+        let restorePending = joinConfigButton.dataset.initialJoined === 'true';
+        let restoreRetryTimer;
+        let restoreRetryDelayMs = 1000;
         let roomActive = false;
         let audioSessionId = '';
         let roomActivationGeneration = 0;
@@ -528,6 +531,15 @@ window.wkOnReady(function () {
             if (joined && joinedGeneration !== null && generation > joinedGeneration) leaveLocalSession();
         };
 
+        const scheduleSavedJoinRestore = () => {
+            if (!restorePending || joined || joining || leavingPage || restoreRetryTimer) return;
+            restoreRetryTimer = window.setTimeout(() => {
+                restoreRetryTimer = null;
+                void joinLocalSession({restoreOnly: true});
+            }, restoreRetryDelayMs);
+            restoreRetryDelayMs = Math.min(restoreRetryDelayMs * 2, 30000);
+        };
+
         const joinLocalSession = async ({restoreSession = null, restoreOnly = false} = {}) => {
             if (joined || joining || leavingPage) return;
             const restoringExistingSession = Boolean(restoreSession?.sessionId);
@@ -544,6 +556,9 @@ window.wkOnReady(function () {
                 }
                 if (restoreOnly) {
                     if (state.joined !== true) {
+                        restorePending = false;
+                        window.clearTimeout(restoreRetryTimer);
+                        restoreRetryTimer = null;
                         clearSavedSession();
                         return;
                     }
@@ -575,6 +590,10 @@ window.wkOnReady(function () {
                 scheduleIdleDisconnect();
                 saveJoinedSession();
                 applyRoomState(await publishReadyState(true));
+                restorePending = false;
+                window.clearTimeout(restoreRetryTimer);
+                restoreRetryTimer = null;
+                restoreRetryDelayMs = 1000;
             } catch (_) {
                 if (joined) {
                     leaveLocalSession();
@@ -588,6 +607,7 @@ window.wkOnReady(function () {
                 joining = false;
                 setJoinControlsDisabled(false);
                 setControlsDisabled(connecting);
+                scheduleSavedJoinRestore();
             }
         };
 
@@ -938,6 +958,8 @@ window.wkOnReady(function () {
             leavingPage = true;
             saveJoinedSession();
             if (joined) void publishReadyState(true, true).catch(() => {});
+            window.clearTimeout(restoreRetryTimer);
+            restoreRetryTimer = null;
             window.clearTimeout(retryTimer);
             retryTimer = null;
             resetAudioQuality();
@@ -947,6 +969,7 @@ window.wkOnReady(function () {
             if (!event.persisted) return;
             leavingPage = false;
             if (joined) void publishReadyState(true).then(applyRoomState).catch(() => {});
+            else if (restorePending) void joinLocalSession({restoreOnly: true});
         });
         window.addEventListener('online', () => {
             if (room?.state === 'connected' || leavingPage) return;
