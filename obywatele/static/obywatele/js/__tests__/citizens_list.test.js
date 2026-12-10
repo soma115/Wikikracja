@@ -1097,4 +1097,82 @@ describe('citizens list presence refresh', () => {
         await jest.advanceTimersByTimeAsync(30000);
         expect(sessionCalls().at(-1)[1].body.connection_quality).toBe('poor');
     });
+
+    test('shows own voice status while waiting for the room and refreshes readiness when the tab resumes', async () => {
+        const ownPresenceKey = 'e'.repeat(32);
+        document.documentElement.dataset.userId = '7';
+        document.body.innerHTML = `
+            <button id="global-citizens-audio-join"
+                data-citizens-audio-join
+                data-preference-url="/obywatele/audio/preference/"
+                data-session-url="/obywatele/audio/session/"
+                data-leave-url="/obywatele/audio/leave/"
+                data-join-label="Join group conversation"
+                data-leave-label="Leave group conversation on all devices"
+                data-quality-label-excellent="Very good connection"
+                data-quality-label-good="Good connection"
+                data-quality-label-degraded="Connection quality degraded"
+                data-quality-label-poor="Poor connection"
+                data-quality-label-lost="Connection lost"
+                data-quality-label-unknown="Connection quality unknown"
+                data-quality-loss-label="Incoming audio packet loss">
+                <i data-audio-room-on class="tw-d-none"></i>
+                <i data-audio-room-off></i>
+            </button>
+            <button id="global-citizens-audio-mute"
+                data-citizens-audio-mute
+                data-token-url="/obywatele/audio/token/"
+                data-preference-url="/obywatele/audio/preference/"
+                data-label-on="Microphone on"
+                data-label-off="Microphone off">
+                <i data-microphone-on class="tw-d-none"></i>
+                <i data-microphone-off></i>
+            </button>
+            <div data-user-id="7">
+                <span data-voice-listener-key="${ownPresenceKey}" class="tw-d-none"></span>
+                <span data-voice-microphone-key="${ownPresenceKey}" data-label-on="Microphone on" data-label-off="Microphone off" class="tw-d-none">
+                    <i data-voice-microphone-enabled class="tw-d-none"></i>
+                    <i data-voice-microphone-muted></i>
+                </span>
+                <span data-voice-quality-key="${ownPresenceKey}" class="tw-d-none">
+                    <span data-voice-quality-bars><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span></span><span data-voice-quality-loss></span>
+                </span>
+            </div>
+            <div id="citizens-audio-tracks"></div>
+        `;
+        Object.defineProperty(document, 'hidden', {configurable: true, value: false});
+        const fetchMock = jest.fn().mockResolvedValue({
+            ok: true,
+            json: async () => ({disconnect_generation: 0, muted: true, preference_configured: true}),
+        });
+        window.fetch = fetchMock;
+        global.fetch = fetchMock;
+        window.apiFetch = jest.fn((url, {body}) => Promise.resolve({
+            ok: true,
+            json: async () => url.endsWith('/session/')
+                ? {room_active: false, ready_account_count: body.ready ? 1 : 0, disconnect_generation: 0}
+                : {muted: body.muted, preference_configured: true, joined: body.joined === true, disconnect_generation: 0},
+        }));
+
+        loadCitizensList();
+        document.getElementById('global-citizens-audio-join').click();
+        for (let index = 0; index < 16; index++) await Promise.resolve();
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-mute', {detail: true}));
+        for (let index = 0; index < 16; index++) await Promise.resolve();
+
+        const ownListener = document.querySelector('[data-voice-listener-key]');
+        const ownMicrophone = document.querySelector('[data-voice-microphone-key]');
+        const ownQuality = document.querySelector('[data-voice-quality-key]');
+        expect(ownListener.classList.contains('tw-d-none')).toBe(false);
+        expect(ownMicrophone.classList.contains('tw-d-none')).toBe(false);
+        expect(ownMicrophone.querySelector('[data-voice-microphone-muted]').classList.contains('tw-d-none')).toBe(false);
+        expect(ownQuality.classList.contains('tw-d-none')).toBe(false);
+        expect(ownQuality.getAttribute('aria-label')).toBe('Connection quality unknown');
+
+        const sessionCalls = () => window.apiFetch.mock.calls.filter(([url]) => url.endsWith('/session/'));
+        const previousSessionCallCount = sessionCalls().length;
+        document.dispatchEvent(new Event('visibilitychange'));
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        expect(sessionCalls()).toHaveLength(previousSessionCallCount + 1);
+    });
 });

@@ -1080,7 +1080,7 @@ class CitizenAudioTokenViewTest(TestCase):
         self.assertIsNone(_get_citizens_audio_room_service_credentials())
 
     @override_settings(LIVEKIT_URL='wss://voice.example.test', LIVEKIT_API_KEY='test-key', LIVEKIT_API_SECRET='test-secret-key-for-voice-chat-jwt-32-bytes', LIVEKIT_INSTANCE_NUMBER='23')
-    def test_presence_reports_ready_accounts_and_microphone_intent_without_counting_duplicate_sessions(self):
+    def test_presence_reports_ready_accounts_and_microphone_state_independently_without_duplicate_sessions(self):
         other_user = User.objects.create_user(username='voice-listener', password='secret', is_active=True)
         cache.delete('citizens-audio-23:ready-sessions')
         cache.delete('citizens-audio-23:ready-sessions:aggregate')
@@ -1095,7 +1095,9 @@ class CitizenAudioTokenViewTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {'present': True, 'presence_keys': [other_key], 'microphone_states': {other_key: True}, 'qualities': {}, 'ready_account_count': 2, 'room_active': True})
         update_citizens_audio_session('citizens-audio-23', 'd' * 32, other_user.pk, other_key, True, False)
-        self.assertFalse(self.client.get(self.presence_url).json()['room_active'])
+        state = self.client.get(self.presence_url).json()
+        self.assertTrue(state['room_active'])
+        self.assertFalse(state['microphone_states'][other_key])
 
     def test_presence_reports_self_reported_connection_quality_and_excludes_own(self):
         other_user = User.objects.create_user(username='voice-quality-other', password='secret', is_active=True)
@@ -1126,7 +1128,7 @@ class CitizenAudioTokenViewTest(TestCase):
         response = self.client.post(self.session_url, json.dumps(payload), content_type='application/json')
         self.assertEqual(response.status_code, 400)
 
-    def test_audio_session_requires_two_accounts_and_one_unmuted_microphone(self):
+    def test_audio_session_requires_two_ready_accounts_but_not_an_unmuted_microphone(self):
         session_id = 'a' * 32
         payload = {'session_id': session_id, 'ready': True, 'microphone_enabled': True, 'disconnect_generation': 0}
         response = self.client.post(self.session_url, json.dumps(payload), content_type='application/json')
@@ -1141,7 +1143,10 @@ class CitizenAudioTokenViewTest(TestCase):
         payload['microphone_enabled'] = False
         response = self.client.post(self.session_url, json.dumps(payload), content_type='application/json')
         self.assertEqual(response.status_code, 200)
-        self.assertFalse(response.json()['room_active'])
+        self.assertTrue(response.json()['room_active'])
+
+        update_citizens_audio_session('citizens-audio-1', 'b' * 32, other_user.pk, citizens_audio_presence_key(other_user.pk), False, False)
+        self.assertFalse(self.client.get(self.presence_url).json()['room_active'])
 
     def test_audio_session_reports_worst_connection_quality_per_account(self):
         other_user = User.objects.create_user(username='voice-quality-other', password='secret', is_active=True)

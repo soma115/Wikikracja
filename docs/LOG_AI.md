@@ -1,3 +1,11 @@
+## 2026-12-10: Gotowość rozmowy niezależna od mikrofonu
+
+- **Zmienione obszary:** quorum sesji audio, własne wskaźniki na liście obywateli, odnowienie gotowości po wznowieniu karty, testy i dokumentacja semantyki ikony głośnika.
+- **Co się zmieniło:** pokój LiveKit jest aktywny, gdy gotowe są co najmniej dwa konta; stan mikrofonu pozostaje niezależny i nie rozłącza pokoju, gdy wszyscy się wyciszą. Własny wiersz pokazuje głośnik, mikrofon i jakość na podstawie lokalnego stanu. Powrót do widocznej karty natychmiast odnawia krótkotrwałą gotowość.
+- **Uzasadnienie:** gotowość oznacza włączony nasłuch/głośnik, a nie nadawanie. Wdrożenie używa własnego serwera LiveKit i nie ma aktywnego naliczania minut, więc wcześniejsze oszczędzanie minut przez rozłączanie wyciszonego pokoju jest nieaktualne.
+- **Weryfikacja:** `npm run build:css`, `node --check` dla kontrolera i testu oraz pełny runner `scripts/run_tests.py --no-playwright` przechodzą: Ruff, kontrole UI/Tailwind, Django check, kompilacja tłumaczeń, collectstatic, 1659 testów pytest i 371 testów Jest. Playwright nie był uruchomiony, bo nie ustawiono `E2E_BASE_URL`.
+- **Spodziewany efekt:** dwie osoby z włączonym nasłuchem pozostają w pokoju niezależnie od wyciszenia mikrofonów; ich stan jest widoczny również we własnym wierszu.
+
 ## 2026-12-10: Przypomnienia o wydarzeniach dzień wcześniej
 
 - **Zmienione obszary:** okno nadchodzących wydarzeń w e-mailowym digeście, testy digestu, makieta maila oraz ten log.
@@ -138,6 +146,7 @@
 - **Stan i propagacja:** gotowość jest krótkotrwała i współdzielona przez cache; zmiany stanu kanału trafiają do klientów przez istniejący WebSocket, a token LiveKit wymaga aktywnego quorum. Bez zmian schematu bazy.
 - **Uzasadnienie:** LiveKit nalicza minuty połączeń uczestników, także gdy mikrofony są wyciszone.
 - **Spodziewany efekt:** gotowość sama nie zużywa minut uczestnika; połączenia działają tylko, gdy spełniony jest próg rozmowy. Gotowość wygasa po 30 minutach bezczynności i jest odtwarzana po przeładowaniu strony.
+- **Aktualizacja 2026-12-10:** powyższe założenie kosztowe zostało zastąpione. Serwer LiveKit jest własny; obecnie pokój działa przy co najmniej dwóch gotowych kontach niezależnie od stanu mikrofonów. Szczegóły: „Gotowość rozmowy niezależna od mikrofonu”.
 
 ## 2026-12-08: Link do formularza kontaktowego po wysłaniu e-maila resetującego
 

@@ -58,7 +58,9 @@ def _audio_ready_state(sessions, now):
         if _AUDIO_CONNECTION_QUALITY_SEVERITY.get(quality, 0) > _AUDIO_CONNECTION_QUALITY_SEVERITY.get(qualities.get(key), 0):
             qualities[key] = quality
     presence_keys = sorted(users)
-    return {'presence_keys': presence_keys, 'microphone_states': users, 'qualities': qualities, 'ready_account_count': len(users), 'room_active': len(users) >= 2 and any(users.values())}
+    # Listening readiness controls room quorum; microphone state is independent.
+    room_active = len(users) >= 2
+    return {'presence_keys': presence_keys, 'microphone_states': users, 'qualities': qualities, 'ready_account_count': len(users), 'room_active': room_active}
 
 
 def _mutate_citizens_audio_sessions(room_name, mutate):

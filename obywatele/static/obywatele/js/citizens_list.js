@@ -19,6 +19,9 @@ window.wkOnReady(function () {
 
         const getMuteButtons = () => Array.from(document.querySelectorAll('[data-citizens-audio-mute]'));
         const getJoinButtons = () => Array.from(document.querySelectorAll('[data-citizens-audio-join]'));
+        const currentUserId = document.documentElement.dataset.userId || '';
+        const isCurrentUserVoiceMarker = (marker) =>
+            currentUserId !== '' && marker.closest('[data-user-id]')?.dataset.userId === currentUserId;
         const getParticipantPresenceKey = (participant) =>
             /^citizens-audio-([a-f0-9]{32})-/.exec(participant?.identity || '')?.[1] || '';
 
@@ -124,11 +127,14 @@ window.wkOnReady(function () {
             const activePresenceKeys = getActiveVoicePresenceKeys();
             document.querySelectorAll('[data-voice-quality-key]').forEach((marker) => {
                 const presenceKey = marker.dataset.voiceQualityKey;
+                const isOwnMarker = isCurrentUserVoiceMarker(marker);
                 const measuredQuality = getWorstConnectionQuality(presenceKey);
                 const reportedQuality = presenceKey === currentPresenceKey ? ownReportedQuality() : externalQualities.get(presenceKey);
+                const ownQuality = isOwnMarker && joined ? ownReportedQuality() : null;
                 const quality = (measuredQuality && measuredQuality !== 'unknown' ? measuredQuality : null)
+                    ?? ownQuality
                     ?? reportedQuality
-                    ?? (activePresenceKeys.has(presenceKey) ? 'unknown' : null);
+                    ?? (activePresenceKeys.has(presenceKey) || (isOwnMarker && joined) ? 'unknown' : null);
                 const packetLossPercent = packetLossByPresenceKey.get(presenceKey);
                 if (quality === null && packetLossPercent === undefined) {
                     marker.classList.add('tw-d-none');
@@ -323,7 +329,7 @@ window.wkOnReady(function () {
         const ownReportedQuality = () => {
             if (room?.state !== 'connected') return null;
             const quality = room.localParticipant?.connectionQuality;
-            // LiveKit reports quality only for participants that publish media; when muted, fall back to the measured downlink packet loss.
+            // Prefer LiveKit's local score; use inbound audio stats only when it is unavailable.
             return reportedQualityValues.includes(quality) ? quality : getDownlinkAudioQuality();
         };
 
@@ -360,6 +366,7 @@ window.wkOnReady(function () {
                 button.querySelector('[data-microphone-on]')?.classList.toggle('tw-d-none', muted);
                 button.querySelector('[data-microphone-off]')?.classList.toggle('tw-d-none', !muted);
             });
+            updatePresence();
         };
 
         const setControlsDisabled = (disabled) => {
@@ -382,7 +389,7 @@ window.wkOnReady(function () {
                 button.querySelector('[data-audio-room-on]')?.classList.toggle('tw-d-none', !joined);
                 button.querySelector('[data-audio-room-off]')?.classList.toggle('tw-d-none', joined);
             });
-            updateVoiceQualityMarkers();
+            updatePresence();
         };
 
         const saveMutedPreference = (isMuted) => {
@@ -620,13 +627,16 @@ window.wkOnReady(function () {
                 });
             }
             document.querySelectorAll('[data-voice-listener-key]').forEach((marker) => {
-                marker.classList.toggle('tw-d-none', !listenerUserIds.has(marker.dataset.voiceListenerKey));
+                const isOwnUser = isCurrentUserVoiceMarker(marker);
+                marker.classList.toggle('tw-d-none', !listenerUserIds.has(marker.dataset.voiceListenerKey) && !(joined && isOwnUser));
             });
             document.querySelectorAll('[data-voice-microphone-key]').forEach((marker) => {
                 const presenceKey = marker.dataset.voiceMicrophoneKey;
-                const present = listenerUserIds.has(presenceKey);
-                const stateKnown = microphoneStates.has(presenceKey);
-                const enabled = microphoneStates.get(presenceKey) === true;
+                const isOwnUser = isCurrentUserVoiceMarker(marker);
+                const ownStateKnown = joined && isOwnUser;
+                const present = listenerUserIds.has(presenceKey) || ownStateKnown;
+                const stateKnown = ownStateKnown || microphoneStates.has(presenceKey);
+                const enabled = ownStateKnown ? !muted : microphoneStates.get(presenceKey) === true;
                 marker.classList.toggle('tw-d-none', !present || !stateKnown);
                 marker.classList.toggle('tw-text-success', enabled);
                 marker.classList.toggle('tw-text-danger', !enabled);
@@ -966,7 +976,15 @@ window.wkOnReady(function () {
             window.addEventListener(eventName, markAudioActivity, {capture: true, passive: true});
         });
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) scheduleIdleDisconnect();
+            if (document.hidden) return;
+            if (joined && !leavingPage) {
+                if (!voiceActivity && Date.now() - lastActivityAt >= audioInactivityTimeoutMs) {
+                    leaveLocalSession();
+                    return;
+                }
+                void publishReadyState(true).then(applyRoomState).catch(() => {});
+            }
+            scheduleIdleDisconnect();
         });
         window.setInterval(retryAudioPlayback, 5000);
         window.setInterval(() => {
