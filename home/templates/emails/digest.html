@@ -169,9 +169,10 @@
       margin: 8px 0 0;
     }
 
-    .email-critical-item a {
+    .email-critical-link {
+      display: block;
       color: #b71c1c;
-      font-weight: 700;
+      text-decoration: none;
     }
 
     .email-intro {
@@ -224,6 +225,12 @@
       border-color: rgba(255, 255, 255, .08);
       border-left-color: var(--email-accent);
       background-color: #242a47;
+    }
+
+    .email-item-link {
+      display: block;
+      color: inherit;
+      text-decoration: none;
     }
 
     .email-item-title {
@@ -375,10 +382,10 @@
                 <p class="email-critical-title">{{ payment_reminders_title }}</p>
                 <p>{{ payment_reminders_intro }}</p>
                 {% for reminder in payment_reminders %}
-                <div class="email-critical-item">
-                  &bull; <a href="{{ reminder.url }}">{{ reminder.title }}</a> — {{ reminder.amount }} {{ reminder.symbol }} · {{ reminder.due_date }}
+                <a class="email-critical-item email-critical-link" href="{{ reminder.url }}">
+                  &bull; <strong>{{ reminder.title }}</strong> — {{ reminder.amount }} {{ reminder.symbol }} · {{ reminder.due_date }}
                   {% if reminder.is_overdue %} · {{ payment_reminders_overdue }}{% endif %}
-                </div>
+                </a>
                 {% endfor %}
               </div>
               {% endif %}
@@ -388,7 +395,7 @@
                 <p class="email-critical-title">{{ restarted_votes_title }}</p>
                 <div>{{ restarted_votes_intro }}</div>
                 {% for vote in restarted_votes %}
-                <div class="email-critical-item">&bull; <a href="{{ vote.url }}">{{ vote.title }}</a></div>
+                <a class="email-critical-item email-critical-link" href="{{ vote.url }}">&bull; <strong>{{ vote.title }}</strong></a>
                 {% endfor %}
               </div>
               {% endif %}
@@ -397,7 +404,7 @@
               <div class="email-critical">
                 <p class="email-critical-title">{{ ending_votes_title }}</p>
                 {% for vote in ending_votes %}
-                <div class="email-critical-item">&bull; <a href="{{ vote.url }}">{{ vote.title }}</a></div>
+                <a class="email-critical-item email-critical-link" href="{{ vote.url }}">&bull; <strong>{{ vote.title }}</strong></a>
                 {% endfor %}
               </div>
               {% endif %}

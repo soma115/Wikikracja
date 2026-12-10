@@ -90,8 +90,8 @@ def _build_sections_html(sections: list[dict]) -> str:
     for section in sections:
         parts.append(f'<h2 class="email-section-title">{escape(section["label"])}</h2>')
         for item in section['items']:
-            parts.append('<div class="email-item">')
-            parts.append(f'<a class="email-item-title" href="{escape(item["url"])}">{escape(item["title"])}</a>')
+            parts.append(f'<a class="email-item-link" href="{escape(item["url"])}"><div class="email-item">')
+            parts.append(f'<span class="email-item-title">{escape(item["title"])}</span>')
             parts.append(f'<span class="email-item-meta">&nbsp;[{escape(item["timestamp"])}]</span>')
             if item['meta']:
                 parts.append(f'<span class="email-item-count">&nbsp;({escape(item["meta"])})</span>')
@@ -101,7 +101,7 @@ def _build_sections_html(sections: list[dict]) -> str:
                 parts.append(f'<p class="email-item-desc"><strong>{request_label}:</strong> {helper_names}</p>')
             if item['description_html']:
                 parts.append(f'<p class="email-item-desc">{item["description_html"]}</p>')
-            parts.append('</div>')
+            parts.append('</div></a>')
     return mark_safe(''.join(parts))
 
 

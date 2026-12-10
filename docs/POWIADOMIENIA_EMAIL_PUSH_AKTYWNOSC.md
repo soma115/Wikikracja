@@ -19,6 +19,7 @@ Obowiązujące szczegóły zakresu:
 
 - „Ludzie” oznacza zdarzenia członkowskie, takie jak propozycja, przyjęcie lub blokada. Zwykłe edycje profilu nie są aktywnością ani wpisem digestu.
 - Dokument zmodyfikowany w ostatnich 90 dniach pojawia się jako pojedynczy wpis z datą ostatniej aktualizacji; kolejne edycje aktualizują ten wpis zamiast tworzyć osobne zdarzenia. Wpis pokazuje autora dokumentu, niekoniecznie osobę, która go ostatnio edytowała. Dokumenty zarchiwizowane nie są uwzględniane.
+- Cała pozycja aktywności w HTML digestu jest klikalna i prowadzi do odpowiadającej jej treści. Wpis wiadomości czatu zachowuje identyfikator konkretnej wiadomości, a wersja tekstowa zawiera jej adres URL.
 - Aktywność Głosowań obejmuje dodane argumenty Za/Przeciw; nie ujawnia wyboru ani kodu głosującego.
 - Wpis Głosowań w digeście pokazuje aktualny etap decyzji. Jeśli etap dyskusji rozpoczął się w objętym digestem okresie, wpis dodatkowo informuje, że można już dodawać argumenty Za i Przeciw.
 - Aktywność Działań i digest uwzględniają głosy Pomogę/Blokuj.

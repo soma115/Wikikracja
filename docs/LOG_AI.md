@@ -1,3 +1,11 @@
+## 2026-12-10: Klikalne pozycje digestu e-mail
+
+- **Zmienione obszary:** renderowanie HTML i tekstu digestu, testy maila, dokumentacja powiadomień oraz ten log.
+- **Co się zmieniło:** w HTML cały kafel wpisu aktywności prowadzi do docelowej treści zamiast ograniczać link do tytułu. Tak samo klikalne są pełne wiersze przypomnień o płatności oraz wyróżnione wpisy o restarcie i końcu głosowania. W wersji tekstowej pozostają bezpośrednie adresy URL; link wiadomości czatu wskazuje konkretną wiadomość przez `message_id`.
+- **Uzasadnienie:** kliknięcie fragmentu lub metadanych wpisu powinno działać tak samo jak kliknięcie tytułu, niezależnie od rodzaju treści.
+- **Weryfikacja:** wszystkie 48 testów `home/test_email_digest.py` przechodzi; zaliczone są też Ruff, Django check, build i kontrola wygenerowanego CSS, `scripts/regression_scan.py`, `scripts/ui_guard.py` oraz `git diff --check`. Testy sprawdzają pełny klikalny wpis HTML, linki wyróżnionych przypomnień, konkretny adres wiadomości czatu i adres w wersji tekstowej.
+- **Spodziewany efekt:** każda treść z digestu otwiera właściwą stronę lub konkretną wiadomość z dowolnego miejsca jej kafla.
+
 ## 2026-12-10: Zakładki wiadomości w czacie
 
 - **Zmienione obszary:** akcje wiadomości w czacie (również embedded), wspólny stan bookmarków aktywności, pobieranie wiadomości i testy.

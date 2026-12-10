@@ -13,6 +13,7 @@ from django.core.management import call_command
 from django.template.loader import render_to_string
 from django.test import TransactionTestCase, override_settings
 from django.utils import timezone
+from django.utils.html import escape
 from django.utils.translation import gettext as _
 from django.utils.translation import override
 
@@ -209,6 +210,26 @@ def test_build_user_digest_includes_chat_messages(digest_user, another_user):
     chat_items = [i for i in items if i['content_type'] == 'room_messages']
     assert len(chat_items) == 1
     assert chat_items[0]['message_count'] == 1
+
+
+@pytest.mark.django_db
+def test_digest_html_links_entire_chat_item_to_the_specific_message(digest_user, another_user):
+    room = Room.objects.create(title='Clickable message room', public=True)
+    message = Message.objects.create(room=room, sender=another_user, text='Open this exact message')
+    item = next(item for item in build_user_digest(digest_user, timezone.now() - td(hours=1)) if item['content_type'] == 'room_messages' and item['object_id'] == message.pk)
+    context = Command()._build_digest_context(digest_user, [item])
+
+    html = render_to_string('emails/digest.html', context)
+    text = render_to_string('emails/digest.txt', context)
+    email_item_url = context['sections'][0]['items'][0]['url']
+
+    assert f'<a class="email-item-link" href="{escape(email_item_url)}"><div class="email-item">' in html
+    assert f'room_id={room.pk}&amp;message_id={message.pk}' in html
+    assert '<span class="email-item-title">Clickable message room — AN</span>' in html
+    description_start = html.index('<p class="email-item-desc">Open this exact message</p>')
+    assert html.rfind('<a class="email-item-link"', 0, description_start) > html.rfind('</a>', 0, description_start)
+    assert html.index('</a>', description_start) > description_start
+    assert email_item_url in text
 
 
 @pytest.mark.django_db
@@ -532,13 +553,16 @@ class SendEmailDigestCommandTest(TransactionTestCase):
             self._run_digest()
 
         email = next(item for item in mail.outbox if user.email in item.to)
+        html = email.alternatives[0][0]
         with override('pl'):
             payment_title = str(_('Important: unpaid membership payments'))
             restart_title = str(_('Important: voting was restarted after a technical failure'))
         assert payment_title in email.body
         assert email.body.index(payment_title) < email.body.index(restart_title)
         assert email.body.index(payment_title) < email.body.index('Annual membership')
-        assert 'Annual membership' in email.alternatives[0][0]
+        payment_link_start = html.index('<a class="email-critical-item email-critical-link"')
+        payment_link_end = html.index('</a>', payment_link_start)
+        assert 'Annual membership' in html[payment_link_start:payment_link_end]
         assert Command._get_unpaid_payment_dues(user, timezone.localdate(FIXED_NOW))
         transaction.status = Transaction.Status.POSTED
         transaction.save(update_fields=['status'])
@@ -594,11 +618,14 @@ class SendEmailDigestCommandTest(TransactionTestCase):
         self._run_digest()
 
         email = next(e for e in mail.outbox if user.email in e.to)
+        html = email.alternatives[0][0]
         assert str(_('Important: voting was restarted after a technical failure')) in email.body
         assert 'Restarted referendum' in email.body
         assert f'/glosowania/details/{decision.pk}/' in email.body
         assert email.body.index(str(_('Important: voting was restarted after a technical failure'))) < email.body.index('Restarted referendum')
-        assert 'Restarted referendum' in email.alternatives[0][0]
+        restart_link_start = html.index('<a class="email-critical-item email-critical-link"')
+        restart_link_end = html.index('</a>', restart_link_start)
+        assert 'Restarted referendum' in html[restart_link_start:restart_link_end]
 
     def test_citizen_candidate_full_name_is_replaced_with_initials(self):
         recipient = self._make_active_user('citizen-digest-recipient', 'citizen-digest@example.com')
@@ -662,6 +689,9 @@ class SendEmailDigestCommandTest(TransactionTestCase):
         assert f'/glosowania/details/{ending_today.pk}/' in email.body
         assert 'Referendum ending today' in html
         assert f'/glosowania/details/{ending_today.pk}/' in html
+        ending_link_start = html.index('<a class="email-critical-item email-critical-link"')
+        ending_link_end = html.index('</a>', ending_link_start)
+        assert 'Referendum ending today' in html[ending_link_start:ending_link_end]
         assert str(_('This is the last day to vote!')) in email.body
         assert 'Referendum ending yesterday' not in email.body
         assert 'Referendum ending tomorrow' not in email.body
