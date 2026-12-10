@@ -99,11 +99,12 @@
       font-weight: 700;
     }
 
-    .email-critical-item { margin-top: 8px; }
+    .email-critical-item { margin: 8px 0 0; }
 
-    .email-critical a {
+    .email-critical-link {
+      display: block;
       color: #b71c1c;
-      font-weight: 700;
+      text-decoration: none;
     }
 
     .email-section-title {
@@ -124,6 +125,12 @@
       border-left: 3px solid #059984;
       border-radius: 7px;
       background: #fbfcfc;
+    }
+
+    .email-item-link {
+      display: block;
+      color: inherit;
+      text-decoration: none;
     }
 
     .email-item-title {
@@ -182,7 +189,7 @@
   </style>
 </head>
 <body>
-  <p class="mock-note">Makieta pokazuje jednocześnie wszystkie rodzaje sekcji i przykładowe warianty. W prawdziwym mailu pojawiają się tylko te, dla których użytkownik ma aktualne pozycje.</p>
+  <p class="mock-note">Makieta pokazuje jednocześnie wszystkie rodzaje sekcji i przykładowe warianty; w prawdziwym mailu pojawiają się tylko sekcje z aktualnymi pozycjami. Sekcja Kalendarz obejmuje nadchodzące wydarzenia do końca następnego lokalnego dnia (także późne spotkania jutro); niedawna zmiana wydarzenia może pojawić się niezależnie od terminu. Cały kafelek prowadzi do treści, a w sekcjach „Ważne” klikalny jest cały wiersz.</p>
 
   <main class="email-card">
     <header class="email-header">
@@ -200,89 +207,89 @@
       <section class="email-critical">
         <h2 class="email-critical-title">Ważne: nieopłacone należności</h2>
         <p>Prosimy uregulować poniższe płatności:</p>
-        <div class="email-critical-item">
-          • <a href="#">Składka członkowska</a> — 120,00 PLN · 08.11.2026 · Zaległe
-        </div>
-        <div class="email-critical-item">
-          • <a href="#">Zakup materiałów</a> — 75,00 PLN · 09.11.2026
-        </div>
+        <a class="email-critical-item email-critical-link" href="#">
+          &bull; <strong>Składka członkowska</strong> — 120,00 PLN · 08.11.2026 · Zaległe
+        </a>
+        <a class="email-critical-item email-critical-link" href="#">
+          &bull; <strong>Zakup materiałów</strong> — 75,00 PLN · 09.11.2026
+        </a>
       </section>
 
       <section class="email-critical">
         <h2 class="email-critical-title">Ważne: głosowanie wznowiono po awarii technicznej</h2>
         <p>Głosy oddane przed awarią zostały utracone. Te głosowania rozpoczęły się ponownie — zagłosuj ponownie:</p>
-        <div class="email-critical-item">• <a href="#">Czy przyjąć nowy regulamin?</a></div>
-        <div class="email-critical-item">• <a href="#">Zmiana zasad członkostwa</a></div>
+        <a class="email-critical-item email-critical-link" href="#">&bull; <strong>Czy przyjąć nowy regulamin?</strong></a>
+        <a class="email-critical-item email-critical-link" href="#">&bull; <strong>Zmiana zasad członkostwa</strong></a>
       </section>
 
       <section class="email-critical">
         <h2 class="email-critical-title">To ostatni dzień na głosowanie!</h2>
-        <div class="email-critical-item">• <a href="#">Budżet wspólnoty na kolejny rok</a></div>
+        <a class="email-critical-item email-critical-link" href="#">&bull; <strong>Budżet wspólnoty na kolejny rok</strong></a>
       </section>
 
       <h2 class="email-section-title">Dokumenty</h2>
-      <article class="email-item">
-        <a class="email-item-title" href="#">Zaktualizowany regulamin grupy — AK</a>
+      <a class="email-item-link" href="#"><div class="email-item">
+        <span class="email-item-title">Zaktualizowany regulamin grupy — AK</span>
         <span class="email-item-meta">&nbsp;[09.11 08:22]</span>
         <span class="email-item-count">&nbsp;(2 aktualizacje)</span>
         <p class="email-item-desc">Dodano zasady dotyczące podejmowania wspólnych decyzji.</p>
-      </article>
+      </div></a>
 
       <h2 class="email-section-title">Aktywności</h2>
-      <article class="email-item">
-        <a class="email-item-title" href="#">Przygotować spotkanie społeczności — JK</a>
+      <a class="email-item-link" href="#"><div class="email-item">
+        <span class="email-item-title">Przygotować spotkanie społeczności — JK</span>
         <span class="email-item-meta">&nbsp;[09.11 08:18]</span>
         <p class="email-item-desc"><strong>Osoby chętne do dołączenia do Twoich zespołów:</strong> MN, PW</p>
         <p class="email-item-desc">Zebrać propozycje tematów i przygotować agendę.</p>
-      </article>
+      </div></a>
 
       <h2 class="email-section-title">Kalendarz</h2>
-      <article class="email-item">
-        <a class="email-item-title" href="#">Spotkanie organizacyjne</a>
+      <a class="email-item-link" href="#"><div class="email-item">
+        <span class="email-item-title">Spotkanie organizacyjne</span>
         <span class="email-item-meta">&nbsp;[09.11 o 08:20]</span>
         <p class="email-item-desc">Zmieniono miejsce spotkania na salę główną.</p>
-      </article>
-      <article class="email-item">
-        <a class="email-item-title" href="#">Otwarte zebranie grupy</a>
-        <span class="email-item-meta">&nbsp;[10.11 o 18:30]</span>
+      </div></a>
+      <a class="email-item-link" href="#"><div class="email-item">
+        <span class="email-item-title">Otwarte zebranie grupy</span>
+        <span class="email-item-meta">&nbsp;[10.11 o 23:30]</span>
         <p class="email-item-desc">Omówienie bieżących wniosków i planów.</p>
-      </article>
+      </div></a>
 
       <h2 class="email-section-title">Czat</h2>
-      <article class="email-item">
-        <a class="email-item-title" href="#">[wspomniano o Tobie] Organizacja wydarzenia</a>
+      <a class="email-item-link" href="#"><div class="email-item">
+        <span class="email-item-title">[wspomniano o Tobie] Organizacja wydarzenia</span>
         <span class="email-item-meta">&nbsp;[09.11 08:16]</span>
         <span class="email-item-count">&nbsp;(4 wiadomości)</span>
         <p class="email-item-desc">Czy możesz przygotować krótkie podsumowanie ustaleń?</p>
-      </article>
+      </div></a>
 
       <h2 class="email-section-title">Głosowania</h2>
-      <article class="email-item">
-        <a class="email-item-title" href="#">Czy przyjąć propozycję nowego budżetu? — MK</a>
+      <a class="email-item-link" href="#"><div class="email-item">
+        <span class="email-item-title">Czy przyjąć propozycję nowego budżetu? — MK</span>
         <span class="email-item-meta">&nbsp;[09.11 08:12]</span>
         <p class="email-item-desc">Argumenty za i przeciw oraz aktualizacja treści wniosku.</p>
-      </article>
+      </div></a>
 
       <h2 class="email-section-title">Obywatel</h2>
-      <article class="email-item">
-        <a class="email-item-title" href="#">Dołączyła nowa osoba do społeczności</a>
+      <a class="email-item-link" href="#"><div class="email-item">
+        <span class="email-item-title">Dołączyła nowa osoba do społeczności</span>
         <span class="email-item-meta">&nbsp;[09.11 08:10]</span>
         <p class="email-item-desc">AN - nowa członkini grupy.</p>
-      </article>
+      </div></a>
 
       <h2 class="email-section-title">Finanse</h2>
-      <article class="email-item">
-        <a class="email-item-title" href="#">Wpływ: 250,00 PLN — AB</a>
+      <a class="email-item-link" href="#"><div class="email-item">
+        <span class="email-item-title">Wpływ: 250,00 PLN — AB</span>
         <span class="email-item-meta">&nbsp;[09.11 08:05]</span>
         <p class="email-item-desc">Wpłata na wspólne materiały.</p>
-      </article>
+      </div></a>
 
       <h2 class="email-section-title">Ankiety</h2>
-      <article class="email-item">
-        <a class="email-item-title" href="#">Wybór terminu następnego spotkania — PW</a>
+      <a class="email-item-link" href="#"><div class="email-item">
+        <span class="email-item-title">Wybór terminu następnego spotkania — PW</span>
         <span class="email-item-meta">&nbsp;[09.11 08:02]</span>
         <p class="email-item-desc">Dodano nową propozycję terminu.</p>
-      </article>
+      </div></a>
     </section>
 
     <footer class="email-footer">
