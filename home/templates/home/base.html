@@ -236,6 +236,7 @@
         <button id="global-citizens-audio-join" type="button" hx-preserve
                 class="tw-btn tw-btn-primary tw-btn-sm tw-w-8 tw-h-8 tw-p-0 tw-flex-none"
                 data-citizens-audio-join
+                data-initial-joined="{% if request.user.uzytkownik.citizens_audio_joined %}true{% else %}false{% endif %}"
                 data-leave-url="{% url 'obywatele:citizens_audio_leave_all' %}"
                 data-session-url="{% url 'obywatele:citizens_audio_session' %}"
                 data-join-label="{% trans 'Join group conversation' %}"

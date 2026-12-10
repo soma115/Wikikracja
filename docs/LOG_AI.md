@@ -1,3 +1,11 @@
+## 2026-12-10: Zapamiętywanie stanu nasłuchu LiveKit w profilu
+
+- **Zmienione obszary:** profil użytkownika i migracja, endpointy preferencji oraz opuszczania rozmowy, globalny przycisk rozmowy, kontroler LiveKit, testy Django i Jest oraz ten log.
+- **Co się zmieniło:** stan włączonego nasłuchu/głośnika jest zapisywany w polu `citizens_audio_joined` w bazie. Jawne dołączenie zapisuje go razem z włączeniem mikrofonu i sprawdza aktualną generację rozłączenia, a „opuść rozmowę na wszystkich urządzeniach” czyści go i nadal zwiększa generację. Po otwarciu strony klient weryfikuje aktualny stan w bazie i odtwarza gotowość; rzeczywiste przeładowanie nadal preferuje krótkie odtworzenie tej samej sesji z `sessionStorage`. Przywrócenie zachowuje osobną preferencję mikrofonu. Już otwarte karty i urządzenia nie są włączane do rozmowy samym zapisem preferencji, ponieważ uczestnictwo nadal jest osobne dla karty/urządzenia.
+- **Uzasadnienie:** preferencja należy do konta użytkownika, nie do jednej przeglądarki, więc `localStorage` nie był właściwym miejscem jej przechowywania. Jednocześnie świadome opuszczenie rozmowy musi wygrywać wyścigi z równoległym dołączaniem, a bezczynnościowe rozłączenie karty nie jest jawnym zamiarem wyłączenia nasłuchu na przyszłość.
+- **Weryfikacja:** pełny runner przechodzi: Ruff, kontrole UI/Tailwind, Django check, kompilacja tłumaczeń, collectstatic, 1655 testów pytest i 368 testów Jest. Playwright na odizolowanej kopii lokalnej bazy zaliczył 45 testów, a 16 pominięto zgodnie z warunkami projektów. Ukierunkowane testy backendu preferencji i opuszczania rozmowy (27) oraz kontrolera `citizens_list` (14), `makemigrations --check`, `node --check` i `git diff --check` również przechodzą.
+- **Spodziewany efekt:** włączony nasłuch wraca po ponownym otwarciu Wikikracji niezależnie od przeglądarki, a wyłączony pozostaje wyłączony; rozmowa nie reaktywuje się po świadomym opuszczeniu jej na wszystkich urządzeniach.
+
 ## 2026-12-09: Etap głosowania w digeście e-mail
 
 - **Zmienione obszary:** feed głosowań, budowanie digestu e-mail, tłumaczenia PL, dokumentacja powiadomień, testy digestu oraz ten log.

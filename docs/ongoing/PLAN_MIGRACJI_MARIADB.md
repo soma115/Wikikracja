@@ -428,8 +428,10 @@ Migrację uznajemy za zakończoną dopiero, gdy:
 - sekcja „SQLite do cutoveru” powyżej — warunki zachowania obecnej bazy;
 - `docs/dokumentacja/DEPLOYMENT_INSTRUCTIONS.md` — uruchamianie aplikacji,
   aktualna architektura runtime oraz procedury backupu/restore SQLite;
-- `flux-cluster/docs/PLAN_MIGRACJI_INSTANCJI_WIKIKRACJA.md` — kolejność i
-  model warstw Flux per instancja;
+- `flux-cluster/docs/ARCHITECTURE.md` — aktualny model warstw Flux per
+  instancja;
+- `flux-cluster/docs/README.md` — operacyjny przewodnik wdrożenia i kontroli
+  rolloutu Wikikracji;
 - `flux-cluster/docs/BACKUP_STRATEGY.md` — obecna strategia backupu SQLite,
   która wymaga zastąpienia po przełączeniu na MariaDB;
 - `glosowania/vote_buffer.py` — implementacja i kontrakt anonimowego bufora

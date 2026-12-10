@@ -392,13 +392,27 @@ window.wkOnReady(function () {
             }
         };
 
-        const postMutedPreference = async (isMuted, initialize = false) => {
+        const fetchAudioPreferenceState = async () => {
+            const response = await fetch(configButton.dataset.preferenceUrl, {
+                credentials: 'same-origin',
+                cache: 'no-store',
+                headers: {Accept: 'application/json'},
+            });
+            if (!response.ok) throw new Error('Audio preferences are unavailable.');
+            return response.json();
+        };
+
+        const postAudioPreference = async (body) => {
             const response = await window.apiFetch(configButton.dataset.preferenceUrl, {
                 method: 'POST',
-                body: {muted: isMuted, initialize},
+                body,
             });
             if (!response.ok) throw new Error('Audio preference could not be saved.');
-            const result = await response.json();
+            return response.json();
+        };
+
+        const postMutedPreference = async (isMuted, initialize = false) => {
+            const result = await postAudioPreference({muted: isMuted, initialize});
             if (typeof result.muted !== 'boolean') throw new Error('Audio preference response was invalid.');
             return result;
         };
@@ -440,13 +454,7 @@ window.wkOnReady(function () {
 
         const syncMutedPreference = async () => {
             try {
-                const response = await fetch(configButton.dataset.preferenceUrl, {
-                    credentials: 'same-origin',
-                    cache: 'no-store',
-                    headers: {Accept: 'application/json'},
-                });
-                if (!response.ok) return;
-                const state = await response.json();
+                const state = await fetchAudioPreferenceState();
                 applyDisconnectGeneration(Number(state.disconnect_generation));
                 await applyMutedPreference(await resolveMutedPreference(state));
             } catch (_) {
@@ -513,49 +521,47 @@ window.wkOnReady(function () {
             if (joined && joinedGeneration !== null && generation > joinedGeneration) leaveLocalSession();
         };
 
-        const joinLocalSession = async (restoreSession = null) => {
+        const joinLocalSession = async ({restoreSession = null, restoreOnly = false} = {}) => {
             if (joined || joining || leavingPage) return;
-            const restoring = restoreSession !== null;
+            const restoringExistingSession = Boolean(restoreSession?.sessionId);
             joining = true;
             setJoinControlsDisabled(true);
             setControlsDisabled(true);
             try {
-                const response = await fetch(configButton.dataset.preferenceUrl, {
-                    credentials: 'same-origin',
-                    cache: 'no-store',
-                    headers: {Accept: 'application/json'},
-                });
-                if (!response.ok) throw new Error('Audio session is unavailable.');
-                const state = await response.json();
+                const state = await fetchAudioPreferenceState();
                 const generation = Number(state.disconnect_generation);
-                if (
-                    !Number.isInteger(generation) ||
-                    (restoring && generation !== restoreSession.generation) ||
-                    (!restoring && generation < latestDisconnectGeneration)
-                ) {
+                const generationMatches = restoringExistingSession ? generation === restoreSession.generation : generation >= latestDisconnectGeneration;
+                if (!Number.isInteger(generation) || !generationMatches) {
                     clearSavedSession();
                     return;
                 }
-                if (restoring) {
-                    if (Date.now() - restoreSession.lastActivityAt >= audioInactivityTimeoutMs) {
+                if (restoreOnly) {
+                    if (state.joined !== true) {
                         clearSavedSession();
                         return;
                     }
-                    lastActivityAt = restoreSession.lastActivityAt;
-                    audioSessionId = restoreSession.sessionId;
+                    if (restoringExistingSession) {
+                        if (Date.now() - restoreSession.lastActivityAt >= audioInactivityTimeoutMs) {
+                            clearSavedSession();
+                            return;
+                        }
+                        lastActivityAt = restoreSession.lastActivityAt;
+                    } else {
+                        lastActivityAt = Date.now();
+                    }
                     requestedMuted = await resolveMutedPreference(state);
                     saveMutedPreference(requestedMuted);
                 } else {
                     await resolveMutedPreference(state);
-                    const preference = await postMutedPreference(false);
-                    if (preference.muted !== false) throw new Error('Microphone could not be enabled.');
+                    const preference = await postAudioPreference({muted: false, initialize: false, joined: true, disconnect_generation: generation});
+                    if (preference.muted !== false || preference.joined !== true) throw new Error('Voice room preference could not be enabled.');
                     requestedMuted = false;
                     saveMutedPreference(false);
                     lastActivityAt = Date.now();
                 }
                 latestDisconnectGeneration = generation;
                 joinedGeneration = generation;
-                audioSessionId = restoring ? restoreSession.sessionId : createAudioSessionId();
+                audioSessionId = restoringExistingSession ? restoreSession.sessionId : createAudioSessionId();
                 setJoinState(true);
                 setMicrophoneState(requestedMuted);
                 setJoinControlsDisabled(false);
@@ -971,9 +977,13 @@ window.wkOnReady(function () {
         setMicrophoneState(true);
         setControlsDisabled(false);
         const navigationType = window.performance?.getEntriesByType?.('navigation')?.[0]?.type;
-        if (navigationType === 'reload') {
-            const savedSession = readSavedSession();
-            if (savedSession) void joinLocalSession(savedSession);
+        const savedSession = navigationType === 'reload' ? readSavedSession() : null;
+        if (joinConfigButton.dataset.initialJoined === 'true') {
+            if (savedSession) void joinLocalSession({restoreSession: savedSession, restoreOnly: true});
+            else {
+                clearSavedSession();
+                void joinLocalSession({restoreOnly: true});
+            }
         } else {
             clearSavedSession();
         }

@@ -119,12 +119,17 @@ def _get_livekit_api_base(parsed_url):
 
 
 def _get_citizens_audio_profile(user):
-    return Uzytkownik.objects.only('pk', 'citizens_audio_muted', 'citizens_audio_disconnect_generation').filter(uid_id=user.pk).first()
+    return Uzytkownik.objects.only('pk', 'citizens_audio_muted', 'citizens_audio_joined', 'citizens_audio_disconnect_generation').filter(uid_id=user.pk).first()
 
 
-def _citizens_audio_mute_state(profile):
+def _citizens_audio_state(profile):
     preference = profile.citizens_audio_muted if profile else None
-    return {'muted': True if preference is None else preference, 'preference_configured': preference is not None, 'disconnect_generation': profile.citizens_audio_disconnect_generation if profile else 0}
+    return {
+        'muted': True if preference is None else preference,
+        'preference_configured': preference is not None,
+        'joined': bool(profile.citizens_audio_joined) if profile else False,
+        'disconnect_generation': profile.citizens_audio_disconnect_generation if profile else 0,
+    }
 
 
 def _broadcast_citizens_audio_mute(user_id, muted):
@@ -517,7 +522,7 @@ def citizens_audio_token(request: HttpRequest):
     }
     token = jwt.encode(claims, s.LIVEKIT_API_SECRET, algorithm='HS256')
     profile = _get_citizens_audio_profile(request.user)
-    return JsonResponse({'url': livekit_url, 'token': token, 'presence_key': presence_key, **_citizens_audio_mute_state(profile)})
+    return JsonResponse({'url': livekit_url, 'token': token, 'presence_key': presence_key, **_citizens_audio_state(profile)})
 
 
 @login_required
@@ -532,7 +537,7 @@ def citizens_audio_preference(request: HttpRequest):
         return JsonResponse({'error': 'audio_unavailable'}, status=503)
 
     if request.method == 'GET':
-        return JsonResponse(_citizens_audio_mute_state(profile))
+        return JsonResponse(_citizens_audio_state(profile))
 
     try:
         payload = json.loads(request.body)
@@ -541,17 +546,28 @@ def citizens_audio_preference(request: HttpRequest):
 
     if not isinstance(payload, dict) or type(payload.get('muted')) is not bool:
         return JsonResponse({'error': 'invalid_preference'}, status=400)
+    if 'joined' in payload and payload['joined'] is not True:
+        return JsonResponse({'error': 'invalid_preference'}, status=400)
     initialize = payload.get('initialize', False)
     if type(initialize) is not bool:
         return JsonResponse({'error': 'invalid_preference'}, status=400)
+    joined_requested = payload.get('joined') is True
+    if joined_requested and type(payload.get('disconnect_generation')) is not int:
+        return JsonResponse({'error': 'invalid_preference'}, status=400)
+
+    if joined_requested:
+        joined_updated = Uzytkownik.objects.filter(pk=profile.pk, citizens_audio_disconnect_generation=payload['disconnect_generation']).update(citizens_audio_joined=True)
+        profile.refresh_from_db(fields=['citizens_audio_disconnect_generation', 'citizens_audio_joined'])
+        if not joined_updated and (profile.citizens_audio_disconnect_generation != payload['disconnect_generation'] or not profile.citizens_audio_joined):
+            return JsonResponse({'error': 'session_expired', 'disconnect_generation': profile.citizens_audio_disconnect_generation}, status=409)
 
     muted = payload['muted']
     if initialize:
-        changed = Uzytkownik.objects.filter(pk=profile.pk, citizens_audio_muted__isnull=True).update(citizens_audio_muted=muted)
+        muted_changed = Uzytkownik.objects.filter(pk=profile.pk, citizens_audio_muted__isnull=True).update(citizens_audio_muted=muted)
         profile.refresh_from_db(fields=['citizens_audio_muted'])
     else:
-        changed = profile.citizens_audio_muted != muted
-        if changed:
+        muted_changed = profile.citizens_audio_muted != muted
+        if muted_changed:
             Uzytkownik.objects.filter(pk=profile.pk).update(citizens_audio_muted=muted)
             profile.citizens_audio_muted = muted
 
@@ -560,9 +576,10 @@ def citizens_audio_preference(request: HttpRequest):
         canonical_muted = True
     else:
         canonical_muted = bool(canonical_muted)
-    if changed:
+    if muted_changed:
         _broadcast_citizens_audio_mute(request.user.pk, canonical_muted)
-    return JsonResponse({'muted': canonical_muted, 'preference_configured': profile.citizens_audio_muted is not None})
+
+    return JsonResponse(_citizens_audio_state(profile))
 
 
 @login_required
@@ -576,8 +593,8 @@ def citizens_audio_leave_all(request: HttpRequest):
     if profile is None:
         return JsonResponse({'error': 'audio_unavailable'}, status=503)
 
-    Uzytkownik.objects.filter(pk=profile.pk).update(citizens_audio_disconnect_generation=F('citizens_audio_disconnect_generation') + 1)
-    profile.refresh_from_db(fields=['citizens_audio_disconnect_generation'])
+    Uzytkownik.objects.filter(pk=profile.pk).update(citizens_audio_disconnect_generation=F('citizens_audio_disconnect_generation') + 1, citizens_audio_joined=False)
+    profile.refresh_from_db(fields=['citizens_audio_disconnect_generation', 'citizens_audio_joined'])
     generation = profile.citizens_audio_disconnect_generation
     try:
         state = remove_citizens_audio_user_sessions(citizens_audio_room_name(), request.user.pk)

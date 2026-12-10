@@ -977,11 +977,33 @@ class CitizenAudioTokenViewTest(TestCase):
             updated = self.client.post(self.preference_url, json.dumps({'muted': True}), content_type='application/json')
 
         self.assertEqual(first.status_code, 200)
-        self.assertEqual(first.json(), {'muted': False, 'preference_configured': True})
+        self.assertEqual(first.json(), {'muted': False, 'preference_configured': True, 'joined': False, 'disconnect_generation': 0})
         self.assertFalse(second.json()['muted'])
         self.assertTrue(updated.json()['muted'])
         self.assertTrue(Uzytkownik.objects.get(uid=self.user).citizens_audio_muted)
         self.assertEqual(broadcast.call_args_list, [call(self.user.pk, False), call(self.user.pk, True)])
+
+    def test_audio_joined_preference_is_persisted(self):
+        with patch('obywatele.views._broadcast_citizens_audio_mute'):
+            response = self.client.post(self.preference_url, json.dumps({'muted': False, 'joined': True, 'disconnect_generation': 0}), content_type='application/json')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()['joined'])
+        self.assertTrue(Uzytkownik.objects.get(uid=self.user).citizens_audio_joined)
+        repeated = self.client.post(self.preference_url, json.dumps({'muted': False, 'joined': True, 'disconnect_generation': 0}), content_type='application/json')
+        self.assertEqual(repeated.status_code, 200)
+        self.assertTrue(self.client.get(self.preference_url).json()['joined'])
+
+    def test_audio_joined_preference_rejects_a_stale_disconnect_generation(self):
+        profile = self.user.uzytkownik
+        profile.citizens_audio_disconnect_generation = 2
+        profile.save(update_fields=['citizens_audio_disconnect_generation'])
+
+        response = self.client.post(self.preference_url, json.dumps({'muted': False, 'joined': True, 'disconnect_generation': 1}), content_type='application/json')
+
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json(), {'error': 'session_expired', 'disconnect_generation': 2})
+        self.assertFalse(Uzytkownik.objects.get(uid=self.user).citizens_audio_joined)
 
     def test_audio_preference_rejects_non_boolean_values(self):
         response = self.client.post(self.preference_url, json.dumps({'muted': 'false'}), content_type='application/json')
@@ -989,14 +1011,25 @@ class CitizenAudioTokenViewTest(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIsNone(self.user.uzytkownik.citizens_audio_muted)
 
+    def test_audio_joined_preference_cannot_be_cleared_outside_leave_all(self):
+        response = self.client.post(self.preference_url, json.dumps({'muted': True, 'joined': False}), content_type='application/json')
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(self.user.uzytkownik.citizens_audio_joined)
+
     def test_leave_all_increments_generation_broadcasts_and_removes_room_sessions(self):
+        profile = self.user.uzytkownik
+        profile.citizens_audio_joined = True
+        profile.save(update_fields=['citizens_audio_joined'])
         update_citizens_audio_session('citizens-audio-1', 'a' * 32, self.user.pk, citizens_audio_presence_key(self.user.pk), True, True)
         with patch('obywatele.views._broadcast_citizens_audio_disconnect') as broadcast, patch('obywatele.views._remove_citizens_audio_user_participants') as remove_sessions:
             response = self.client.post(self.leave_url)
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {'disconnect_generation': 1})
-        self.assertEqual(Uzytkownik.objects.get(uid=self.user).citizens_audio_disconnect_generation, 1)
+        profile = Uzytkownik.objects.get(uid=self.user)
+        self.assertEqual(profile.citizens_audio_disconnect_generation, 1)
+        self.assertFalse(profile.citizens_audio_joined)
         broadcast.assert_called_once_with(self.user.pk, 1)
         remove_sessions.assert_called_once_with(self.user.pk)
         self.assertEqual(self.client.get(self.presence_url).json()['ready_account_count'], 0)
@@ -1211,8 +1244,15 @@ class CitizenAudioTokenViewTest(TestCase):
         join_button_markup = rendered_html.split('<button id="global-citizens-audio-join"', 1)[1].split('</button>', 1)[0]
         self.assertIn('tw-w-8 tw-h-8 tw-p-0 tw-flex-none', join_button_markup)
         self.assertNotIn('sm:tw-w-10 sm:tw-h-10', join_button_markup)
+        self.assertIn('data-initial-joined="false"', join_button_markup)
         self.assertIn('fa-volume-high', join_button_markup)
         self.assertIn('fa-volume-xmark tw-text-base tw-text-danger', join_button_markup)
+        profile = self.user.uzytkownik
+        profile.citizens_audio_joined = True
+        profile.save(update_fields=['citizens_audio_joined'])
+        rendered_html = self.client.get(reverse('obywatele:my_profile')).content.decode()
+        join_button_markup = rendered_html.split('<button id="global-citizens-audio-join"', 1)[1].split('</button>', 1)[0]
+        self.assertIn('data-initial-joined="true"', join_button_markup)
         button_markup = rendered_html.split('<button id="global-citizens-audio-mute"', 1)[1].split('</button>', 1)[0]
         self.assertIn('tw-w-8 tw-h-8 tw-p-0 tw-flex-none', button_markup)
         self.assertNotIn('sm:tw-w-10 sm:tw-h-10', button_markup)

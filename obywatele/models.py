@@ -122,6 +122,7 @@ class Uzytkownik(models.Model):
 
     # None means no explicit voice preference; clients default to muted.
     citizens_audio_muted = models.BooleanField(null=True, blank=True, default=None)
+    citizens_audio_joined = models.BooleanField(default=False)
     citizens_audio_disconnect_generation = models.PositiveBigIntegerField(default=0)
 
     # Push notification preferences
