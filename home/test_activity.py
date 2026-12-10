@@ -488,6 +488,39 @@ def test_chat_activity_items_are_read_per_message(client, activity_user):
 
 
 @pytest.mark.django_db
+def test_chat_message_bookmarks_include_own_and_older_messages_without_private_leaks(client, activity_user):
+    other = UserFactory(username='bookmark_private_member', email='bookmark-private@example.com')
+    public_room = Room.objects.create(title='Message bookmark public room', public=True)
+    own_message = Message.objects.create(room=public_room, sender=activity_user, text='My bookmarked message')
+    Message.objects.filter(pk=own_message.pk).update(time=timezone.now() - timezone.timedelta(days=120))
+
+    private_room = Room.objects.create(title='Message bookmark private room', public=False)
+    private_room.allowed.add(other)
+    private_message = Message.objects.create(room=private_room, sender=other, text='Must stay private')
+
+    client.force_login(activity_user)
+    response = client.post(reverse('toggle_bookmark'), {'content_type': 'room_messages', 'object_id': private_message.pk})
+    assert response.status_code == 404
+    assert not FeedBookmark.objects.filter(user=activity_user, content_type='room_messages', object_id=private_message.pk).exists()
+    FeedBookmark.objects.create(user=activity_user, content_type='room_messages', object_id=private_message.pk)
+
+    response = client.post(reverse('toggle_bookmark'), {'content_type': 'room_messages', 'object_id': own_message.pk})
+    assert response.status_code == 200
+    assert response.json() == {'success': True, 'is_bookmarked': True}
+    cache.delete(FEED_CACHE_KEY)
+
+    bookmarks = get_bookmarked_items(activity_user)
+    assert [(item['object_id'], item['url']) for item in bookmarks] == [(own_message.pk, f'/chat/#room_id={public_room.pk}&message_id={own_message.pk}')]
+    assert bookmarks[0]['is_bookmarked'] is True
+
+    response = client.get(reverse('activity'), {'bookmarks': '1'})
+    assert response.status_code == 200
+    assert [item['object_id'] for item in response.context['feed_items']] == [own_message.pk]
+    assert 'My bookmarked message' in response.content.decode()
+    assert 'Must stay private' not in response.content.decode()
+
+
+@pytest.mark.django_db
 def test_toggle_bookmark_endpoint_works(client, activity_user):
     client.force_login(activity_user)
     category = PostCategoryFactory()

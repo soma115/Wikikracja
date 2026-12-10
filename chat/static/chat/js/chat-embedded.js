@@ -7,9 +7,9 @@
  *   <script type="module" src="{% static 'chat/js/chat-embedded.js' %}"></script>
  */
 
-import { clearReplyTarget, createEditHandler, createImageClickHandler, createQuoteJumpHandler, createReactionHandler, createReplyHandler, createVoteHandler, fitReactionPickerLabel, formatMessage, getInputHtml, handleEnterKey, initFormattingToolbar, initGlobalPasteImageHandler, initMentionSuggestion, insertPlainTextAtCaret, setReplyTarget, updateCounter, updateReactionUI, uploadFiles, voteButtonTitle } from './chat-core.js';
+import { clearReplyTarget, createBookmarkHandler, createEditHandler, createImageClickHandler, createQuoteJumpHandler, createReactionHandler, createReplyHandler, createVoteHandler, fitReactionPickerLabel, formatMessage, getInputHtml, handleEnterKey, initFormattingToolbar, initGlobalPasteImageHandler, initMentionSuggestion, insertPlainTextAtCaret, setReplyTarget, updateCounter, updateReactionUI, uploadFiles, voteButtonTitle } from './chat-core.js';
 import { Message } from './templates.js';
-import { _, dateBannerHtml, formatDate, formatTime, mobileMedia } from './utility.js';
+import { _, dateBannerHtml, formatDate, formatTime, mobileMedia, toggleMessageBookmark } from './utility.js';
 import { getSharedWebSocket } from './websocket-manager.js';
 
 /**
@@ -142,6 +142,7 @@ async function initEmbeddedChat(container) {
             presence_status: msg.presence_status ?? 'red',
             presence_source: msg.presence_source ?? '',
             presence_timestamp: msg.presence_timestamp ?? null,
+            is_bookmarked: msg.is_bookmarked ?? false,
         });
         messagesEl.insertAdjacentHTML('beforeend', html);
         const msgDiv = messagesEl.querySelector(`.tw-chat-message[data-message-id="${msg.message_id}"]`);
@@ -540,6 +541,7 @@ async function initEmbeddedChat(container) {
     // Attach shared handlers
     messagesEl.addEventListener('click', voteHandler);
     messagesEl.addEventListener('click', reactionHandler);
+    messagesEl.addEventListener('click', createBookmarkHandler(toggleMessageBookmark));
     messagesEl.addEventListener('click', replyHandler);
     messagesEl.addEventListener('click', editHandler);
     messagesEl.addEventListener('click', quoteJumpHandler);

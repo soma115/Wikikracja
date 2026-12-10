@@ -5,6 +5,7 @@
 
 import {
     clearReplyTarget,
+    createBookmarkHandler,
     createEditHandler,
     createHistoryHandler,
     createImageClickHandler,
@@ -33,7 +34,7 @@ import {
     setReplyTarget
 } from './chat.js';
 import DomApi from './domapi.js';
-import { $, $$, _, mobileMedia } from './utility.js';
+import { $, $$, _, mobileMedia, toggleMessageBookmark } from './utility.js';
 
 /**
  * DOM API instance for UI operations
@@ -534,6 +535,8 @@ window.wkOnReady(function() {
     document.addEventListener('click', createReactionHandler(function(reaction, messageId) {
         onToggleReaction(reaction, messageId);
     }));
+
+    document.addEventListener('click', createBookmarkHandler(toggleMessageBookmark));
 
     document.addEventListener('click', createHistoryHandler(function(messageId) {
         onMessageHistory(messageId);

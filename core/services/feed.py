@@ -53,6 +53,7 @@ def get_bookmarked_items(user):
     if not bookmarks:
         return []
     item_by_key = {_bookmark_key(item): item for item in generate_feed_raw()}
+    raw_chat_keys = {key for key, item in item_by_key.items() if item['content_type'] == 'room_messages'}
     missing_ids_by_type = {}
     for bookmark in bookmarks:
         if (bookmark.content_type, bookmark.object_id) not in item_by_key:
@@ -60,7 +61,20 @@ def get_bookmarked_items(user):
     for content_type, ids in missing_ids_by_type.items():
         provider = get_provider(content_type)
         if provider and provider.get_items_by_ids:
-            item_by_key.update((_bookmark_key(item), item) for item in provider.get_items_by_ids(ids))
+            items = provider.get_items_by_ids(ids)
+            if provider.prepare_items:
+                items = provider.prepare_items(items, user)
+            item_by_key.update((_bookmark_key(item), item) for item in items if item is not None)
+
+    chat_provider = get_provider('room_messages')
+    if chat_provider and chat_provider.prepare_items:
+        chat_keys = [(bookmark.content_type, bookmark.object_id) for bookmark in bookmarks if bookmark.content_type == 'room_messages' and (bookmark.content_type, bookmark.object_id) in raw_chat_keys]
+        chat_items = [item_by_key[key] for key in chat_keys]
+        for key, item in zip(chat_keys, chat_provider.prepare_items(chat_items, user), strict=True):
+            if item is None:
+                item_by_key.pop(key, None)
+            else:
+                item_by_key[key] = item
 
     read_status_map = build_read_status_map(user)
     items = []

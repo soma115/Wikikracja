@@ -129,4 +129,30 @@ test.describe('chat — edycja wiadomości zachowuje treść i załączniki', ()
         await expect(message.locator('.tw-attached-image')).toHaveCount(0, { timeout: 10000 });
         await expect(message.locator('.tw-msg-text')).toContainText(original);
     });
+
+    test('desktop: bookmark własnej wiadomości zapisuje się i można go odwołać', async ({ page }, testInfo) => {
+        test.skip(testInfo.project.name !== 'desktop-chromium', 'Desktop-only test');
+        await enterFirstRoom(page);
+
+        const original = `E2E Playwright: bookmark własnej wiadomości ${Date.now()}`;
+        await sendMessage(page, original);
+        let message = page.locator('.tw-chat-message.tw-chat-message--own')
+            .filter({ has: page.locator('.tw-msg-text', { hasText: original }) })
+            .last();
+        let bookmark = message.locator('.tw-bookmark-message');
+
+        await expect(bookmark).toHaveAttribute('aria-pressed', 'false');
+        await bookmark.click();
+        await expect(bookmark).toHaveAttribute('aria-pressed', 'true');
+
+        await page.reload();
+        message = page.locator('.tw-chat-message.tw-chat-message--own')
+            .filter({ has: page.locator('.tw-msg-text', { hasText: original }) })
+            .last();
+        bookmark = message.locator('.tw-bookmark-message');
+        await expect(bookmark).toHaveAttribute('aria-pressed', 'true');
+
+        await bookmark.click();
+        await expect(bookmark).toHaveAttribute('aria-pressed', 'false');
+    });
 });

@@ -6419,6 +6419,14 @@ body.tw-chat-page .tw-main-area {
     background: var(--color-surface-dynamic);
     opacity: .9;
 }
+.tw-bookmark-message[data-is-bookmarked="true"] {
+    color: var(--color-warning);
+    border-color: var(--color-warning);
+}
+.tw-bookmark-message:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}
 .tw-message-btn.tw-msg-vote {
     padding: .15rem .45rem;
     height: auto;

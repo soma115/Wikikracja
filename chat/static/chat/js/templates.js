@@ -170,6 +170,18 @@ const message_template = `
           title='${_("Copy link")}'>
           <i class='fas fa-link'></i>
         </button>
+        <% const _isBookmarked = typeof is_bookmarked !== 'undefined' && is_bookmarked; %>
+        <% const _bookmarkTitle = _isBookmarked ? ${JSON.stringify(_("Remove bookmark"))} : ${JSON.stringify(_("Add bookmark"))}; %>
+        <button type='button'
+          class='tw-btn tw-btn-sm tw-message-btn tw-bookmark-message'
+          data-message-id='<%-message_id%>'
+          data-is-bookmarked='<%- _isBookmarked %>'
+          aria-pressed='<%- _isBookmarked %>'
+          aria-label='<%- _bookmarkTitle %>'
+          title='<%- _bookmarkTitle %>'
+          <% if (!/^\\d+$/.test(String(message_id))) { %>disabled<% } %>>
+          <i class='<%- _isBookmarked ? "fas" : "far" %> fa-star'></i>
+        </button>
       </div>
     </div>
 

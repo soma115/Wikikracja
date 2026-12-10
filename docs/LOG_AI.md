@@ -1,3 +1,11 @@
+## 2026-12-10: Zakładki wiadomości w czacie
+
+- **Zmienione obszary:** akcje wiadomości w czacie (również embedded), wspólny stan bookmarków aktywności, pobieranie wiadomości i testy.
+- **Co się zmieniło:** dodano gwiazdkę obok odpowiedzi i kopiowania linku; stan bookmarka jest per użytkownik i widoczny również dla własnych wiadomości. Wykorzystano istniejący `FeedBookmark` bez zmiany schematu. Starsze zapisane wiadomości pozostają widoczne w filtrze zakładek, a przygotowanie ich wpisów nadal filtruje prywatne pokoje według dostępu.
+- **Uzasadnienie:** bookmark wiadomości powinien współdziałać z istniejącymi zakładkami, zamiast tworzyć osobny model lub równoległy ekran.
+- **Weryfikacja:** pełny runner bez Playwright przeszedł Ruff, kontrolę UI/Tailwind, Django check, kompilację tłumaczeń, collectstatic, 1657 testów pytest i 370 testów Jest. Runner Playwright przeszedł 46 testów (17 pominięto zgodnie z warunkami projektów); osobny build CSS, regression scan, UI guard i kontrola wygenerowanego CSS również przeszły.
+- **Spodziewany efekt:** można zapisać i odwołać gwiazdkę przy dowolnej wiadomości, w tym własnej, a później odnaleźć ją na stronie aktywności bez ujawniania wiadomości z niedostępnych pokoi.
+
 ## 2026-12-10: Zapamiętywanie stanu nasłuchu LiveKit w profilu
 
 - **Zmienione obszary:** profil użytkownika i migracja, endpointy preferencji oraz opuszczania rozmowy, globalny przycisk rozmowy, kontroler LiveKit, testy Django i Jest oraz ten log.

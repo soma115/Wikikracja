@@ -5,6 +5,8 @@
  * re-exported here so chat callers don't need to change their imports.
  */
 
+import { _ } from './utility.js';
+
 export {
     getInputHtml,
     updateCounter,
@@ -315,6 +317,37 @@ export function createReplyHandler(setReplyTarget, replyPreview, replyPreviewTex
         if (!messageId) return;
         setReplyTarget(messageId, username, snippet, replyPreview, replyPreviewText);
         if (inputEl) inputEl.focus();
+    };
+}
+
+export function createBookmarkHandler(toggleBookmark) {
+    return async function(e) {
+        const button = e.target.closest('.tw-bookmark-message');
+        if (!button || button.disabled) return;
+        const messageId = button.dataset.messageId;
+        if (!/^\d+$/.test(String(messageId))) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+        button.disabled = true;
+
+        try {
+            const isBookmarked = await toggleBookmark(messageId);
+            document.querySelectorAll(`.tw-bookmark-message[data-message-id="${messageId}"]`).forEach((bookmarkButton) => {
+                const title = isBookmarked ? _('Remove bookmark') : _('Add bookmark');
+                bookmarkButton.dataset.isBookmarked = String(isBookmarked);
+                bookmarkButton.setAttribute('aria-pressed', String(isBookmarked));
+                bookmarkButton.setAttribute('aria-label', title);
+                bookmarkButton.title = title;
+                const icon = bookmarkButton.querySelector('i');
+                if (icon) icon.className = `${isBookmarked ? 'fas' : 'far'} fa-star`;
+            });
+        } catch (error) {
+            console.error('toggle_message_bookmark failed:', error);
+            window.showToast?.(_('Connection error.'));
+        } finally {
+            if (button.isConnected) button.disabled = false;
+        }
     };
 }
 

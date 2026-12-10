@@ -4,6 +4,8 @@ from channels.db import database_sync_to_async
 from django.contrib.auth.models import User
 from django.db.models import Prefetch, Q
 
+from core.models import FeedBookmark
+
 from .models import Message, MessageAttachment, MessageHistory, MessageHistoryEntry, MessageReadBy
 from .reactions import CHAT_REACTION_TYPES, _reactions, _voter_names_by_id
 from .room_repository import ChatRoomRepository
@@ -132,6 +134,7 @@ class ChatMessageRepository:
         users = {user.id: user for user in User.objects.filter(id__in=sender_ids).select_related('uzytkownik')} if sender_ids else {}
 
         message_ids = [message.id for message in messages]
+        bookmarked_message_ids = set(FeedBookmark.objects.filter(user=self.user, content_type='room_messages', object_id__in=message_ids).values_list('object_id', flat=True))
         read_by_qs = MessageReadBy.objects.filter(message_id__in=message_ids).select_related('user__uzytkownik').order_by('id')
         read_by_map = {}
         read_by_current_user_ids = set()
@@ -161,6 +164,7 @@ class ChatMessageRepository:
         result = [build_chat_message_event(message, include_voters=include_voters, read_by=read_by_map.get(message.id, []), voter_names=voter_names) for message in messages]
         for item, message in zip(result, messages, strict=True):
             item['read_by_current_user'] = message.id in read_by_current_user_ids
+            item['is_bookmarked'] = message.id in bookmarked_message_ids
             reactions = _reactions(message)
             item['your_reactions'] = [reaction for reaction in CHAT_REACTION_TYPES if self.user.id in reactions.get(reaction, [])]
 

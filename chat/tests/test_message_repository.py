@@ -1,9 +1,11 @@
+from channels.db import database_sync_to_async
 from django.test import TestCase
 
 from chat.exceptions import ClientError
 from chat.message_repository import ChatMessageRepository
 from chat.models import Message, MessageAttachment, Room
 from chat.tests.utils import make_user
+from core.models import FeedBookmark
 
 
 class ChatMessageRepositoryTest(TestCase):
@@ -28,6 +30,18 @@ class ChatMessageRepositoryTest(TestCase):
 
         self.assertEqual(message, self.message)
         self.assertEqual(room, self.room)
+
+    async def test_recent_message_batch_includes_current_users_bookmark_state(self):
+        other_user = await database_sync_to_async(make_user)('message-bookmark-other')
+        other_message = await Message.objects.acreate(room=self.room, sender=other_user, text='Other message')
+        await FeedBookmark.objects.acreate(user=self.user, content_type='room_messages', object_id=self.message.id)
+        await FeedBookmark.objects.acreate(user=other_user, content_type='room_messages', object_id=other_message.id)
+
+        batch = await self.repository.get_recent_messages_batch(self.room.id)
+        bookmark_states = {item['message_id']: item['is_bookmarked'] for item in batch['messages']}
+
+        self.assertTrue(bookmark_states[self.message.id])
+        self.assertFalse(bookmark_states[other_message.id])
 
     async def test_get_user_by_id_returns_none_for_missing_ids(self):
         self.assertEqual(await self.repository.get_user_by_id(self.user.id), self.user)

@@ -131,7 +131,6 @@ document.getElementById('tw-btn-mark-all')?.addEventListener('click', function()
 // Initialize mark-as-read for activity page
 window.MARK_AS_READ_URL = "{% url 'mark_as_read' %}";
 window.MARK_UNREAD_URL = "{% url 'mark_unread' %}";
-window.TOGGLE_BOOKMARK_URL = "{% url 'toggle_bookmark' %}";
 window.ACTIVITY_FILTER_UNREAD = '{{ filter_unread|yesno:"true,false" }}' === 'true';
 window.ACTIVITY_FILTER_BOOKMARKS = '{{ filter_bookmarks|yesno:"true,false" }}' === 'true';
 window.initActivityFeedMarkRead('#activity-list', '.tw-feed-row');

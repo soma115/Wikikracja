@@ -10,6 +10,31 @@ from .room_repository import ChatRoomRepository
 from .services import extract_mentions
 
 
+def _room_feed_context(room, allowed_users):
+    return {
+        'content_type': 'room_messages',
+        'title': room.clean_title(),
+        'room_id': room.id,
+        '_is_public': room.public,
+        '_is_direct_message': room.is_direct_message and len(allowed_users) == 2,
+        '_allowed_user_ids': {user.id for user in allowed_users},
+        '_allowed_names': {user.id: user_display_name(user) for user in allowed_users},
+    }
+
+
+def _message_feed_item(message, room_context):
+    if message.sender is None and not message.anonymous:
+        return None
+    return {
+        **room_context,
+        'url': f"/chat/#room_id={message.room_id}&message_id={message.id}",
+        'description': plain_text(message.text),
+        'author': None if message.anonymous else message.sender,
+        'timestamp': message.time,
+        'object_id': message.id,
+    }
+
+
 def get_feed_items(since: timezone.datetime) -> list[dict]:
     """Return feed items for non-archived chat rooms with recent messages."""
     all_rooms = Room.objects.filter(archived=False).prefetch_related('allowed', 'messages', 'messages__sender', 'messages__sender__uzytkownik')
@@ -17,30 +42,27 @@ def get_feed_items(since: timezone.datetime) -> list[dict]:
     items = []
     for room in all_rooms:
         allowed_users = list(room.allowed.all())
-        room_context = {
-            'content_type': 'room_messages',
-            'title': room.clean_title(),
-            'room_id': room.id,
-            '_is_public': room.public,
-            '_is_direct_message': room.is_direct_message and len(allowed_users) == 2,
-            '_allowed_user_ids': {u.id for u in allowed_users},
-            '_allowed_names': {u.id: user_display_name(u) for u in allowed_users},
-        }
+        room_context = _room_feed_context(room, allowed_users)
         messages = sorted((m for m in room.messages.all() if m.time >= since), key=lambda m: m.time, reverse=True)
         for msg in messages:
-            # Skip system messages that have no explicit author and are not anonymous.
-            if msg.sender is None and not msg.anonymous:
-                continue
-            items.append(
-                {
-                    **room_context,
-                    'url': f"/chat/#room_id={room.id}&message_id={msg.id}",
-                    'description': plain_text(msg.text),
-                    'author': None if msg.anonymous else msg.sender,
-                    'timestamp': msg.time,
-                    'object_id': msg.id,
-                }
-            )
+            item = _message_feed_item(msg, room_context)
+            if item is not None:
+                items.append(item)
+    return items
+
+
+def get_items_by_ids(message_ids: set[int]) -> list[dict]:
+    """Build feed items for bookmarked messages outside the recent feed window."""
+    messages = Message.objects.filter(pk__in=message_ids).select_related('room', 'sender', 'sender__uzytkownik').prefetch_related('room__allowed', 'room__allowed__uzytkownik')
+    room_contexts = {}
+    items = []
+    for message in messages:
+        if message.room_id not in room_contexts:
+            room = message.room
+            room_contexts[room.id] = _room_feed_context(room, list(room.allowed.all()))
+        item = _message_feed_item(message, room_contexts[message.room_id])
+        if item is not None:
+            items.append(item)
     return items
 
 

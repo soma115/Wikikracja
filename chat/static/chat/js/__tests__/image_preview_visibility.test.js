@@ -353,3 +353,29 @@ test('initial message template marks messages unread on entry with the accent cl
     });
     expect(document.querySelector('.tw-chat-message').classList.contains('tw-chat-message--unread-on-entry')).toBe(true);
 });
+
+test('own messages have a bookmark button alongside reply and copy link', () => {
+    document.body.innerHTML = renderMessage({
+        own: true, is_bookmarked: true, message_id: 5, room_id: 1, reply_to: null,
+        attachments: {}, raw_message: '', message: 'Own message', username: 'user', latest_ts: '',
+        edited: false, upvotes: 0, downvotes: 0, type: 'public', your_reactions: [], reactions: {}, read_by: [],
+    });
+    const message = document.querySelector('.tw-chat-message');
+    const actions = [...message.querySelectorAll('.tw-reply-btn, .tw-bookmark-message, .tw-copy-message-url')];
+
+    expect(actions.map(button => button.classList.contains('tw-reply-btn') ? 'reply' : button.classList.contains('tw-bookmark-message') ? 'bookmark' : 'copy'))
+        .toEqual(['reply', 'copy', 'bookmark']);
+    expect(actions[2].disabled).toBe(false);
+    expect(actions[2].getAttribute('aria-pressed')).toBe('true');
+    expect(actions[2].querySelector('i').classList.contains('fas')).toBe(true);
+});
+
+test('optimistic messages cannot be bookmarked before the server assigns an id', () => {
+    document.body.innerHTML = renderMessage({
+        own: true, message_id: 'temp-1', room_id: 1, reply_to: null,
+        attachments: {}, raw_message: '', message: 'Pending message', username: 'user', latest_ts: '',
+        edited: false, upvotes: 0, downvotes: 0, type: 'public', your_reactions: [], reactions: {}, read_by: [],
+    });
+
+    expect(document.querySelector('.tw-bookmark-message').disabled).toBe(true);
+});

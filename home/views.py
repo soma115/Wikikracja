@@ -18,7 +18,9 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
+from chat.exceptions import ClientError
 from chat.federation import deactivate_federated_room, discover_instance, ensure_federated_room, generate_federation_outbound_secret, normalize_instance_url, set_federation_inbound_secret
+from chat.room_repository import ChatRoomRepository
 from core.search_registry import collect_search_results
 from core.services import feed as feed_service
 from core.utils import default_toolbar_views
@@ -112,9 +114,9 @@ def _build_activity_query(sort, order, is_filtered, active_types, filter_unread,
 
 def _get_filtered_activity_items(user, params, all_items=None):
     all_items = all_items if all_items is not None else feed_service.generate_feed_items(user)
-    recent_decision_ids = {item['object_id'] for item in all_items if item['content_type'] == 'decision' and item.get('activity_kind') == 'decision'}
-    older_bookmarked_decisions = [
-        item for item in feed_service.get_bookmarked_items(user) if item['content_type'] == 'decision' and item.get('activity_kind') == 'decision' and item['object_id'] not in recent_decision_ids
+    recent_bookmark_keys = {(item.get('bookmark_content_type', item['content_type']), item.get('bookmark_object_id', item['object_id'])) for item in all_items}
+    older_bookmarked_items = [
+        item for item in feed_service.get_bookmarked_items(user) if (item.get('bookmark_content_type', item['content_type']), item.get('bookmark_object_id', item['object_id'])) not in recent_bookmark_keys
     ]
 
     filter_unread = params.get('unread') == '1'
@@ -124,7 +126,7 @@ def _get_filtered_activity_items(user, params, all_items=None):
         feed_items = [item for item in feed_items if not item['is_read']]
     if filter_bookmarks:
         feed_items = [item for item in feed_items if item.get('is_bookmarked')]
-        feed_items.extend(item for item in older_bookmarked_decisions if not filter_unread or not item['is_read'])
+        feed_items.extend(item for item in older_bookmarked_items if not filter_unread or not item['is_read'])
 
     all_type_values = {content_type for content_type, _label in ACTIVITY_CONTENT_TYPES if content_type}
     active_types = [content_type for content_type in params.getlist('type') if content_type in all_type_values]
@@ -132,15 +134,15 @@ def _get_filtered_activity_items(user, params, all_items=None):
         active_types_set = set(active_types)
         feed_items = [item for item in feed_items if item['content_type'] in active_types_set]
 
-    return feed_items, older_bookmarked_decisions, active_types
+    return feed_items, older_bookmarked_items, active_types
 
 
 @login_required
 def activity_page(request):
     all_items = feed_service.generate_feed_items(request.user)
     unread_count = feed_service.get_unread_count(request.user, all_items)
-    feed_items, older_bookmarked_decisions, active_types = _get_filtered_activity_items(request.user, request.GET, all_items)
-    bookmark_count = sum(1 for item in all_items if item.get('is_bookmarked')) + len(older_bookmarked_decisions)
+    feed_items, older_bookmarked_items, active_types = _get_filtered_activity_items(request.user, request.GET, all_items)
+    bookmark_count = sum(1 for item in all_items if item.get('is_bookmarked')) + len(older_bookmarked_items)
     request._unread_count = unread_count
 
     filter_unread = request.GET.get('unread') == '1'
@@ -220,7 +222,7 @@ def mark_as_read(request):
 def mark_all_read(request):
     """Mark the activity items matching the current view filters as read."""
     try:
-        feed_items, _older_bookmarked_decisions, _active_types = _get_filtered_activity_items(request.user, request.GET)
+        feed_items, _older_bookmarked_items, _active_types = _get_filtered_activity_items(request.user, request.GET)
         count = feed_service.mark_all_feed_items_as_read(request.user, feed_items)
         return JsonResponse({'success': True, 'marked_count': count})
 
@@ -255,6 +257,11 @@ def toggle_bookmark(request):
 
     try:
         object_id = int(object_id)
+        if content_type == 'room_messages':
+            try:
+                ChatRoomRepository(request.user).get_accessible_message_sync(object_id)
+            except ClientError:
+                return JsonResponse({'success': False, 'error': 'Message not available'}, status=404)
         is_bookmarked = feed_service.toggle_feed_bookmark(request.user, content_type, object_id)
         return JsonResponse({'success': True, 'is_bookmarked': is_bookmarked})
     except ValueError:

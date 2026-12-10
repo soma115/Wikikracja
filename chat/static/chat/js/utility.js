@@ -40,6 +40,22 @@ export function getCSRFToken() {
     return window.getCSRFToken();
 }
 
+export async function toggleMessageBookmark(messageId) {
+    if (!/^\d+$/.test(String(messageId))) {
+        throw new Error('Invalid chat message id');
+    }
+    const response = await window.apiFetch(window.TOGGLE_BOOKMARK_URL || '/toggle-bookmark/', {
+        method: 'POST',
+        body: new URLSearchParams({ content_type: 'room_messages', object_id: String(messageId) }),
+    });
+    if (!response.ok) throw new Error('Bookmark request failed');
+    const data = await response.json();
+    if (!data?.success || typeof data.is_bookmarked !== 'boolean') {
+        throw new Error('Invalid bookmark response');
+    }
+    return data.is_bookmarked;
+}
+
 /**
  * Sends a "delivery ack" back to the server so notification reliability can be
  * debugged: the server logs a `notification_id` when it builds/sends a

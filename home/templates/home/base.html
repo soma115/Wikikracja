@@ -71,7 +71,10 @@
   </script>
 
   <!-- Main app script with config data -->
-  <script>window.LINK_TITLES_URL = "{% url 'link_titles' %}";</script>
+  <script>
+    window.LINK_TITLES_URL = "{% url 'link_titles' %}";
+    window.TOGGLE_BOOKMARK_URL = "{% url 'toggle_bookmark' %}";
+  </script>
   <script src="{% static 'home/js/search-keys.js' %}"></script>
   <script src="{% static 'common/js/tw-modal.js' %}"></script>
   <script src="{% static 'common/js/tw-dropdown.js' %}"></script>
