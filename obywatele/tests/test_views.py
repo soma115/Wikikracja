@@ -842,7 +842,7 @@ class MapGeocodingTests(TestCase):
         self.assertEqual(open_url.call_count, 2)
         city_query = parse_qs(urlsplit(open_url.call_args_list[1].args[0].full_url).query)
         self.assertNotIn('street', city_query)
-        self.assertEqual(city_query['limit'], ['1'])
+        self.assertEqual(city_query['limit'], ['5'])
 
     @override_settings(MAP_GEOCODER_URL='https://nominatim.example/search', MAP_GEOCODER_USER_AGENT='Wikikracja test/1.0')
     def test_city_only_location_uses_city_center_without_a_street_address(self):
@@ -859,7 +859,7 @@ class MapGeocodingTests(TestCase):
         query = parse_qs(urlsplit(open_url.call_args.args[0].full_url).query)
         self.assertEqual(query['city'], ['Kielce'])
         self.assertEqual(query['countrycodes'], ['pl'])
-        self.assertEqual(query['limit'], ['1'])
+        self.assertEqual(query['limit'], ['5'])
         self.assertNotIn('street', query)
 
     @override_settings(MAP_GEOCODER_URL='https://nominatim.example/search', MAP_GEOCODER_USER_AGENT='Wikikracja test/1.0')
@@ -880,7 +880,7 @@ class MapGeocodingTests(TestCase):
         self.assertEqual(open_url.call_count, 2)
 
     @override_settings(MAP_GEOCODER_URL='https://nominatim.example/search', MAP_GEOCODER_USER_AGENT='Wikikracja test/1.0')
-    def test_ambiguous_city_results_are_left_unmapped_and_short_cached(self):
+    def test_ambiguous_city_results_fall_back_to_the_top_geocoder_hit(self):
         cache.clear()
         location = {'country_code': 'PL', 'city': 'Springfield'}
         ambiguous = [
@@ -893,10 +893,28 @@ class MapGeocodingTests(TestCase):
             patch('obywatele.map_geocoding.urlopen', return_value=self.response(ambiguous)) as open_url,
             patch('obywatele.map_geocoding.cache.set', wraps=cache.set) as cache_set,
         ):
-            self.assertIsNone(geocode_location(location))
+            self.assertEqual(geocode_location(location), (52.1, 21.1))
 
         self.assertEqual(open_url.call_count, 1)
-        self.assertTrue(any(call.args[1] is None and call.args[2] == 15 * 60 for call in cache_set.call_args_list))
+        self.assertTrue(any(call.args[1] == (52.1, 21.1) and call.args[2] == 30 * 24 * 60 * 60 for call in cache_set.call_args_list))
+
+    @override_settings(MAP_GEOCODER_URL='https://nominatim.example/search', MAP_GEOCODER_USER_AGENT='Wikikracja test/1.0')
+    def test_city_match_accepts_containing_administrative_name(self):
+        cache.clear()
+        location = {'country_code': 'GB', 'city': 'London'}
+        greater_london = [
+            {
+                'lat': '51.5074456',
+                'lon': '-0.1277653',
+                'name': 'Greater London',
+                'class': 'boundary',
+                'type': 'administrative',
+                'address': {'country_code': 'gb', 'city': 'Greater London', 'country': 'United Kingdom'},
+            }
+        ]
+
+        with patch('obywatele.map_geocoding._wait_for_nominatim_slot', return_value=True), patch('obywatele.map_geocoding.urlopen', return_value=self.response(greater_london)):
+            self.assertEqual(geocode_location(location), (51.5074456, -0.1277653))
 
     @override_settings(MAP_GEOCODER_URL='https://nominatim.example/search', MAP_GEOCODER_USER_AGENT='Wikikracja test/1.0')
     def test_network_error_is_cached_briefly_without_repeating_the_request(self):

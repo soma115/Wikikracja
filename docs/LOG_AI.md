@@ -1,3 +1,11 @@
+## 2026-12-12: Mniej restrykcyjne dopasowanie miast w geokoderze mapy
+
+- **Zmienione obszary:** `obywatele/map_geocoding.py` (zapytanie do Nominatim i `_select_result`), testy `MapGeocodingTests` w `obywatele/tests/test_views.py` oraz ten log.
+- **Co się zmieniło:** zapytanie o samo miasto pobiera teraz 5 wyników zamiast 1; `_result_matches_city` zastąpiono `_city_match_level`, który klasyfikuje dopasowanie na `exact` (te same tokeny nazwy) i `partial` (wynik zawiera wszystkie tokeny miasta, np. „Greater London” dla „London”). Kolejność wyboru: centrum miasta (`place=city|town|…`) → dokładne dopasowania → częściowe dopasowania; wiele kandydatów nie unieważnia już wyniku, tylko wybierany jest pierwszy od Nominatima. Dopasowanie adresu z ulicą i numerem pozostało bez zmian.
+- **Uzasadnienie:** wpisanie „London” + „United Kingdom” nie trafiało na mapę, bo Nominatim zwraca „Greater London” (`boundary/administrative`), a ścisły filtr nazwy odrzucał wynik. Miasto jest i tak tylko orientacyjnym punktem na mapie, więc przyjęto przybliżone dopasowanie.
+- **Weryfikacja:** 19 ukierunkowanych testów pytest mapy/geokodera przechodzi; test niejednoznacznych wyników zmieniono na oczekiwanie pierwszego trafienia, dodano test dla „Greater London”; ręczne wywołanie `geocode_location({'country_code':'GB','city':'London'})` zwraca `(51.5074456, -0.1277653)`.
+- **Spodziewany efekt:** miasta, których nazwa w OSM jest rozszerzona (np. Greater London, City of X), dostają znacznik na mapie zamiast trafiać do listy `unmapped`; stary negatywny wynik w cache wygasa w ciągu 15 minut (`GEOCODE_FAILURE_TTL`).
+
 ## 2026-12-12: Brak znacznika akceptacji przy własnym wierszu na liście obywateli
 
 - **Zmienione obszary:** szablon `obywatele/templates/obywatele/_citizens_list_content.html` (widok listy i siatki) oraz ten log.

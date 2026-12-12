@@ -93,7 +93,7 @@ def _search_nominatim(location):
         return []
 
     has_exact_address = bool(location.get('street') and location.get('house_number'))
-    query = {'format': 'jsonv2', 'addressdetails': 1, 'limit': 5 if has_exact_address else 1, 'countrycodes': location['country_code'].lower(), 'city': location['city']}
+    query = {'format': 'jsonv2', 'addressdetails': 1, 'limit': 5, 'countrycodes': location['country_code'].lower(), 'city': location['city']}
     if has_exact_address:
         query['street'] = f"{location['house_number']} {location['street']}"
 
@@ -110,8 +110,9 @@ def _search_nominatim(location):
 
 
 def _select_result(results, location):
-    exact_matches = []
-    city_matches = []
+    exact_address_matches = []
+    exact_city_matches = []
+    partial_city_matches = []
     city_centers = []
     for result in results:
         if not isinstance(result, dict):
@@ -119,34 +120,63 @@ def _select_result(results, location):
         address = result.get('address') or {}
         if not isinstance(address, dict) or _normalize_geocoder_text(address.get('country_code')) != location['country_code'].casefold():
             continue
-        if not _result_matches_city(result, address, location['city']):
+        city_level = _city_match_level(result, address, location['city'])
+        if city_level is None:
             continue
 
         coordinates = _coordinates_from_result(result)
         if coordinates is None:
             continue
-        city_matches.append(coordinates)
-        if result.get('class') == 'place' and result.get('type') in {'city', 'town', 'village', 'municipality', 'hamlet'}:
-            city_centers.append(coordinates)
+        if city_level == 'exact':
+            exact_city_matches.append(coordinates)
+            if result.get('class') == 'place' and result.get('type') in {'city', 'town', 'village', 'municipality', 'hamlet'}:
+                city_centers.append(coordinates)
+        else:
+            partial_city_matches.append(coordinates)
 
         if location.get('street') and location.get('house_number') and _result_matches_address(address, location['street'], location['house_number']):
-            exact_matches.append(coordinates)
+            exact_address_matches.append(coordinates)
 
     if location.get('street') and location.get('house_number'):
-        confirmed = set(exact_matches)
+        confirmed = set(exact_address_matches)
         return next(iter(confirmed)) if len(confirmed) == 1 else None
     if city_centers:
         return city_centers[0]
-    if len(city_matches) == 1:
-        return city_matches[0]
+    if exact_city_matches:
+        return exact_city_matches[0]
+    if partial_city_matches:
+        return partial_city_matches[0]
     return None
 
 
-def _result_matches_city(result, address, city):
-    expected = normalize_city(city)
+def _city_match_level(result, address, city):
+    """Classify how well a geocoder result matches the entered city name.
+
+    'exact' means the same name; 'partial' means the result name contains all
+    city tokens (e.g. 'Greater London' for 'London'), which is precise enough
+    for an approximate map marker.
+    """
+    expected_tokens = _name_tokens(city)
+    if not expected_tokens:
+        return None
     values = [address.get(key, '') for key in ('city', 'town', 'village', 'municipality', 'hamlet')]
     values.append(result.get('name', ''))
-    return expected in {_normalize_geocoder_text(value) for value in values if value}
+    level = None
+    for value in values:
+        if not isinstance(value, str):
+            continue
+        tokens = _name_tokens(value)
+        if tokens == expected_tokens:
+            return 'exact'
+        if expected_tokens < tokens:
+            level = 'partial'
+    return level
+
+
+def _name_tokens(value):
+    normalized = unicodedata.normalize('NFKD', (value or '').casefold())
+    normalized = ''.join(char for char in normalized if not unicodedata.combining(char))
+    return set(''.join(char if char.isalnum() else ' ' for char in normalized).split())
 
 
 def _result_matches_address(address, street, house_number):
