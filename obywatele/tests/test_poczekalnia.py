@@ -65,6 +65,44 @@ class PoczekalniaRatingsTest(TestCase):
         self.assertEqual(candidates[self.candidate1_user.pk].ratings_negative, 0)
 
 
+class CandidateDetailVoteHighlightTest(TestCase):
+    """Podświetlenie guzików oceny na stronie szczegółów osoby."""
+
+    def setUp(self):
+        self.citizen_user = User.objects.create_user(username='detail-citizen', email='detail@example.com', password='secret', is_active=True)
+        self.candidate_user = User.objects.create_user(username='detail-candidate', email='dcand@example.com', password='secret', is_active=False)
+        self.client.force_login(self.citizen_user)
+        self.url = reverse('obywatele:poczekalnia_szczegoly', kwargs={'pk': self.candidate_user.pk})
+
+    def test_unrated_person_shows_hint_animation_without_neutral_highlight(self):
+        """Bez kliknięcia żaden guzik nie jest podświetlony, wszystkie mają animację."""
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.context['rate'], 'unrated')
+        self.assertContains(response, 'tw-btn tw-btn-secondary tw-vote-hint tw-justify-start', count=3)
+        self.assertNotContains(response, 'tw-btn tw-btn-primary tw-justify-start')
+
+    def test_explicit_neutral_highlights_neutral_button_without_animation(self):
+        """Po kliknięciu 'Indifferent' guzik neutralny jest podświetlony, bez animacji."""
+        self.client.post(self.url, {'action': 'reset'})
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.context['rate'], 'neutral')
+        self.assertContains(response, 'tw-btn tw-btn-primary tw-justify-start" type="submit" name="action" value="reset"')
+        self.assertNotContains(response, 'tw-vote-hint')
+
+    def test_accept_highlights_accept_button_without_animation(self):
+        """Po kliknięciu 'I accept this person' podświetlony jest guzik akceptacji."""
+        self.client.post(self.url, {'action': 'accept'})
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.context['rate'], 'positive')
+        self.assertContains(response, 'tw-btn tw-btn-primary tw-justify-start" type="submit" name="action" value="accept"')
+        self.assertNotContains(response, 'tw-vote-hint')
+
+
 class CandidateEditRenderTest(TestCase):
     def setUp(self):
         self.citizen_user = User.objects.create_user(username='citizen', email='citizen@example.com', password='secret', is_active=True)

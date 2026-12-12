@@ -30,7 +30,7 @@
           <div class="tw-content-card-title-row">
             {% include "home/_user_avatar.html" with user=i size="sm" %}
             <span class="tw-content-card-title tw-citizen-name">{% if i.first_name or i.last_name %}{{ i.first_name|title }} {{ i.last_name|title }}{% else %}{{ i|display_name }}{% endif %}</span>
-            {% if i.rating == 1 %}<span class="tw-badge-status tw-badge-approved" title="{% trans 'You accepted this candidate' %}"><i class="fas fa-check"></i></span>{% elif i.rating == -1 %}<span class="tw-badge-status tw-badge-rejected" title="{% trans 'You rejected this candidate' %}"><i class="fas fa-times"></i></span>{% else %}<span class="tw-badge-status tw-badge-secondary" title="{% trans 'You are neutral about this candidate' %}"><i class="fas fa-circle"></i></span>{% endif %}
+            {% if i.rating == 1 %}<span class="tw-badge-status tw-badge-approved" title="{% trans 'You accepted this candidate' %}"><i class="fas fa-check"></i></span>{% elif i.rating == -1 %}<span class="tw-badge-status tw-badge-rejected" title="{% trans 'You rejected this candidate' %}"><i class="fas fa-times"></i></span>{% elif i.rated %}<span class="tw-badge-status tw-badge-secondary" title="{% trans 'You are neutral about this candidate' %}"><i class="fas fa-circle"></i></span>{% else %}<a href="{% url 'obywatele:poczekalnia_szczegoly' pk=i.pk %}#section-stosunek" class="tw-badge-status tw-badge-secondary tw-animate-pulse" data-tw-stop-propagation title="{% trans 'What is your attitude towards this person?' %}" aria-label="{% trans 'What is your attitude towards this person?' %}"><i class="fas fa-question" aria-hidden="true"></i></a>{% endif %}
           </div>
           <div class="tw-content-card-meta">
             <span><i class="fas fa-star fa-fw"></i> {{ i.ratings_positive }}/{{ i.ratings_neutral }}/{{ i.ratings_negative }}</span>
@@ -63,8 +63,10 @@
               <i class="fas fa-check-circle tw-text-success" title="{% trans 'You accepted this candidate' %}"></i>
               {% elif i.rating == -1 %}
               <i class="fas fa-times-circle tw-text-danger" title="{% trans 'You rejected this candidate' %}"></i>
-              {% else %}
+              {% elif i.rated %}
               <i class="fas fa-circle tw-text-secondary" title="{% trans 'You are neutral about this candidate' %}"></i>
+              {% else %}
+              <a href="{% url 'obywatele:poczekalnia_szczegoly' pk=i.pk %}#section-stosunek" class="tw-animate-pulse" data-tw-stop-propagation title="{% trans 'What is your attitude towards this person?' %}" aria-label="{% trans 'What is your attitude towards this person?' %}"><i class="fas fa-question tw-text-secondary" aria-hidden="true"></i></a>
               {% endif %}
             </span>
           </div>

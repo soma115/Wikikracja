@@ -5756,6 +5756,31 @@
     right: 4px;
     font-size: 0.85rem;
   }
+  /* Elementy będące celem kotwic (#...) — odsunięcie od sticky topbaru,
+     żeby przewinięcie nie zasłaniało nagłówka sekcji. */
+  .tw-scroll-anchor {
+    scroll-margin-top: calc(var(--topbar-height) + 0.75rem);
+  }
+  /* Subtelna, powolna animacja guzików oceny osoby, gdy użytkownik jeszcze
+     nie zagłosował — sugestia, że należy kliknąć jeden z nich. */
+  .tw-vote-hint {
+    animation: vote-hint 5.2s ease-in-out infinite;
+  }
+  @keyframes vote-hint {
+    0%, 100% {
+      opacity: 1;
+      border-color: var(--border);
+      box-shadow: 0 0 0 0 var(--accent-glow-faint);
+    }
+    50% {
+      opacity: 0.87;
+      border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+      box-shadow: 0 0 7px 2px var(--accent-glow);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tw-vote-hint { animation: none; }
+  }
   .tw-status-dot {
     display: inline-block;
     width: 8px;

@@ -510,6 +510,7 @@
           <tr><td><i class="fas fa-star"></i></td><td><code>fa-star</code></td><td>Ocena / Reputacja</td><td>ranking, oceny</td></tr>
           <tr><td><i class="fas fa-check-circle"></i></td><td><code>fa-check-circle</code></td><td>Potwierdzone</td><td>e-mail potwierdzony, status OK</td></tr>
           <tr><td><i class="fas fa-times-circle"></i></td><td><code>fa-times-circle</code></td><td>Niepotwierdzone / Odrzucone</td><td>błąd, odmowa</td></tr>
+          <tr><td><i class="fas fa-question"></i></td><td><code>fa-question</code></td><td>Brak oceny</td><td>pulsujący znacznik osoby bez Twojej oceny w listach obywateli i kandydatów; kliknięcie prowadzi do strony oceny</td></tr>
           <tr><td><i class="fas fa-circle-info"></i></td><td><code>fa-circle-info</code></td><td>Informacja / Pomoc</td><td>help, tooltip, stepper info</td></tr>
           <tr><td><i class="fas fa-gear"></i></td><td><code>fa-gear</code></td><td>Ustawienia</td><td>konfiguracja, zarządzanie</td></tr>
           <tr><td><i class="fas fa-tag"></i></td><td><code>fa-tag</code></td><td>Kategoria</td><td>pojedyncza kategoria</td></tr>
@@ -715,7 +716,26 @@
       </ul>
     </div>
 
-    <h2>19. Ukrywanie imion i nazwisk (prezentacja)</h2>
+    <h2>19. Znacznik osoby bez Twojej oceny</h2>
+    <div class="section">
+      <div class="component-label">Na listach: pulsujący „?” zamiast neutralnej kropki — kliknij, aby przejść do oceny</div>
+      <a href="#" class="tw-badge-status tw-badge-secondary tw-animate-pulse" title="What is your attitude towards this person?" aria-label="What is your attitude towards this person?"><i class="fas fa-question" aria-hidden="true"></i></a>
+      <div class="component-label">W szczegółach osoby: trzy guziki oceny z subtelną, powolną animacją, gdy nic nie kliknięto</div>
+      <div class="tw-flex tw-flex-col tw-gap-2 tw-max-w-640">
+        <button class="tw-btn tw-btn-secondary tw-vote-hint tw-justify-start" type="button"><i class="fas fa-check fa-fw tw-me-1" aria-hidden="true"></i>I accept this person</button>
+        <button class="tw-btn tw-btn-secondary tw-vote-hint tw-justify-start" type="button"><i class="fas fa-minus fa-fw tw-me-1" aria-hidden="true"></i>Indifferent</button>
+        <button class="tw-btn tw-btn-secondary tw-vote-hint tw-justify-start" type="button"><i class="fas fa-times fa-fw tw-me-1" aria-hidden="true"></i>I do not accept</button>
+      </div>
+      <ul class="rules">
+        <li>Brak rekordu <code>Rate</code> to inny stan niż jawne „Indifferent” (<code>rate=0</code>): neutralna kropka pokazuje się wyłącznie po świadomym kliknięciu „Indifferent”.</li>
+        <li>Na listach <code>/obywatele/</code> i <code>/obywatele/poczekalnia/</code> osoba bez Twojej oceny ma link z ikoną <code>fa-question</code> i klasą <code>tw-animate-pulse</code>; tooltip to „What is your attitude towards this person?”, a kliknięcie prowadzi do strony szczegółów z formularzem oceny.</li>
+        <li>W szczegółach osoby stan bez głosu to <code>rate == 'unrated'</code>: żaden z trzech guzików nie jest podświetlony jako <code>tw-btn-primary</code>, a wszystkie mają klasę <code>tw-vote-hint</code>.</li>
+        <li><code>tw-vote-hint</code> to subtelna, powolna animacja przezroczystości (do 0,87), koloru ramki (do połowy akcentu) i poświaty akcentu wokół guzika (5,2 s); przy <code>prefers-reduced-motion</code> animacja jest wyłączona.</li>
+        <li>Po oddaniu głosu animacja znika, a podświetlony zostaje wyłącznie guzik wybranego stanu.</li>
+      </ul>
+    </div>
+
+    <h2>20. Ukrywanie imion i nazwisk (prezentacja)</h2>
     <div class="section">
       <div class="component-label">Przełącznik na prawo od filtra aktywności na listach obywateli — kliknij, aby zobaczyć oba stany</div>
       <div class="tw-toolbar">

@@ -92,19 +92,19 @@ window.wkOnReady(function() {
           <a href="{% url 'obywatele:my_profile' %}">{% trans 'You can find more setting in your profile' %}</a>
         </div>
       {% else %}
-        <section class="tw-card">
+        <section class="tw-card tw-scroll-anchor" id="section-stosunek">
           <div class="tw-card-body">
             <h2 class="tw-section-heading tw-mb-3">{% trans 'What is your attitude towards this person?' %}</h2>
             <form action="#" method="post">
               {% csrf_token %}
               <div class="tw-flex tw-flex-col tw-gap-2">
-                <button class="tw-btn {% if rate == 'positive' %}tw-btn-primary{% else %}tw-btn-secondary{% endif %} tw-justify-start" type="submit" name="action" value="accept">
+                <button class="tw-btn {% if rate == 'positive' %}tw-btn-primary{% else %}tw-btn-secondary{% endif %}{% if rate == 'unrated' %} tw-vote-hint{% endif %} tw-justify-start" type="submit" name="action" value="accept">
                   <i class="fas fa-check fa-fw tw-me-1" aria-hidden="true"></i>{% trans 'I accept this person' %}
                 </button>
-                <button class="tw-btn {% if rate == 'neutral' %}tw-btn-primary{% else %}tw-btn-secondary{% endif %} tw-justify-start" type="submit" name="action" value="reset">
+                <button class="tw-btn {% if rate == 'neutral' %}tw-btn-primary{% else %}tw-btn-secondary{% endif %}{% if rate == 'unrated' %} tw-vote-hint{% endif %} tw-justify-start" type="submit" name="action" value="reset">
                   <i class="fas fa-minus fa-fw tw-me-1" aria-hidden="true"></i>{% trans 'Indifferent' %}
                 </button>
-                <button class="tw-btn {% if rate == 'negative' %}tw-btn-primary{% else %}tw-btn-secondary{% endif %} tw-justify-start" type="submit" name="action" value="reject">
+                <button class="tw-btn {% if rate == 'negative' %}tw-btn-primary{% else %}tw-btn-secondary{% endif %}{% if rate == 'unrated' %} tw-vote-hint{% endif %} tw-justify-start" type="submit" name="action" value="reject">
                   <i class="fas fa-times fa-fw tw-me-1" aria-hidden="true"></i>{% trans 'I do not accept' %}
                 </button>
               </div>

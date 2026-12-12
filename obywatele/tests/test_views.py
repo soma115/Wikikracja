@@ -1441,6 +1441,7 @@ class CitizenListViewTest(TestCase):
         supported = User.objects.create_user(username='supported-citizen', is_active=True)
         opposed = User.objects.create_user(username='opposed-citizen', is_active=True)
         neutral = User.objects.create_user(username='neutral-citizen', is_active=True)
+        unrated = User.objects.create_user(username='unrated-citizen', is_active=True)
         Rate.objects.create(kandydat=supported.uzytkownik, obywatel=viewer.uzytkownik, rate=2)
         Rate.objects.create(kandydat=opposed.uzytkownik, obywatel=viewer.uzytkownik, rate=-2)
         Rate.objects.create(kandydat=neutral.uzytkownik, obywatel=viewer.uzytkownik, rate=0)
@@ -1451,11 +1452,16 @@ class CitizenListViewTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, f'title="{_("You support this person")}"', count=2)
         self.assertContains(response, f'title="{_("You do not support this person")}"', count=2)
-        self.assertContains(response, f'title="{_("You are neutral about this person")}"', count=4)
+        self.assertContains(response, f'title="{_("You are neutral about this person")}"', count=2)
+        self.assertContains(response, 'fa-question', count=2)
+        self.assertContains(response, f'title="{_("What is your attitude towards this person?")}"', count=2)
         citizens = {user.username: user for user in response.context['uid']}
         self.assertEqual(citizens[supported.username].personal_acceptance, 1)
         self.assertEqual(citizens[opposed.username].personal_acceptance, -1)
         self.assertEqual(citizens[neutral.username].personal_acceptance, 0)
+        self.assertTrue(citizens[neutral.username].personal_rated)
+        self.assertEqual(citizens[unrated.username].personal_acceptance, 0)
+        self.assertFalse(citizens[unrated.username].personal_rated)
         self.assertEqual(citizens[viewer.username].personal_acceptance, 0)
 
     def test_list_and_grid_show_pending_deletion_badge(self):

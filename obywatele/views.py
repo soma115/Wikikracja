@@ -456,10 +456,12 @@ def obywatele(request: HttpRequest):
         if hasattr(user, 'uzytkownik'):
             reputation = reputation_by_profile.get(user.uzytkownik.id, 0)
             user.near_threshold = reputation <= (req_rep + 1)
+            user.personal_rated = user.uzytkownik.id in personal_ratings
             personal_rating = personal_ratings.get(user.uzytkownik.id) or 0
             user.personal_acceptance = (personal_rating > 0) - (personal_rating < 0)
         else:
             user.near_threshold = False
+            user.personal_rated = False
             user.personal_acceptance = 0
 
         user.pending_deletion = hasattr(user, 'deletion_request')
@@ -721,6 +723,7 @@ def poczekalnia(request: HttpRequest):
         # Rate record just by opening the waiting room.
         rate = existing_rates.get(candidate_profile.id)
         user.rating = rate.rate if rate else 0
+        user.rated = rate is not None
 
         user.ratings_positive = ratings_positive_map.get(candidate_profile.id, 0)
         user.ratings_neutral = ratings_neutral_map.get(candidate_profile.id, 0)
@@ -1148,7 +1151,9 @@ def obywatele_szczegoly(request: HttpRequest, pk: int):
                 rate.save(update_fields=['rate'])
         return redirect(request.path)
 
-    if rate is None or rate.rate == 0:
+    if rate is None:
+        r1 = 'unrated'
+    elif rate.rate == 0:
         r1 = 'neutral'
     elif rate.rate == 1:
         r1 = 'positive'

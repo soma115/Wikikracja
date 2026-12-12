@@ -1,3 +1,40 @@
+## 2026-12-12 — Wyostrzenie i kotwica wzorca „nieoceniona osoba"
+
+- Na prośbę użytkownika animacja `tw-vote-hint` zwolniona dwukrotnie (5,2 s) i złagodzona o połowę (przezroczystość do 0,87, ramka w 50% akcentu, poświata 7px/2px).
+- Sekcja „Jaki jest twój stosunek do tej osoby?" w `szczegoly.html` dostała kotwicę `id="section-stosunek"`; linki znaku zapytania na listach obywateli i poczekalni prowadzą teraz do niej (`#section-stosunek`), więc na małych ekranach strona płynnie przewija się do formularza oceny. Sekcja ma klasę `tw-scroll-anchor` (scroll-margin-top = wysokość topbaru + 0,75rem), żeby sticky topbar nie zasłaniał nagłówka po przewinięciu.
+
+## 2026-12-12: Guziki oceny bez fałszywego podświetlenia neutralności
+
+- **Zmienione obszary:** widok `obywatele_szczegoly` w `obywatele/views.py`, szablon `obywatele/szczegoly.html`, komponent `.tw-vote-hint` w `home/static/home/css/tailwind.css`, testy `CandidateDetailVoteHighlightTest` w `obywatele/tests/test_poczekalnia.py`, sekcja 19 w `docs/UI_STANDARDS.html` oraz ten log.
+- **Co się zmieniło:** kontekst `rate` rozróżnia teraz stan `'unrated'` (brak rekordu `Rate`) od `'neutral'` (jawne `rate=0`). Gdy użytkownik nic nie kliknął, żaden z trzech guzików oceny nie jest podświetlony jako `tw-btn-primary`, a wszystkie mają `tw-vote-hint` — subtelną, powolną animację przezroczystości (do 0,75), ramki w kolorze akcentu i poświaty wokół guzika (2,6 s, wyłączaną przy `prefers-reduced-motion`) sugerującą konieczność głosu. Po kliknięciu animacja znika i podświetlony zostaje wybrany guzik, w tym „Indifferent” dla jawnego neutralnego.
+- **Uzasadnienie:** dotychczas brak głosu wyglądał jak świadome „Indifferent”, co myliło użytkownika i nie zachęcało do oceny.
+- **Weryfikacja:** 10 testów pytest `test_poczekalnia.py` przechodzi (3 nowe testy zachowania podświetlenia/animacji); `npm run build:css`, `regression_scan.py`, `ui_guard.py`, `check_generated_css.py` i Ruff przechodzą.
+- **Spodziewany efekt:** w szczegółach nieocenionej osoby widać trzy delikatnie pulsujące guziki bez podświetlenia; po oddaniu głosu podświetlenie pokazuje faktyczny wybór.
+
+## 2026-12-12: Przywrócenie automatycznego nadawania reputacji przez nowego obywatela
+
+- **Zmienione obszary:** te same pliki co we wcześniejszym wpisie o usunięciu (`count_citizens.py`, docstringi w `obywatele/views.py`, testy `test_reputation.py`, dokumenty onboardingowe) oraz ten log.
+- **Co się zmieniło:** wycofano usunięcie `grant_automatic_reputation` — mechanizm działa jak wcześniej: przy akceptacji nowego obywatela, dopóki populacja nie przekracza 2 × `acceptance`, nowa osoba automatycznie nadaje `Rate(rate=1)` wszystkim istniejącym aktywnym członkom (poza sobą). Negatywny test zastąpiono dwoma pozytywnymi: `test_activation_grants_automatic_ratings_to_existing_citizens_in_small_groups` oraz `test_automatic_reputation_is_disabled_above_twice_acceptance`.
+- **Uzasadnienie:** mechanizm jest potrzebny do bootstrapu małych grup — przy rosnącym progu `required_reputation` pierwsi członkowie bez głosów spadliby poniżej progu i zostaliby zablokowani.
+- **Weryfikacja:** 12 testów pytest `test_reputation.py` przechodzi; Ruff przechodzi.
+- **Spodziewany efekt:** jak przed zmianą — nowi obywatele w małych grupach automatycznie wzmacniają reputację istniejących członków.
+
+## 2026-12-12: Usunięcie automatycznego nadawania reputacji przez nowego obywatela
+
+- **Zmienione obszary:** `obywatele/management/commands/count_citizens.py` (aktywacja obywateli), docstringi `required_reputation` i `obywatele_szczegoly` w `obywatele/views.py`, testy `obywatele/tests/test_reputation.py`, dokumenty `docs/ONBOARDING_PROCESS.md` i `docs/ongoing/ZMIENNA_AKTYWNOŚCI_OBYWATELI.md` oraz ten log.
+- **Co się zmieniło:** usunięto metodę `grant_automatic_reputation` wraz z wywołaniem w `activate_eligible_users`. Nowy obywatel nie tworzy już automatycznie rekordów `Rate(rate=1)` wobec wszystkich aktywnych członków przy akceptacji; reputacja istniejących osób pochodzi wyłącznie z ich jawnych głosów. Usunięto też nieużywany import `population`.
+- **Uzasadnienie:** nowa osoba nie powinna automatycznie oznaczać starych członków jako „Akceptuję” — takie oznaczenie musi być świadomą decyzją członka.
+- **Weryfikacja:** 11 testów pytest `test_reputation.py` przechodzi; dodany test `test_activation_does_not_grant_ratings_to_existing_citizens` zabezpiecza przed powrotem mechanizmu; Ruff i `regression_scan.py` przechodzą.
+- **Spodziewany efekt:** przy akceptacji nowego członka nie powstają żadne automatyczne oceny; w małych grupach pierwsi członkowie muszą ręcznie akceptować siebie nawzajem, aby utrzymać reputację powyżej rosnącego progu `required_reputation`.
+
+## 2026-12-12: Pulsujący znacznik „?” dla nieocenionych osób
+
+- **Zmienione obszary:** widok listy obywateli i poczekalni w `obywatele/views.py`, szablony `_citizens_list_content.html` i `poczekalnia.html` (widok listy i siatki), test `test_list_and_grid_show_current_users_acceptance_of_each_citizen`, słownik ikon w `docs/UI_STANDARDS.html` oraz ten log.
+- **Co się zmieniło:** dotychczas brak rekordu `Rate` wyświetlał się jako neutralna kropka — tak samo jak jawne „Indifferent”. Teraz widoki ustalają flagi `personal_rated` (lista obywateli) i `rated` (poczekalnia): gdy użytkownik nie ma żadnego rekordu `Rate` wobec danej osoby, zamiast kropki renderowany jest pulsujący (`tw-animate-pulse`) link z ikoną `fa-question` i tooltipem „What is your attitude towards this person?” (istniejący klucz tłumaczenia). Kliknięcie prowadzi do `obywatele_szczegoly` / `poczekalnia_szczegoly` — strony z przyciskami oceny — z zachowaniem `data-tw-stop-propagation` i parametru `sort` na liście obywateli.
+- **Uzasadnienie:** sam brak klikalnego wskaźnika nie zachęcał do uzupełnienia oceny, a neutralna kropka fałszowała wrażenie, że użytkownik świadomie zajął neutralne stanowisko. Jawny `rate=0` nadal pokazuje zwykłą neutralną ikonę.
+- **Weryfikacja:** ukierunkowane testy pytest (`acceptance_of_each_citizen`, `test_poczekalnia.py` — 8 testów) przechodzą; test listy rozszerzono o nieocenionego obywatela i asercje `fa-question`/`personal_rated`; `npm run build:css`, `regression_scan.py` i `ui_guard.py` przechodzą (ikonę `fa-question` dopisano do słownika UI).
+- **Spodziewany efekt:** na listach `/obywatele/` i `/obywatele/poczekalnia/` osoby bez Twojej oceny mają migoczący „?” zamiast neutralnej kropki; kliknięcie przenosi do strony, gdzie można ją wystawić.
+
 ## 2026-12-12: Mniej restrykcyjne dopasowanie miast w geokoderze mapy
 
 - **Zmienione obszary:** `obywatele/map_geocoding.py` (zapytanie do Nominatim i `_select_result`), testy `MapGeocodingTests` w `obywatele/tests/test_views.py` oraz ten log.

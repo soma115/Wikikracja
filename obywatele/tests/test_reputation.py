@@ -117,6 +117,42 @@ class ActivationPasswordTest(TestCase):
         self.assertIn('Set your password now using the one-time link below:', email_body)
         self.assertIn('used only once and expires automatically', email_body)
 
+    def test_activation_grants_automatic_ratings_to_existing_citizens_in_small_groups(self):
+        """W małych grupach nowa osoba automatycznie nadaje rate=1 istniejącym obywatelom."""
+        existing = User.objects.create_user(username='existing-citizen', email='existing@example.com', password='x', is_active=True)
+        user = User.objects.create_user(username='newly-activated', email='newly@example.com', password='x', is_active=False)
+        profile = user.uzytkownik
+        profile.reputation = 5
+        profile.save(update_fields=['reputation'])
+        welcome_post = SimpleNamespace(text='Welcome {username}<br>Your account on {host} is now active', get_display_title=lambda: 'Welcome')
+
+        with (
+            patch('obywatele.management.commands.count_citizens.required_reputation', return_value=0),
+            patch('obywatele.management.commands.count_citizens.Post.get_system_post', return_value=welcome_post),
+            patch('obywatele.management.commands.count_citizens.get_site_domain', return_value='example.test'),
+            patch('obywatele.management.commands.count_citizens.build_site_url', side_effect=lambda path: f'https://example.test{path}'),
+            patch('obywatele.management.commands.count_citizens.get_user_language', return_value='en'),
+            patch('obywatele.management.commands.count_citizens.citizen_accepted.send'),
+        ):
+            CountCitizensCommand().activate_eligible_users()
+
+        user.refresh_from_db()
+        self.assertTrue(user.is_active)
+        granted = Rate.objects.filter(obywatel=profile, kandydat=existing.uzytkownik).get()
+        self.assertEqual(granted.rate, 1)
+        self.assertFalse(Rate.objects.filter(kandydat=profile).exists())
+
+    def test_automatic_reputation_is_disabled_above_twice_acceptance(self):
+        """Powyżej populacji 2 × acceptance nowy obywatel nie nadaje automatycznych ocen."""
+        actives = [User.objects.create_user(username=f'active-{i}', email=f'a{i}@example.com', password='x', is_active=True) for i in range(3)]
+        newcomer = User.objects.create_user(username='newcomer', email='newcomer@example.com', password='x', is_active=True)
+
+        with patch('obywatele.management.commands.count_citizens.population', return_value=7), patch('site_settings.params.get_param', return_value=3):
+            CountCitizensCommand().grant_automatic_reputation(newcomer.uzytkownik)
+
+        self.assertFalse(Rate.objects.exists())
+        self.assertTrue(all(user.is_active for user in actives))
+
 
 class BlockedUserResourcesTest(TestCase):
     def test_blocking_releases_tasks_documents_and_transactions(self):
