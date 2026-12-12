@@ -21,11 +21,14 @@ async function flushFetch() {
 
 describe('resource item search', () => {
     let originalTwModal;
+    let originalHtmx;
 
     beforeEach(() => {
         jest.useFakeTimers();
         originalTwModal = window.TwModal;
+        originalHtmx = window.htmx;
         window.wkOnReady = callback => callback();
+        delete window.WikikracjaResourceSearch;
     });
 
     afterEach(() => {
@@ -34,12 +37,33 @@ describe('resource item search', () => {
         jest.restoreAllMocks();
         if (typeof originalTwModal === 'undefined') delete window.TwModal;
         else window.TwModal = originalTwModal;
+        if (typeof originalHtmx === 'undefined') delete window.htmx;
+        else window.htmx = originalHtmx;
     });
 
     test('opens the resource modal after a form validation error', () => {
         document.body.innerHTML = '<div id="resource-form" data-open-on-load="true"></div>';
         window.TwModal = {show: jest.fn()};
         loadProfileScript();
+
+        expect(window.TwModal.show).toHaveBeenCalledWith(document.getElementById('resource-form'));
+    });
+
+    test('opens the resource modal after an HTMX page swap settles', () => {
+        document.body.innerHTML = '';
+        document.body.classList.add('htmx-swapping');
+        window.htmx = {config: {swappingClass: 'htmx-swapping', settlingClass: 'htmx-settling'}};
+        window.TwModal = {show: jest.fn()};
+        loadProfileScript();
+
+        expect(window.TwModal.show).not.toHaveBeenCalled();
+
+        document.body.innerHTML = '<div id="resource-form" data-open-on-load="true"></div>';
+        document.dispatchEvent(new CustomEvent('wk:page-content-loaded'));
+        expect(window.TwModal.show).not.toHaveBeenCalled();
+
+        document.body.classList.remove('htmx-swapping');
+        document.dispatchEvent(new CustomEvent('wk:page-content-loaded'));
 
         expect(window.TwModal.show).toHaveBeenCalledWith(document.getElementById('resource-form'));
     });

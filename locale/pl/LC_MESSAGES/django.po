@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 20:09+0100\n"
+"POT-Creation-Date: 2026-12-12 22:55+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -145,13 +145,13 @@ msgstr "Jeśli ta opcja jest włączona, uczestnicy mogą dodawać własne opcje
 
 #: .\ankiety\models.py:23 .\ankiety\models.py:45 .\ankiety\models.py:60
 #: .\ankiety\templates\ankiety\_survey_detail_actions.html:18
-#: .\core\models.py:19 .\home\models.py:19 .\home\templates\home\home.html:163
+#: .\core\models.py:19 .\home\models.py:19 .\home\templates\home\home.html:176
 msgid "Survey"
 msgstr "Ankieta"
 
 #: .\ankiety\models.py:24 .\chat\templates\chat\chat.html:217
 #: .\home\navigation.py:16 .\home\services\dashboard.py:56
-#: .\home\templates\home\home.html:158 .\home\views.py:326
+#: .\home\templates\home\home.html:171 .\home\views.py:326
 #: .\obywatele\views.py:905
 msgid "Surveys"
 msgstr "Ankiety"
@@ -205,7 +205,7 @@ msgstr "Ankiety"
 #: .\bookkeeping\templates\bookkeeping\_detail_actions.html:8
 #: .\bookkeeping\templates\bookkeeping\_detail_actions.html:12
 #: .\bookkeeping\templates\bookkeeping\_detail_actions.html:23
-#: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:32
+#: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:33
 #: .\bookkeeping\templates\bookkeeping\_resource_owner_actions.html:16
 #: .\categories\templates\categories\_category_manager_init.html:23
 #: .\events\templates\events\_event_detail_actions.html:4
@@ -223,10 +223,9 @@ msgstr "Usuń"
 #: .\bookkeeping\templates\bookkeeping\_detail_actions.html:9
 #: .\bookkeeping\templates\bookkeeping\_detail_actions.html:13
 #: .\bookkeeping\templates\bookkeeping\_detail_actions.html:24
-#: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:22
+#: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:23
 #: .\bookkeeping\templates\bookkeeping\_resource_owner_actions.html:4
 #: .\bookkeeping\templates\bookkeeping\confirm_delete.html:48
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:133
 #: .\categories\templates\categories\_category_manager_init.html:20
 #: .\events\templates\events\_event_detail_actions.html:7
 #: .\glosowania\templates\glosowania\_argument_actions.html:21
@@ -382,8 +381,8 @@ msgstr "Zapisz"
 #: .\glosowania\templates\glosowania\_proposal_card.html:62
 #: .\glosowania\templates\glosowania\_proposal_card.html:67
 #: .\home\navigation.py:17 .\home\services\dashboard.py:55
-#: .\home\templates\home\home.html:314 .\home\templates\home\home.html:323
-#: .\home\templates\home\home.html:346 .\home\templatetags\feed_filters.py:41
+#: .\home\templates\home\home.html:327 .\home\templates\home\home.html:336
+#: .\home\templates\home\home.html:359 .\home\templatetags\feed_filters.py:41
 #: .\home\views.py:45 .\home\views.py:326 .\obywatele\views.py:907
 #: .\tasks\templates\tasks\_task_card.html:75
 msgid "Chat"
@@ -478,7 +477,7 @@ msgid "Maximum file size: %(max_size)s MB."
 msgstr "Maksymalny rozmiar pliku: %(max_size)s MB."
 
 #: .\board\forms.py:51 .\obywatele\forms.py:284
-#: .\obywatele\tests\test_views.py:1823
+#: .\obywatele\tests\test_views.py:1865
 #, python-format
 msgid "Image is too large (max %(max_size)s MB)."
 msgstr "Obraz jest za duży (maks. %(max_size)s MB)."
@@ -511,8 +510,8 @@ msgstr "Publiczne"
 
 #: .\board\migrations\0020_post_visibility.py:44 .\board\models.py:43
 #: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:8
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:74
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:108
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:73
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:107
 #: .\home\templates\home\site_admin.html:111 .\resources\models.py:36
 msgid "Archive"
 msgstr "Archiwum"
@@ -680,7 +679,7 @@ msgid "I've updated Important document: %(link)s"
 msgstr "Zaktualizowałem ważny dokument: %(link)s"
 
 #: .\board\templates\board\_post_detail_actions.html:8
-#: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:27
+#: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:28
 #: .\bookkeeping\templates\bookkeeping\_resource_owner_actions.html:10
 msgid "Restore"
 msgstr "Przywróć"
@@ -802,7 +801,8 @@ msgstr "Utwórz ogłoszenie"
 #: .\bookkeeping\templates\bookkeeping\partner_form.html:13
 #: .\bookkeeping\templates\bookkeeping\payment_due_confirm.html:20
 #: .\bookkeeping\templates\bookkeeping\payment_plan_form.html:13
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:158
+#: .\bookkeeping\templates\bookkeeping\resource_form.html:12
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:139
 #: .\bookkeeping\templates\bookkeeping\transaction_form.html:14
 #: .\bookkeeping\templates\bookkeeping\transaction_form.html:16
 #: .\categories\templates\categories\_category_manager_init.html:21
@@ -1018,7 +1018,7 @@ msgstr "Numer domu"
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:44
 #: .\bookkeeping\tests\test_views.py:335 .\obywatele\models.py:96
 #: .\obywatele\templates\obywatele\szczegoly.html:149
-#: .\obywatele\tests\test_views.py:1412 .\obywatele\tests\test_views.py:1428
+#: .\obywatele\tests\test_views.py:1454 .\obywatele\tests\test_views.py:1470
 #: .\resources\models.py:48
 msgid "Apartment number"
 msgstr "Numer mieszkania"
@@ -1141,7 +1141,7 @@ msgstr "Ta osoba otrzymuje przypomnienia o płatnościach dokonywanych przez gru
 
 #: .\bookkeeping\forms.py:246
 #: .\bookkeeping\templates\bookkeeping\_asset_card.html:21
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:181
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:162
 msgid "Currency"
 msgstr "Waluta"
 
@@ -1240,7 +1240,7 @@ msgstr "Ostatnio wygenerowany okres"
 #: .\bookkeeping\views.py:327 .\events\models.py:30
 #: .\events\templates\events\_event_detail_badges.html:8
 #: .\events\templates\events\_event_detail_badges.html:11
-#: .\home\templates\home\home.html:192 .\tasks\models.py:56
+#: .\home\templates\home\home.html:205 .\tasks\models.py:56
 msgid "Active"
 msgstr "Aktywne"
 
@@ -1366,7 +1366,7 @@ msgstr "Miejsca dziesiętne"
 
 #: .\bookkeeping\templates\bookkeeping\_asset_card.html:20
 #: .\bookkeeping\templates\bookkeeping\asset_detail.html:14
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:180
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:161
 msgid "Default"
 msgstr "Domyślne"
 
@@ -1424,10 +1424,10 @@ msgstr "Strona internetowa"
 
 #: .\bookkeeping\templates\bookkeeping\_partner_detail_navigation.html:4
 #: .\bookkeeping\templates\bookkeeping\_partner_detail_navigation.html:6
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:194
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:175
 #: .\glosowania\templates\glosowania\_detail_navigation.html:4
 #: .\glosowania\templates\glosowania\_detail_navigation.html:6
-#: .\home\templates\home\home.html:233
+#: .\home\templates\home\home.html:246
 #: .\home\templates\home\includes\detail_navigation.html:4
 #: .\home\templates\home\includes\detail_navigation.html:8
 #: .\obywatele\templates\obywatele\_citizen_detail_navigation.html:5
@@ -1439,10 +1439,10 @@ msgstr "Poprzedni"
 
 #: .\bookkeeping\templates\bookkeeping\_partner_detail_navigation.html:9
 #: .\bookkeeping\templates\bookkeeping\_partner_detail_navigation.html:11
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:196
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:177
 #: .\glosowania\templates\glosowania\_detail_navigation.html:9
 #: .\glosowania\templates\glosowania\_detail_navigation.html:11
-#: .\home\templates\home\home.html:236
+#: .\home\templates\home\home.html:249
 #: .\home\templates\home\includes\detail_navigation.html:13
 #: .\home\templates\home\includes\detail_navigation.html:17
 #: .\obywatele\templates\obywatele\_citizen_detail_navigation.html:10
@@ -1524,14 +1524,39 @@ msgstr "Zakończony"
 msgid "Sum"
 msgstr "Suma"
 
+#: .\bookkeeping\templates\bookkeeping\_resource_form_fields.html:12
+msgid "Add address"
+msgstr "Dodaj adres"
+
+#: .\bookkeeping\templates\bookkeeping\_resource_location.html:4
+msgid "Address"
+msgstr "Adres"
+
+#: .\bookkeeping\templates\bookkeeping\_resource_location.html:9
+#: .\bookkeeping\templates\bookkeeping\_resource_search.html:27
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:51
+#: .\obywatele\templates\obywatele\my_profile.html:228
+#: .\obywatele\templates\obywatele\szczegoly.html:146
+msgid "City / Commune"
+msgstr "Miejscowość / Powiat"
+
+#: .\bookkeeping\templates\bookkeeping\_resource_location.html:9
+#: .\bookkeeping\templates\bookkeeping\_resource_search.html:31
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:51
+#: .\obywatele\forms.py:208 .\obywatele\models.py:97
+#: .\obywatele\templates\obywatele\my_profile.html:229
+#: .\obywatele\templates\obywatele\szczegoly.html:150
+msgid "Voivodeship"
+msgstr "Województwo"
+
 #: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:13
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:84
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:118
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:82
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:116
 #: .\bookkeeping\views.py:331 .\resources\models.py:26
 msgid "Shared community ownership"
 msgstr "Wspólna własność społeczności"
 
-#: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:27
+#: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:28
 #: .\chat\i18n.py:18 .\chat\templates\chat\chat.html:307
 #: .\chat\templates\chat\chat.html:391
 #: .\home\templates\home\includes\modal_header.html:14
@@ -1562,25 +1587,6 @@ msgstr "Nazwa lub opis"
 #: .\bookkeeping\templates\bookkeeping\_resource_search.html:23
 msgid "What are you looking for?"
 msgstr "Czego szukasz?"
-
-#: .\bookkeeping\templates\bookkeeping\_resource_search.html:27
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:52
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:82
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:116
-#: .\obywatele\templates\obywatele\my_profile.html:228
-#: .\obywatele\templates\obywatele\szczegoly.html:146
-msgid "City / Commune"
-msgstr "Miejscowość / Powiat"
-
-#: .\bookkeeping\templates\bookkeeping\_resource_search.html:31
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:52
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:82
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:116
-#: .\obywatele\forms.py:208 .\obywatele\models.py:97
-#: .\obywatele\templates\obywatele\my_profile.html:229
-#: .\obywatele\templates\obywatele\szczegoly.html:150
-msgid "Voivodeship"
-msgstr "Województwo"
 
 #: .\bookkeeping\templates\bookkeeping\_resource_search.html:33
 msgid "All voivodeships"
@@ -1913,7 +1919,16 @@ msgstr "Wszystkie"
 msgid "Total all years"
 msgstr "Suma wszystkie lata"
 
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:16
+#: .\bookkeeping\templates\bookkeeping\resource_form.html:13
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:140
+msgid "Save resource"
+msgstr "Zapisz zasób"
+
+#: .\bookkeeping\templates\bookkeeping\resource_form.html:18
+msgid "Update resource"
+msgstr "Edytuj zasób"
+
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:15
 #: .\bookkeeping\templatetags\bookkeeping_extras.py:88 .\home\navigation.py:15
 #: .\home\services\dashboard.py:50 .\home\templatetags\feed_filters.py:45
 #: .\home\views.py:43
@@ -1923,62 +1938,54 @@ msgstr "Suma wszystkie lata"
 msgid "Resources"
 msgstr "Zasoby"
 
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:22
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:21
 msgid "Offers matching your needs"
 msgstr "Oferty pasujące do Twoich potrzeb"
 
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:23
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:22
 msgid "Matches use the resource name. Only active public offers are shown."
 msgstr "Dopasowanie opiera się na nazwie zasobu. Pokazywane są tylko aktywne, publiczne oferty."
 
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:28
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:98
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:27
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:97
 msgid "Needs"
 msgstr "Potrzeby"
 
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:44
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:43
 msgid "People in selected location"
 msgstr "Osoby w wybranej lokalizacji"
 
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:64
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:63
 msgid "Offers"
 msgstr "Oferty"
 
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:89
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:88
 msgid "No offers match your search."
 msgstr "Żadna oferta nie pasuje do wyszukiwania."
 
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:123
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:122
 msgid "No needs match your search."
 msgstr "Żadna potrzeba nie pasuje do wyszukiwania."
 
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:133
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:132
 #: .\bookkeeping\views.py:260
 #: .\obywatele\templates\obywatele\my_profile.html:248
 msgid "Add resource"
 msgstr "Dodaj zasób"
 
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:147
-msgid "Add address"
-msgstr "Dodaj adres"
-
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:159
-msgid "Save resource"
-msgstr "Zapisz zasób"
-
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:171
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:152
 msgid "Financial assets"
 msgstr "Zasoby finansowe"
 
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:185
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:166
 msgid "No financial assets match your search."
 msgstr "Żaden zasób finansowy nie pasuje do wyszukiwania."
 
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:193
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:174
 msgid "Resource pages"
 msgstr "Strony zasobów"
 
-#: .\bookkeeping\templates\bookkeeping\resource_list.html:195
+#: .\bookkeeping\templates\bookkeeping\resource_list.html:176
 #, python-format
 msgid "Page %(current)s of %(total)s"
 msgstr "Strona %(current)s z %(total)s"
@@ -2052,7 +2059,7 @@ msgid "Add partner"
 msgstr "Dodaj Partnera"
 
 #: .\bookkeeping\templatetags\bookkeeping_extras.py:99
-#: .\bookkeeping\views.py:137 .\home\templates\home\home.html:382
+#: .\bookkeeping\views.py:137 .\home\templates\home\home.html:395
 msgid "Add asset"
 msgstr "Dodaj aktywo"
 
@@ -3069,7 +3076,7 @@ msgstr "Dodaj do swojego Kalendarza Google"
 
 #: .\events\templates\events\_event_card.html:59 .\events\views.py:29
 #: .\home\navigation.py:13 .\home\services\dashboard.py:47
-#: .\home\templates\home\base.html:335 .\home\templates\home\home.html:466
+#: .\home\templates\home\base.html:335 .\home\templates\home\home.html:479
 #: .\home\views.py:42 .\obywatele\views.py:903
 msgid "Calendar"
 msgstr "Kalendarz"
@@ -3522,7 +3529,7 @@ msgid "argument against"
 msgstr "argumenty przeciw"
 
 #: .\glosowania\search.py:36 .\glosowania\search.py:54
-#: .\home\services\dashboard.py:35 .\home\templates\home\home.html:287
+#: .\home\services\dashboard.py:35 .\home\templates\home\home.html:300
 #: .\obywatele\views.py:904
 msgid "Voting"
 msgstr "Głosowania"
@@ -4175,8 +4182,8 @@ msgid "…"
 msgstr "…"
 
 #: .\home\navigation.py:41 .\home\templates\home\base.html:308
-#: .\home\templates\home\home.html:75 .\home\templates\home\home.html:104
-#: .\home\templates\home\home.html:455
+#: .\home\templates\home\home.html:87 .\home\templates\home\home.html:116
+#: .\home\templates\home\home.html:468
 #: .\tasks\templates\tasks\task_detail.html:357
 msgid "Activity"
 msgstr "Aktywność"
@@ -4268,7 +4275,7 @@ msgstr "Poczekaj aż grupa zaakceptuje Twoje zgłoszenie"
 msgid "The group will review your application and grant access."
 msgstr "Grupa zweryfikuje Twoje zgłoszenie i przyzna dostęp."
 
-#: .\home\templates\home\activity.html:26 .\home\templates\home\home.html:439
+#: .\home\templates\home\activity.html:26 .\home\templates\home\home.html:452
 msgid "Bookmarks"
 msgstr "Zakładki"
 
@@ -4485,202 +4492,209 @@ msgstr "Zmień hasło"
 msgid "Reset password"
 msgstr "Odzyskaj hasło"
 
-#: .\home\templates\home\home.html:33
+#: .\home\templates\home\home.html:36
+msgid "Show tile"
+msgstr "Pokaż kafelek"
+
+#: .\home\templates\home\home.html:37
+msgid "Hide tile"
+msgstr "Ukryj kafelek"
+
+#: .\home\templates\home\home.html:39
+msgid "Customize tiles"
+msgstr "Dostosuj kafelki"
+
+#: .\home\templates\home\home.html:42
+msgid "Dashboard tiles"
+msgstr "Kafelki pulpitu"
+
+#: .\home\templates\home\home.html:46
 msgid "Hi"
 msgstr "Cześć"
 
-#: .\home\templates\home\home.html:33
+#: .\home\templates\home\home.html:46
 msgid "here's what's new in your community"
 msgstr "oto co nowego w Twojej wspólnocie"
 
-#: .\home\templates\home\home.html:47
+#: .\home\templates\home\home.html:59
 msgid "Important links"
 msgstr "Ważne linki"
 
-#: .\home\templates\home\home.html:59
+#: .\home\templates\home\home.html:71
 msgid "Progress"
 msgstr "Postęp"
 
-#: .\home\templates\home\home.html:100
+#: .\home\templates\home\home.html:112
 msgid "No activity in the last 30 days"
 msgstr "Brak aktywności z ostatnich 30 dni"
 
-#: .\home\templates\home\home.html:129
+#: .\home\templates\home\home.html:128
+#: .\obywatele\templates\obywatele\map_canvas.html:7
+#: .\obywatele\templates\obywatele\map_canvas.html:17
+#: .\obywatele\templates\obywatele\map_canvas.html:57
+msgid "Community map"
+msgstr "Mapa społeczności"
+
+#: .\home\templates\home\home.html:142
 msgid "Upcoming events"
 msgstr "Najbliższe wydarzenia"
 
-#: .\home\templates\home\home.html:139 .\home\templates\home\home.html:145
+#: .\home\templates\home\home.html:152 .\home\templates\home\home.html:158
 msgid "Full calendar"
 msgstr "Pełny kalendarz"
 
-#: .\home\templates\home\home.html:142
+#: .\home\templates\home\home.html:155
 msgid "No upcoming events"
 msgstr "Brak nadchodzących wydarzeń"
 
-#: .\home\templates\home\home.html:143
+#: .\home\templates\home\home.html:156
 msgid "Add an event"
 msgstr "Dodaj wydarzenie"
 
-#: .\home\templates\home\home.html:169 .\home\templates\home\home.html:174
+#: .\home\templates\home\home.html:182 .\home\templates\home\home.html:187
 msgid "All surveys"
 msgstr "Wszystkie ankiety"
 
-#: .\home\templates\home\home.html:172
+#: .\home\templates\home\home.html:185
 msgid "No active surveys"
 msgstr "Brak aktywnych ankiet"
 
-#: .\home\templates\home\home.html:187
+#: .\home\templates\home\home.html:200
 #: .\tasks\templates\tasks\_task_list_partial.html:6
 msgid "My activities"
 msgstr "Moje działania"
 
-#: .\home\templates\home\home.html:198
+#: .\home\templates\home\home.html:211
 msgid "All my activities"
 msgstr "Wszystkie moje działania"
 
-#: .\home\templates\home\home.html:201
+#: .\home\templates\home\home.html:214
 msgid "You have no assigned activities"
 msgstr "Nie masz przypisanych działań"
 
-#: .\home\templates\home\home.html:202 .\home\templates\home\home.html:204
+#: .\home\templates\home\home.html:215 .\home\templates\home\home.html:217
 msgid "See group activities"
 msgstr "Zobacz działania grupy"
 
-#: .\home\templates\home\home.html:217
+#: .\home\templates\home\home.html:230
 msgid "Featured documents"
 msgstr "Wyróżnione dokumenty"
 
-#: .\home\templates\home\home.html:243
+#: .\home\templates\home\home.html:256
 msgid "No featured documents"
 msgstr "Brak wyróżnionych dokumentów"
 
-#: .\home\templates\home\home.html:244
+#: .\home\templates\home\home.html:257
 msgid "Browse documents"
 msgstr "Przeglądaj dokumenty"
 
-#: .\home\templates\home\home.html:298 .\home\templates\home\home.html:303
+#: .\home\templates\home\home.html:311 .\home\templates\home\home.html:316
 msgid "All votings"
 msgstr "Wszystkie głosowania"
 
-#: .\home\templates\home\home.html:301
+#: .\home\templates\home\home.html:314
 msgid "No votings"
 msgstr "Brak głosowań"
 
-#: .\home\templates\home\home.html:322 .\home\templates\home\home.html:323
+#: .\home\templates\home\home.html:335 .\home\templates\home\home.html:336
 msgid "unread"
 msgstr "nieprzeczytanych"
 
-#: .\home\templates\home\home.html:323 .\home\templates\home\home.html:340
+#: .\home\templates\home\home.html:336 .\home\templates\home\home.html:353
 msgid "Open chat"
 msgstr "Otwórz czat"
 
-#: .\home\templates\home\home.html:343
+#: .\home\templates\home\home.html:356
 msgid "No news"
 msgstr "Brak wiadomości"
 
-#: .\home\templates\home\home.html:357 .\home\templates\home\home.html:376
+#: .\home\templates\home\home.html:370 .\home\templates\home\home.html:389
 msgid "Finances"
 msgstr "Finanse"
 
-#: .\home\templates\home\home.html:358
+#: .\home\templates\home\home.html:371
 msgid "All time"
 msgstr "Cały okres"
 
-#: .\home\templates\home\home.html:363
+#: .\home\templates\home\home.html:376
 msgid "Revenues"
 msgstr "Przychody"
 
-#: .\home\templates\home\home.html:367
+#: .\home\templates\home\home.html:380
 msgid "Expenses"
 msgstr "Wydatki"
 
-#: .\home\templates\home\home.html:372
+#: .\home\templates\home\home.html:385
 msgid "Balance"
 msgstr "Bilans"
 
-#: .\home\templates\home\home.html:380
+#: .\home\templates\home\home.html:393
 msgid "No financial data yet. Add your first asset to start tracking community finances."
 msgstr "Brak danych finansowych. Dodaj pierwsze aktywo, aby zacząć śledzić finanse społeczności."
 
-#: .\home\templates\home\home.html:397 .\home\templates\home\home.html:399
+#: .\home\templates\home\home.html:410 .\home\templates\home\home.html:412
 msgid "New people"
 msgstr "Nowi ludzie"
 
-#: .\home\templates\home\home.html:407
+#: .\home\templates\home\home.html:420
 msgid "No new people"
 msgstr "Brak nowych osób"
 
-#: .\home\templates\home\home.html:419
+#: .\home\templates\home\home.html:432
 msgid "Skills and resources"
 msgstr "Umiejętności i zasoby"
 
-#: .\home\templates\home\home.html:422
+#: .\home\templates\home\home.html:435
 msgid "skills"
 msgstr "umiejętności"
 
-#: .\home\templates\home\home.html:423
+#: .\home\templates\home\home.html:436
 msgid "knowledge"
 msgstr "wiedzy"
 
-#: .\home\templates\home\home.html:450
+#: .\home\templates\home\home.html:463
 msgid "All bookmarks"
 msgstr "Wszystkie zakładki"
 
-#: .\home\templates\home\home.html:453
+#: .\home\templates\home\home.html:466
 msgid "No bookmarks"
 msgstr "Brak zakładek"
 
-#: .\home\templates\home\home.html:469
+#: .\home\templates\home\home.html:482
 msgid "Add event"
 msgstr "Dodaj wydarzenie"
 
-#: .\home\templates\home\home.html:484
+#: .\home\templates\home\home.html:497
 msgid "Activity pulse"
 msgstr "Puls aktywności"
 
-#: .\home\templates\home\home.html:485
+#: .\home\templates\home\home.html:498
 msgid "Green means activity within 15 minutes. Yellow means activity more than 15 minutes ago, but within 7 days. Blue means activity more than 7 days ago, but within 30 days. Gray means no activity for over 30 days or no recorded activity."
 msgstr "Zielony oznacza aktywność w ciągu 15 minut. Żółty oznacza aktywność sprzed ponad 15 minut, ale nie dawniej niż 7 dni. Niebieski oznacza aktywność sprzed ponad 7 dni, ale nie dawniej niż 30 dni. Szary oznacza brak aktywności od ponad 30 dni lub brak zarejestrowanej aktywności."
 
-#: .\home\templates\home\home.html:485
+#: .\home\templates\home\home.html:498
 msgid "How activity status works"
 msgstr "Jak działa status aktywności"
 
-#: .\home\templates\home\home.html:488 .\home\templates\home\home.html:492
+#: .\home\templates\home\home.html:501 .\home\templates\home\home.html:505
 msgid "active within 30 days"
 msgstr "aktywnych w ciągu 30 dni"
 
-#: .\home\templates\home\home.html:493
+#: .\home\templates\home\home.html:506
 msgid "now"
 msgstr "teraz"
 
-#: .\home\templates\home\home.html:494
+#: .\home\templates\home\home.html:507
 msgid "this week"
 msgstr "w tym tygodniu"
 
-#: .\home\templates\home\home.html:495
+#: .\home\templates\home\home.html:508
 msgid "7–30 days ago"
 msgstr "7–30 dni temu"
 
-#: .\home\templates\home\home.html:496
+#: .\home\templates\home\home.html:509
 msgid "no activity for over 30 days"
 msgstr "brak aktywności od ponad 30 dni"
-
-#: .\home\templates\home\home.html:509
-msgid "Show tile"
-msgstr "Pokaż kafelek"
-
-#: .\home\templates\home\home.html:510
-msgid "Hide tile"
-msgstr "Ukryj kafelek"
-
-#: .\home\templates\home\home.html:512
-msgid "Customize tiles"
-msgstr "Dostosuj kafelki"
-
-#: .\home\templates\home\home.html:515
-msgid "Dashboard tiles"
-msgstr "Kafelki pulpitu"
 
 #: .\home\templates\home\includes\delete_modal.html:8
 #: .\tasks\templates\tasks\task_detail.html:313
@@ -5271,7 +5285,7 @@ msgstr "Wykonywany zawód"
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:72
 #: .\obywatele\templates\obywatele\my_profile.html:233
 #: .\obywatele\templates\obywatele\szczegoly.html:145
-#: .\obywatele\tests\test_views.py:1388
+#: .\obywatele\tests\test_views.py:1430
 msgid "Job"
 msgstr "Zawód"
 
@@ -5559,25 +5573,25 @@ msgstr "Gotowość do rozmowy grupowej"
 
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:14
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:60
-#: .\obywatele\tests\test_views.py:1441
+#: .\obywatele\tests\test_views.py:1483
 msgid "This person has low reputation points"
 msgstr "Ta osoba ma mało punktów reputacji"
 
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:15
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:51
-#: .\obywatele\tests\test_views.py:1460
+#: .\obywatele\tests\test_views.py:1502
 msgid "You support this person"
 msgstr "Popierasz tę osobę"
 
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:15
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:51
-#: .\obywatele\tests\test_views.py:1461
+#: .\obywatele\tests\test_views.py:1503
 msgid "You do not support this person"
 msgstr "Nie popierasz tej osoby"
 
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:15
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:51
-#: .\obywatele\tests\test_views.py:1462
+#: .\obywatele\tests\test_views.py:1504
 msgid "You are neutral about this person"
 msgstr "Masz neutralny stosunek do tej osoby"
 
@@ -5586,14 +5600,14 @@ msgstr "Masz neutralny stosunek do tej osoby"
 #: .\obywatele\templates\obywatele\poczekalnia.html:33
 #: .\obywatele\templates\obywatele\poczekalnia.html:69
 #: .\obywatele\templates\obywatele\szczegoly.html:104
-#: .\obywatele\tests\test_views.py:1464
+#: .\obywatele\tests\test_views.py:1506
 msgid "What is your attitude towards this person?"
 msgstr "Jaki jest twój stosunek do tej osoby?"
 
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:16
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:61
 #: .\obywatele\templates\obywatele\szczegoly.html:34
-#: .\obywatele\tests\test_views.py:1482
+#: .\obywatele\tests\test_views.py:1524
 msgid "This person has requested account deletion"
 msgstr "Ta osoba zażądała usunięcia swojego konta"
 
@@ -5621,12 +5635,12 @@ msgid "This is you"
 msgstr "To jesteś Ty"
 
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:70
-#: .\obywatele\tests\test_views.py:1387
+#: .\obywatele\tests\test_views.py:1429
 msgid "Business"
 msgstr "Biznes"
 
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:73
-#: .\obywatele\tests\test_views.py:1389
+#: .\obywatele\tests\test_views.py:1431
 msgid "Hobby"
 msgstr "Hobby"
 
@@ -5669,12 +5683,6 @@ msgstr "Zmień nazwę użytkownika"
 msgid "Below fields are not mandatory but they will help us with cooperate."
 msgstr "Pola poniżej nie są obowiązkowe, ale ich wypełnienie pomoże nam we współpracy."
 
-#: .\obywatele\templates\obywatele\map_canvas.html:7
-#: .\obywatele\templates\obywatele\map_canvas.html:17
-#: .\obywatele\templates\obywatele\map_canvas.html:57
-msgid "Community map"
-msgstr "Mapa społeczności"
-
 #: .\obywatele\templates\obywatele\map_canvas.html:10
 msgid "Map locations are approximate unless a detailed address has been entered."
 msgstr "Lokalizacje na mapie są orientacyjne, chyba że został podany dokładny adres."
@@ -5708,7 +5716,7 @@ msgstr "Profil"
 
 #: .\obywatele\templates\obywatele\my_profile.html:53
 #: .\obywatele\templates\obywatele\onboarding_details.html:21
-#: .\obywatele\tests\test_views.py:1921
+#: .\obywatele\tests\test_views.py:1963
 msgid "The form could not be saved. Please correct the following errors:"
 msgstr "Nie udało się zapisać formularza. Popraw następujące błędy:"
 
@@ -6201,51 +6209,51 @@ msgstr "Typ zasobu"
 msgid "Default asset"
 msgstr "Domyślne aktywo"
 
-#: .\resources\models.py:50
+#: .\resources\models.py:52
 msgid "Created at"
 msgstr "Utworzono"
 
-#: .\resources\models.py:51
+#: .\resources\models.py:53
 msgid "Updated at"
 msgstr "Zaktualizowano"
 
-#: .\resources\models.py:82
+#: .\resources\models.py:84
 msgid "An entity cannot be assigned to a member and the community at the same time."
 msgstr "Encji nie można jednocześnie przypisać członkowi i całej społeczności."
 
-#: .\resources\models.py:86
+#: .\resources\models.py:88
 msgid "Select an active member."
 msgstr "Wybierz aktywnego członka."
 
-#: .\resources\models.py:90
+#: .\resources\models.py:92
 msgid "Enter a code for the financial asset."
 msgstr "Wpisz kod jednostki finansowej."
 
-#: .\resources\models.py:92
+#: .\resources\models.py:94
 msgid "Enter a symbol for the financial asset."
 msgstr "Wpisz symbol jednostki finansowej."
 
-#: .\resources\models.py:94
+#: .\resources\models.py:96
 msgid "Financial assets cannot be assigned to a member or the community."
 msgstr "Jednostek finansowych nie przypisuje się członkom ani całej społeczności."
 
-#: .\resources\models.py:96
+#: .\resources\models.py:98
 msgid "Financial assets cannot have a physical location."
 msgstr "Jednostki finansowe nie mogą mieć lokalizacji fizycznej."
 
-#: .\resources\models.py:98
+#: .\resources\models.py:100
 msgid "Select a resource type."
 msgstr "Wybierz typ zasobu."
 
-#: .\resources\models.py:101
+#: .\resources\models.py:103
 msgid "Only financial assets can be the default asset."
 msgstr "Tylko jednostka finansowa może być ustawiona jako domyślna."
 
-#: .\resources\models.py:105
+#: .\resources\models.py:107
 msgid "Select the author of this entity."
 msgstr "Wybierz autora tej encji."
 
-#: .\resources\models.py:107
+#: .\resources\models.py:109
 msgid "Assign this entity to a member or the community."
 msgstr "Przypisz encję członkowi albo całej społeczności."
 

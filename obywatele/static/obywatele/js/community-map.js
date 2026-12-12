@@ -17,6 +17,8 @@
   const INITIAL_ZOOM = 6;
   const DASHBOARD_TILE_ZOOM = 5;
   const EARTH_RADIUS_KM = 6371;
+  const initializedMaps = globalThis.WikikracjaCommunityMapInitializedMaps || new WeakSet();
+  globalThis.WikikracjaCommunityMapInitializedMaps = initializedMaps;
 
   function projectPoint(point) {
     return Array.isArray(point) ? point : [point.x, point.y];
@@ -186,10 +188,21 @@
     panel.querySelector('h2').textContent = root.dataset.mapUnmappedTitle;
   }
 
+  function resetRestoredLeafletMarkup(root) {
+    if (!root.classList.contains('leaflet-container')) return;
+    root.replaceChildren();
+    for (const className of Array.from(root.classList)) {
+      if (className.startsWith('leaflet-')) root.classList.remove(className);
+    }
+    root.removeAttribute('tabindex');
+    delete root.dataset.mapInitialized;
+  }
+
   function initializeMap() {
     const root = document.getElementById('community-map');
-    if (!root || root.dataset.mapInitialized === 'true') return;
-    root.dataset.mapInitialized = 'true';
+    if (!root || initializedMaps.has(root)) return;
+    resetRestoredLeafletMarkup(root);
+    initializedMaps.add(root);
 
     const status = document.getElementById('community-map-status');
     const empty = document.getElementById('community-map-empty');

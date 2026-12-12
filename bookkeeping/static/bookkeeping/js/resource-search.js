@@ -1,16 +1,19 @@
-window.wkOnReady(function() {
+window.WikikracjaResourceSearch = window.WikikracjaResourceSearch || {};
+window.WikikracjaResourceSearch.init = function() {
 	const resourceModal = document.getElementById('resource-form');
 	if (resourceModal?.dataset.openOnLoad === 'true' && window.TwModal) {
 		window.TwModal.show(resourceModal);
 	}
 
 	const resourceSection = document.querySelector('[data-resource-section]');
-	if (!resourceSection) return;
+	if (!resourceSection || resourceSection.dataset.resourceSearchInitialized === 'true') return;
 
 	const resourceName = resourceSection.querySelector('[data-resource-name]');
 	const resourceKind = resourceSection.querySelector('[name="kind"]');
 	const entityType = resourceSection.querySelector('[name="entity_type"]');
 	const resourceSuggestions = resourceSection.querySelector('[data-resource-suggestions]');
+	if (!resourceName || !resourceKind || !resourceSuggestions) return;
+	resourceSection.dataset.resourceSearchInitialized = 'true';
 	let searchTimer;
 
 	const resourceKindRequired = resourceSection.dataset.resourceKindRequired !== 'false';
@@ -60,4 +63,24 @@ window.wkOnReady(function() {
 	});
 
 	updateResourceSearchState();
-});
+};
+
+(function() {
+	function resourcePageIsSwapping() {
+		const htmxConfig = window.htmx?.config;
+		return Boolean(htmxConfig && (
+			document.body.classList.contains(htmxConfig.swappingClass) ||
+			document.body.classList.contains(htmxConfig.settlingClass)
+		));
+	}
+
+	if (window.WikikracjaResourceSearch.lifecycleInitialized) return;
+	window.WikikracjaResourceSearch.lifecycleInitialized = true;
+	if (!resourcePageIsSwapping()) {
+		window.wkOnReady(function() { window.WikikracjaResourceSearch.init(); });
+	}
+	document.addEventListener('wk:page-content-loaded', function() {
+		if (resourcePageIsSwapping()) return;
+		window.WikikracjaResourceSearch.init();
+	});
+})();

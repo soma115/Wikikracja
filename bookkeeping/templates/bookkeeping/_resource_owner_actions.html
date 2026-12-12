@@ -1,7 +1,7 @@
 {% load i18n %}
 {% if listing.can_manage %}
 <div class="tw-flex tw-shrink-0 tw-items-center tw-gap-1">
-  <a href="{{ listing.edit_url }}#resource-form" class="tw-btn tw-btn-sm tw-btn-secondary" title="{% trans 'Edit' %}" aria-label="{% trans 'Edit' %}">
+  <a href="{{ listing.edit_url }}" class="tw-btn tw-btn-sm tw-btn-secondary" title="{% trans 'Edit' %}" aria-label="{% trans 'Edit' %}">
     <i class="fas fa-pen fa-fw" aria-hidden="true"></i>
   </a>
   <form method="post" action="{{ listing.toggle_closed_url }}">

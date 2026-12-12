@@ -24,6 +24,29 @@ class EntityModelTests(TestCase):
         self.assertEqual(community_entity.assignment_scope, Entity.AssignmentScope.COMMUNITY)
         self.assertIsNone(community_entity.assigned_member)
 
+    def test_resource_address_display_uses_only_dedicated_address_fields(self):
+        user = get_user_model().objects.create_user(username='entity-address')
+        profile = user.uzytkownik
+        entity = Entity(
+            entity_type=Entity.Type.RESOURCE,
+            resource_kind=Entity.ResourceKind.GIVE,
+            name='Addressed item',
+            author=user,
+            assigned_member=profile,
+            country=profile.country,
+            city='Gdansk',
+            street='Długa',
+            house_number='4',
+            apartment_number='2',
+        )
+
+        self.assertTrue(entity.has_address)
+        self.assertEqual(entity.address_display, 'Długa 4, 2\nGdansk, Poland')
+
+        country_only = Entity(entity_type=Entity.Type.RESOURCE, resource_kind=Entity.ResourceKind.GIVE, name='Country only', author=user, assigned_member=profile, country=profile.country)
+        self.assertFalse(country_only.has_address)
+        self.assertEqual(country_only.address_display, '')
+
     def test_entity_cannot_be_assigned_to_a_member_and_community_together(self):
         user = get_user_model().objects.create_user(username='entity-conflicting-assignment')
 

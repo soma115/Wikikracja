@@ -47,6 +47,8 @@ class Entity(models.Model):
     house_number = models.CharField(max_length=32, blank=True, default='', verbose_name=_('House number'))
     apartment_number = models.CharField(max_length=32, blank=True, default='', verbose_name=_('Apartment number'))
 
+    ADDRESS_FIELD_NAMES = ('city', 'street', 'house_number', 'apartment_number')
+
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_('Created at'))
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_('Updated at'))
 
@@ -135,6 +137,28 @@ class Entity(models.Model):
         if self.is_community_owned:
             return self.AssignmentScope.COMMUNITY
         return self.AssignmentScope.UNASSIGNED
+
+    @property
+    def has_address(self):
+        return any((getattr(self, field) or '').strip() for field in self.ADDRESS_FIELD_NAMES)
+
+    @classmethod
+    def own_address_q(cls):
+        query = ~Q(**{cls.ADDRESS_FIELD_NAMES[0]: ''})
+        for field in cls.ADDRESS_FIELD_NAMES[1:]:
+            query |= ~Q(**{field: ''})
+        return query
+
+    @property
+    def address_display(self):
+        if not self.has_address:
+            return ''
+        street = ' '.join(part for part in ((self.street or '').strip(), (self.house_number or '').strip()) if part)
+        apartment = (self.apartment_number or '').strip()
+        if apartment:
+            street = f'{street}, {apartment}' if street else apartment
+        locality = ', '.join(part for part in ((self.city or '').strip(), self.country.name if self.country_id else '') if part)
+        return '\n'.join(part for part in (street, locality) if part)
 
     def __str__(self):
         if self.entity_type == self.Type.FINANCIAL_ASSET:

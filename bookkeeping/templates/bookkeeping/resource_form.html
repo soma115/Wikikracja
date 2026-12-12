@@ -1,0 +1,28 @@
+{% extends 'bookkeeping/menu.html' %}
+{% load i18n %}
+
+{% block bookkeeping %}
+<div class="tw-container tw-my-4">
+  <div class="tw-card">
+    <div class="tw-card-body">
+      <form method="post" action="{{ resource_form_action }}">
+        {% csrf_token %}
+
+        <div class="tw-form-actions tw-form-actions--top">
+          <a href="{% url 'bookkeeping:resource_list' %}" class="tw-btn tw-btn-secondary tw-form-action-btn" data-autosave-clear title="{% trans 'Cancel' %}" aria-label="{% trans 'Cancel' %}"><i class="fas fa-rotate-left fa-fw" aria-hidden="true"></i>{% trans "Cancel" %}</a>
+          <button type="submit" class="tw-btn tw-btn-primary tw-form-action-btn" title="{% trans 'Save resource' %}" aria-label="{% trans 'Save resource' %}"><i class="fas fa-floppy-disk fa-fw" aria-hidden="true"></i>{% trans "Save resource" %}</button>
+        </div>
+
+        <div class="tw-card tw-mb-3">
+          <div class="tw-card-header">
+            <h4>{% trans "Update resource" %}</h4>
+          </div>
+          <div class="tw-card-body">
+            {% include 'bookkeeping/_resource_form_fields.html' %}
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -24,7 +24,7 @@ STREET_TYPE_PREFIXES = frozenset({'al', 'aleja', 'pl', 'plac', 'ul', 'ulica'})
 
 
 def geocode_location(location):
-    """Resolve a city or confirmed street address, caching each normalized key."""
+    """Resolve a confirmed address, street or city, caching each normalized key."""
     key = location_key(location)
     if key is None:
         return None
@@ -38,6 +38,12 @@ def geocode_location(location):
             return None
         if address_result is not None:
             return address_result
+
+        street_result = _cached_search(('street', country_code, city, street), {'country_code': country_code, 'city': location['city'], 'street': location['street']})
+        if street_result is RATE_LIMITED:
+            return None
+        if street_result is not None:
+            return street_result
 
     city_result = _cached_search(('city', country_code, city), {'country_code': country_code, 'city': location['city']})
     return None if city_result is RATE_LIMITED else city_result
@@ -54,6 +60,9 @@ def get_cached_coordinates(location):
         address_coordinates = _coordinates_from_cache(('address', country_code, city, street, house_number))
         if address_coordinates is not None:
             return address_coordinates
+        street_coordinates = _coordinates_from_cache(('street', country_code, city, street))
+        if street_coordinates is not None:
+            return street_coordinates
     return _coordinates_from_cache(('city', country_code, city))
 
 
@@ -92,10 +101,9 @@ def _search_nominatim(location):
     if parsed_endpoint.scheme != 'https' or not parsed_endpoint.netloc or not user_agent:
         return []
 
-    has_exact_address = bool(location.get('street') and location.get('house_number'))
     query = {'format': 'jsonv2', 'addressdetails': 1, 'limit': 5, 'countrycodes': location['country_code'].lower(), 'city': location['city']}
-    if has_exact_address:
-        query['street'] = f"{location['house_number']} {location['street']}"
+    if location.get('street'):
+        query['street'] = f"{location['house_number']} {location['street']}" if location.get('house_number') else location['street']
 
     if not _wait_for_nominatim_slot():
         return RATE_LIMITED
@@ -111,6 +119,7 @@ def _search_nominatim(location):
 
 def _select_result(results, location):
     exact_address_matches = []
+    street_matches = []
     exact_city_matches = []
     partial_city_matches = []
     city_centers = []
@@ -134,12 +143,16 @@ def _select_result(results, location):
         else:
             partial_city_matches.append(coordinates)
 
-        if location.get('street') and location.get('house_number') and _result_matches_address(address, location['street'], location['house_number']):
-            exact_address_matches.append(coordinates)
+        if location.get('street') and _result_matches_street(address, location['street']):
+            street_matches.append(coordinates)
+            if location.get('house_number') and _result_matches_address(address, location['street'], location['house_number']):
+                exact_address_matches.append(coordinates)
 
-    if location.get('street') and location.get('house_number'):
-        confirmed = set(exact_address_matches)
-        return next(iter(confirmed)) if len(confirmed) == 1 else None
+    if location.get('street'):
+        if location.get('house_number'):
+            confirmed = set(exact_address_matches)
+            return next(iter(confirmed)) if len(confirmed) == 1 else None
+        return street_matches[0] if street_matches else None
     if city_centers:
         return city_centers[0]
     if exact_city_matches:
@@ -179,11 +192,14 @@ def _name_tokens(value):
     return set(''.join(char if char.isalnum() else ' ' for char in normalized).split())
 
 
-def _result_matches_address(address, street, house_number):
+def _result_matches_street(address, street):
     street_fields = ('road', 'residential', 'pedestrian', 'footway', 'path')
     expected_street = _normalize_street_name(street)
-    matched_street = any(_normalize_street_name(address.get(field)) == expected_street for field in street_fields if address.get(field))
-    return matched_street and _normalize_geocoder_text(address.get('house_number')) == normalize_city(house_number)
+    return any(_normalize_street_name(address.get(field)) == expected_street for field in street_fields if address.get(field))
+
+
+def _result_matches_address(address, street, house_number):
+    return _result_matches_street(address, street) and _normalize_geocoder_text(address.get('house_number')) == normalize_city(house_number)
 
 
 def _normalize_street_name(value):

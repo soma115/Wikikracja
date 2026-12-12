@@ -1,3 +1,35 @@
+## 2026-12-12: Fallback geokodowania do poziomu ulicy
+
+- **Zmienione obszary:** `obywatele/map_geocoding.py`, `obywatele/tests/test_views.py`, `docs/SECURITY_EXCEPTIONS.md`, `docs/DEPLOYMENT_INSTRUCTIONS.md` i ten log.
+- **Co się zmieniło:** gdy geokoder nie potwierdzi ulicy z numerem domu, aplikacja szuka potwierdzonej samej ulicy w tym mieście przed degradacją do centrum miasta. Wynik ulicy ma osobny klucz cache i jest także używany w trybie cache-only. Numer z innej miejscowości nadal nie jest akceptowany. Dokumentacja prywatności opisuje fallback ulicy oraz — zgodnie z istniejącym zachowaniem — własne adresy zasobów na mapie; dokumentacja wdrożenia uwzględnia dodatkowe pierwsze zapytanie ulicy przy szacowaniu liczby zapytań do geokodera.
+- **Uzasadnienie:** dla `Wrocław, Gazowa 1` Nominatim nie zwraca dokładnego numeru we Wrocławiu; zwraca co najwyżej numer 1 w Mirkowie oraz odcinki Gazowej we Wrocławiu. Dotychczasowa hierarchia odrzucała te kandydatury i przechodziła od razu do centrum miasta.
+- **Weryfikacja:** nowy test regresji dla dokładnego numeru w innej miejscowości i dopasowania ulicy we właściwym mieście; 17/17 ukierunkowanych testów `MapGeocodingTests` i `CommunityMapViewTests`. `scripts/run_tests.py` wykonał zielono kontrole statyczne, Django, collectstatic, 1662/1662 testów pytest i 388/388 testów Jest, ale przerwał przed Playwright, ponieważ serwer na porcie 8006 przestał odpowiadać; po jego ponownym uruchomieniu `npx playwright test` przeszedł: 50/50 uruchomionych testów, 17 skipped zgodnie z konfiguracją. Na żywym endpoincie potwierdzono marker „Test Partner” pod `(51.0772293, 17.06102)` zamiast w centrum Wrocławia.
+- **Spodziewany efekt:** adres bez potwierdzonego numeru trafia na najlepszy dostępny punkt ulicy zamiast do centrum miasta; jeżeli dokładny numer pojawi się później w geokoderze, krótki cache niepowodzenia pozwala zacząć preferować dokładny punkt. `Gazowa 1` nie ma obecnie dokładnego punktu ani w Nominatim, ani w krajowym rejestrze UUG, więc marker znajduje się na ulicy Gazowej, ale nie pozoruje nieistniejącej dokładności numeru.
+
+## 2026-12-12: Edycja zasobu jako osobna strona i odświeżanie mapy po cofnięciu
+
+- **Zmienione obszary:** `bookkeeping/views.py`, nowe szablony `bookkeeping/resource_form.html` i `_resource_form_fields.html`, `resource_list.html`, `_resource_owner_actions.html`, `_resource_manage_card.html`, `obywatele/static/obywatele/js/community-map.js`, testy Django/Jest/Playwright, tłumaczenie PL i ten log.
+- **Co się zmieniło:** edycja zasobu nie renderuje już listy z otwartym modalem; canonical i legacy URL-e edycji pokazują zwykłą stronę formularza z przyciskiem „Anuluj” prowadzącym z powrotem do listy. Pola formularza są współdzielone z modalem dodawania zasobu, a linki edycji nie używają już fragmentu `#resource-form`. Mapa społeczności trzyma stan inicjalizacji w pamięci dla konkretnego elementu DOM; przywróconą przez historię HTMX, serializowaną kopię Leaflet czyści i rysuje ponownie, więc ponownie pobiera `/obywatele/mapa/data/`. Dodano też test potwierdzający geokodowanie zasobu z samym miastem.
+- **Uzasadnienie:** „Anuluj” w modalu jedynie ukrywało go, więc URL nadal wskazywał edycję i odświeżenie otwierało formularz ponownie. Ponadto cofnięcie przeglądarki przywracało starą kopię mapy z cache HTMX zamiast pobrać świeże dane, przez co nowo zapisany albo zmieniony zasób mógł nie być widoczny mimo poprawnego backendu.
+- **Weryfikacja:** pełny `scripts/run_tests.py` z `E2E_BASE_URL=http://localhost:8006` przechodzi: 1661/1661 testów pytest, 388/388 testów Jest oraz 50/50 uruchomionych testów Playwright (17 skipped zgodnie z konfiguracją); dodatkowo 49/49 ukierunkowanych testów `ResourceListingViewTests`, `CommunityMapViewTests` i `MapGeocodingTests`. Ruff check/format, Django check, `makemigrations --check --dry-run`, `makemessages`/`compilemessages`, `npm run build:css`, `check_generated_css.py`, `regression_scan.py`, `ui_guard.py` i `git diff --check` zielone.
+- **Spodziewany efekt:** edycja zasobu zachowuje się jak pozostałe strony edycji w bookkeeping, a anulowanie trwale opuszcza formularz. Po powrocie przeglądarki mapa jest ponownie interaktywna i odświeża dane, więc zasób z samym miastem pojawia się jako marker po rozwiązaniu geokodowania.
+
+## 2026-12-12: Priorytet adresu zasobu nad lokalizacją członka
+
+- **Zmienione obszary:** `resources/models.py`, `resources/services.py`, `bookkeeping/templates/bookkeeping/resource_list.html`, nowe partiale `_resource_location.html` i zmiana `_resource_manage_card.html`, testy `resources/tests.py` i `bookkeeping/tests/test_views.py`, `locale/pl/LC_MESSAGES/django.po`, `docs/SECURITY_EXCEPTIONS.md` i ten log.
+- **Co się zmieniło:** `Entity.has_address`, `Entity.address_display` i `Entity.own_address_q` traktują adres zasobu (miasto, ulica, numer domu i mieszkania) jako pierwszeństwo przed lokalizacją przypisanego członka. Karty ofert i potrzeb pokazują pełny adres zasobu albo fallback do miasta i województwa członka; ta sama reguła obowiązuje filtry miasta, kraju i województwa. Reguła prywatności w `SECURITY_EXCEPTIONS.md` dopuszcza teraz pełny adres zasobu w katalogu, a mapa pozostaje na poziomie miasta.
+- **Uzasadnienie:** użytkownik potwierdził, że pełny adres zasobu ma być widoczny mimo przypisania do członka, a lokalizacja członka pozostaje tylko fallbackiem.
+- **Weryfikacja:** 92 testy `bookkeeping/tests/test_views.py` i `resources/tests.py`, po refaktorze 57 testów `resources/tests.py` oraz `ResourceListingViewTests`; Ruff check/format, `manage.py check`, `makemessages`/`compilemessages`, `npm run build:css`, `regression_scan.py`, `ui_guard.py` i `git diff --check`.
+- **Spodziewany efekt:** zasób z własnym adresem wyświetla ulicę, numer domu/mieszkania, miasto i kraj; bez adresu zachowuje dotychczasową lokalizację przypisanego członka.
+
+## 2026-12-12: Modal edycji zasobu po nawigacji HTMX
+
+- **Zmienione obszary:** `bookkeeping/static/bookkeeping/js/resource-search.js`, test Jest `resource_search.test.js` i ten log.
+- **Co się zmieniło:** inicjalizacja strony zasobów jest idempotentna i uruchamiana także po `wk:page-content-loaded`; podczas trwającej podmiany HTMX (`htmx-swapping`/`htmx-settling`) odkłada otwarcie modala do zakończenia settle. Powtórzona ewaluacja skryptu nie zakłada duplikatów listenerów.
+- **Uzasadnienie:** przy nawigacji hx-boost skrypt otwierał modal przed settle; HTMX przywracał atrybut `class` elementu o tym samym `id` i usuwał `tw-show`, więc modal edycji był niewidoczny do ręcznego odświeżenia strony.
+- **Weryfikacja:** nowy test regresji Jest, 387/387 testów Jest, `npm run build:css`, `regression_scan.py`, `ui_guard.py` oraz automatyczna weryfikacja Playwright ścieżki hx-boost i pełnego odświeżenia.
+- **Spodziewany efekt:** okienko edycji zasobu pojawia się od razu po kliknięciu „Edytuj”, bez konieczności odświeżania strony.
+
 ## 2026-12-12: Nagłówek pulpitu — przycisk kafelków zawsze w linii nagłówka
 
 - **Zmienione obszary:** `home/templates/home/home.html`, `tailwind.build.css` (przez `build:css`) i ten log.

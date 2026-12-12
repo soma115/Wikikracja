@@ -40,7 +40,7 @@ from obywatele.adapter import CustomAccountAdapter
 from obywatele.auth_backends import CaseInsensitiveEmailBackend
 from obywatele.forms import EmailChangeForm, OnboardingDetailsForm, ProfileForm, UserForm, phone_country_choices
 from obywatele.map_data import build_map_payload, get_map_location_records, location_key, normalize_city, normalize_country
-from obywatele.map_geocoding import geocode_location
+from obywatele.map_geocoding import geocode_location, get_cached_coordinates
 from obywatele.models import CitizenActivity, Country, DeletionRequest, PrivateNote, Rate, Region, Uzytkownik
 from obywatele.services import citizens_audio_room_state_group_name, update_citizens_audio_session
 from obywatele.views import _get_citizens_audio_room_service_credentials, _remove_citizens_audio_user_participants, citizens_audio_presence_key, citizens_audio_room_name, is_email_confirmed_for_candidate
@@ -698,6 +698,21 @@ class CommunityMapViewTests(TestCase):
         self.assertEqual(member_data['markers'][0]['items'][0]['address'], 'Private Road 12, Boston, United States')
 
     @override_settings(MAP_GEOCODING_ENABLED=True)
+    def test_resource_city_only_location_is_geocoded_for_members(self):
+        member = User.objects.create_user(username='map-city-resource-member', is_active=True)
+        country = Country.objects.get(code='PL')
+        Entity.objects.create(entity_type=Entity.Type.RESOURCE, resource_kind=Entity.ResourceKind.GIVE, name='Water container', author=member, is_community_owned=True, country=country, city='Łódź')
+        self.client.force_login(member)
+
+        with patch('obywatele.views.geocode_location', return_value=(51.77, 19.46)) as geocode_location:
+            member_data = self.client.get(self.data_url).json()
+
+        geocode_location.assert_called_once_with({'country_code': 'PL', 'city': 'Łódź', 'street': '', 'house_number': ''})
+        self.assertEqual([marker['type'] for marker in member_data['markers']], ['resource'])
+        self.assertEqual(member_data['markers'][0]['items'][0]['name'], 'Water container')
+        self.assertEqual(member_data['markers'][0]['items'][0]['address'], 'Łódź, Poland')
+
+    @override_settings(MAP_GEOCODING_ENABLED=True)
     def test_active_member_page_uses_the_citizen_stepper_and_details_payload(self):
         member = User.objects.create_user(username='map-member', is_active=True)
         self.client.force_login(member)
@@ -809,14 +824,41 @@ class MapGeocodingTests(TestCase):
 
         with (
             patch('obywatele.map_geocoding._wait_for_nominatim_slot', return_value=True),
-            patch('obywatele.map_geocoding.urlopen', side_effect=[self.response(wrong_address), self.response(city_match)]) as open_url,
+            patch('obywatele.map_geocoding.urlopen', side_effect=[self.response(wrong_address), self.response([]), self.response(city_match)]) as open_url,
         ):
             self.assertEqual(geocode_location(location), (52.2, 21.2))
 
-        self.assertEqual(open_url.call_count, 2)
-        city_query = parse_qs(urlsplit(open_url.call_args_list[1].args[0].full_url).query)
+        self.assertEqual(open_url.call_count, 3)
+        street_query = parse_qs(urlsplit(open_url.call_args_list[1].args[0].full_url).query)
+        self.assertEqual(street_query['street'], ['Unknown Road'])
+        city_query = parse_qs(urlsplit(open_url.call_args_list[2].args[0].full_url).query)
         self.assertNotIn('street', city_query)
         self.assertEqual(city_query['limit'], ['5'])
+
+    @override_settings(MAP_GEOCODER_URL='https://nominatim.example/search', MAP_GEOCODER_USER_AGENT='Wikikracja test/1.0')
+    def test_unconfirmed_address_falls_back_to_matching_street_before_city(self):
+        cache.clear()
+        location = {'country_code': 'PL', 'city': 'Warsaw', 'street': 'Main Street', 'house_number': '999'}
+        exact_match_elsewhere = [{'lat': '54.1', 'lon': '19.1', 'name': '999 Main Street', 'address': {'country_code': 'pl', 'village': 'Other Village', 'road': 'Main Street', 'house_number': '999'}}]
+        street_match = [{'lat': '52.15', 'lon': '21.15', 'name': 'Main Street', 'address': {'country_code': 'pl', 'city': 'Warsaw', 'road': 'Main Street'}}]
+        city_match = [{'lat': '52.2', 'lon': '21.2', 'name': 'Warsaw', 'address': {'country_code': 'pl', 'city': 'Warsaw'}}]
+
+        def geocoder_response(request, timeout):
+            query = parse_qs(urlsplit(request.full_url).query)
+            if query.get('street') == ['Main Street']:
+                return self.response(street_match)
+            if query.get('street') == ['999 Main Street']:
+                return self.response(exact_match_elsewhere)
+            return self.response(city_match)
+
+        with patch('obywatele.map_geocoding._wait_for_nominatim_slot', return_value=True), patch('obywatele.map_geocoding.urlopen', side_effect=geocoder_response) as open_url:
+            self.assertEqual(geocode_location(location), (52.15, 21.15))
+
+        self.assertEqual(get_cached_coordinates(location), (52.15, 21.15))
+        self.assertEqual(open_url.call_count, 2)
+        street_query = parse_qs(urlsplit(open_url.call_args_list[1].args[0].full_url).query)
+        self.assertEqual(street_query['street'], ['Main Street'])
+        self.assertEqual(street_query['city'], ['Warsaw'])
 
     @override_settings(MAP_GEOCODER_URL='https://nominatim.example/search', MAP_GEOCODER_USER_AGENT='Wikikracja test/1.0')
     def test_city_only_location_uses_city_center_without_a_street_address(self):

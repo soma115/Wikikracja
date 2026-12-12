@@ -1,7 +1,6 @@
 {% extends 'bookkeeping/menu.html' %}
 {% load i18n %}
 {% load feed_filters %}
-{% load crispy_forms_tags %}
 {% load static %}
 
 {% block extra_js %}
@@ -79,10 +78,10 @@
           {% if listing.description %}<p class="tw-mb-0 tw-whitespace-pre-wrap tw-text-sm">{{ listing.description|urlize|linebreaksbr }}</p>{% endif %}
           {% if listing.assigned_member %}
             <a href="{{ listing.assigned_member.get_absolute_url }}" class="tw-text-primary tw-font-medium">{{ listing.assigned_member.uid|display_name }}</a>
-            <div class="tw-text-sm tw-text-muted"><span class="tw-font-semibold">{% trans "City / Commune" %}:</span> {{ listing.assigned_member.city|default:"-"|title }}<br><span class="tw-font-semibold">{% trans "Voivodeship" %}:</span> {{ listing.assigned_member.voivodeship.name|default:"-" }}</div>
           {% elif listing.is_community_owned %}
             <span class="tw-text-sm tw-text-muted">{% trans "Shared community ownership" %}</span>
           {% endif %}
+          {% include 'bookkeeping/_resource_location.html' with listing=listing %}
         </div>
       </article>
       {% empty %}
@@ -113,10 +112,10 @@
           {% if listing.description %}<p class="tw-mb-0 tw-whitespace-pre-wrap tw-text-sm">{{ listing.description|urlize|linebreaksbr }}</p>{% endif %}
           {% if listing.assigned_member %}
             <a href="{{ listing.assigned_member.get_absolute_url }}" class="tw-text-primary tw-font-medium">{{ listing.assigned_member.uid|display_name }}</a>
-            <div class="tw-text-sm tw-text-muted"><span class="tw-font-semibold">{% trans "City / Commune" %}:</span> {{ listing.assigned_member.city|default:"-"|title }}<br><span class="tw-font-semibold">{% trans "Voivodeship" %}:</span> {{ listing.assigned_member.voivodeship.name|default:"-" }}</div>
           {% elif listing.is_community_owned %}
             <span class="tw-text-sm tw-text-muted">{% trans "Shared community ownership" %}</span>
           {% endif %}
+          {% include 'bookkeeping/_resource_location.html' with listing=listing %}
         </div>
       </article>
       {% empty %}
@@ -127,33 +126,15 @@
   {% endif %}
   {% endif %}
 
-  <div class="tw-modal tw-fade" id="resource-form" tabindex="-1" role="dialog" aria-labelledby="resource-formLabel" aria-hidden="true"{% if open_resource_modal or edit_listing %} data-open-on-load="true"{% endif %}>
+  <div class="tw-modal tw-fade" id="resource-form" tabindex="-1" role="dialog" aria-labelledby="resource-formLabel" aria-hidden="true"{% if open_resource_modal %} data-open-on-load="true"{% endif %}>
     <div class="tw-modal-dialog tw-modal-dialog-scrollable" role="document">
       <div class="tw-modal-content">
-        {% if edit_listing %}{% trans 'Edit' as resource_modal_title %}{% else %}{% trans 'Add resource' as resource_modal_title %}{% endif %}
+        {% trans 'Add resource' as resource_modal_title %}
         {% include 'home/includes/modal_header.html' with title=resource_modal_title title_icon='fa-boxes-stacked' title_id='resource-formLabel' %}
         <div class="tw-modal-body">
-          {% if edit_listing %}<p class="tw-text-muted">{{ edit_listing.name }}</p>{% endif %}
           <form method="post" action="{{ resource_form_action }}">
             {% csrf_token %}
-            {{ resource_form.kind|as_crispy_field }}
-            {{ resource_form.name|as_crispy_field }}
-            {{ resource_form.description|as_crispy_field }}
-            {% if resource_form.can_assign %}
-              {{ resource_form.assignment_scope|as_crispy_field }}
-              {{ resource_form.assigned_member|as_crispy_field }}
-            {% endif %}
-            <details class="tw-mb-3"{% if resource_form.show_address %} open{% endif %}>
-              <summary class="tw-cursor-pointer tw-font-medium tw-text-primary">{% trans "Add address" %}</summary>
-              <div class="tw-grid tw-grid-cols-1 md:tw-grid-cols-2 tw-gap-3 tw-mt-3">
-                {{ resource_form.country|as_crispy_field }}
-                {{ resource_form.city|as_crispy_field }}
-                {{ resource_form.street|as_crispy_field }}
-                {{ resource_form.house_number|as_crispy_field }}
-                {{ resource_form.apartment_number|as_crispy_field }}
-              </div>
-            </details>
-            {% if resource_form.non_field_errors %}<div class="tw-alert tw-alert-danger tw-mb-3" role="alert">{{ resource_form.non_field_errors }}</div>{% endif %}
+            {% include 'bookkeeping/_resource_form_fields.html' %}
             <div class="tw-flex tw-justify-end tw-gap-2">
               <button type="button" class="tw-btn tw-btn-secondary" data-tw-dismiss="modal"><i class="fas fa-times fa-fw tw-me-1" aria-hidden="true"></i>{% trans "Cancel" %}</button>
               <button type="submit" class="tw-btn tw-btn-primary"><i class="fas fa-floppy-disk fa-fw tw-me-1" aria-hidden="true"></i>{% trans "Save resource" %}</button>

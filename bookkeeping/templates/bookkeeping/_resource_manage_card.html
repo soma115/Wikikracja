@@ -16,10 +16,11 @@
       {% endif %}
       {% if show_author and listing.author %}<span><strong>{% trans "Author" %}:</strong> {{ listing.author|display_name }}</span>{% endif %}
     </div>
+    {% include 'bookkeeping/_resource_location.html' with listing=listing location_text_class='tw-text-xs' %}
   </div>
   {% if can_manage %}
   <div class="tw-flex tw-flex-wrap tw-justify-end tw-gap-2 tw-w-full sm:tw-w-auto sm:tw-shrink-0">
-    <a href="{{ listing.edit_url }}#resource-form" class="tw-btn tw-btn-sm tw-btn-secondary" title="{% trans 'Edit' %}" aria-label="{% trans 'Edit' %}"><i class="fas fa-pen fa-fw" aria-hidden="true"></i>{% trans 'Edit' %}</a>
+    <a href="{{ listing.edit_url }}" class="tw-btn tw-btn-sm tw-btn-secondary" title="{% trans 'Edit' %}" aria-label="{% trans 'Edit' %}"><i class="fas fa-pen fa-fw" aria-hidden="true"></i>{% trans 'Edit' %}</a>
     <form method="post" action="{{ listing.toggle_closed_url }}">
       {% csrf_token %}
       <input type="hidden" name="closed" value="{% if listing.is_closed %}0{% else %}1{% endif %}">

@@ -1,0 +1,11 @@
+{% load i18n %}
+{% if listing.has_address %}
+<div class="tw-text-muted {{ location_text_class|default:'tw-text-sm' }}">
+  <span class="tw-font-semibold">{% trans "Address" %}:</span><br>
+  {{ listing.address_display|linebreaksbr }}
+</div>
+{% elif listing.assigned_member %}
+<div class="tw-text-muted {{ location_text_class|default:'tw-text-sm' }}">
+  <span class="tw-font-semibold">{% trans "City / Commune" %}:</span> {{ listing.assigned_member.city|default:"-"|title }}<br><span class="tw-font-semibold">{% trans "Voivodeship" %}:</span> {{ listing.assigned_member.voivodeship.name|default:"-" }}
+</div>
+{% endif %}

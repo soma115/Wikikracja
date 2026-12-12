@@ -43,6 +43,30 @@ test.describe('desktop', () => {
         await expect(page.locator('#community-map')).toHaveClass(/leaflet-container/);
     });
 
+    test('community map refetches data after browser back', async ({ page }) => {
+        const firstDataResponse = page.waitForResponse(
+            response => response.url().includes('/obywatele/mapa/data/'),
+            { timeout: 20000 }
+        );
+        await page.goto('/obywatele/mapa/');
+        await waitForLayout(page);
+        await firstDataResponse;
+
+        await page.locator('#sidebar a[href="/bookkeeping/resource/"]').click();
+        await expect(page).toHaveURL(/\/bookkeeping\/resource\/$/);
+
+        const refreshedDataResponse = page.waitForResponse(
+            response => response.url().includes('/obywatele/mapa/data/'),
+            { timeout: 20000 }
+        );
+        await page.goBack();
+        await refreshedDataResponse;
+
+        await expect(page).toHaveURL(/\/obywatele\/mapa\/$/);
+        await expect(page.locator('#community-map')).toHaveClass(/leaflet-container/);
+        await expect(page.locator('#community-map .leaflet-map-pane')).toHaveCount(1);
+    });
+
     test('theme toggle switches data-theme', async ({ page }) => {
         await page.goto('/');
         await waitForLayout(page);

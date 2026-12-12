@@ -439,7 +439,7 @@ def _render_resource_update(request, entity, profile, *, form_action):
         else:
             return redirect('bookkeeping:resource_list')
 
-    return _render_resource_list(request, resource_form=form, resource_form_action=form_action, edit_listing=entity)
+    return render(request, 'bookkeeping/resource_form.html', {'resource_form': form, 'resource_form_action': form_action, 'edit_listing': entity})
 
 
 @login_required

@@ -18,7 +18,7 @@ from django.utils.translation import gettext as _
 
 from bookkeeping.models import Category, Partner, Transaction
 from bookkeeping.views import AssetDeleteView
-from obywatele.models import Country
+from obywatele.models import Country, Region
 from resources.models import LEGACY_FINANCIAL_ASSET_SOURCE, LEGACY_RESOURCE_LISTING_SOURCE, Entity, LegacyEntityReference
 
 User = get_user_model()
@@ -596,7 +596,7 @@ class ResourceListingViewTests(TestCase):
 
         response = self.client.get(self.list_url)
 
-        self.assertContains(response, reverse('bookkeeping:resource_entity_update', args=[owned.pk]))
+        self.assertContains(response, f'href="{reverse("bookkeeping:resource_entity_update", args=[owned.pk])}"')
         self.assertContains(response, reverse('bookkeeping:resource_entity_toggle_closed', args=[owned.pk]))
         self.assertContains(response, reverse('bookkeeping:resource_entity_delete', args=[owned.pk]))
         self.assertContains(response, _('Archive listing'))
@@ -633,8 +633,12 @@ class ResourceListingViewTests(TestCase):
             with self.subTest(route=route_name):
                 response = self.client.get(url)
                 self.assertEqual(response.status_code, 200)
+                self.assertTemplateUsed(response, 'bookkeeping/resource_form.html')
                 self.assertEqual(response.context['resource_form_action'], url)
                 self.assertEqual(response.context['edit_listing'].pk, entity.pk)
+                self.assertContains(response, f'href="{self.list_url}"')
+                self.assertNotContains(response, 'id="resource-form"')
+                self.assertNotContains(response, 'data-tw-dismiss="modal"')
 
     def test_delete_and_close_routes_remain_post_only(self):
         legacy_pk = 900006
@@ -650,7 +654,7 @@ class ResourceListingViewTests(TestCase):
             with self.subTest(route=route_name):
                 self.assertEqual(self.client.get(reverse(route_name, args=[pk])).status_code, 405)
 
-    def test_resource_address_is_optional_and_private(self):
+    def test_resource_address_is_optional_and_shown(self):
         response = self.client.get(self.list_url)
         self.assertContains(response, '<details class="tw-mb-3">')
         self.assertContains(response, 'data-tw-target="#resource-form"')
@@ -666,7 +670,7 @@ class ResourceListingViewTests(TestCase):
                 'name': 'Addressable item',
                 'description': '',
                 'country': country.pk,
-                'city': 'Gdansk',
+                'city': 'Warsaw',
                 'street': 'Secret Lane',
                 'house_number': '42',
                 'apartment_number': '3',
@@ -677,10 +681,12 @@ class ResourceListingViewTests(TestCase):
 
         self.assertRedirects(response, self.list_url)
         entity = Entity.objects.get(name='Addressable item', entity_type=Entity.Type.RESOURCE)
-        self.assertEqual((entity.country, entity.city, entity.street, entity.house_number, entity.apartment_number), (country, 'Gdansk', 'Secret Lane', '42', '3'))
+        self.assertEqual((entity.country, entity.city, entity.street, entity.house_number, entity.apartment_number), (country, 'Warsaw', 'Secret Lane', '42', '3'))
 
         list_response = self.client.get(self.list_url, {'q': entity.name})
-        self.assertNotContains(list_response, 'Secret Lane')
+        self.assertContains(list_response, 'Secret Lane')
+        self.assertContains(list_response, 'Warsaw')
+        self.assertNotContains(list_response, 'Gdansk')
         edit_response = self.client.get(reverse('bookkeeping:resource_entity_update', args=[entity.pk]))
         self.assertTrue(edit_response.context['resource_form'].show_address)
         self.assertContains(edit_response, 'Secret Lane')
@@ -808,6 +814,7 @@ class ResourceListingViewTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'bookkeeping/resource_form.html')
         self.assertIn('name', response.context['resource_form'].errors)
         self.assertEqual(listing.name, 'Rower')
 
@@ -904,7 +911,40 @@ class ResourceListingViewTests(TestCase):
         self.assertEqual(len(response.context['offer_listings']), 1)
         self.assertEqual(len(response.context['need_listings']), 0)
 
-    def test_common_resource_search_filters_entity_types_and_keeps_addresses_private(self):
+    def test_resource_location_filters_prioritize_own_address_over_member_location(self):
+        poland = Country.objects.get(code='PL')
+        united_states = Country.objects.get(code='US')
+        region, _ = Region.objects.get_or_create(country=poland, name='Pomorskie')
+        self.owner.uzytkownik.city = 'Gdansk'
+        self.owner.uzytkownik.country = poland
+        self.owner.uzytkownik.voivodeship = region
+        self.owner.uzytkownik.save(update_fields=['city', 'country', 'voivodeship'])
+
+        addressed = Entity.objects.create(
+            entity_type=Entity.Type.RESOURCE,
+            resource_kind=Entity.ResourceKind.GIVE,
+            name='Addressed resource',
+            author=self.owner,
+            assigned_member=self.owner.uzytkownik,
+            country=united_states,
+            city='Warsaw',
+            street='Own Street',
+            house_number='7',
+        )
+        fallback = Entity.objects.create(entity_type=Entity.Type.RESOURCE, resource_kind=Entity.ResourceKind.BORROW, name='Fallback resource', author=self.owner, assigned_member=self.owner.uzytkownik)
+
+        def resource_ids(**params):
+            response = self.client.get(self.list_url, params)
+            self.assertEqual(response.status_code, 200)
+            return [entity.pk for entity in response.context['resource_listings']]
+
+        self.assertEqual(resource_ids(city='Gdansk'), [fallback.pk])
+        self.assertEqual(resource_ids(city='Warsaw'), [addressed.pk])
+        self.assertEqual(resource_ids(country='United States'), [addressed.pk])
+        self.assertEqual(resource_ids(country='Poland'), [fallback.pk])
+        self.assertEqual(resource_ids(voivodeship='Pomorskie'), [fallback.pk])
+
+    def test_common_resource_search_filters_entity_types_and_shows_resource_address(self):
         country = Country.objects.get(code='PL')
         addressed_resource = Entity.objects.create(
             entity_type=Entity.Type.RESOURCE,
@@ -927,7 +967,7 @@ class ResourceListingViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual({entity.pk for entity in response.context['entity_results']}, {addressed_resource.pk, financial_asset.pk, resource.pk})
-        self.assertNotContains(response, 'Secret Alley')
+        self.assertContains(response, 'Secret Alley')
 
         response = self.client.get(self.list_url, {'entity_type': 'resource', 'country': 'Poland', 'city': 'gdan', 'assignment': 'community'})
         self.assertEqual([entity.pk for entity in response.context['entity_results']], [addressed_resource.pk])

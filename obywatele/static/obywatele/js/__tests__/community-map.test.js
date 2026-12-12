@@ -226,6 +226,43 @@ describe('community map marker positioning', () => {
     expect(document.getElementById('community-map-empty').classList.contains('tw-d-none')).toBe(false);
   });
 
+  test('rebuilds a map restored from HTMX history and fetches fresh data', async () => {
+    document.body.innerHTML = `
+      <div id="community-map"
+        class="tw-theme-aware-map leaflet-container leaflet-touch-drag"
+        data-map-initialized="true"
+        data-map-data-url="/obywatele/mapa/data/"
+        data-map-tiles-url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        data-map-member="false"
+        data-map-error="Map data could not be loaded."
+        tabindex="0">
+        <div class="leaflet-pane leaflet-map-pane"><div class="stale-marker"></div></div>
+      </div>
+    `;
+    const map = { setView: jest.fn().mockReturnThis(), on: jest.fn() };
+    window.L = {
+      map: jest.fn(() => map),
+      tileLayer: jest.fn(() => ({ addTo: jest.fn() })),
+      layerGroup: jest.fn(() => ({ addTo: jest.fn().mockReturnThis() })),
+    };
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ points: [] }),
+    });
+
+    await window.WikikracjaCommunityMap.initializeMap();
+    await window.WikikracjaCommunityMap.initializeMap();
+
+    const root = document.getElementById('community-map');
+    expect(window.L.map).toHaveBeenCalledTimes(1);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('.stale-marker')).toBeNull();
+    expect(root.classList.contains('tw-theme-aware-map')).toBe(true);
+    expect(root.classList.contains('leaflet-touch-drag')).toBe(false);
+    expect(root.hasAttribute('tabindex')).toBe(false);
+    expect(root.dataset.mapInitialized).toBeUndefined();
+  });
+
   test('initializes a newly inserted map only once and only after HTMX settles', async () => {
     const renderMap = () => {
       document.body.innerHTML = `

@@ -1,0 +1,21 @@
+{% load i18n %}
+{% load crispy_forms_tags %}
+
+{{ resource_form.kind|as_crispy_field }}
+{{ resource_form.name|as_crispy_field }}
+{{ resource_form.description|as_crispy_field }}
+{% if resource_form.can_assign %}
+  {{ resource_form.assignment_scope|as_crispy_field }}
+  {{ resource_form.assigned_member|as_crispy_field }}
+{% endif %}
+<details class="tw-mb-3"{% if resource_form.show_address %} open{% endif %}>
+  <summary class="tw-cursor-pointer tw-font-medium tw-text-primary">{% trans "Add address" %}</summary>
+  <div class="tw-grid tw-grid-cols-1 md:tw-grid-cols-2 tw-gap-3 tw-mt-3">
+    {{ resource_form.country|as_crispy_field }}
+    {{ resource_form.city|as_crispy_field }}
+    {{ resource_form.street|as_crispy_field }}
+    {{ resource_form.house_number|as_crispy_field }}
+    {{ resource_form.apartment_number|as_crispy_field }}
+  </div>
+</details>
+{% if resource_form.non_field_errors %}<div class="tw-alert tw-alert-danger tw-mb-3" role="alert">{{ resource_form.non_field_errors }}</div>{% endif %}

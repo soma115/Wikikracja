@@ -34,12 +34,14 @@ def search_entities(user, *, entity_type='', query='', resource_kind='', city=''
         )
     if resource_kind in Entity.ResourceKind.values:
         queryset = queryset.filter(entity_type=Entity.Type.RESOURCE, resource_kind=resource_kind)
+
+    own_address = Entity.own_address_q()
     if city:
-        queryset = queryset.filter(Q(city__icontains=city) | Q(assigned_member__city__icontains=city))
+        queryset = queryset.filter((own_address & Q(city__icontains=city)) | (~own_address & Q(assigned_member__city__icontains=city)))
     if voivodeship:
-        queryset = queryset.filter(assigned_member__voivodeship__name__iexact=voivodeship)
+        queryset = queryset.filter(~own_address & Q(assigned_member__voivodeship__name__iexact=voivodeship))
     if country:
-        queryset = queryset.filter(Q(country__name__icontains=country) | Q(assigned_member__country__name__icontains=country))
+        queryset = queryset.filter((own_address & Q(country__name__icontains=country)) | (~own_address & Q(assigned_member__country__name__icontains=country)))
 
     if status == 'closed':
         queryset = queryset.filter(entity_type=Entity.Type.RESOURCE, is_closed=True)
@@ -71,7 +73,7 @@ def match_active_offers_for_needs(user, profile):
         return []
 
     offers_by_name = defaultdict(list)
-    offers = public_active.exclude(resource_kind=Entity.ResourceKind.NEED).select_related('assigned_member__uid').order_by('name', 'pk')
+    offers = public_active.exclude(resource_kind=Entity.ResourceKind.NEED).select_related('country', 'assigned_member__uid', 'assigned_member__voivodeship').order_by('name', 'pk')
     for offer in offers:
         normalized_name = _normalized_resource_name(offer.name)
         if normalized_name:
