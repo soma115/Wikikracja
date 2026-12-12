@@ -1,3 +1,11 @@
+## 2026-12-12: Naprawa osadzonego czatu przy nawigacji hx-boost
+
+- **Zmienione obszary:** `chat/static/chat/js/chat-embedded.js` i ten log.
+- **Co się zmieniło:** `chat-embedded.js` rejestrował inicjalizację tylko raz przy ewaluacji modułu. Ponieważ `<body>` podmieniany jest przez `hx-boost` (innerHTML), tag `<script type="module">` wstawiany w nowej treści nie uruchamia ponownie modułu ES (jest w module map), więc osadzony czat na kolejnych stronach zostawał przy „Łączenie…" do F5. Dodano `MutationObserver` na `document.body`: nowe węzły `.tw-embedded-chat` inicjalizowane są od razu (guard `WeakSet` zapobiega podwójnemu init), a usuwane — cleanupem (odpięcie subskrypcji WebSocket i `leave`, gdy `joined`). Cleanup jest idempotentny i wołany też z `beforeunload`; wcześniej przy boost-nawigacji subskrypcje i członkostwo w pokoju wyciekały.
+- **Uzasadnienie:** zgłoszony bug — osadzony czat w ankietach/głosowaniach/dokumentach nie łączył się automatycznie po nawigacji wewnątrz aplikacji.
+- **Weryfikacja:** `node --check`; 10/10 testów Jest `chat_embedded_lifecycle.test.js` przechodzi.
+- **Spodziewany efekt:** osadzony czat łączy się od razu także po przejściu między stronami bez przeładowania; powrót na stronę bez czatu poprawnie opuszcza pokój.
+
 ## 2026-12-12: Uproszczenie wskaźnika mówcy do migającej ikonki mikrofonu
 
 - **Zmienione obszary:** `obywatele/static/obywatele/js/citizens_list.js`, `obywatele/templates/obywatele/_citizens_list_content.html`, `home/static/home/css/tailwind.css` (+ `tailwind.build.css`), test Jest VAD, `docs/UI_STANDARDS.html` i ten log.

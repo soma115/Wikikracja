@@ -588,17 +588,61 @@ async function initEmbeddedChat(container) {
     });
 
     // ── 5. Cleanup ────────────────────────────────────────────────────────────
-    window.addEventListener('beforeunload', () => {
+    // Odpięcie subskrypcji i leave przy zamknięciu strony LUB usunięciu
+    // kontenera z DOM (np. podmiana <body> przez hx-boost). Cleanup jest
+    // idempotentny — beforeunload i MutationObserver mogą się pokrywać.
+    let cleanedUp = false;
+    const cleanup = () => {
+        if (cleanedUp) return;
+        cleanedUp = true;
         unsubscribeMessages();
         unsubscribeConnection();
         if (joined) ws.sendJson({ command: 'leave', room_id: roomId });
-    });
+    };
+    containerCleanups.set(container, cleanup);
+    window.addEventListener('beforeunload', cleanup);
 }
 
 // ── Initialization ────────────────────────────────────────────────────────────
+// hx-boost podmienia <body> przez innerHTML: tag <script type="module"> jest
+// wstawiany ponownie, ale moduł ES ewaluje się tylko raz na URL — bez
+// obserwacji DOM osadzony czat na kolejnych stronach zostaje przy
+// „Łączenie…" do czasu pełnego przeładowania (F5).
+const initializedContainers = new WeakSet();
+const containerCleanups = new WeakMap();
+
+function forEachEmbeddedChat(root, cb) {
+    if (!(root instanceof Element)) return;
+    if (root.matches('.tw-embedded-chat')) cb(root);
+    root.querySelectorAll('.tw-embedded-chat').forEach(cb);
+}
+
+function ensureEmbeddedChat(el) {
+    if (initializedContainers.has(el) || !parseInt(el.dataset.roomId, 10)) return;
+    initializedContainers.add(el);
+    initEmbeddedChat(el).catch(err => {
+        initializedContainers.delete(el);
+        console.error('embedded chat init error:', err);
+    });
+}
+
+function initAllEmbeddedChats() {
+    document.querySelectorAll('.tw-embedded-chat[data-room-id]').forEach(ensureEmbeddedChat);
+}
+
+const embeddedChatObserver = new MutationObserver(mutations => {
+    for (const m of mutations) {
+        for (const node of m.addedNodes) forEachEmbeddedChat(node, ensureEmbeddedChat);
+        for (const node of m.removedNodes) {
+            forEachEmbeddedChat(node, el => containerCleanups.get(el)?.());
+        }
+    }
+});
+if (document.body) {
+    embeddedChatObserver.observe(document.body, { childList: true, subtree: true });
+}
+
 window.wkOnReady(() => {
     initGlobalPasteImageHandler();
-    for (const el of document.querySelectorAll('.tw-embedded-chat[data-room-id]')) {
-        initEmbeddedChat(el);
-    }
+    initAllEmbeddedChats();
 });
