@@ -79,6 +79,16 @@
       (header || tile).appendChild(handle);
     });
 
+    // Swallow the click the browser fires right after a drag ends, so dropping
+    // a tile on a link (e.g. fully-linked tiles) doesn't trigger navigation.
+    var suppressClick = false;
+    gridEl.addEventListener('click', function (e) {
+      if (!suppressClick) return;
+      suppressClick = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+
     return Sortable.create(gridEl, {
       animation: 150,
       handle: '.tw-drag-handle',
@@ -91,6 +101,10 @@
       filter: opts.filter || 'button, input, select, textarea, .tw-btn, .tw-cal-nav, .tw-dashboard-counter-btn',
       preventOnFilter: false,
       onEnd: function () {
+        suppressClick = true;
+        setTimeout(function () {
+          suppressClick = false;
+        }, 150);
         var order = Array.from(gridEl.children).map(function (tile) {
           return tile.dataset.tileId;
         });

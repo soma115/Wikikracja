@@ -247,6 +247,27 @@ def save_filter_state(request):
 
 @login_required
 @require_POST
+def dashboard_tiles(request):
+    """Persist the set of hidden dashboard tiles for the current user."""
+    try:
+        payload = json.loads(request.body)
+    except (AttributeError, json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({'success': False, 'error': 'Invalid request'}, status=400)
+    hidden = payload.get('hidden') if isinstance(payload, dict) else None
+    if not isinstance(hidden, list) or not all(isinstance(tile_id, str) for tile_id in hidden):
+        return JsonResponse({'success': False, 'error': 'Invalid tiles'}, status=400)
+    if any(tile_id not in dashboard_service.DASHBOARD_TILE_IDS for tile_id in hidden):
+        return JsonResponse({'success': False, 'error': 'Unknown tiles'}, status=400)
+    profile = getattr(request.user, 'uzytkownik', None)
+    if profile is None:
+        return JsonResponse({'success': False, 'error': 'No profile'}, status=400)
+    profile.dashboard_hidden_tiles = sorted(set(hidden))
+    profile.save(update_fields=['dashboard_hidden_tiles'])
+    return JsonResponse({'success': True, 'hidden': profile.dashboard_hidden_tiles})
+
+
+@login_required
+@require_POST
 def toggle_bookmark(request):
     """Toggle bookmark state for a feed item."""
     content_type = request.POST.get('content_type')

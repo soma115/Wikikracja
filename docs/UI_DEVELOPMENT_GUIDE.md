@@ -296,6 +296,17 @@ The citizen lists (`/obywatele/`, `/obywatele/poczekalnia/`) support a presentat
 
 The hiding is visual-only (screen sharing); it is not server-side anonymization.
 
+### Dashboard tile visibility
+
+Every authenticated-dashboard tile in `home/templates/home/home.html` carries a unique `data-tile-id` (see `docs/UI_STANDARDS.html`, section 7). The visibility contract:
+
+- hidden tiles get the `tw-d-none` class server-side (no flash); the grid reflows on its own;
+- the bottom "Customize tiles" bar (`#dashboard-tiles-bar`) and its panel are rendered by `home/static/home/js/dashboard-tiles.js`; row names are read from `.tw-tile-heading` in the DOM;
+- the hidden tile ids are stored per user in `Uzytkownik.dashboard_hidden_tiles` (`null` = never customized), persisted via JSON POST to `/dashboard-tiles/` and validated against `DASHBOARD_TILE_IDS` in `home/services/dashboard.py`; newly activated citizens start with `DEFAULT_HIDDEN_DASHBOARD_TILES`, seeded in `count_citizens` at activation;
+- adding a dashboard tile means: unique `data-tile-id`, entry in `DASHBOARD_TILE_IDS`, conditional hidden class in the template.
+
+Tile *ordering* is a separate concern and stays in localStorage (`dashboardLayout-{user.id}`) via `initSortableGrid`; hidden tiles keep their position in the saved order.
+
 ## 7. Accessibility and localization
 
 - Give icon-only controls a localized `aria-label` and/or `title`.

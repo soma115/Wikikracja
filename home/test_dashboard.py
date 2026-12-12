@@ -1,3 +1,4 @@
+import json
 import tempfile
 from decimal import Decimal
 
@@ -185,6 +186,57 @@ def test_home_renders_community_map_tile_with_member_visibility(dashboard_user, 
     assert 'id="community-map-unmapped"' not in content
     assert 'id="community-map-status"' not in content
     assert 'obywatele/js/community-map.js' in content
+
+
+@pytest.mark.django_db
+def test_dashboard_hidden_tiles_context(dashboard_user):
+    ctx = build_dashboard_context(dashboard_user)
+    assert ctx['hidden_tiles'] == []
+
+    dashboard_user.uzytkownik.dashboard_hidden_tiles = ['calendar']
+    dashboard_user.uzytkownik.save(update_fields=['dashboard_hidden_tiles'])
+    ctx = build_dashboard_context(dashboard_user)
+    assert ctx['hidden_tiles'] == ['calendar']
+
+
+@pytest.mark.django_db
+def test_home_hides_tiles_from_profile(dashboard_user, client):
+    dashboard_user.uzytkownik.dashboard_hidden_tiles = ['calendar', 'skills-resources']
+    dashboard_user.uzytkownik.save(update_fields=['dashboard_hidden_tiles'])
+    client.force_login(dashboard_user)
+
+    content = client.get('/').content.decode()
+
+    assert 'tw-dashboard-tile--2x1 tw-d-none" data-tile-id="calendar"' in content
+    assert 'tw-dashboard-tile--1x1 tw-d-none" data-tile-id="skills-resources"' in content
+    assert 'tw-dashboard-tile--1x1" data-tile-id="activity"' in content
+
+
+@pytest.mark.django_db
+def test_dashboard_tiles_endpoint(dashboard_user, client):
+    client.force_login(dashboard_user)
+    url = reverse('dashboard_tiles')
+
+    response = client.post(url, data=json.dumps({'hidden': ['chat', 'calendar']}), content_type='application/json')
+    assert response.status_code == 200
+    assert response.json()['hidden'] == ['calendar', 'chat']
+    dashboard_user.uzytkownik.refresh_from_db()
+    assert dashboard_user.uzytkownik.dashboard_hidden_tiles == ['calendar', 'chat']
+
+    response = client.post(url, data=json.dumps({'hidden': []}), content_type='application/json')
+    assert response.status_code == 200
+    dashboard_user.uzytkownik.refresh_from_db()
+    assert dashboard_user.uzytkownik.dashboard_hidden_tiles == []
+
+    response = client.post(url, data=json.dumps({'hidden': ['not-a-tile']}), content_type='application/json')
+    assert response.status_code == 400
+
+    response = client.post(url, data='not-json', content_type='application/json')
+    assert response.status_code == 400
+
+    client.logout()
+    response = client.post(url, data=json.dumps({'hidden': []}), content_type='application/json')
+    assert response.status_code == 302
 
 
 @pytest.mark.django_db

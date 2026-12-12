@@ -1,6 +1,7 @@
 {% extends "home/base.html" %}
 {% block title %}Desktop{% endblock %}
 {% load i18n %}
+{% load static %}
 {% load feed_filters %}
 {% load bookkeeping_extras %}
 {% load richtext %}
@@ -25,20 +26,32 @@
 
 {% if user.is_authenticated %}
 
-<div class="tw-section tw-flex tw-items-start tw-justify-between tw-gap-3 tw-flex-wrap">
-  <div>
-    <h1 class="tw-section-heading tw-text-xl tw-mb-1">{% trans "Desktop" %}</h1>
-    <p class="tw-text-muted tw-mb-0 tw-text-sm">
-      {% trans "Hi" %}, <strong class="tw-text-accent">{{ user|display_name }}</strong> — {% trans "here's what's new in your community" %}.
-    </p>
+<div class="tw-section">
+  <div class="tw-flex tw-items-center tw-justify-between tw-gap-2">
+    <h1 class="tw-section-heading tw-text-xl tw-mb-0">{% trans "Desktop" %}</h1>
+    {# Dostosowywanie widoczności kafelków pulpitu #}
+    <div class="tw-dashboard-tilebar tw-relative tw-shrink-0"
+         id="dashboard-tiles-bar"
+         data-save-url="{% url 'dashboard_tiles' %}"
+         data-label-show="{% trans 'Show tile' %}"
+         data-label-hide="{% trans 'Hide tile' %}">
+      <button type="button" id="dashboard-tiles-toggle" class="tw-btn tw-btn-outline-secondary tw-btn-sm" aria-expanded="false" aria-controls="dashboard-tiles-panel">
+        <i class="fas fa-eye-slash fa-fw tw-me-1" aria-hidden="true"></i>{% trans "Customize tiles" %}
+        <span id="dashboard-tiles-hidden-count" class="tw-badge-status tw-badge-secondary tw-ms-1 tw-d-none"></span>
+      </button>
+      <div id="dashboard-tiles-panel" class="tw-dashboard-tiles-panel tw-d-none" role="group" aria-label="{% trans 'Dashboard tiles' %}"></div>
+    </div>
   </div>
+  <p class="tw-text-muted tw-mb-0 tw-text-sm tw-mt-1">
+    {% trans "Hi" %}, <strong class="tw-text-accent">{{ user|display_name }}</strong> — {% trans "here's what's new in your community" %}.
+  </p>
 </div>
 
 <div class="tw-dashboard-grid" id="dashboard-grid">
 
   {# Ważne linki (tylko gdy są quick links) #}
   {% if quick_links %}
-  <div class="tw-dashboard-tile tw-dashboard-tile--1x1" data-tile-id="onboarding">
+  <div class="tw-dashboard-tile tw-dashboard-tile--1x1{% if 'onboarding' in hidden_tiles %} tw-d-none{% endif %}" data-tile-id="onboarding">
     <div class="tw-card tw-dashboard-tile tw-h-full tw-overflow-hidden" id="onboarding-card">
       <div class="tw-card-body tw-flex tw-flex-col tw-gap-2 tw-overflow-hidden tw-min-h-0">
         <div class="tw-dashboard-tile-header tw-mb-1 tw-shrink-0">
@@ -67,7 +80,7 @@
 
 
   {# Aktywność #}
-  <div class="tw-dashboard-tile tw-dashboard-tile--1x1" data-tile-id="activity">
+  <div class="tw-dashboard-tile tw-dashboard-tile--1x1{% if 'activity' in hidden_tiles %} tw-d-none{% endif %}" data-tile-id="activity">
     <div class="tw-card tw-dashboard-tile tw-h-full tw-relative">
       <div class="tw-card-header tw-py-2 tw-px-4 tw-dashboard-tile-header">
         <span class="tw-section-heading tw-tile-heading">
@@ -109,9 +122,10 @@
     </div>
   </div>
 
-  <div class="tw-dashboard-tile tw-dashboard-tile--1x1 tw-relative tw-z-0" data-tile-id="community-map">
+  <div class="tw-dashboard-tile tw-dashboard-tile--1x1 tw-relative tw-z-0{% if 'community-map' in hidden_tiles %} tw-d-none{% endif %}" data-tile-id="community-map">
     <div class="tw-card tw-card--no-hover tw-dashboard-tile tw-h-full tw-overflow-hidden">
       <div class="tw-dashboard-tile-header tw-absolute tw-top-2 tw-right-2 tw-z-[700] tw-w-auto" aria-hidden="true"></div>
+    <span class="tw-tile-heading tw-sr-only">{% trans "Community map" %}</span>
       <div class="tw-card-body tw-p-0 tw-flex tw-flex-col tw-min-h-0">
         {% include "obywatele/map_canvas.html" with is_active_member=user.is_active dashboard_tile=True map_data_url=map_data_url map_tiles_url=map_tiles_url map_tiles_attribution=map_tiles_attribution %}
       </div>
@@ -120,7 +134,7 @@
 
 
   {# Najbliższe wydarzenia #}
-  <div class="tw-dashboard-tile tw-dashboard-tile--1x1" data-tile-id="upcoming-events">
+  <div class="tw-dashboard-tile tw-dashboard-tile--1x1{% if 'upcoming-events' in hidden_tiles %} tw-d-none{% endif %}" data-tile-id="upcoming-events">
     <div class="tw-card tw-dashboard-tile tw-h-full tw-relative">
       <div class="tw-card-body tw-flex tw-flex-col tw-gap-2">
         <div class="tw-dashboard-tile-header tw-mb-1">
@@ -149,7 +163,7 @@
 
 
   {# Ankiety #}
-  <div class="tw-dashboard-tile tw-dashboard-tile--1x1" data-tile-id="surveys">
+  <div class="tw-dashboard-tile tw-dashboard-tile--1x1{% if 'surveys' in hidden_tiles %} tw-d-none{% endif %}" data-tile-id="surveys">
     <div class="tw-card tw-dashboard-tile tw-h-full tw-relative">
       <div class="tw-card-body tw-flex tw-flex-col tw-gap-2">
         <div class="tw-dashboard-tile-header tw-mb-1">
@@ -178,7 +192,7 @@
 
 
   {# My tasks #}
-  <div class="tw-dashboard-tile tw-dashboard-tile--1x1" data-tile-id="my-tasks">
+  <div class="tw-dashboard-tile tw-dashboard-tile--1x1{% if 'my-tasks' in hidden_tiles %} tw-d-none{% endif %}" data-tile-id="my-tasks">
     <div class="tw-card tw-dashboard-tile tw-h-full tw-relative">
       <div class="tw-card-body tw-flex tw-flex-col tw-gap-2">
         <div class="tw-dashboard-tile-header tw-mb-1">
@@ -208,7 +222,7 @@
 
 
   {# Wybrane dokumenty #}
-  <div class="tw-dashboard-tile tw-dashboard-tile--1x1" data-tile-id="featured-documents">
+  <div class="tw-dashboard-tile tw-dashboard-tile--1x1{% if 'featured-documents' in hidden_tiles %} tw-d-none{% endif %}" data-tile-id="featured-documents">
     <div class="tw-card tw-dashboard-tile tw-h-full">
       <div class="tw-card-body tw-flex tw-flex-col tw-gap-2 tw-overflow-hidden tw-min-h-0">
         <div class="tw-dashboard-tile-header tw-mb-1 tw-shrink-0">
@@ -278,7 +292,7 @@
 
 
   {# Głosowania #}
-  <div class="tw-dashboard-tile tw-dashboard-tile--1x1" data-tile-id="voting">
+  <div class="tw-dashboard-tile tw-dashboard-tile--1x1{% if 'voting' in hidden_tiles %} tw-d-none{% endif %}" data-tile-id="voting">
     <div class="tw-card tw-dashboard-tile tw-h-full tw-relative">
       <div class="tw-card-body tw-flex tw-flex-col tw-gap-2">
         <div class="tw-dashboard-tile-header tw-mb-1">
@@ -306,7 +320,7 @@
   </div>
 
 
-  <div class="tw-dashboard-tile tw-dashboard-tile--2x1" data-tile-id="chat">
+  <div class="tw-dashboard-tile tw-dashboard-tile--2x1{% if 'chat' in hidden_tiles %} tw-d-none{% endif %}" data-tile-id="chat">
     <div class="tw-card tw-dashboard-tile tw-h-full tw-relative">
       <div class="tw-card-header tw-dashboard-tile-header">
         <a href="{% url 'chat:chat' %}?view=rooms" class="tw-section-heading tw-tile-heading tw-relative tw-z-50">
@@ -348,7 +362,7 @@
 
 
   {# Finances #}
-  <div class="tw-dashboard-tile tw-dashboard-tile--1x1" data-tile-id="finances">
+  <div class="tw-dashboard-tile tw-dashboard-tile--1x1{% if 'finances' in hidden_tiles %} tw-d-none{% endif %}" data-tile-id="finances">
     <div class="tw-card tw-dashboard-tile tw-h-full tw-relative">
       <div class="tw-card-body tw-flex tw-flex-col tw-gap-2">
         <div class="tw-dashboard-tile-header tw-mb-1">
@@ -388,7 +402,7 @@
 
 
   {# Nowi ludzie #}
-  <div class="tw-dashboard-tile tw-dashboard-tile--1x1" data-tile-id="new-people">
+  <div class="tw-dashboard-tile tw-dashboard-tile--1x1{% if 'new-people' in hidden_tiles %} tw-d-none{% endif %}" data-tile-id="new-people">
     <div class="tw-card tw-dashboard-tile tw-h-full tw-relative">
       <div class="tw-card-body tw-flex tw-flex-col tw-gap-2">
         <div class="tw-dashboard-tile-header tw-mb-1">
@@ -410,7 +424,7 @@
   </div>
 
 
-  <div class="tw-dashboard-tile tw-dashboard-tile--1x1" data-tile-id="skills-resources">
+  <div class="tw-dashboard-tile tw-dashboard-tile--1x1{% if 'skills-resources' in hidden_tiles %} tw-d-none{% endif %}" data-tile-id="skills-resources">
     <a href="{% url 'bookkeeping:resource_list' %}" class="tw-card tw-dashboard-tile tw-h-full tw-no-underline">
       <div class="tw-card-body tw-flex tw-flex-col tw-gap-2">
         <div class="tw-dashboard-tile-header tw-mb-1">
@@ -430,7 +444,7 @@
 
 
   {# Bookmarks #}
-  <div class="tw-dashboard-tile tw-dashboard-tile--1x1" data-tile-id="bookmarks">
+  <div class="tw-dashboard-tile tw-dashboard-tile--1x1{% if 'bookmarks' in hidden_tiles %} tw-d-none{% endif %}" data-tile-id="bookmarks">
     <div class="tw-card tw-dashboard-tile tw-h-full tw-relative">
       <div class="tw-card-body tw-flex tw-flex-col tw-gap-2">
         <div class="tw-dashboard-tile-header tw-mb-1">
@@ -458,7 +472,7 @@
   </div>
 
 
-  <div class="tw-dashboard-tile tw-dashboard-tile--2x1" data-tile-id="calendar">
+  <div class="tw-dashboard-tile tw-dashboard-tile--2x1{% if 'calendar' in hidden_tiles %} tw-d-none{% endif %}" data-tile-id="calendar">
     <div class="tw-card tw-card--no-hover tw-dashboard-tile tw-h-full">
       <div class="tw-card-header tw-dashboard-tile-header">
         <a href="{% url 'events:list' %}" class="tw-section-heading tw-tile-heading">
@@ -475,7 +489,7 @@
   </div>
 
 
-  <div class="tw-dashboard-tile tw-dashboard-tile--1x1" data-tile-id="active-users">
+  <div class="tw-dashboard-tile tw-dashboard-tile--1x1{% if 'active-users' in hidden_tiles %} tw-d-none{% endif %}" data-tile-id="active-users">
     <a href="{% url 'obywatele:obywatele' %}" class="tw-card tw-dashboard-tile tw-h-full tw-no-underline">
       <div class="tw-card-body tw-flex tw-flex-col tw-gap-2">
         <div class="tw-dashboard-tile-header tw-mb-1">
@@ -500,6 +514,7 @@
   </div>
 
 </div>
+
 <script>
 (function(){
   var calendarEl = document.getElementById('calendar');
@@ -558,6 +573,7 @@
 
 {% if user.is_authenticated %}
 {% include 'home/includes/sortable_scripts.html' %}
+<script src="{% static 'home/js/dashboard-tiles.js' %}"></script>
 <script>
 (function () {
   var grid = document.getElementById('dashboard-grid');

@@ -20,7 +20,7 @@ from django.utils.translation import override
 from board.models import Post
 from core.signals import citizen_accepted, citizen_blocked, citizen_deleted
 from core.utils import build_site_url, get_site_domain, get_user_language
-from obywatele.models import CitizenActivity, DeletionRequest, Rate, Uzytkownik
+from obywatele.models import DEFAULT_HIDDEN_DASHBOARD_TILES, CitizenActivity, DeletionRequest, Rate, Uzytkownik
 from obywatele.services import invalidate_user_sessions, publish_deletion_feedback, release_blocked_user_resources
 from obywatele.views import population, required_reputation
 
@@ -182,6 +182,7 @@ class Command(BaseCommand):
                 log.info(f'ACTIVATING: user_id={i.uid.id}, email={i.uid.email}, username={i.uid.username}, uzytkownik_id={i.id}')
                 i.data_przyjecia = now()
                 i.reputation_blocked_at = None
+                i.dashboard_hidden_tiles = list(DEFAULT_HIDDEN_DASHBOARD_TILES)
                 i.save()
 
                 CitizenActivity.objects.create(uzytkownik=i, activity_type=CitizenActivity.ActivityType.USER_ACTIVATED, description=_('Candidate has been accepted as a citizen'))

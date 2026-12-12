@@ -9,6 +9,27 @@ from site_settings.models import QuickLink
 log = logging.getLogger(__name__)
 
 
+# All data-tile-id values rendered on the authenticated dashboard (home.html).
+DASHBOARD_TILE_IDS = frozenset(
+    {
+        'onboarding',
+        'activity',
+        'community-map',
+        'upcoming-events',
+        'surveys',
+        'my-tasks',
+        'featured-documents',
+        'voting',
+        'chat',
+        'finances',
+        'new-people',
+        'skills-resources',
+        'bookmarks',
+        'calendar',
+        'active-users',
+    }
+)
+
 DASHBOARD_MODULES = [
     {
         'name': _('Voting'),
@@ -71,6 +92,7 @@ def build_dashboard_context(user, feed_items=None, filter_unread=False, month_pa
             'bookmarked_items': get_bookmarked_items(user),
             '_unread_count': request_unread_count,
             'quick_links': list(QuickLink.objects.order_by('order')),
+            'hidden_tiles': getattr(getattr(user, 'uzytkownik', None), 'dashboard_hidden_tiles', None) or [],
         }
     )
     return context

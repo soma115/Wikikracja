@@ -251,6 +251,32 @@
         <li>Nagłówek kafelka to <code>.tw-dashboard-tile-header</code> + <code>.tw-tile-heading</code>.</li>
         <li><code>.tw-tile-heading</code> nie jest podkreślony, nawet gdy jest linkiem.</li>
         <li>Kafelek używa klasy <code>.tw-card</code>.</li>
+        <li>Każdy kafelek siatki pulpitu ma unikalny <code>data-tile-id</code>; jest to kontrakt używany przez sortowanie, ukrywanie i whiteliste <code>DASHBOARD_TILE_IDS</code>.</li>
+        <li>Ukryty kafelek dostaje klasę <code>.tw-d-none</code> już przy renderze (serwerowo), dzięki czemu nie migocze; siatka sama dogęszcza luki.</li>
+      </ul>
+
+      <div class="component-label">Przycisk ukrywania kafelków (w nagłówku pulpitu, po prawej)</div>
+      <div class="tw-dashboard-tilebar tw-mt-3 tw-flex tw-justify-center tw-relative" id="dashboard-tiles-demo-bar">
+        <button type="button" class="tw-btn tw-btn-outline-secondary tw-btn-sm" aria-expanded="false">
+          <i class="fas fa-eye-slash fa-fw tw-me-1" aria-hidden="true"></i>Customize tiles
+          <span class="tw-badge-status tw-badge-secondary tw-ms-1">2</span>
+        </button>
+      </div>
+      <div class="tw-dashboard-tiles-panel tw-mx-auto tw-relative" style="position: static; transform: none; max-width: 240px;">
+        <button type="button" class="tw-dashboard-tile-item">
+          <i class="fas tw-dashboard-tile-item-icon fa-eye" aria-hidden="true"></i>
+          <span class="tw-dashboard-tile-item-name">Activity</span>
+        </button>
+        <button type="button" class="tw-dashboard-tile-item tw-dashboard-tile-item--hidden">
+          <i class="fas tw-dashboard-tile-item-icon fa-eye-slash" aria-hidden="true"></i>
+          <span class="tw-dashboard-tile-item-name">Calendar</span>
+        </button>
+      </div>
+      <ul class="rules">
+        <li>Panel listuje wszystkie kafelki; ikona oka = widoczny, przekreślone oko + przygaszenie = ukryty.</li>
+        <li>Kliknięcie przełącza widoczność optymistycznie i zapisuje listę ukrytych id przez JSON POST <code>/dashboard-tiles/</code> na profilu (<code>Uzytkownik.dashboard_hidden_tiles</code>); przy błędzie stan jest wycofywany.</li>
+        <li>Nazwy wierszy są czytane z <code>.tw-tile-heading</code> w DOM — bez powielania tłumaczeń w JavaScript.</li>
+        <li>Panel rozwija się w dół spod przycisku, z wysokością dopasowaną do wolnego miejsca w viewport — nadmiarowa lista przewija się wewnątrz panelu; zamyka się klikiem poza pasek lub klawiszem Escape; licznik ukrytych kafelków jest na przycisku i znika, gdy nic nie jest ukryte.</li>
       </ul>
     </div>
 

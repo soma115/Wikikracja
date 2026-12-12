@@ -1,3 +1,43 @@
+## 2026-12-12: Nagłówek pulpitu — przycisk kafelków zawsze w linii nagłówka
+
+- **Zmienione obszary:** `home/templates/home/home.html`, `tailwind.build.css` (przez `build:css`) i ten log.
+- **Co się zmieniło:** przebudowano nagłówek pulpitu — „Pulpit” i przycisk „Dostosuj kafelki” są w jednym flex-rowie (`justify-between`, bez zawijania), tekst powitania jest pod spodem; przycisk ma `tw-shrink-0`, więc nie kurczy się ani nie spada pod tekst na małych ekranach.
+- **Uzasadnienie:** na mobile przycisk zawijał się pod powitanie i wyrównywał do lewej, a panel — szerszy niż przycisk i kotwiczony do jego prawej krawędzi — wystawał poza lewą krawędź ekranu, ucinając ikony oczu w wierszach. Po przypięciu przyciska do prawej strony panel rozwijany w dół mieści się w viewport.
+- **Weryfikacja:** 14/14 pytest `home/test_dashboard.py`, `build:css`, `check_generated_css.py`, `regression_scan.py` zielone.
+- **Spodziewany efekt:** na każdej szerokości ekranu przycisk jest po prawej na wysokości nagłówka „Pulpit”, a panel nie ucina ikon ani nie wystaje poza ekran.
+
+## 2026-12-12: Przycisk „Dostosuj kafelki” przeniesiony do nagłówka pulpitu
+
+- **Zmienione obszary:** `home/templates/home/home.html`, `home/static/home/css/tailwind.css` (+ `tailwind.build.css`), `home/static/home/js/dashboard-tiles.js`, `docs/UI_STANDARDS.html`, testy Jest i ten log.
+- **Co się zmieniło:** pasek z przyciskiem „Dostosuj kafelki” przeniesiony znad siatki do nagłówka pulpitu (po prawej, w jednej linii z nagłówkiem „Pulpit”); panel rozwija się zawsze w dół spod przycisku (usunięty wariant `--down` i logika auto-flip), z `max-height` dopasowanym do wolnego miejsca pod przyciskiem.
+- **Uzasadnienie:** decyzja produktowa — przycisk ma być na górze przy nagłówku, a menu rozwijane w dół.
+- **Weryfikacja:** 14/14 pytest `home/test_dashboard.py`, 7/7 Jest `dashboard-tiles.test.js`, `build:css`, `check_generated_css.py`, `regression_scan.py` zielone.
+- **Spodziewany efekt:** przycisk widoczny od razu na górze pulpitu; panel z listą kafelków rozwija się w dół i nie wystaje poza ekran.
+
+## 2026-12-12: Tłumienie clicka po zakończeniu dragu kafelka
+
+- **Zmienione obszary:** `home/static/home/js/sortable-list.js`, nowy test Jest `sortable-list.test.js` i ten log.
+- **Co się zmieniło:** `initSortableGrid` po zakończeniu dragu (`onEnd`) tłumi przez ~150 ms pierwsze zdarzenie click w siatce (capture + `preventDefault`/`stopPropagation`).
+- **Uzasadnienie:** po przeciągnięciu i upuszczeniu kafelka będącego w całości linkiem (`active-users`, `skills-resources`) przeglądarka wysyłała click trafiający w `<a>` i następowała niechciana nawigacja do strony obywateli/zasobów.
+- **Weryfikacja:** 387/387 testów Jest (34 suity; 4 nowe przypadki tłumienia), `regression_scan.py` i `ui_guard.py` zielone.
+- **Spodziewany efekt:** upuszczenie przeciąganego kafelka nie nawiguje; zwykłe kliknięcia w kafelki działają jak dotychczas.
+
+## 2026-12-12: Panel kafelków z auto-flip i dopasowaną wysokością
+
+- **Zmienione obszary:** `home/static/home/js/dashboard-tiles.js`, `home/static/home/css/tailwind.css` (+ `tailwind.build.css`), `docs/UI_STANDARDS.html`, testy Jest i ten log.
+- **Co się zmieniło:** przy otwieraniu panel wybiera stronę z większą ilością miejsca w viewport (w górę lub w dół — wariant `.tw-dashboard-tiles-panel--down`, zgodnie z filozofią auto-flip dropdownów) i ustawia `max-height` na dostępną przestrzeń w tę stronę (minimum 140 px); nadmiarowa lista przewija się wewnątrz panelu.
+- **Uzasadnienie:** przy krótkim pulpicie (dużo ukrytych kafelków) panel otwierany do góry wystawał poza górną krawędź ekranu i górne wiersze były niedostępne.
+- **Weryfikacja:** 8/8 testów Jest `dashboard-tiles.test.js` (3 nowe przypadki: dopasowanie do góry, flip w dół, minimum na małym viewport), `build:css`, `check_generated_css.py`, `regression_scan.py`.
+- **Spodziewany efekt:** panel nigdy nie wystaje poza ekran — przy mało miejsca nad paskiem otwiera się w dół, a lista przewija się w ramce.
+
+## 2026-12-12: Ukrywanie kafelków pulpitu
+
+- **Zmienione obszary:** `obywatele/models.py` (+ migracja `0064`), `obywatele/management/commands/count_citizens.py`, `home/services/dashboard.py`, `home/views.py` + `home/urls.py`, `home/templates/home/home.html`, `home/static/home/js/dashboard-tiles.js` (nowy), `home/static/home/css/tailwind.css` (+ `tailwind.build.css`), `home/test_dashboard.py`, testy Jest i Playwright (`e2e/dashboard-tiles.spec.js`), `docs/UI_STANDARDS.html`, `docs/UI_DEVELOPMENT_GUIDE.md`, tłumaczenia PL i ten log.
+- **Co się zmieniło:** pulpit ma na dole przycisk „Dostosuj kafelki" otwierający panel z listą wszystkich kafelków; kliknięcie w wiersz ukrywa/odkrywa kafelek. Stan zapisywany jest w bazie (`Uzytkownik.dashboard_hidden_tiles` JSON, `null` = nigdy nie dostosowywano) przez JSON POST `/dashboard-tiles/` z whitelistą `DASHBOARD_TILE_IDS`. Ukrycie działa już przy renderze serwera (`tw-d-none` bez migotania), nazwy wierszy są czytane z `.tw-tile-heading` w DOM, a interfejs jest optymistyczny z rollbackiem przy błędzie. Nowi użytkownicy dostają w komendzie `count_citizens` (przy aktywacji `is_active`/`data_przyjecia`) domyślnie ukryte `skills-resources` i `calendar` (`DEFAULT_HIDDEN_DASHBOARD_TILES`); konta sprzed zmiany mają `null` i nic im się nie ukrywa.
+- **Uzasadnienie:** nowi członkowie powinni zaczynać od prostszego pulpitu, a ukrywanie ma być per konto (nie per urządzenie jak sortowanie w localStorage).
+- **Weryfikacja:** 14 testów pytest `home/test_dashboard.py` (w tym endpoint, kontekst i render z `tw-d-none`), 5 testów Jest `dashboard-tiles.test.js`, spec Playwright ukrywania/odkrywania z przeładowaniem, Ruff, Django check, `makemessages`/`compilemessages`, `build:css`, `regression_scan.py`, `ui_guard.py`, pełny `scripts/run_tests.py`.
+- **Spodziewany efekt:** kafelki można ukrywać i przywracać z poziomu pulpitu, preferencja podąża za kontem; nowo aktywowany obywatel nie widzi na starcie kafelków „Umiejętności i zasoby" oraz „Kalendarz", ale może je włączyć.
+
 ## 2026-12-12: Wyłączenie akcji DM do samego siebie na profilu obywatela
 
 - **Zmienione obszary:** `obywatele/templates/obywatele/szczegoly.html`, `home/static/home/css/tailwind.css` (+ `tailwind.build.css`) i ten log.

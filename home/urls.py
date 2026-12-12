@@ -13,6 +13,7 @@ urlpatterns = [
     path('mark-unread/', views.mark_unread, name='mark_unread'),
     path('toggle-bookmark/', views.toggle_bookmark, name='toggle_bookmark'),
     path('save-filter-state/', views.save_filter_state, name='save_filter_state'),
+    path('dashboard-tiles/', views.dashboard_tiles, name='dashboard_tiles'),
     path('aktywnosc/', views.activity_page, name='activity'),
     path('ustawienia-grupy/', views.group_settings, name='group_settings'),
     path('site-settings/', RedirectView.as_view(pattern_name='group_settings', permanent=True), name='legacy_site_settings'),

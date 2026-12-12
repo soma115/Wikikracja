@@ -13,6 +13,9 @@ from django.utils.translation import gettext_lazy as _
 
 User = get_user_model()
 
+# Dashboard tiles hidden by default for newly activated citizens.
+DEFAULT_HIDDEN_DASHBOARD_TILES = ['skills-resources', 'calendar']
+
 
 class Country(models.Model):
     name = models.CharField(max_length=100, unique=True, verbose_name=_('Country name'))
@@ -119,6 +122,9 @@ class Uzytkownik(models.Model):
 
     # UI theme
     theme = models.CharField(max_length=10, choices=Theme.choices, default=Theme.AUTO, help_text=_('Preferred UI theme for web and emails'), verbose_name=_('Theme'))
+
+    # Hidden dashboard tile ids; None means the user never customized the desktop.
+    dashboard_hidden_tiles = models.JSONField(null=True, blank=True, editable=False, verbose_name=_('Hidden dashboard tiles'))
 
     # None means no explicit voice preference; clients default to muted.
     citizens_audio_muted = models.BooleanField(null=True, blank=True, default=None)
