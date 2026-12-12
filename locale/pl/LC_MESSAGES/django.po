@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 22:55+0100\n"
+"POT-Creation-Date: 2026-12-13 00:21+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -150,9 +150,8 @@ msgid "Survey"
 msgstr "Ankieta"
 
 #: .\ankiety\models.py:24 .\chat\templates\chat\chat.html:217
-#: .\home\navigation.py:16 .\home\services\dashboard.py:56
-#: .\home\templates\home\home.html:171 .\home\views.py:326
-#: .\obywatele\views.py:905
+#: .\home\navigation.py:16 .\home\templates\home\home.html:171
+#: .\home\views.py:326 .\obywatele\views.py:905
 msgid "Surveys"
 msgstr "Ankiety"
 
@@ -211,7 +210,6 @@ msgstr "Ankiety"
 #: .\events\templates\events\_event_detail_actions.html:4
 #: .\glosowania\templates\glosowania\_argument_actions.html:18
 #: .\glosowania\templates\glosowania\_detail_actions.html:5
-#: .\home\templates\home\includes\confirm_delete_buttons.html:17
 #: .\home\templates\home\includes\delete_modal.html:20
 #: .\home\templates\home\site_admin.html:62
 msgid "Delete"
@@ -380,10 +378,10 @@ msgstr "Zapisz"
 #: .\chat\templates\chat\_embedded_chat.html:22
 #: .\glosowania\templates\glosowania\_proposal_card.html:62
 #: .\glosowania\templates\glosowania\_proposal_card.html:67
-#: .\home\navigation.py:17 .\home\services\dashboard.py:55
-#: .\home\templates\home\home.html:327 .\home\templates\home\home.html:336
-#: .\home\templates\home\home.html:359 .\home\templatetags\feed_filters.py:41
-#: .\home\views.py:45 .\home\views.py:326 .\obywatele\views.py:907
+#: .\home\navigation.py:17 .\home\templates\home\home.html:327
+#: .\home\templates\home\home.html:336 .\home\templates\home\home.html:359
+#: .\home\templatetags\feed_filters.py:41 .\home\views.py:45
+#: .\home\views.py:326 .\obywatele\views.py:907
 #: .\tasks\templates\tasks\_task_card.html:75
 msgid "Chat"
 msgstr "Czat"
@@ -700,15 +698,6 @@ msgstr "Przenieś do kosza"
 msgid "Document"
 msgstr "Dokument"
 
-#: .\board\templates\board\_post_detail_back.html:3
-#: .\chat\templates\chat\add.html:16
-#: .\glosowania\templates\glosowania\historia.html:14
-#: .\glosowania\templates\glosowania\parameters_propose.html:61
-#: .\home\templates\home\includes\detail_header.html:19
-#: .\obywatele\templates\obywatele\dodaj.html:84
-msgid "Back"
-msgstr "Wróć"
-
 #: .\board\templates\board\_post_detail_meta.html:12
 #: .\board\templates\board\board.html:76 .\board\templates\board\board.html:100
 #: .\chat\search.py:25 .\chat\templates\chat\room_link.html:57
@@ -810,8 +799,6 @@ msgstr "Utwórz ogłoszenie"
 #: .\glosowania\templates\glosowania\_argument_actions.html:11
 #: .\glosowania\templates\glosowania\szczegoly.html:64
 #: .\home\templates\home\haslo.html:21
-#: .\home\templates\home\includes\confirm_delete_buttons.html:13
-#: .\home\templates\home\includes\confirm_delete_buttons.html:21
 #: .\home\templates\home\includes\delete_modal.html:15
 #: .\home\templates\home\site_admin.html:39
 #: .\obywatele\templates\obywatele\candidate_edit.html:17
@@ -1393,30 +1380,6 @@ msgstr "Szczegóły płatności cyklicznej"
 msgid "Take ownership"
 msgstr "Przejmij własność"
 
-#: .\bookkeeping\templates\bookkeeping\_nav.html:5
-#: .\bookkeeping\templatetags\bookkeeping_extras.py:81
-msgid "Transactions"
-msgstr "Transakcje"
-
-#: .\bookkeeping\templates\bookkeeping\_nav.html:6
-#: .\bookkeeping\templatetags\bookkeeping_extras.py:83
-msgid "Partners"
-msgstr "Partnerzy"
-
-#: .\bookkeeping\templates\bookkeeping\_nav.html:7
-#: .\tasks\templates\tasks\task_form.html:91
-msgid "Categories"
-msgstr "Kategorie"
-
-#: .\bookkeeping\templates\bookkeeping\_nav.html:8
-msgid "Assets"
-msgstr "Aktywa"
-
-#: .\bookkeeping\templates\bookkeeping\_nav.html:9
-#: .\bookkeeping\templatetags\bookkeeping_extras.py:92
-msgid "Reports"
-msgstr "Raporty"
-
 #: .\bookkeeping\templates\bookkeeping\_partner_card.html:16
 #: .\bookkeeping\templates\bookkeeping\_partner_card.html:38
 msgid "Website"
@@ -1930,8 +1893,7 @@ msgstr "Edytuj zasób"
 
 #: .\bookkeeping\templates\bookkeeping\resource_list.html:15
 #: .\bookkeeping\templatetags\bookkeeping_extras.py:88 .\home\navigation.py:15
-#: .\home\services\dashboard.py:50 .\home\templatetags\feed_filters.py:45
-#: .\home\views.py:43
+#: .\home\templatetags\feed_filters.py:45 .\home\views.py:43
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:71
 #: .\obywatele\templates\obywatele\my_profile.html:246
 #: .\obywatele\templates\obywatele\szczegoly.html:160 .\obywatele\views.py:906
@@ -2034,14 +1996,26 @@ msgstr "Nowa Transakcja"
 msgid "No transactions yet."
 msgstr "Nie ma jeszcze transakcji."
 
+#: .\bookkeeping\templatetags\bookkeeping_extras.py:81
+msgid "Transactions"
+msgstr "Transakcje"
+
 #: .\bookkeeping\templatetags\bookkeeping_extras.py:82
 msgid "Recurring"
 msgstr "Cykliczne"
+
+#: .\bookkeeping\templatetags\bookkeeping_extras.py:83
+msgid "Partners"
+msgstr "Partnerzy"
 
 #: .\bookkeeping\templatetags\bookkeeping_extras.py:84
 #: .\bookkeeping\tests\test_views.py:62
 msgid "Currencies"
 msgstr "Waluty"
+
+#: .\bookkeeping\templatetags\bookkeeping_extras.py:92
+msgid "Reports"
+msgstr "Raporty"
 
 #: .\bookkeeping\templatetags\bookkeeping_extras.py:96
 #: .\bookkeeping\views.py:1167
@@ -2637,6 +2611,14 @@ msgstr "Łączenie…"
 msgid "New room"
 msgstr "Nowy pokój"
 
+#: .\chat\templates\chat\add.html:16
+#: .\glosowania\templates\glosowania\historia.html:14
+#: .\glosowania\templates\glosowania\parameters_propose.html:61
+#: .\home\templates\home\includes\detail_header.html:19
+#: .\obywatele\templates\obywatele\dodaj.html:84
+msgid "Back"
+msgstr "Wróć"
+
 #: .\chat\templates\chat\chat.html:47 .\chat\templates\chat\chat.html:345
 msgid "Info"
 msgstr "Info"
@@ -2675,8 +2657,7 @@ msgstr "Inne grupy Wikikracji"
 
 #: .\chat\templates\chat\chat.html:136 .\chat\templates\chat\chat.html:370
 #: .\home\management\commands\send_email_digest.py:276 .\home\navigation.py:10
-#: .\home\services\dashboard.py:48 .\home\test_email_digest.py:747
-#: .\home\views.py:39 .\home\views.py:326
+#: .\home\test_email_digest.py:747 .\home\views.py:39 .\home\views.py:326
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:75
 #: .\obywatele\views.py:900
 msgid "Activities"
@@ -2687,8 +2668,8 @@ msgid "Referendums"
 msgstr "Głosowania"
 
 #: .\chat\templates\chat\chat.html:190 .\chat\templates\chat\chat.html:378
-#: .\home\navigation.py:12 .\home\services\dashboard.py:42 .\home\views.py:38
-#: .\home\views.py:326 .\obywatele\views.py:902
+#: .\home\navigation.py:12 .\home\views.py:38 .\home\views.py:326
+#: .\obywatele\views.py:902
 msgid "Documents"
 msgstr "Dokumenty"
 
@@ -3075,9 +3056,9 @@ msgid "Add to Google Calendar"
 msgstr "Dodaj do swojego Kalendarza Google"
 
 #: .\events\templates\events\_event_card.html:59 .\events\views.py:29
-#: .\home\navigation.py:13 .\home\services\dashboard.py:47
-#: .\home\templates\home\base.html:335 .\home\templates\home\home.html:479
-#: .\home\views.py:42 .\obywatele\views.py:903
+#: .\home\navigation.py:13 .\home\templates\home\base.html:335
+#: .\home\templates\home\home.html:479 .\home\views.py:42
+#: .\obywatele\views.py:903
 msgid "Calendar"
 msgstr "Kalendarz"
 
@@ -3529,8 +3510,7 @@ msgid "argument against"
 msgstr "argumenty przeciw"
 
 #: .\glosowania\search.py:36 .\glosowania\search.py:54
-#: .\home\services\dashboard.py:35 .\home\templates\home\home.html:300
-#: .\obywatele\views.py:904
+#: .\home\templates\home\home.html:300 .\obywatele\views.py:904
 msgid "Voting"
 msgstr "Głosowania"
 
@@ -4167,9 +4147,8 @@ msgstr "Wyłącz wszystkie powiadomienia"
 msgid "Desktop"
 msgstr "Pulpit"
 
-#: .\home\navigation.py:11 .\home\services\dashboard.py:40 .\home\views.py:44
-#: .\home\views.py:326 .\obywatele\models.py:165
-#: .\obywatele\templatetags\profile_tags.py:62
+#: .\home\navigation.py:11 .\home\views.py:44 .\home\views.py:326
+#: .\obywatele\models.py:165 .\obywatele\templatetags\profile_tags.py:62
 msgid "Citizens"
 msgstr "Ludzie"
 
@@ -4192,52 +4171,6 @@ msgstr "Aktywność"
 #: .\home\tests.py:66
 msgid "Settings"
 msgstr "Ustawienia"
-
-#: .\home\services\dashboard.py:38
-msgid "Democratic decision-making — submit proposals, collect signatures, vote on ongoing referendums and track results."
-msgstr "Demokratyczne podejmowanie decyzji — składanie wniosków, zbieranie podpisów, głosowanie w trwających referendach i śledzenie wyników."
-
-#: .\home\services\dashboard.py:40
-msgid "Member directory — browse citizen profiles, check roles and track community activity."
-msgstr "Katalog członków — przeglądaj profile obywateli, sprawdzaj role i śledź aktywność społeczności."
-
-#: .\home\services\dashboard.py:45
-msgid "Documents and blog — create and publish content, including a public blog visible to visitors outside the community."
-msgstr "Dokumenty i blog — twórz i publikuj treści, w tym publiczny blog widoczny dla osób spoza społeczności."
-
-#: .\home\services\dashboard.py:47
-msgid "Upcoming community events — one-off and recurring. Stay informed about meetings, deadlines and activities."
-msgstr "Nadchodzące wydarzenia społecznościowe — jednorazowe i cykliczne. Bądź na bieżąco ze spotkaniami, terminami i aktywnościami."
-
-#: .\home\services\dashboard.py:48
-msgid "Activity management — create, assign and track activities within the community. See who is responsible for what."
-msgstr "Zarządzanie działaniami — twórz, przypisuj i śledź działania w społeczności. Zobacz, kto za co odpowiada."
-
-#: .\home\services\dashboard.py:53
-msgid "Community finances — record income and expenses, maintain transparency over shared funds and budgets."
-msgstr "Finanse społeczności — ewidencja dochodów i wydatków, zapewnienie przejrzystości wspólnych funduszy i budżetów."
-
-#: .\home\services\dashboard.py:55
-msgid "Real-time messaging — communicate in topic-based chat rooms linked to referendums and community groups."
-msgstr "Wiadomości w czasie rzeczywistym — komunikuj się na tematycznych czatach powiązanych z referendami i grupami społecznościowymi."
-
-#: .\home\services\dashboard.py:56
-msgid "Surveys and quick polls — collect opinions, run questionnaires and make better group decisions."
-msgstr "Ankiety i szybkie głosowania — zbieraj opinie, przeprowadzaj sondaże i podejmuj lepsze decyzje grupowe."
-
-#: .\home\templates\home\_language_switcher.html:11
-msgid "Change language"
-msgstr "Zmień język"
-
-#: .\home\templates\home\_language_switcher.html:21
-#: .\home\templates\home\base.html:353 .\zzz\settings.py:148
-msgid "Polish"
-msgstr "Polski"
-
-#: .\home\templates\home\_language_switcher.html:31
-#: .\home\templates\home\base.html:353 .\zzz\settings.py:148
-msgid "English"
-msgstr "Angielski"
 
 #: .\home\templates\home\_registration_timeline.html:10
 msgid "Registration process:"
@@ -4446,6 +4379,14 @@ msgstr "Dołącz"
 #: .\obywatele\models.py:217
 msgid "Contact"
 msgstr "Kontakt"
+
+#: .\home\templates\home\base.html:353 .\zzz\settings.py:148
+msgid "English"
+msgstr "Angielski"
+
+#: .\home\templates\home\base.html:353 .\zzz\settings.py:148
+msgid "Polish"
+msgstr "Polski"
 
 #: .\home\templates\home\base.html:356 .\obywatele\models.py:124
 msgid "Theme"
@@ -6810,6 +6751,10 @@ msgstr "Zmiana terminu lub kategorii nie resetuje głosów."
 #: .\tasks\templates\tasks\task_form.html:82
 msgid "Due date (optional)"
 msgstr "Termin wykonania (opcjonalny)"
+
+#: .\tasks\templates\tasks\task_form.html:91
+msgid "Categories"
+msgstr "Kategorie"
 
 #: .\tasks\templates\tasks\task_help.html:7
 #: .\tasks\templatetags\tasks_extras.py:56

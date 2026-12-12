@@ -1,3 +1,11 @@
+## 2026-12-12: Usunięcie martwych szablonów i metadanych kart modułów
+
+- **Zmienione obszary:** `home/services/dashboard.py`, usunięte szablony `home/_language_switcher.html`, `home/includes/confirm_delete_buttons.html`, `home/includes/module_card.html`, `obywatele/map_public.html`, `bookkeeping/_nav.html`, `board/_post_detail_back.html`, tłumaczenie PL i ten log.
+- **Co się zmieniło:** usunięto sześć szablonów bez żadnych odwołań w kodzie oraz osierocone `DASHBOARD_MODULES` wraz ze wstrzykiwaniem `dashboard_modules` do kontekstu strony publicznej. Renderowanie kart usunął celowo commit `ff393825` (2026-09), zastępując je edytowalnym dokumentem startowym; przełącznik języka dla anonimów działa inline w `base.html` i pozostaje bez zmian.
+- **Uzasadnienie:** martwe pliki sugerowały, że edycja partiala zmienia produkt (np. rozbieżna, dwuopcyjna wersja przełącznika języka), a utrzymywane tłumaczenia `DASHBOARD_MODULES` nie trafiały do żadnego szablonu. Szczegóły i decyzje w `docs/ongoing/PLAN_PORZĄDKI_KODU.md` (punkt 1.2).
+- **Weryfikacja:** 544/544 testów pytest dla home, obywatele, board i bookkeeping; Ruff check/format, Django check, `regression_scan.py`, `git diff --check` zielone; `makemessages`/`compilemessages` usunęły osierocone stringi.
+- **Spodziewany efekt:** brak zmiany zachowania aplikacji; mniej mylących artefaktów przy kolejnych refaktoringach szablonów i odchudzony plik tłumaczeń.
+
 ## 2026-12-12: Fallback geokodowania do poziomu ulicy
 
 - **Zmienione obszary:** `obywatele/map_geocoding.py`, `obywatele/tests/test_views.py`, `docs/SECURITY_EXCEPTIONS.md`, `docs/DEPLOYMENT_INSTRUCTIONS.md` i ten log.
