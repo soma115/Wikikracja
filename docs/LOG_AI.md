@@ -1,3 +1,11 @@
+## 2026-12-12: Brak znacznika akceptacji przy własnym wierszu na liście obywateli
+
+- **Zmienione obszary:** szablon `obywatele/templates/obywatele/_citizens_list_content.html` (widok listy i siatki) oraz ten log.
+- **Co się zmieniło:** znacznik osobistej akceptacji (akceptuję / nie akceptuję / neutralny) nie jest już renderowany przy wierszu/kartce zalogowanego użytkownika — warunek `i.pk != request.user.pk` otacza całe `if/elif/else`, analogicznie do istniejącego wzorca dla przycisku czatu.
+- **Uzasadnienie:** ocenianie samego siebie nie ma sensu i myliło użytkownika wyświetlaniem zawsze „neutralnego” znacznika.
+- **Weryfikacja:** zmiana wyłącznie szablonowa; brak zmian w widokach, logice `Rate` ani tłumaczeniach (istniejące klucze `trans` bez zmian).
+- **Spodziewany efekt:** na liście `/obywatele/` i `/obywatele/poczekalnia/` wiersz „to ty” nie pokazuje już kropki neutralności ani żadnego znacznika akceptacji.
+
 ## 2026-12-12: Czytelniejszy opis prywatnej notatki
 
 - **Zmienione obszary:** oryginalny napis angielski w `obywatele/models.py` i `obywatele/templates/obywatele/szczegoly.html`, tłumaczenie PL `locale/pl/LC_MESSAGES/django.po`, skompilowany `django.mo`, migracja `obywatele/migrations/0063_alter_privatenote_options_alter_privatenote_content.py` oraz ten log.
