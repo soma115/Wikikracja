@@ -6,7 +6,6 @@ from channels.db import database_sync_to_async
 from channels.layers import get_channel_layer
 from django.contrib.auth.models import User
 from django.db.models import Q
-from django.urls import reverse
 from django.utils.translation import gettext_lazy
 
 from core.richtext import sanitize, strip_tags
@@ -90,18 +89,6 @@ def extract_mentions(text: str) -> set:
     normalized = re.sub(r'<br\s*/?>', ' ', text, flags=re.IGNORECASE)
     plain = strip_tags(normalized)
     return set(_MENTION_RE.findall(plain))
-
-
-def get_user_public_message_rows(user, viewer) -> list[dict]:
-    messages = Message.objects.filter(sender=user, room__public=True, anonymous=False).select_related('room').order_by('-time')
-    return [{'room': message.room, 'room_name': message.room.displayed_name(viewer), 'msg': message} for message in messages]
-
-
-def get_user_created_room_items(user) -> list[dict]:
-    return [
-        {'title': room.displayed_name(user), 'ts': room.last_activity, 'label': gettext_lazy('Chat room'), 'url': reverse('chat:chat') + f'#room_id={room.pk}'}
-        for room in Room.objects.filter(founder=user, public=True).order_by('-last_activity')
-    ]
 
 
 def _prepare_message_text(text, linkify=False):

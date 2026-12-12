@@ -1652,44 +1652,6 @@ window.wkOnReady(window.initExclusiveInputs);
 // ============================================================
 
 // ============================================================
-// Citizen profile section toggles (lazy-loaded via AJAX)
-// ============================================================
-window.initCitizenProfileSections = function() {
-    document.querySelectorAll('.tw-citizen-section-btn').forEach(function (btn) {
-        if (btn.dataset.citizenSectionInitialized === 'true') return;
-        btn.dataset.citizenSectionInitialized = 'true';
-        btn.addEventListener('click', function () {
-            var targetId = btn.dataset.target;
-            var section = document.getElementById(targetId);
-            if (!section) return;
-            if (!section.classList.contains('tw-d-none')) return;
-            document.querySelectorAll('.tw-citizen-section').forEach(function (s) { s.classList.add('tw-d-none'); });
-            document.querySelectorAll('.tw-citizen-section-btn').forEach(function (b) { b.classList.remove('tw-active'); });
-            btn.classList.add('tw-active');
-            if (section.dataset.loaded) {
-                section.classList.remove('tw-d-none');
-                return;
-            }
-            section.innerHTML = '<div class="tw-p-3 tw-text-muted tw-text-sm">...</div>';
-            section.classList.remove('tw-d-none');
-            fetch(btn.dataset.url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-                .then(function (r) { return r.text(); })
-                .then(function (html) {
-                    section.innerHTML = html;
-                    section.dataset.loaded = '1';
-                });
-        });
-    });
-
-    // Open the default section (Tasks) automatically when the profile loads.
-    var defaultBtn = document.querySelector('.tw-citizen-section-btn[data-default="true"]')
-                     || document.querySelector('.tw-citizen-section-btn');
-    if (defaultBtn) defaultBtn.click();
-};
-window.wkOnReady(window.initCitizenProfileSections);
-document.addEventListener('wk:page-content-loaded', window.initCitizenProfileSections);
-
-// ============================================================
 // Trim activity feed rows to fit card height (home + activity widgets)
 // ============================================================
 window.initActivityFeedLayout = function() {

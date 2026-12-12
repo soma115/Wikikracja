@@ -1,3 +1,35 @@
+## 2026-12-12: Usunięcie osadzonego czatu ze szczegółów obywatela
+
+- **Zmienione obszary:** szablon `obywatele/szczegoly.html`, widok szczegółów w `obywatele/views.py`, testy `CitizenListViewTest` i ten log.
+- **Co się zmieniło:** z profilu obywatela usunięto osadzony czat DM. Samo wyświetlenie profilu nie tworzy już ani nie reaktywuje pokoju prywatnego; jeżeli pokój istnieje, służy wyłącznie do policzenia nieprzeczytanych wiadomości przy linku „Send a private message”. Ten link został nieznacznie powiększony istniejącymi klasami utility (`tw-text-sm`, `tw-px-2`, `tw-py-1`) bez zmiany wspólnego komponentu `.tw-chat-link` używanego w innych modułach.
+- **Uzasadnienie:** profil ma prezentować informacje o osobie, a rozmowa prywatna ma rozpoczynać się dopiero po świadomym kliknięciu akcji. Powiększenie linku poprawia widoczność tej akcji bez powielania styli czatu.
+- **Weryfikacja:** 159 testów `obywatele/tests/test_views.py` przechodzi, w tym nowy test braku osadzonego czatu, powiększonego linku, zachowania licznika i braku tworzenia pokoju przy samym podglądzie. Przechodzą też `npm run build:css`, `regression_scan.py`, `ui_guard.py`, `check_generated_css.py`, Django check, Ruff check/format oraz `git diff --check`.
+- **Spodziewany efekt:** `/obywatele/<pk>/` nie renderuje osadzonego czatu, a przycisk prywatnej wiadomości jest czytelniejszy. Kliknięcie nadal otwiera lub reaktywuje właściwy pokój przez istniejący endpoint `chat:open_dm`.
+
+## 2026-12-12: Kolejność znaczników reputacji i poparcia na liście obywateli
+
+- **Zmienione obszary:** widok listy w `obywatele/templates/obywatele/_citizens_list_content.html` oraz ten log.
+- **Co się zmieniło:** wykrzyknik ostrzegający o niskich punktach reputacji jest renderowany przed znacznikiem osobistego poparcia danej osoby.
+- **Uzasadnienie:** ostrzeżenie o reputacji ma być pierwszym, bardziej widocznym sygnałem w poziomym zestawieniu znaczników.
+- **Weryfikacja:** zmiana wyłącznie szablonowa w istniejących blokach warunkowych; uruchomiono ukierunkowany test listy obywateli.
+- **Spodziewany efekt:** na liście `/obywatele/` wykrzyknik niskiej reputacji pojawia się z lewej strony znacznika poparcia, zamiast za nim.
+
+## 2026-12-12: Dokumentacja przełączników audio LiveKit
+
+- **Zmienione obszary:** nowy dokument `docs/AUDIO.md`, lista dokumentów w `README.md` i ten log.
+- **Co się zmieniło:** dodano referencyjny opis przełączników przechwytywania dźwięku WebRTC (`echoCancellation`, `noiseSuppression`, `autoGainControl`, flagi `goog*`, `voiceIsolation`, `sampleRate`, `channelCount`, `deviceId`, `groupId`), ich działania i praktycznych ograniczeń (domyślne wartości, zależność od OS/hardware, echo cancellation tylko po stronie nadawcy, brak serwerowego EC w self-hosted LiveKit).
+- **Uzasadnienie:** pytanie użytkownika o echo cancellation pokazało, że wiedza o opcjach audio nie była nigdzie udokumentowana.
+- **Weryfikacja:** zmiana wyłącznie dokumentacyjna; brak weryfikacji kodu.
+- **Spodziewany efekt:** deweloperzy mają jedno miejsce z opisem flag audio i sposobem ich ustawiania przez `livekit-client`.
+
+## 2026-12-12: Usunięcie kafelka i funkcji zakładek aktywności ze szczegółów obywatela
+
+- **Zmienione obszary:** szablon `obywatele/szczegoly.html`, trasy i widoki `obywatele`, szablony zakładek, agregacje aktywności w `obywatele/services.py`, `tasks/activity.py`, `chat/services.py` i usuniętym `glosowania/activity.py`, wspólny `home/static/home/js/app.js`, style Tailwind oraz ich wygenerowany build, polskie tłumaczenia, test `CitizenListViewTest` i ten log.
+- **Co się zmieniło:** ze szczegółów obywatela (`/obywatele/<pk>/`) usunięto kartę „Activity” z zakładkami „Activities”, „Chats”, „Activity” i „Founded”; osadzony czat pozostaje bez zmian. Usunięto również same endpointy `<pk>/(zadania|czaty|aktywnosc|zalozono)/`, ich widoki, szablony oraz nieużywane już funkcje zbierające działania, czaty i założone elementy użytkownika. Z kodu frontendu zniknął martwy mechanizm leniwego ładowania zakładek oraz powiązane wyłącznie z nim klasy CSS.
+- **Uzasadnienie:** użytkownik najpierw poprosił o usunięcie kafelka, a następnie potwierdził usunięcie osieroconych endpointów i pozostałości, aby nie utrzymywać martwej, dostępnej bezpośrednio funkcji.
+- **Weryfikacja:** 158 testów `obywatele/tests/test_views.py` przechodzi, w tym test braku kafelka i odpowiedzi 404 dla dawnych adresów; 373 testy Jest przechodzą. `scripts/run_tests.py --no-pytest --no-jest --no-playwright` zalicza Ruff, formatowanie, regression scan, UI guard, kontrolę świeżości Tailwind, Django check, kompilację tłumaczeń i collectstatic; `makemessages` oraz `npm run build:css` również przechodzą.
+- **Spodziewany efekt:** szczegóły obywatela nie renderują kafelka aktywności, a dawne adresy zakładek nie są już obsługiwane.
+
 ## 2026-12-12 — Wyostrzenie i kotwica wzorca „nieoceniona osoba"
 
 - Na prośbę użytkownika animacja `tw-vote-hint` zwolniona dwukrotnie (5,2 s) i złagodzona o połowę (przezroczystość do 0,87, ramka w 50% akcentu, poświata 7px/2px).

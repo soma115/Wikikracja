@@ -1,6 +1,0 @@
-{% load i18n %}
-{% if tasks %}
-  {% include 'obywatele/_citizen_zadania_table.html' with interactive=True date_format="d.m.Y" %}
-{% else %}
-  {% include 'home/includes/empty_state.html' with compact=True icon='fa-tasks' title=_('No activities found.') %}
-{% endif %}

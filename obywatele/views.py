@@ -33,10 +33,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from chat.i18n import get_translations as get_chat_translations
 from chat.models import Room
 from chat.room_repository import ChatRoomRepository
-from chat.services import get_user_public_message_rows
 from core.services.notifications import clear_notifications_unsubscribe, unsubscribe_user_notifications, user_from_unsubscribe_token
 from core.signals import citizen_proposed
 from core.utils import default_toolbar_views, get_user_language
@@ -49,8 +47,6 @@ from obywatele.services import (
     citizens_audio_instance_number,
     citizens_audio_room_state_group_name,
     citizens_audio_session_can_connect,
-    get_citizen_activity,
-    get_citizen_created_items,
     get_citizens_audio_state,
     invalidate_user_sessions,
     publish_deletion_feedback,
@@ -58,7 +54,7 @@ from obywatele.services import (
     update_citizens_audio_session,
 )
 from site_settings.params import get_param
-from tasks.activity import get_active_coordinated_tasks_by_user_ids, get_user_tasks
+from tasks.activity import get_active_coordinated_tasks_by_user_ids
 
 log = logging.getLogger(__name__)
 
@@ -1219,10 +1215,7 @@ def obywatele_szczegoly(request: HttpRequest, pk: int):
     person_private_note = None if candidate_profile == citizen_profile else PrivateNote.objects.filter(author=citizen_profile, subject=candidate_profile).first()
     dm_room = None
     if obj.is_active and candidate_user != request.user:
-        dm_room = Room.get_or_create_for_users(request.user, candidate_user)
-        if dm_room.archived:
-            dm_room.archived = False
-            dm_room.save(update_fields=['archived'])
+        dm_room = Room.find_with_users(request.user, candidate_user)
     dm_unread_counts = ChatRoomRepository(request.user).get_unread_message_counts_for_rooms_sync([dm_room.pk] if dm_room else [])
     dm_unread_count = dm_unread_counts.get(dm_room.pk, 0) if dm_room else 0
 
@@ -1248,11 +1241,8 @@ def obywatele_szczegoly(request: HttpRequest, pk: int):
             'person_private_note': person_private_note,
             'private_note_max_length': PrivateNote._meta.get_field('content').max_length,
             'private_note_url': reverse('obywatele:private_note', kwargs={'pk': pk}),
-            'dm_room': dm_room if obj.is_active else None,
             'dm_unread_count': dm_unread_count,
             'sort_param': sort_param,
-            'MESSAGE_MAX_LENGTH': s.MESSAGE_MAX_LENGTH,
-            'ec_translations': get_chat_translations(),
         },
     )
 
@@ -1359,39 +1349,6 @@ def set_user_language(request: HttpRequest):
         response = redirect(next_url)
 
     return response
-
-
-@login_required
-def citizen_czaty(request: HttpRequest, pk: int):
-    target_user = get_object_or_404(User, pk=pk)
-    rows = get_user_public_message_rows(target_user, request.user)
-    template = 'obywatele/_citizen_czaty_partial.html' if request.headers.get('X-Requested-With') == 'XMLHttpRequest' else 'obywatele/citizen_czaty.html'
-    return render(request, template, {'target_user': target_user, 'rows': rows, 'is_own': request.user.pk == pk})
-
-
-@login_required
-def citizen_zadania(request: HttpRequest, pk: int):
-    target_user = get_object_or_404(User, pk=pk)
-    tasks = get_user_tasks(target_user)
-    template = 'obywatele/_citizen_zadania_partial.html' if request.headers.get('X-Requested-With') == 'XMLHttpRequest' else 'obywatele/citizen_zadania.html'
-    return render(request, template, {'target_user': target_user, 'tasks': tasks, 'is_own': request.user.pk == pk})
-
-
-@login_required
-def citizen_aktywnosc(request: HttpRequest, pk: int):
-    target_user = get_object_or_404(User, pk=pk)
-    target_profile = get_object_or_404(Uzytkownik, uid=target_user)
-    items = get_citizen_activity(target_user, target_profile)
-    template = 'obywatele/_citizen_aktywnosc_partial.html' if request.headers.get('X-Requested-With') == 'XMLHttpRequest' else 'obywatele/citizen_aktywnosc.html'
-    return render(request, template, {'target_user': target_user, 'items': items, 'is_own': request.user.pk == pk})
-
-
-@login_required
-def citizen_zalozono(request: HttpRequest, pk: int):
-    target_user = get_object_or_404(User, pk=pk)
-    items = get_citizen_created_items(target_user)
-    template = 'obywatele/_citizen_zalozono_partial.html' if request.headers.get('X-Requested-With') == 'XMLHttpRequest' else 'obywatele/citizen_zalozono.html'
-    return render(request, template, {'target_user': target_user, 'items': items, 'is_own': request.user.pk == pk})
 
 
 @login_required

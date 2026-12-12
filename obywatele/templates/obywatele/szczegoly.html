@@ -41,7 +41,7 @@ window.wkOnReady(function() {
             <p class="tw-text-muted tw-mb-0 tw-citizen-name">{{ b.uid }}</p>
           </div>
           {% if active %}
-            <a href="{% url 'chat:open_dm' pk=b.uid.pk %}" class="tw-chat-link tw-text-xs">
+            <a href="{% url 'chat:open_dm' pk=b.uid.pk %}" class="tw-chat-link tw-text-sm tw-px-2 tw-py-1">
               <i class="fas fa-comment-dots" aria-hidden="true"></i>
               <span>{% trans 'Send a private message' %}</span>
               {% if dm_unread_count %}<span class="tw-chat-count">{{ dm_unread_count }}</span>{% endif %}
@@ -183,46 +183,6 @@ window.wkOnReady(function() {
       </section>
     </div>
 
-    {% if active %}
-      <div class="lg:tw-col-span-3 tw-space-y-4">
-        {% with chat_room=dm_room %}
-          {% include 'chat/_embedded_chat.html' %}
-        {% endwith %}
-
-        <section class="tw-card">
-          <div class="tw-card-header tw-flex tw-items-center tw-gap-2">
-            <h2 class="tw-section-heading tw-mb-0">{% trans 'Activity' %}</h2>
-          </div>
-          <div class="tw-card-body tw-flex tw-flex-wrap tw-gap-2 tw-pb-2">
-            <button class="tw-btn tw-btn-outline-secondary tw-btn-sm tw-citizen-section-btn"
-                    data-url="{% url 'obywatele:citizen_zadania' pk=b.uid.pk %}"
-                    data-target="section-zadania"
-                    data-default="true">
-              <i class="fas fa-list-check fa-fw tw-me-1" aria-hidden="true"></i>{% trans "Activities" %}
-            </button>
-            <button class="tw-btn tw-btn-outline-secondary tw-btn-sm tw-citizen-section-btn"
-                    data-url="{% url 'obywatele:citizen_czaty' pk=b.uid.pk %}"
-                    data-target="section-czaty">
-              <i class="fas fa-comments fa-fw tw-me-1" aria-hidden="true"></i>{% trans "Chats" %}
-            </button>
-            <button class="tw-btn tw-btn-outline-secondary tw-btn-sm tw-citizen-section-btn"
-                    data-url="{% url 'obywatele:citizen_aktywnosc' pk=b.uid.pk %}"
-                    data-target="section-aktywnosc">
-              <i class="fas fa-stream fa-fw tw-me-1" aria-hidden="true"></i>{% trans "Activity" %}
-            </button>
-            <button class="tw-btn tw-btn-outline-secondary tw-btn-sm tw-citizen-section-btn"
-                    data-url="{% url 'obywatele:citizen_zalozono' pk=b.uid.pk %}"
-                    data-target="section-zalozono">
-              <i class="fas fa-plus-circle fa-fw tw-me-1" aria-hidden="true"></i>{% trans "Founded" %}
-            </button>
-          </div>
-          <div id="section-zadania" class="tw-citizen-section tw-d-none"></div>
-          <div id="section-czaty" class="tw-citizen-section tw-d-none"></div>
-          <div id="section-aktywnosc" class="tw-citizen-section tw-d-none"></div>
-          <div id="section-zalozono" class="tw-citizen-section tw-d-none"></div>
-        </section>
-      </div>
-    {% endif %}
   </div>
 </div>
 {% endblock citizens %}
