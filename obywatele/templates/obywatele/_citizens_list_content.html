@@ -17,7 +17,7 @@
             <div class="tw-flex tw-items-center tw-gap-2 tw-ms-auto tw-shrink-0">
               {% if i.email %}<a href="mailto:{{ i.email }}" class="tw-btn tw-w-8 tw-h-8 tw-p-0 tw-aspect-square tw-flex-none tw-btn-info" data-tw-stop-propagation title="{{ i.email }}"><i class="fas fa-envelope"></i></a>{% else %}<span class="tw-btn tw-w-8 tw-h-8 tw-p-0 tw-aspect-square tw-flex-none tw-btn-outline-secondary" data-tw-stop-propagation aria-disabled="true" title="{% trans 'No email' %}"><i class="fas fa-envelope"></i></span>{% endif %}
               {% if i.uzytkownik.contact_url %}<a href="{{ i.uzytkownik.contact_url }}" class="tw-btn tw-w-8 tw-h-8 tw-p-0 tw-aspect-square tw-flex-none tw-btn-contact" data-contact-method="{{ i.uzytkownik.effective_contact_method }}" data-tw-stop-propagation target="_blank" rel="noopener" title="{{ i.uzytkownik.get_effective_contact_method_display|default:'Contact' }}"><i class="{{ i.uzytkownik.contact_icon }}"></i></a>{% else %}<span class="tw-btn tw-w-8 tw-h-8 tw-p-0 tw-aspect-square tw-flex-none tw-btn-outline-secondary" data-tw-stop-propagation aria-disabled="true" title="{% trans 'No contact method' %}"><i class="fas fa-phone"></i></span>{% endif %}
-              {% if i.pk != request.user.pk %}<a href="{% url 'chat:open_dm' pk=i.pk %}" class="tw-btn tw-w-8 tw-h-8 tw-p-0 tw-aspect-square tw-flex-none tw-btn-primary" data-tw-stop-propagation title="{% trans 'Direct message' %}"><i class="fas fa-comment-dots"></i>{% if i.dm_unread_count %}<span class="tw-chat-count">{{ i.dm_unread_count }}</span>{% endif %}</a>{% else %}<span class="tw-btn tw-w-8 tw-h-8 tw-p-0 tw-aspect-square tw-flex-none tw-btn-outline-secondary" data-tw-stop-propagation aria-disabled="true" title="{% trans 'This is you' %}"><i class="fas fa-comment-dots"></i></span>{% endif %}
+              {% if i.pk != request.user.pk %}<a href="{% url 'chat:open_dm' pk=i.pk %}" class="tw-btn tw-w-8 tw-h-8 tw-p-0 tw-aspect-square tw-flex-none tw-btn-primary" data-tw-stop-propagation hx-boost="false" title="{% trans 'Direct message' %}"><i class="fas fa-comment-dots"></i>{% if i.dm_unread_count %}<span class="tw-chat-count">{{ i.dm_unread_count }}</span>{% endif %}</a>{% else %}<span class="tw-btn tw-w-8 tw-h-8 tw-p-0 tw-aspect-square tw-flex-none tw-btn-outline-secondary" data-tw-stop-propagation aria-disabled="true" title="{% trans 'This is you' %}"><i class="fas fa-comment-dots"></i></span>{% endif %}
             </div>
           </div>
         </div>
@@ -106,7 +106,7 @@
           </span>
           {% endif %}
           {% if i.pk != request.user.pk %}
-          <a href="{% url 'chat:open_dm' pk=i.pk %}" class="tw-btn tw-btn-primary tw-w-10 tw-h-10 tw-flex-none tw-aspect-square tw-p-1" data-tw-stop-propagation title="{% trans 'Direct message' %}">
+          <a href="{% url 'chat:open_dm' pk=i.pk %}" class="tw-btn tw-btn-primary tw-w-10 tw-h-10 tw-flex-none tw-aspect-square tw-p-1" data-tw-stop-propagation hx-boost="false" title="{% trans 'Direct message' %}">
             <i class="fas fa-comment-dots tw-text-lg"></i>
             {% if i.dm_unread_count %}<span class="tw-chat-count">{{ i.dm_unread_count }}</span>{% endif %}
           </a>

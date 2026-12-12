@@ -2394,6 +2394,18 @@ small,
   box-shadow: 0 0 8px var(--accent-glow);
 }
 
+.tw-chat-link[aria-disabled="true"] {
+  color: var(--text-muted);
+  border-color: var(--border);
+  background: transparent;
+}
+
+.tw-chat-link[aria-disabled="true"]:hover {
+  background: transparent;
+  border-color: var(--border);
+  box-shadow: none;
+}
+
 .tw-chat-count {
   position: absolute;
   top: -0.35rem;

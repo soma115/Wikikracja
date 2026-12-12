@@ -1,3 +1,19 @@
+## 2026-12-12: Wyłączenie akcji DM do samego siebie na profilu obywatela
+
+- **Zmienione obszary:** `obywatele/templates/obywatele/szczegoly.html`, `home/static/home/css/tailwind.css` (+ `tailwind.build.css`) i ten log.
+- **Co się zmieniło:** na stronie szczegółów obywatela link „Send a private message" jest renderowany jako nieaktywny `<span>` z `aria-disabled` i podpowiedzią „This is you" (ten sam komunikat co na listach), gdy profil należy do zalogowanego użytkownika. Widok już pomijał wtedy wyszukiwanie pokoju DM (`candidate_user != request.user`), więc `dm_unread_count` pozostaje 0. Dodano stan `.tw-chat-link[aria-disabled="true"]` — szary tekst i obramowanie (`--text-muted`/`--border`, przezroczyste tło) bez podświetlenia hover, żeby nie sugerować kliknięcia; podpowiedź tooltip nadal działa.
+- **Uzasadnienie:** użytkownik nie powinien mieć możliwości wysyłania wiadomości do samego siebie; backend (`open_dm`) i tak odrzuca self-DM, ale UI nie powinien oferować tej akcji.
+- **Weryfikacja:** `npm run build:css`, `regression_scan.py`, `check_generated_css.py`, `ui_guard.py` — OK; etykiety `Send a private message` i `This is you` już istnieją w tłumaczeniach.
+- **Spodziewany efekt:** na własnym profilu zamiast linku do DM widoczny jest nieaktywny element z wyjaśnieniem.
+
+## 2026-12-12: Naprawa linku „Wyślij prywatną wiadomość" gubiącego pokój DM
+
+- **Zmienione obszary:** `obywatele/templates/obywatele/szczegoly.html`, `obywatele/templates/obywatele/_citizens_list_content.html` i ten log.
+- **Co się zmieniło:** linkom `chat:open_dm` dodano `hx-boost="false"` (szczegóły obywatela oraz oba warianty listy obywateli).
+- **Uzasadnienie:** `<body>` ma `hx-boost="true"`, więc kliknięcie wysyłało AJAX GET na `/chat/dm/<pk>/`. Odpowiedź 302 na `/chat/#room_id=N` była podążana przez XHR, który nie przenosi fragmentu — htmx zapisywał w historii `xhr.responseURL` (`/chat/` bez hasha). SPA czatu startowało z widokiem `default` i auto-joinowało `localStorage.lastUsedRoomID`, czyli ostatni pokój. Pełne przeładowanie strony zachowuje fragment i otwiera właściwy pokój DM.
+- **Weryfikacja:** zmiana wyłącznie w szablonach; `hx-boost="false"` na elemencie wyłącza boost (htmx rozwiązuje `hx-boost` przez `closest()`).
+- **Spodziewany efekt:** „Wyślij prywatną wiadomość" otwiera pokój z wybraną osobą także po nawigacji hx-boost.
+
 ## 2026-12-12: Naprawa osadzonego czatu przy nawigacji hx-boost
 
 - **Zmienione obszary:** `chat/static/chat/js/chat-embedded.js` i ten log.

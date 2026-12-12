@@ -41,11 +41,18 @@ window.wkOnReady(function() {
             <p class="tw-text-muted tw-mb-0 tw-citizen-name">{{ b.uid }}</p>
           </div>
           {% if active %}
-            <a href="{% url 'chat:open_dm' pk=b.uid.pk %}" class="tw-chat-link tw-text-sm tw-px-2 tw-py-1">
+            {% if b.uid.pk != request.user.pk %}
+            <a href="{% url 'chat:open_dm' pk=b.uid.pk %}" class="tw-chat-link tw-text-sm tw-px-2 tw-py-1" hx-boost="false">
               <i class="fas fa-comment-dots" aria-hidden="true"></i>
               <span>{% trans 'Send a private message' %}</span>
               {% if dm_unread_count %}<span class="tw-chat-count">{{ dm_unread_count }}</span>{% endif %}
             </a>
+            {% else %}
+            <span class="tw-chat-link tw-text-sm tw-px-2 tw-py-1" aria-disabled="true" title="{% trans 'This is you' %}">
+              <i class="fas fa-comment-dots" aria-hidden="true"></i>
+              <span>{% trans 'Send a private message' %}</span>
+            </span>
+            {% endif %}
             <div class="tw-flex tw-flex-wrap tw-items-center tw-justify-center tw-gap-2">
               <label class="tw-flex tw-items-center tw-gap-2 tw-text-sm">
                 <span>{% trans 'Push notifications from this person' %}</span>
