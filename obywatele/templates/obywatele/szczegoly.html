@@ -114,10 +114,10 @@ window.wkOnReady(function() {
 
         <section class="tw-card">
           <div class="tw-card-body">
-            <h2 class="tw-section-heading tw-mb-3">{% trans 'Private note' %}</h2>
+            <h2 class="tw-section-heading tw-mb-3">{% trans 'Note visible only to you' %}</h2>
             <form method="post" action="{{ private_note_url }}">
               {% csrf_token %}
-              <textarea name="content" class="tw-form-control" rows="3" maxlength="{{ private_note_max_length }}" aria-label="{% trans 'Private note' %}">{% if person_private_note %}{{ person_private_note.content }}{% endif %}</textarea>
+              <textarea name="content" class="tw-form-control" rows="3" maxlength="{{ private_note_max_length }}" aria-label="{% trans 'Note visible only to you' %}">{% if person_private_note %}{{ person_private_note.content }}{% endif %}</textarea>
               <div class="tw-flex tw-justify-end tw-mt-2">
                 <button type="submit" class="tw-btn tw-btn-primary">{% trans 'Save' %}</button>
               </div>

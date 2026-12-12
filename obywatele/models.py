@@ -226,11 +226,11 @@ class Uzytkownik(models.Model):
 class PrivateNote(models.Model):
     author = models.ForeignKey(Uzytkownik, on_delete=models.CASCADE, related_name='private_notes_authored', verbose_name=_('Author'))
     subject = models.ForeignKey(Uzytkownik, on_delete=models.CASCADE, related_name='private_notes_received', verbose_name=_('Person'))
-    content = models.TextField(max_length=500, verbose_name=_('Private note'))
+    content = models.TextField(max_length=500, verbose_name=_('Note visible only to you'))
 
     class Meta:
-        verbose_name = _('Private note')
-        verbose_name_plural = _('Private notes')
+        verbose_name = _('Note visible only to you')
+        verbose_name_plural = _('Notes visible only to you')
         constraints = [models.UniqueConstraint(fields=('author', 'subject'), name='unique_private_note_author_subject')]
 
 

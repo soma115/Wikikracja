@@ -1,3 +1,11 @@
+## 2026-12-12: Czytelniejszy opis prywatnej notatki
+
+- **Zmienione obszary:** oryginalny napis angielski w `obywatele/models.py` i `obywatele/templates/obywatele/szczegoly.html`, tłumaczenie PL `locale/pl/LC_MESSAGES/django.po`, skompilowany `django.mo`, migracja `obywatele/migrations/0063_alter_privatenote_options_alter_privatenote_content.py` oraz ten log.
+- **Co się zmieniło:** etykieta „Private note” (pole notatki prywatnej na profilu obywatela, używana w nagłówku sekcji i `aria-label` pola) ma teraz tekst „Note visible only to you” zamiast „Private note”, a forma liczby mnogiej to „Notes visible only to you”. Polski `msgstr` dla liczby pojedynczej to „Notatka widoczna tylko dla Ciebie”, dla mnogiej „Prywatne notatki”. Migracja 0063 aktualizuje wyłącznie `verbose_name`/`verbose_name_plural` modelu `PrivateNote` (bez zmian schematu).
+- **Uzasadnienie:** nowy opis jednoznacznie informuje, kto notatkę widzi; nazwa modelu, URL i powiązania `private_note` pozostały bez zmian.
+- **Weryfikacja:** `makemigrations` wygenerowało migrację 0063, `makemigrations --check` nie wykrywa dalszych zmian, `compilemessages` przetworzył `django.po`, `gettext` zwraca nowe teksty, a testy `PrivateNoteViewTest` (2 testy) przechodzą.
+- **Spodziewany efekt:** w interfejsie pl użytkownik widzi dłuższą, bardziej opisową etykietę notatki prywatnej.
+
 ## 2026-12-12: Ukrywanie danych osobowych obywateli na potrzeby prezentacji
 
 - **Zmienione obszary:** szablony list `/obywatele/` i `/obywatele/poczekalnia/`, szablon szczegółów osoby, wspólny `detail_header.html` (parametr `title_class`), wspólny include wyszukiwarki, kontroler `citizens_list.js`, skrypt anti-FOUC w `base.html`, arkusz Tailwind, tłumaczenia PL, testy Django i Jest, dokumentacja UI oraz ten log.
