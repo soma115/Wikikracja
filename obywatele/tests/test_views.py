@@ -1297,12 +1297,46 @@ class CitizenListViewTest(TestCase):
         self.assertContains(response, 'class="tw-stepper-step-count">2</span>')
         self.assertContains(response, 'class="tw-stepper-step-count">3</span>')
         rendered_html = response.content.decode()
-        list_name_position = rendered_html.index('<span class="tw-min-w-0 tw-truncate">Jan Kowalski</span>')
+        list_name_position = rendered_html.index('<span class="tw-min-w-0 tw-truncate tw-citizen-name">Jan Kowalski</span>')
         list_speaker_position = rendered_html.index('<span data-voice-listener-key=', list_name_position)
         grid_name_position = rendered_html.rindex('Kowalski</span>')
         grid_speaker_position = rendered_html.index('<span data-voice-listener-key=', grid_name_position)
         self.assertLess(list_speaker_position, rendered_html.index('</span></span>', list_name_position))
         self.assertLess(grid_speaker_position, rendered_html.index('</div>', grid_name_position))
+
+    def test_name_hiding_toggle_and_marks_render_on_both_lists(self):
+        viewer = User.objects.create_user(username='privacy-viewer', password='secret', first_name='Jan', last_name='Kowalski', is_active=True)
+        User.objects.create_user(username='privacy-candidate', password='secret', first_name='Anna', last_name='Nowak', is_active=False)
+        self.client.force_login(viewer)
+
+        for url in (reverse('obywatele:obywatele'), reverse('obywatele:poczekalnia')):
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200)
+            self.assertContains(response, 'data-citizen-names-toggle', count=1)
+            self.assertContains(response, 'aria-pressed="false"')
+            self.assertContains(response, 'tw-citizen-name')
+
+    def test_name_hiding_marks_render_on_detail_view(self):
+        citizen = User.objects.create_user(username='privacy-detail-citizen', password='secret', first_name='Jan', last_name='Kowalski', is_active=True)
+        citizen.uzytkownik.phone = '+48123123123'
+        citizen.uzytkownik.save()
+        candidate = User.objects.create_user(username='privacy-detail-candidate', password='secret', first_name='Anna', last_name='Nowak', is_active=False)
+        viewer = User.objects.create_user(username='privacy-detail-viewer', password='secret', is_active=True)
+        self.client.force_login(viewer)
+
+        for subject in (citizen, candidate):
+            response = self.client.get(reverse('obywatele:obywatele_szczegoly', kwargs={'pk': subject.pk}))
+            self.assertEqual(response.status_code, 200)
+            self.assertContains(response, 'tw-citizen-name', count=5)
+            self.assertContains(response, 'tw-citizen-name">%s</h1>' % subject.get_full_name().title())
+            self.assertContains(response, 'tw-citizen-name">%s</p>' % subject.username)
+            self.assertContains(response, 'tw-break-words tw-citizen-name')
+            self.assertContains(response, 'md:tw-col-span-8 tw-citizen-name')
+
+        response = self.client.get(reverse('obywatele:obywatele_szczegoly', kwargs={'pk': viewer.pk}))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'tw-citizen-name', count=6)
+        self.assertContains(response, '<span class="tw-citizen-name">%s</span>' % viewer.username)
 
     def test_grid_cards_include_only_active_tasks_coordinated_by_each_citizen(self):
         citizen = User.objects.create_user(username='coordinator', password='secret', is_active=True)

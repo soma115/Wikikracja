@@ -286,6 +286,16 @@ Do not use inline `onclick`. For nested links or buttons inside clickable cards,
 
 Use `data-detail-url` with `role="link"` and `tabindex="0"`. Navigation and keyboard activation are handled by `app.js`. Inner links and buttons must stop parent-card propagation with `data-tw-stop-propagation`.
 
+### Hiding names for presentations
+
+The citizen lists (`/obywatele/`, `/obywatele/poczekalnia/`) support a presentation mode that visually hides first and last names (see `docs/UI_STANDARDS.html`, section 19). Contract:
+
+- name markup on those lists carries the `tw-citizen-name` marker class — add it to any new name rendering there; the citizen detail view uses the same class on the page title (via the `title_class` parameter of `home/includes/detail_header.html`), the avatar name heading, the username (below the avatar and in the "This is you" alert), the email and the Communicator / Phone field, with no separate toggle — the state is global;
+- the `data-citizen-names-toggle` button in `obywatele/templates/obywatele/_citizens_search.html` toggles `data-citizen-names-hidden` on `<html>`, persisted in `localStorage` under `wikikracja:citizens:hide-names` and restored before paint by the anti-FOUC script in `base.html`;
+- the blur, icon swap and active button state are pure CSS keyed off the `<html>` attribute, so HTMX swaps need no re-synchronization; the toggle logic lives in `obywatele/static/obywatele/js/citizens_list.js`.
+
+The hiding is visual-only (screen sharing); it is not server-side anonymization.
+
 ## 7. Accessibility and localization
 
 - Give icon-only controls a localized `aria-label` and/or `title`.

@@ -8561,6 +8561,37 @@ body.tw-post-content {
   font-size: 0.78rem;
 }
 
+/* Ukrywanie imion i nazwisk na listach obywateli (prezentacja). Stan trzyma
+     atrybut data-citizen-names-hidden na <html>, więc przetrwa nawigację HTMX
+     bez ponownego stosowania z JS. */
+
+.tw-toolbar-group-search [data-citizen-names-toggle] {
+  /* Wizualnie za filtrem aktywności, choć w DOM jest przed nim (osobne include). */
+  order: 10;
+}
+
+html[data-citizen-names-hidden="true"] .tw-citizen-name {
+  filter: blur(5px);
+}
+
+[data-citizen-names-toggle] [data-citizen-names-icon="hidden"] {
+  display: none;
+}
+
+html[data-citizen-names-hidden="true"] [data-citizen-names-toggle] [data-citizen-names-icon="hidden"] {
+  display: inline-block;
+}
+
+html[data-citizen-names-hidden="true"] [data-citizen-names-toggle] [data-citizen-names-icon="visible"] {
+  display: none;
+}
+
+html[data-citizen-names-hidden="true"] [data-citizen-names-toggle] {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-muted);
+}
+
 .tw-citizens-table-wrap {
   overflow-x: auto;
 }

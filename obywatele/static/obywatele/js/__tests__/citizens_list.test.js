@@ -1193,4 +1193,40 @@ describe('citizens list presence refresh', () => {
         for (let index = 0; index < 8; index++) await Promise.resolve();
         expect(sessionCalls()).toHaveLength(previousSessionCallCount + 1);
     });
+
+    test('hides and shows citizen names with the toggle, persisting the choice in localStorage', () => {
+        document.body.innerHTML = `
+            <button type="button" data-citizen-names-toggle aria-pressed="false">
+                <i data-citizen-names-icon="visible"></i>
+                <i data-citizen-names-icon="hidden"></i>
+            </button>
+        `;
+        loadCitizensList();
+
+        expect(document.documentElement.getAttribute('data-citizen-names-hidden')).toBe('false');
+
+        document.querySelector('[data-citizen-names-toggle]').click();
+        expect(document.documentElement.getAttribute('data-citizen-names-hidden')).toBe('true');
+        expect(window.localStorage.getItem('wikikracja:citizens:hide-names')).toBe('true');
+        expect(document.querySelector('[data-citizen-names-toggle]').getAttribute('aria-pressed')).toBe('true');
+
+        document.querySelector('[data-citizen-names-toggle]').click();
+        expect(document.documentElement.getAttribute('data-citizen-names-hidden')).toBe('false');
+        expect(window.localStorage.getItem('wikikracja:citizens:hide-names')).toBe('false');
+        expect(document.querySelector('[data-citizen-names-toggle]').getAttribute('aria-pressed')).toBe('false');
+    });
+
+    test('restores the hidden names state from localStorage on load', () => {
+        window.localStorage.setItem('wikikracja:citizens:hide-names', 'true');
+        document.body.innerHTML = `
+            <button type="button" data-citizen-names-toggle aria-pressed="false">
+                <i data-citizen-names-icon="visible"></i>
+                <i data-citizen-names-icon="hidden"></i>
+            </button>
+        `;
+        loadCitizensList();
+
+        expect(document.documentElement.getAttribute('data-citizen-names-hidden')).toBe('true');
+        expect(document.querySelector('[data-citizen-names-toggle]').getAttribute('aria-pressed')).toBe('true');
+    });
 });

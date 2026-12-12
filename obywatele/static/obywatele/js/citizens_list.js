@@ -1144,4 +1144,38 @@ window.wkOnReady(function () {
 
     document.addEventListener('wk:page-content-loaded', initializeCitizensPage);
     initializeCitizensPage();
+
+    const namesHiddenStorageKey = 'wikikracja:citizens:hide-names';
+    const readNamesHidden = () => {
+        try {
+            return window.localStorage.getItem(namesHiddenStorageKey) === 'true';
+        } catch (_) {
+            return false;
+        }
+    };
+    const readNamesHiddenAttribute = () => document.documentElement.getAttribute('data-citizen-names-hidden') === 'true';
+    const syncNamesToggleButtons = (hidden) => {
+        document.querySelectorAll('[data-citizen-names-toggle]').forEach((button) => {
+            button.setAttribute('aria-pressed', String(hidden));
+        });
+    };
+    const applyNamesHidden = (hidden) => {
+        document.documentElement.setAttribute('data-citizen-names-hidden', hidden ? 'true' : 'false');
+        syncNamesToggleButtons(hidden);
+    };
+    document.addEventListener('click', (event) => {
+        const toggle = event.target.closest('[data-citizen-names-toggle]');
+        if (!toggle || event.citizenNamesToggleHandled) return;
+        event.citizenNamesToggleHandled = true;
+        const hidden = !readNamesHiddenAttribute();
+        try {
+            window.localStorage.setItem(namesHiddenStorageKey, String(hidden));
+        } catch (_) {
+        }
+        applyNamesHidden(hidden);
+    });
+    document.addEventListener('wk:page-content-loaded', () => {
+        syncNamesToggleButtons(readNamesHiddenAttribute());
+    });
+    applyNamesHidden(readNamesHidden());
 });

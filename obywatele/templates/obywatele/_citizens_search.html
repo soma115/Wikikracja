@@ -1,3 +1,8 @@
 {% load i18n %}
 <input type="search" id="citizens-search" class="tw-form-control tw-citizens-search-input"
        placeholder="{% trans 'Search user...' %}" autocomplete="off">
+<button type="button" class="tw-view-toggle-btn" data-citizen-names-toggle
+        title="{% trans 'Hide/show names' %}" aria-label="{% trans 'Hide/show names' %}" aria-pressed="false">
+  <i class="fas fa-eye" data-citizen-names-icon="visible" aria-hidden="true"></i>
+  <i class="fas fa-eye-slash" data-citizen-names-icon="hidden" aria-hidden="true"></i>
+</button>

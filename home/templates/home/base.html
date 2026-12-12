@@ -24,7 +24,7 @@
 	<meta name="apple-mobile-web-app-title" content="{{ site_name }}">
 
 	<!-- Anti-FOUC: restore theme before CSS loads -->
-	<script>(function(){var root=document.documentElement;var p=root.dataset.themePreference;if(p){localStorage.setItem('app-theme',p);}else{p=localStorage.getItem('app-theme')||'auto';}var t=p==='auto'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'tokyo-night':'light'):p==='light'?'light':'tokyo-night';root.setAttribute('data-theme',t);})();</script>
+	<script>(function(){var root=document.documentElement;var p=root.dataset.themePreference;if(p){localStorage.setItem('app-theme',p);}else{p=localStorage.getItem('app-theme')||'auto';}var t=p==='auto'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'tokyo-night':'light'):p==='light'?'light':'tokyo-night';root.setAttribute('data-theme',t);try{if(localStorage.getItem('wikikracja:citizens:hide-names')==='true'){root.setAttribute('data-citizen-names-hidden','true');}}catch(e){}})();</script>
 	<!-- Restore the saved activity URL before rendering its filters. -->
 	<script>
 	(function() {

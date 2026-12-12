@@ -715,6 +715,45 @@
       </ul>
     </div>
 
+    <h2>19. Ukrywanie imion i nazwisk (prezentacja)</h2>
+    <div class="section">
+      <div class="component-label">Przełącznik na prawo od filtra aktywności na listach obywateli — kliknij, aby zobaczyć oba stany</div>
+      <div class="tw-toolbar">
+        <div class="tw-toolbar-group tw-toolbar-group-search">
+          <input type="search" class="tw-form-control tw-citizens-search-input" placeholder="Szukaj użytkownika..." aria-label="Szukaj użytkownika">
+          <button type="button" class="tw-citizens-filter-btn"><i class="fas fa-filter"></i> <span class="tw-filter-label">Wszystkie</span></button>
+          <button type="button" class="tw-view-toggle-btn" data-citizen-names-toggle title="Ukryj/pokaż imiona i nazwiska" aria-label="Ukryj/pokaż imiona i nazwiska" aria-pressed="false">
+            <i class="fas fa-eye" data-citizen-names-icon="visible" aria-hidden="true"></i>
+            <i class="fas fa-eye-slash" data-citizen-names-icon="hidden" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+      <div class="tw-proposals-list">
+        <div class="tw-content-card tw-user-row">
+          <div class="tw-content-card-header">
+            <div class="tw-content-card-title-row">
+              <span class="tw-content-card-title"><span class="tw-citizen-name">Jan Kowalski</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="tw-content-card tw-user-row">
+          <div class="tw-content-card-header">
+            <div class="tw-content-card-title-row">
+              <span class="tw-content-card-title"><span class="tw-citizen-name">Anna Nowak</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ul class="rules">
+        <li>Listy <code>/obywatele/</code> i <code>/obywatele/poczekalnia/</code> mają w toolbarze przełącznik z ikoną oka <code>data-citizen-names-toggle</code>, który ukrywa imiona i nazwiska na potrzeby prezentacji i udostępniania ekranu. Wizualnie stoi na prawo od filtra aktywności (reguła <code>order</code>, bo filtr to osobny include); w poczekalni, która nie ma filtra, stoi bezpośrednio za polem Szukaj.</li>
+        <li>Treść objęta ukrywaniem nosi klasę znacznikową <code>tw-citizen-name</code>; reguła CSS stosuje <code>filter: blur(5px)</code>, więc układ listy i klikalność wierszy pozostają bez zmian. Klasa objęła też widok szczegółów osoby: tytuł strony (parametr <code>title_class</code> wspólnego <code>detail_header.html</code>), nagłówek z imieniem przy awatarze, nazwę użytkownika (pod awatarem i w alercie „To ty”), e-mail oraz pole Komunikator / Telefon — nowe renderowania tych danych należy nią oznaczać.</li>
+        <li>Widok szczegółów nie ma własnego przełącznika — stan jest globalny dla całej strony, więc ukrywanie w szczegółach działa automatycznie po przełączeniu na liście.</li>
+        <li>Stan trzyma atrybut <code>data-citizen-names-hidden="true"</code> na <code>&lt;html&gt;</code>, utrwalany w <code>localStorage</code> pod kluczem <code>wikikracja:citizens:hide-names</code>. Atrybut na <code>&lt;html&gt;</code> przetrwa nawigację HTMX, a przy pełnym przeładowaniu odtwarza go przed malowaniem skrypt anti-FOUC w <code>base.html</code>.</li>
+        <li>Ikony <code>fa-eye</code> / <code>fa-eye-slash</code> oraz podświetlenie aktywnego przycisku są sterowane wyłącznie CSS-em z atrybutu na <code>&lt;html&gt;</code>, więc nie wymagają synchronizacji po podmianach HTMX; JS obsługuje tylko kliknięcie, zapis preferencji i <code>aria-pressed</code>.</li>
+        <li>Ukrywanie jest wyłącznie wizualne: dane pozostają w HTML strony. Nie jest to anonimizacja serwerowa ani mechanizm bezpieczeństwa.</li>
+      </ul>
+    </div>
+
   </div>
 
   <script>
@@ -766,6 +805,15 @@
           main.querySelectorAll('.tw-stepper-step-wrap').forEach(function (candidate) {
             candidate.classList.toggle('tw-active', candidate.contains(step));
           });
+        });
+      });
+
+      document.querySelectorAll('[data-citizen-names-toggle]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          const html = document.documentElement;
+          const hidden = html.getAttribute('data-citizen-names-hidden') !== 'true';
+          html.setAttribute('data-citizen-names-hidden', hidden ? 'true' : 'false');
+          button.setAttribute('aria-pressed', String(hidden));
         });
       });
     });

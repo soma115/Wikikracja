@@ -22,7 +22,7 @@ window.wkOnReady(function() {
 
 {% block citizens %}
 <div class="tw-container tw-my-4">
-  {% include 'home/includes/detail_header.html' with title=b|display_name navigation_include='obywatele/_citizen_detail_navigation.html' actions_include='obywatele/_citizen_detail_actions.html' %}
+  {% include 'home/includes/detail_header.html' with title=b|display_name title_class='tw-citizen-name' navigation_include='obywatele/_citizen_detail_navigation.html' actions_include='obywatele/_citizen_detail_actions.html' %}
 
   <div class="tw-grid tw-grid-cols-1 lg:tw-grid-cols-3 tw-gap-4 tw-items-start">
     <div class="tw-space-y-4">
@@ -37,8 +37,8 @@ window.wkOnReady(function() {
             {% endif %}
           </div>
           <div>
-            <h2 class="tw-text-xl tw-font-bold tw-mb-1">{{ b|display_name }}</h2>
-            <p class="tw-text-muted tw-mb-0">{{ b.uid }}</p>
+            <h2 class="tw-text-xl tw-font-bold tw-mb-1 tw-citizen-name">{{ b|display_name }}</h2>
+            <p class="tw-text-muted tw-mb-0 tw-citizen-name">{{ b.uid }}</p>
           </div>
           {% if active %}
             <a href="{% url 'chat:open_dm' pk=b.uid.pk %}" class="tw-chat-link tw-text-xs">
@@ -59,7 +59,7 @@ window.wkOnReady(function() {
           <div class="tw-w-full tw-border-t tw-border-subtle tw-pt-3 tw-text-start">
             {% spaceless %}<dl class="tw-detail-fields tw-grid tw-grid-cols-12 tw-gap-y-3">
               <dt class="tw-col-span-5">{% trans 'Email' %}</dt>
-              <dd class="tw-col-span-7 tw-text-end"><a href="mailto:{{ b.uid.email }}" class="tw-break-words"><i class="fas fa-envelope tw-me-1" aria-hidden="true"></i>{{ b.uid.email }}</a></dd>
+              <dd class="tw-col-span-7 tw-text-end"><a href="mailto:{{ b.uid.email }}" class="tw-break-words tw-citizen-name"><i class="fas fa-envelope tw-me-1" aria-hidden="true"></i>{{ b.uid.email }}</a></dd>
               <dt class="tw-col-span-5">{% trans 'Joined at' %}</dt>
               <dd class="tw-col-span-7 tw-text-end">{{ b.data_przyjecia|date:"Y-m-d"|default:"-" }}</dd>
               <dt class="tw-col-span-5">{% trans 'Email confirmed' %}</dt>
@@ -88,7 +88,7 @@ window.wkOnReady(function() {
 
       {% if b.id == d.id %}
         <div class="tw-alert tw-alert-info">
-          <strong class="tw-font-semibold">{% trans 'This is you' %} {{ b.uid }}.</strong>
+          <strong class="tw-font-semibold">{% trans 'This is you' %} <span class="tw-citizen-name">{{ b.uid }}</span>.</strong>
           <a href="{% url 'obywatele:my_profile' %}">{% trans 'You can find more setting in your profile' %}</a>
         </div>
       {% else %}
@@ -134,7 +134,7 @@ window.wkOnReady(function() {
         </div>
         <div class="tw-card-body tw-space-y-5">
           {% spaceless %}<dl class="tw-detail-fields tw-grid tw-grid-cols-12 tw-gap-x-6 tw-gap-y-4">
-            <dt class="tw-col-span-12 md:tw-col-span-4">{% trans "Communicator / Phone" %}</dt><dd class="tw-col-span-12 md:tw-col-span-8">{{ b.phone|default:"—" }}</dd>
+            <dt class="tw-col-span-12 md:tw-col-span-4">{% trans "Communicator / Phone" %}</dt><dd class="tw-col-span-12 md:tw-col-span-8 tw-citizen-name">{{ b.phone|default:"—" }}</dd>
             <dt class="tw-col-span-12 md:tw-col-span-4">{% trans "Job" %}</dt><dd class="tw-col-span-12 md:tw-col-span-8">{{ b.job|default:"—" }}</dd>
             <dt class="tw-col-span-12 md:tw-col-span-4">{% trans "City / Commune" %}</dt><dd class="tw-col-span-12 md:tw-col-span-8">{{ b.city|default:"—"|title }}</dd>
             <dt class="tw-col-span-12 md:tw-col-span-4">{% trans "Country" %}</dt><dd class="tw-col-span-12 md:tw-col-span-8">{{ b.country.name|default:"—" }}</dd>
