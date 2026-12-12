@@ -7,6 +7,37 @@ własny/self-hosted; konfiguracja połączenia to `LIVEKIT_URL`,
 `LIVEKIT_API_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` i
 `LIVEKIT_INSTANCE_NUMBER` (zob. `.env.example`).
 
+## Lokalny serwer LiveKit (dev)
+
+Do dewelopmentu można uruchomić self-hosted LiveKit w Dockerze zamiast
+korzystać z LiveKit Cloud:
+
+```bash
+docker compose up -d livekit
+```
+
+Serwis `livekit` w `docker-compose.yml` używa obrazu
+`livekit/livekit-server` z konfiguracją `livekit.yaml` (porty 7880 HTTP/WS,
+7881 TCP, 7882 UDP; `node_ip: 127.0.0.1`, żeby przeglądarka na hoście
+Docker Desktop osiągała opublikowane porty). Klucze dev to `devkey` /
+`wikikracja-local-dev-secret-not-for-production` — tylko do lokalnych
+testów.
+
+W `.env` (z `DEBUG=True`, bo backend akceptuje `ws://` tylko w debuggu)
+ustawić:
+
+```bash
+LIVEKIT_URL=ws://localhost:7880
+LIVEKIT_API_URL=http://localhost:7880
+LIVEKIT_API_KEY=devkey
+LIVEKIT_API_SECRET=wikikracja-local-dev-secret-not-for-production
+```
+
+Uwagi: `node_ip: 127.0.0.1` działa dla przeglądarek na tej samej maszynie;
+dla klientów z innych urządzeń w LAN podać IP hosta. WebRTC media idzie
+przez UDP 7882 (fallback TCP 7881) — jeśli firewall blokuje UDP, audio
+nadal powinno działać wolniej przez TCP.
+
 ## Przełączniki przechwytywania dźwięku
 
 Jakość mikrofonu ustawia się przez `MediaTrackConstraints` w `getUserMedia`
@@ -47,10 +78,33 @@ platformowe AEC na Androidzie).
 - `echoCancellation`, `noiseSuppression` i `autoGainControl` są **domyślnie
   włączone** w większości przeglądarek — jeśli nigdzie nie są jawnie
   wyłączane, echo cancellation prawdopodobnie już działa.
+- Aplikacja ustawia przełączniki jawnie przez `audioCaptureDefaults` przy
+  tworzeniu `sdk.Room` w `citizens_list.js`. Wartości pochodzą z backendu:
+  endpoint tokena dokłada do odpowiedzi obiekt `capture_options` zbudowany
+  w `zzz/settings.py` ze zmiennych środowiskowych `CITIZENS_AUDIO_*`
+  (`CITIZENS_AUDIO_ECHO_CANCELLATION`, `CITIZENS_AUDIO_NOISE_SUPPRESSION`,
+  `CITIZENS_AUDIO_VOICE_ISOLATION`, `CITIZENS_AUDIO_AUTO_GAIN_CONTROL`,
+  `CITIZENS_AUDIO_GOOG_ECHO_CANCELLATION`, `CITIZENS_AUDIO_GOOG_NOISE_SUPPRESSION`,
+  `CITIZENS_AUDIO_GOOG_HIGHPASS_FILTER`, `CITIZENS_AUDIO_GOOG_NOISE_SUPPRESSION2`,
+  `CITIZENS_AUDIO_GOOG_DA_ECHO_CANCELLATION`). Każda domyślnie `True`;
+  klient scala je z własnymi wartościami domyślnymi i ignoruje wpisy
+  niebędące booleanami. Po zmianie w `.env` potrzebny jest restart
+  serwera, a przełączniki działają od następnego połączenia z pokojem
+  (nowe `getUserMedia` — dopiero przy pierwszym włączeniu mikrofonu
+  w danej sesji). Nieznane dla danej przeglądarki klucze są ignorowane.
 - EC działa tylko po stronie **nadawcy** (mikrofon). Nie da się go
   zrealizować na serwerze LiveKit bez dodatkowego pipeline'u; LiveKit Cloud
   oferuje Krisp/noise cancellation jako płatny dodatek, a self-hosted
   wymagałby osobnej implementacji.
+- **Rozdzielenie głośnika i mikrofonu:** przycisk dołączania (głośnik)
+  uruchamia tylko nasłuchiwanie — nowa sesja startuje z wyciszonym
+  mikrofonem (`muted: true` jest zapisywane razem z `joined: true`).
+  Mikrofon włącza wyłącznie osobny przycisk: kliknięcie go bez
+  dołączonego pokoju dołącza do rozmowy i od razu odcisza mikrofon.
+  Wyłączenie głośnika (leave na wszystkich urządzeniach) dodatkowo
+  resetuje preferencję mikrofonu na wyciszoną, więc kolejne dołączenie
+  zawsze zaczyna się bez mikrofonu. Wyjątek: odtworzenie zapisanej
+  sesji po przeładowaniu strony zachowuje bieżący stan mikrofonu.
 - Przykład jawnego ustawienia w `livekit-client`:
 
   ```js

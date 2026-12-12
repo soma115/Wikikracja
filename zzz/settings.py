@@ -57,6 +57,20 @@ LIVEKIT_API_SECRET = getenv('LIVEKIT_API_SECRET', '').strip()
 # Unique logical Wikikracja instance number. All pods for one deployment share it.
 LIVEKIT_INSTANCE_NUMBER = getenv('LIVEKIT_INSTANCE_NUMBER', '').strip()
 
+# Microphone capture defaults for the citizens voice room, sent to the browser
+# with the LiveKit token (see docs/AUDIO.md for what each switch does).
+CITIZENS_AUDIO_CAPTURE_OPTIONS = {
+    'echoCancellation': env_bool('CITIZENS_AUDIO_ECHO_CANCELLATION', True),
+    'noiseSuppression': env_bool('CITIZENS_AUDIO_NOISE_SUPPRESSION', True),
+    'voiceIsolation': env_bool('CITIZENS_AUDIO_VOICE_ISOLATION', True),
+    'autoGainControl': env_bool('CITIZENS_AUDIO_AUTO_GAIN_CONTROL', True),
+    'googEchoCancellation': env_bool('CITIZENS_AUDIO_GOOG_ECHO_CANCELLATION', True),
+    'googNoiseSuppression': env_bool('CITIZENS_AUDIO_GOOG_NOISE_SUPPRESSION', True),
+    'googHighpassFilter': env_bool('CITIZENS_AUDIO_GOOG_HIGHPASS_FILTER', True),
+    'googNoiseSuppression2': env_bool('CITIZENS_AUDIO_GOOG_NOISE_SUPPRESSION2', True),
+    'googDAEchoCancellation': env_bool('CITIZENS_AUDIO_GOOG_DA_ECHO_CANCELLATION', True),
+}
+
 # Keep Django and sqlite_maintenance.py on the same database path in containers.
 DATABASES['default']['NAME'] = getenv('SQLITE_DATABASE_PATH', str(BASE_DIR / 'db' / 'db.sqlite3'))
 

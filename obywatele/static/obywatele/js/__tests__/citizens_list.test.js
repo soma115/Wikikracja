@@ -125,7 +125,8 @@ describe('citizens list presence refresh', () => {
 
         const handlers = {};
         class MockRoom {
-            constructor() {
+            constructor(options) {
+                this.options = options;
                 this.state = 'connected';
                 this.remoteParticipants = new Map();
                 this.localParticipant = {connectionQuality: 'excellent', setMicrophoneEnabled: jest.fn().mockResolvedValue(undefined)};
@@ -151,11 +152,11 @@ describe('citizens list presence refresh', () => {
             .mockResolvedValueOnce({ok: false, status: 409})
             .mockResolvedValueOnce({
                 ok: true,
-                json: async () => ({url: 'wss://voice.example.test', token: 'signed-token', presence_key: ownPresenceKey, muted: false, preference_configured: true, disconnect_generation: 0}),
+                json: async () => ({url: 'wss://voice.example.test', token: 'signed-token', presence_key: ownPresenceKey, muted: true, preference_configured: true, disconnect_generation: 0, capture_options: {noiseSuppression: false, voiceIsolation: 'not-a-boolean'}}),
             })
             .mockResolvedValue({
                 ok: true,
-                json: async () => ({url: 'wss://voice.example.test', token: 'signed-token', presence_key: ownPresenceKey, muted: true, preference_configured: true, disconnect_generation: 0}),
+                json: async () => ({url: 'wss://voice.example.test', token: 'signed-token', presence_key: ownPresenceKey, muted: true, preference_configured: true, disconnect_generation: 0, capture_options: {noiseSuppression: false, voiceIsolation: 'not-a-boolean'}}),
             });
         window.localStorage.setItem('wikikracja:citizens-audio:muted:anonymous', 'true');
         window.wkCitizensAudioPresenceKeys = [remotePresenceKey];
@@ -200,20 +201,31 @@ describe('citizens list presence refresh', () => {
         expect(window.apiFetch.mock.calls.filter(([url]) => url.endsWith('/session/'))).toHaveLength(2);
         expect(document.getElementById('global-citizens-audio-join').disabled).toBe(false);
         expect(room.connect).toHaveBeenCalledWith('wss://voice.example.test', 'signed-token');
-        expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenCalledWith(true);
-        expect(globalMuteButton.getAttribute('aria-label')).toBe('Microphone on');
-        expect(globalMuteButton.getAttribute('aria-pressed')).toBe('true');
-        expect(globalMuteButton.classList.contains('tw-btn-success')).toBe(true);
-        expect(globalMuteButton.querySelector('[data-microphone-on]').classList.contains('tw-d-none')).toBe(false);
+        expect(room.options.audioCaptureDefaults).toEqual({
+            echoCancellation: true,
+            noiseSuppression: false,
+            voiceIsolation: true,
+            autoGainControl: true,
+            googEchoCancellation: true,
+            googNoiseSuppression: true,
+            googHighpassFilter: true,
+            googNoiseSuppression2: true,
+            googDAEchoCancellation: true,
+        });
+        expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
+        expect(globalMuteButton.getAttribute('aria-label')).toBe('Microphone off');
+        expect(globalMuteButton.getAttribute('aria-pressed')).toBe('false');
+        expect(globalMuteButton.classList.contains('tw-btn-primary')).toBe(true);
+        expect(globalMuteButton.querySelector('[data-microphone-on]').classList.contains('tw-d-none')).toBe(true);
         expect(document.getElementById('citizens-audio-unlock')).toBeNull();
         expect(document.getElementById('citizens-audio-retry')).toBeNull();
 
         document.dispatchEvent(new CustomEvent('wk:citizens-audio-mute', {detail: true}));
-        await Promise.resolve();
+        for (let index = 0; index < 8; index++) await Promise.resolve();
         expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
         expect(globalMuteButton.getAttribute('aria-pressed')).toBe('false');
         document.dispatchEvent(new CustomEvent('wk:citizens-audio-mute', {detail: false}));
-        await Promise.resolve();
+        for (let index = 0; index < 8; index++) await Promise.resolve();
         expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(true);
         expect(globalMuteButton.getAttribute('aria-pressed')).toBe('true');
 
@@ -345,7 +357,7 @@ describe('citizens list presence refresh', () => {
         for (let index = 0; index < 8; index++) await Promise.resolve();
         expect(connectedRoom.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(true);
         document.getElementById('global-citizens-audio-join').click();
-        for (let index = 0; index < 4; index++) await Promise.resolve();
+        for (let index = 0; index < 12; index++) await Promise.resolve();
         expect(window.apiFetch).toHaveBeenLastCalledWith('/obywatele/audio/leave/', {method: 'POST', body: {}});
         expect(document.getElementById('global-citizens-audio-join').getAttribute('aria-pressed')).toBe('false');
         expect(document.querySelector('[data-audio-room-off]').classList.contains('tw-d-none')).toBe(false);
@@ -381,7 +393,7 @@ describe('citizens list presence refresh', () => {
         }
         window.fetch = jest.fn()
             .mockResolvedValueOnce({ok: true, json: async () => ({disconnect_generation: 0})})
-            .mockResolvedValue({ok: true, json: async () => ({url: 'wss://voice.example.test', token: 'token', muted: false, preference_configured: true, disconnect_generation: 0})});
+            .mockResolvedValue({ok: true, json: async () => ({url: 'wss://voice.example.test', token: 'token', muted: true, preference_configured: true, disconnect_generation: 0})});
         global.fetch = window.fetch;
         window.apiFetch = jest.fn((url, {body}) => Promise.resolve({
             ok: true,
@@ -443,7 +455,7 @@ describe('citizens list presence refresh', () => {
         }
         window.fetch = jest.fn()
             .mockResolvedValueOnce({ok: true, json: async () => ({disconnect_generation: 0})})
-            .mockResolvedValue({ok: true, json: async () => ({url: 'wss://voice.example.test', token: 'token', muted: false, preference_configured: true, disconnect_generation: 0})});
+            .mockResolvedValue({ok: true, json: async () => ({url: 'wss://voice.example.test', token: 'token', muted: true, preference_configured: true, disconnect_generation: 0})});
         global.fetch = window.fetch;
         window.apiFetch = jest.fn((url, {body}) => Promise.resolve({
             ok: true,
@@ -473,6 +485,166 @@ describe('citizens list presence refresh', () => {
         expect(room.disconnect).not.toHaveBeenCalled();
         await jest.advanceTimersByTimeAsync(1);
         expect(room.disconnect).toHaveBeenCalledTimes(1);
+    });
+
+    test('pulses the microphone icon of the participant who is speaking', async () => {
+        const speakerKey = 'd'.repeat(32);
+        const otherKey = 'e'.repeat(32);
+        document.body.innerHTML = `
+            <button id="global-citizens-audio-join" data-citizens-audio-join
+                data-preference-url="/obywatele/audio/preference/" data-session-url="/obywatele/audio/session/"
+                data-leave-url="/obywatele/audio/leave/" data-join-label="Join" data-leave-label="Leave"></button>
+            <button id="global-citizens-audio-mute" data-citizens-audio-mute
+                data-token-url="/obywatele/audio/token/" data-preference-url="/obywatele/audio/preference/"
+                data-label-on="Microphone on" data-label-off="Microphone off"></button>
+            <div id="citizens-audio-tracks"></div>
+            <span data-voice-microphone-key="${speakerKey}" data-label-on="Microphone on" data-label-off="Microphone off" class="tw-d-none">
+                <i data-voice-microphone-enabled></i><i data-voice-microphone-muted class="tw-d-none"></i>
+            </span>
+            <span data-voice-microphone-key="${otherKey}" data-label-on="Microphone on" data-label-off="Microphone off" class="tw-d-none">
+                <i data-voice-microphone-enabled></i><i data-voice-microphone-muted class="tw-d-none"></i>
+            </span>
+        `;
+        const handlers = {};
+        class MockRoom {
+            constructor() {
+                this.state = 'connected';
+                this.remoteParticipants = new Map();
+                this.localParticipant = {setMicrophoneEnabled: jest.fn().mockResolvedValue(undefined)};
+                this.connect = jest.fn().mockResolvedValue(undefined);
+                this.disconnect = jest.fn();
+            }
+            on(event, callback) {
+                handlers[event] = callback;
+                return this;
+            }
+        }
+        window.fetch = jest.fn()
+            .mockResolvedValueOnce({ok: true, json: async () => ({disconnect_generation: 0})})
+            .mockResolvedValue({ok: true, json: async () => ({url: 'wss://voice.example.test', token: 'token', muted: true, preference_configured: true, disconnect_generation: 0})});
+        global.fetch = window.fetch;
+        window.apiFetch = jest.fn((url, {body}) => Promise.resolve({
+            ok: true,
+            json: async () => url.endsWith('/session/') ? {room_active: true, ready_account_count: 2} : {muted: body.muted, joined: body.joined === true},
+        }));
+        window.LivekitClient = {
+            Room: MockRoom,
+            RoomEvent: {
+                TrackSubscribed: 'trackSubscribed',
+                TrackUnsubscribed: 'trackUnsubscribed',
+                ParticipantConnected: 'participantConnected',
+                ParticipantDisconnected: 'participantDisconnected',
+                ActiveSpeakersChanged: 'activeSpeakersChanged',
+                Disconnected: 'disconnected',
+            },
+        };
+
+        loadCitizensList();
+        document.getElementById('global-citizens-audio-join').click();
+        for (let index = 0; index < 24; index++) await Promise.resolve();
+
+        const speakerMarker = document.querySelector(`[data-voice-microphone-key="${speakerKey}"]`);
+        const otherMarker = document.querySelector(`[data-voice-microphone-key="${otherKey}"]`);
+        handlers.activeSpeakersChanged([{identity: `citizens-audio-${speakerKey}-abc`}]);
+        expect(speakerMarker.classList.contains('tw-voice-speaking')).toBe(true);
+        expect(otherMarker.classList.contains('tw-voice-speaking')).toBe(false);
+
+        handlers.activeSpeakersChanged([]);
+        expect(speakerMarker.classList.contains('tw-voice-speaking')).toBe(false);
+        expect(otherMarker.classList.contains('tw-voice-speaking')).toBe(false);
+
+        document.getElementById('global-citizens-audio-join').click();
+        for (let index = 0; index < 30; index++) await Promise.resolve();
+    });
+
+    test('detects a speaking participant from the audio level faster than LiveKit speaker updates', async () => {
+        const speakerKey = 'f'.repeat(32);
+        let vadSampleValue = 255;
+        class MockAudioContext {
+            constructor() {
+                this.state = 'running';
+            }
+            resume() { return Promise.resolve(); }
+            close() { return Promise.resolve(); }
+            createMediaStreamSource() {
+                return {connect: jest.fn(), disconnect: jest.fn()};
+            }
+            createAnalyser() {
+                return {
+                    fftSize: 512,
+                    connect: jest.fn(),
+                    disconnect: jest.fn(),
+                    getByteTimeDomainData: (buffer) => buffer.fill(vadSampleValue),
+                };
+            }
+        }
+        window.AudioContext = MockAudioContext;
+        document.body.innerHTML = `
+            <button id="global-citizens-audio-join" data-citizens-audio-join
+                data-preference-url="/obywatele/audio/preference/" data-session-url="/obywatele/audio/session/"
+                data-leave-url="/obywatele/audio/leave/" data-join-label="Join" data-leave-label="Leave"></button>
+            <button id="global-citizens-audio-mute" data-citizens-audio-mute
+                data-token-url="/obywatele/audio/token/" data-preference-url="/obywatele/audio/preference/"
+                data-label-on="Microphone on" data-label-off="Microphone off"></button>
+            <div id="citizens-audio-tracks"></div>
+            <span data-voice-microphone-key="${speakerKey}" data-label-on="Microphone on" data-label-off="Microphone off" class="tw-d-none">
+                <i data-voice-microphone-enabled></i><i data-voice-microphone-muted class="tw-d-none"></i>
+            </span>
+        `;
+        const handlers = {};
+        class MockRoom {
+            constructor() {
+                this.state = 'connected';
+                this.remoteParticipants = new Map();
+                this.localParticipant = {setMicrophoneEnabled: jest.fn().mockResolvedValue(undefined)};
+                this.connect = jest.fn().mockResolvedValue(undefined);
+                this.disconnect = jest.fn();
+            }
+            on(event, callback) {
+                handlers[event] = callback;
+                return this;
+            }
+        }
+        window.fetch = jest.fn()
+            .mockResolvedValueOnce({ok: true, json: async () => ({disconnect_generation: 0})})
+            .mockResolvedValue({ok: true, json: async () => ({url: 'wss://voice.example.test', token: 'token', muted: true, preference_configured: true, disconnect_generation: 0})});
+        global.fetch = window.fetch;
+        window.apiFetch = jest.fn((url, {body}) => Promise.resolve({
+            ok: true,
+            json: async () => url.endsWith('/session/') ? {room_active: true, ready_account_count: 2} : {muted: body.muted, joined: body.joined === true},
+        }));
+        window.LivekitClient = {
+            Room: MockRoom,
+            RoomEvent: {
+                TrackSubscribed: 'trackSubscribed',
+                TrackUnsubscribed: 'trackUnsubscribed',
+                ParticipantConnected: 'participantConnected',
+                ParticipantDisconnected: 'participantDisconnected',
+                ActiveSpeakersChanged: 'activeSpeakersChanged',
+                Disconnected: 'disconnected',
+            },
+        };
+
+        loadCitizensList();
+        document.getElementById('global-citizens-audio-join').click();
+        for (let index = 0; index < 24; index++) await Promise.resolve();
+
+        const speakerMarker = document.querySelector(`[data-voice-microphone-key="${speakerKey}"]`);
+        handlers.trackSubscribed(
+            {kind: 'audio', mediaStream: {getAudioTracks: () => [{}]}, attach: () => [], detach: () => []},
+            null,
+            {identity: `citizens-audio-${speakerKey}-abc`},
+        );
+        jest.advanceTimersByTime(100);
+        expect(speakerMarker.classList.contains('tw-voice-speaking')).toBe(true);
+
+        vadSampleValue = 128;
+        jest.advanceTimersByTime(400);
+        expect(speakerMarker.classList.contains('tw-voice-speaking')).toBe(false);
+
+        document.getElementById('global-citizens-audio-join').click();
+        for (let index = 0; index < 30; index++) await Promise.resolve();
+        delete window.AudioContext;
     });
 
     test('stays muted while disconnected and enabling the microphone joins the room', async () => {
@@ -507,7 +679,7 @@ describe('citizens list presence refresh', () => {
         }
         const fetchMock = jest.fn()
             .mockResolvedValueOnce({ok: true, json: async () => ({disconnect_generation: 0, muted: true, preference_configured: false})})
-            .mockResolvedValue({ok: true, json: async () => ({url: 'wss://voice.example.test', token: 'signed-token', presence_key: 'a'.repeat(32), muted: false, preference_configured: true, disconnect_generation: 0})});
+            .mockResolvedValue({ok: true, json: async () => ({url: 'wss://voice.example.test', token: 'signed-token', presence_key: 'a'.repeat(32), muted: true, preference_configured: true, disconnect_generation: 0})});
         window.fetch = fetchMock;
         global.fetch = fetchMock;
         window.apiFetch = jest.fn((url, {body}) => Promise.resolve({
@@ -538,12 +710,16 @@ describe('citizens list presence refresh', () => {
         expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenCalledWith(true);
         expect(window.apiFetch).toHaveBeenCalledWith('/obywatele/audio/preference/', {
             method: 'POST',
-            body: {muted: false, initialize: false, joined: true, disconnect_generation: 0},
+            body: {muted: true, initialize: false, joined: true, disconnect_generation: 0},
+        });
+        expect(window.apiFetch).toHaveBeenCalledWith('/obywatele/audio/preference/', {
+            method: 'POST',
+            body: {muted: false, initialize: false},
         });
         expect(document.getElementById('global-citizens-audio-mute').getAttribute('aria-pressed')).toBe('true');
     });
 
-    test('migrates the existing localStorage microphone preference when the server preference is unset', async () => {
+    test('keeps the microphone muted when joining despite a stored unmuted preference', async () => {
         document.body.innerHTML = `
             <button id="global-citizens-audio-join"
                 data-citizens-audio-join
@@ -576,7 +752,7 @@ describe('citizens list presence refresh', () => {
         }
         const fetchMock = jest.fn()
             .mockResolvedValueOnce({ok: true, json: async () => ({disconnect_generation: 0})})
-            .mockResolvedValue({ok: true, json: async () => ({url: 'wss://voice.example.test', token: 'signed-token', presence_key: 'a'.repeat(32), muted: false, preference_configured: true, disconnect_generation: 0})});
+            .mockResolvedValue({ok: true, json: async () => ({url: 'wss://voice.example.test', token: 'signed-token', presence_key: 'a'.repeat(32), muted: true, preference_configured: true, disconnect_generation: 0})});
         window.fetch = fetchMock;
         global.fetch = fetchMock;
         window.apiFetch = jest.fn((url, {body}) => Promise.resolve({
@@ -602,11 +778,11 @@ describe('citizens list presence refresh', () => {
 
         expect(window.apiFetch).toHaveBeenCalledWith('/obywatele/audio/preference/', {
             method: 'POST',
-            body: {muted: false, initialize: true},
+            body: {muted: true, initialize: false, joined: true, disconnect_generation: 0},
         });
-        expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenCalledWith(true);
-        expect(document.getElementById('global-citizens-audio-mute').getAttribute('aria-pressed')).toBe('true');
-        expect(document.getElementById('global-citizens-audio-mute').classList.contains('tw-btn-success')).toBe(true);
+        expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenCalledWith(false);
+        expect(document.getElementById('global-citizens-audio-mute').getAttribute('aria-pressed')).toBe('false');
+        expect(document.getElementById('global-citizens-audio-mute').classList.contains('tw-btn-primary')).toBe(true);
     });
 
     test('shows room and microphone icons without joining LiveKit', async () => {
@@ -733,8 +909,8 @@ describe('citizens list presence refresh', () => {
 
         expect(document.getElementById('global-citizens-audio-join').getAttribute('aria-pressed')).toBe('true');
         expect(document.querySelector('[data-audio-room-on]').classList.contains('tw-d-none')).toBe(false);
-        expect(document.getElementById('global-citizens-audio-mute').getAttribute('aria-pressed')).toBe('true');
-        expect(document.getElementById('global-citizens-audio-mute').classList.contains('tw-btn-success')).toBe(true);
+        expect(document.getElementById('global-citizens-audio-mute').getAttribute('aria-pressed')).toBe('false');
+        expect(document.getElementById('global-citizens-audio-mute').classList.contains('tw-btn-primary')).toBe(true);
         expect(fetchMock).not.toHaveBeenCalledWith(expect.any(URL), expect.anything());
         expect(room).toBeUndefined();
 
@@ -970,7 +1146,7 @@ describe('citizens list presence refresh', () => {
         expect(document.getElementById('global-citizens-audio-join').getAttribute('aria-pressed')).toBe('true');
         expect(window.apiFetch).toHaveBeenCalledWith('/obywatele/audio/preference/', {
             method: 'POST',
-            body: {muted: false, initialize: false, joined: true, disconnect_generation: 0},
+            body: {muted: true, initialize: false, joined: true, disconnect_generation: 0},
         });
 
         document.getElementById('global-citizens-audio-join').click();
@@ -1051,7 +1227,7 @@ describe('citizens list presence refresh', () => {
         };
         const fetchMock = jest.fn()
             .mockResolvedValueOnce({ok: true, json: async () => ({disconnect_generation: 0})})
-            .mockResolvedValue({ok: true, json: async () => ({url: 'wss://voice.example.test', token: 'signed-token', presence_key: ownPresenceKey, muted: false, preference_configured: true, disconnect_generation: 0})});
+            .mockResolvedValue({ok: true, json: async () => ({url: 'wss://voice.example.test', token: 'signed-token', presence_key: ownPresenceKey, muted: true, preference_configured: true, disconnect_generation: 0})});
         window.fetch = fetchMock;
         global.fetch = fetchMock;
         window.apiFetch = jest.fn((url, {body}) => Promise.resolve({

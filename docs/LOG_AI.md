@@ -1,3 +1,118 @@
+## 2026-12-12: Uproszczenie wskaźnika mówcy do migającej ikonki mikrofonu
+
+- **Zmienione obszary:** `obywatele/static/obywatele/js/citizens_list.js`, `obywatele/templates/obywatele/_citizens_list_content.html`, `home/static/home/css/tailwind.css` (+ `tailwind.build.css`), test Jest VAD, `docs/UI_STANDARDS.html` i ten log.
+- **Co się zmieniło:** usunięto eksperymentalny mini-equalizer — markup `.tw-voice-eq` z obu wariantów listy, style `.tw-voice-eq*` i całą analizę widma (`getByteFrequencyData`, `bandEdges`, `vadBandsByPresenceKey`, `--tw-eq-level`). Pozostaje prosty model: ikona mikrofonu pulsuje klasą `.tw-voice-speaking` (przezroczystość 1→0,35 co 0,7 s), gdy uczestnik mówi. Detekcja to nadal sumowanie (OR) szybkiego VAD (RMS z `getByteTimeDomainData` co 100 ms, próg 0,015, zanikanie 300 ms, `fftSize` wróciło do 512) i `ActiveSpeakersChanged` z LiveKit. Usunięto też skalowanie ikony przez `--tw-voice-level` — rozmiar ikony jest stały.
+- **Uzasadnienie:** użytkownik uznał equalizer i skalowanie za przerost — chce jedynie mikrofon migający responsywnie do mówienia, z możliwością zmiany koloru, bez zmiany rozmiaru.
+- **Weryfikacja:** `node --check`; `npm run build:css`; 19/19 testów Jest `citizens_list.test.js` przechodzi; `regression_scan.py`, `check_generated_css.py`, `ui_guard.py` OK.
+- **Spodziewany efekt:** ikona mikrofonu mówcy pulsuje ~100–200 ms po rozpoczęciu mówienia (przez VAD) lub po aktualizacji LiveKit; po cichnięciu gaśnie po ~300 ms. Mniej kodu i niższy koszt CPU niż wersja z equalizerem.
+
+## 2026-12-12: Zakres equalizera mówcy ustawiony na 115–220 Hz
+
+- **Zmienione obszary:** `obywatele/static/obywatele/js/citizens_list.js`, test Jest VAD i ten log.
+- **Co się zmieniło:** zamiast stałych krawędzi pasm w binach FFT ([[2,10],[10,24],[24,48],[48,96]] przy fftSize 1024) equalizer mierzy wyłącznie pasmo 115–220 Hz (`voiceActivityBandRangeHz`), podzielone na 4 równe pasma. Krawędzie binów są obliczane z `context.sampleRate` i `analyser.fftSize`, więc działają przy dowolnej częstotliwości próbkowania. `fftSize` analysers zwiększono do 8192 — przy 48 kHz bin ma ~5,9 Hz, więc zakres 115–220 Hz daje ~18 binów (wcześniej ~2 biny, co uniemożliwiałoby sensowny podział na 4 słupki).
+- **Uzasadnienie:** użytkownik poprosił o wyskalowanie equalizera do pasma 115–220 Hz.
+- **Weryfikacja:** `node --check`; 19/19 testów Jest `citizens_list.test.js` przechodzi (mock AudioContext dostał `sampleRate = 48000`).
+- **Spodziewany efekt:** mini-equalizer wizualizuje wyłącznie niski zakres głosu (ok. 115–220 Hz); wyższe składowe nie wpływają już na wysokość słupków. Koszt FFT 8192 co 100 ms na tor pozostaje pomijalny.
+
+## 2026-12-12: Zwiększona czułość licznika utraconych pakietów audio
+
+- **Zmienione obszary:** `obywatele/static/obywatele/js/citizens_list.js` i ten log.
+- **Co się zmieniło:** próbkowanie `getRTCStatsReport` dla strat pakietów przyspieszono z 2000 ms do 1000 ms (`audioStatsIntervalMs`), a okno agregacji procentu strat skrócono z 10000 ms do 5000 ms (`audioStatsWindowMs`). Sama matematyka (delta `packetsLost`/`packetsReceived` → `lost/(lost+received)`) pozostaje ta sama — liczba strat jest dokładna, ale strata z ostatnich sekund mocniej wpływa na wynik i szybciej z niego zanika.
+- **Uzasadnienie:** użytkownik poprosił o zwiększenie czułości licznika utraconych pakietów — krótsze okno i częstsze próbki sprawiają, że wskaźnik reaguje na zdarzenia strat wyraźnie szybciej.
+- **Weryfikacja:** `node --check`; 19/19 testów Jest `citizens_list.test.js` przechodzi (w tym test jakości downlinku i wyświetlania `5.0%` strat).
+- **Spodziewany efekt:** procent strat pakietów przy torze audio odświeża się co sekundę i „zapamiętuje" tylko 5 s — krótkie epizody strat dają wyższy, szybciej widoczny wynik, a po ustąpieniu problemu wskaźnik wraca do normy w ~5 s. Koszt to 2× więcej wywołań `getRTCStatsReport` na tor audio — przy kilku rozmówcach pomijalny.
+- **Uwaga:** krótsze okno trochę zwiększa wariancję procentu przy bardzo małym ruchu pakietów; jeśli wskaźnik będzie zbyt nerwowy, `audioStatsWindowMs` można podnieść np. do 7000.
+
+## 2026-12-12: Korekty wizualne wskaźników głosowych
+
+- **Zmienione obszary:** `home/static/home/css/tailwind.css` (+ `tailwind.build.css`), `obywatele/static/obywatele/js/citizens_list.js`, `obywatele/templates/obywatele/_citizens_list_content.html`, test Jest VAD i ten log.
+- **Co się zmieniło:** belki eq startują od zera — `--tw-eq-level` jest resetowane do `0` gdy equalizer jest nieaktywny i przez pierwszy cykl po aktywacji (potem wartości z widma wchodzą z `transition`), a wysokość to `level × 18px` (wcześniej `2px + level × 12px`). Equalizer powiększony do 18 px wysokości i 4 px szerokości słupka. Belki zasięgu `.tw-voice-bar` i liczby strat pakietów (`.tw-voice-loss`, nowa klasa na `<span data-voice-quality-loss>` w obu wariantach listy) mają kolor `var(--badge-info-color)` — niebieski we obu motywach, niezależnie od dynamicznej klasy koloru markera.
+- **Uzasadnienie:** użytkownik zgłosił, że belki eq na starcie wyglądały na „schodzące" zamiast wyrastać od zera, że eq jest mniejszy od belek zasięgu, i że belki zasięgu oraz liczby strat mają być niebieskie.
+- **Weryfikacja:** `node --check`; `npm run build:css`; 19/19 testów Jest (test VAD asertuje start od `0` i potem `0.89`); `regression_scan.py`, `check_generated_css.py`, `ui_guard.py` OK.
+- **Spodziewany efekt:** eq wyrasta od zera razem z głosem mówcy, jest wyraźniejszy od belek zasięgu, a wskaźnik jakości połączenia ma spójny niebieski kolor.
+
+## 2026-12-12: Mini-equalizer mówcy w rozmowie audio
+
+- **Zmienione obszary:** `obywatele/static/obywatele/js/citizens_list.js`, `obywatele/templates/obywatele/_citizens_list_content.html`, `home/static/home/css/tailwind.css` (+ `tailwind.build.css`), test Jest VAD, `docs/UI_STANDARDS.html` i ten log.
+- **Co się zmieniło:** `AnalyserNode` ma teraz `fftSize = 1024` i przy każdym cyklu 100 ms pobiera też `getByteFrequencyData` (512 binów). Cztery pasma (bin 2–10, 10–24, 24–48, 48–96, czyli ok. 90 Hz–4,5 kHz przy 48 kHz) są uśredniane i pierwiastkowane do 0–1, a wynik trafia do `vadBandsByPresenceKey`. Znacznik mikrofonu dostał w obu wariantach listy (wiersz i siatka) element `.tw-voice-eq` z czterema `.tw-voice-eq-bar`; klasa `.tw-voice-eq-on` (ustawiana, gdy mówca ma dane widma i jest aktywny) ukrywa ikonki mikrofonu i pokazuje equalizer, którego wysokości steruje `--tw-eq-level` (2–14 px, `transition: height 0.12s`). Detekcja mówienia, `--tw-voice-level` i fallback LiveKit bez widma pozostają bez zmian.
+- **Uzasadnienie:** użytkownik poprosił o wizualizację „jak equalizer" odzwierciedlającą faktyczny dźwięk nadawcy bez obciążania CPU.
+- **Weryfikacja:** `node --check`; `npm run build:css`; 19/19 testów Jest (test VAD asertuje `tw-voice-eq-on` i `--tw-eq-level = 0.89`); `regression_scan.py`, `check_generated_css.py`, `ui_guard.py` OK (po przejściu z inline `height` na CSS variables).
+- **Spodziewany efekt:** podczas mówienia ikona mikrofonu zamienia się w mini-equalizer tańczący z widmem głosu uczestnika; po zakończeniu mówienia wraca ikonka. Koszt to jedno dodatkowe `getByteFrequencyData` na tor co 100 ms — pomijalne przy kilku rozmówcach.
+
+## 2026-12-12: Intensywność migania mikrofonu zależna od głośności mówcy
+
+- **Zmienione obszary:** `obywatele/static/obywatele/js/citizens_list.js`, `home/static/home/css/tailwind.css` (+ `tailwind.build.css`), test Jest VAD, `docs/UI_STANDARDS.html` i ten log.
+- **Co się zmieniło:** przy każdym cyklu VAD (100 ms) liczony poziom RMS jest normalizowany do 0–1 (`voiceActivityLevelFullScale = 0.12`) i wygładzany (atak natychmiastowy, zanikanie ×0,6 na cykl). Wartość trafia do CSS custom property `--tw-voice-level` na znaczniku `[data-voice-microphone-key]`; klasa `.tw-voice-speaking` skaluje ikonę `scale(0.85 + 0.35 × level)` z `transition: transform 0.12s`. Pulsowanie opacity (0,7 s) pozostaje jako baza — dla mówców wykrytych tylko przez LiveKit (bez danych VAD) skala stoi na domyślnym 0,5.
+- **Uzasadnienie:** użytkownik poprosił, by miganie mikrofonu odzwierciedlało faktyczny dźwięk nadawcy, a nie tylko binarny stan mówienia.
+- **Weryfikacja:** `node --check`; `npm run build:css`; 19/19 testów Jest (test VAD asertuje `--tw-voice-level = 1.00` przy pełnym sygnale); `regression_scan.py`, `check_generated_css.py`, `ui_guard.py` OK.
+- **Spodziewany efekt:** ikona mikrofonu mówcy „oddycha" proporcjonalnie do głośności — cichsze fragmenty mowy dają mniejsze drganie, głośniejsze większe.
+
+## 2026-12-12: API LiveKit po nazwie serwisu w docker-compose
+
+- **Zmienione obszary:** `docker-compose.yml` i ten log.
+- **Co się zmieniło:** serwis `web` dostaje `environment: LIVEKIT_API_URL=http://livekit:7880`, które nadpisuje wartość z `.env` wyłącznie w sieci compose. `LIVEKIT_URL` pozostaje `ws://localhost:7880`, bo z tego adresu korzysta przeglądarka na hoście, nie kontener.
+- **Uzasadnienie:** przy uruchomieniu aplikacji przez `docker compose up web` wywołania API na `localhost:7880` trafiałyby do samego kontenera `web` zamiast do serwisu `livekit`; LiveKit Cloud nie jest już używany, więc twardy override nie psuje żadnego fallbacku.
+- **Weryfikacja:** `docker compose config` poprawny.
+- **Spodziewany efekt:** rozmowa audio działa zarówno przy Django uruchamianym na hoście (`.venv`, `localhost:7880`), jak i w pełni w docker-compose.
+
+## 2026-12-12: Szybsza i czulsza detekcja mówienia w rozmowie audio
+
+- **Zmienione obszary:** `obywatele/static/obywatele/js/citizens_list.js`, `home/static/home/css/tailwind.css` (+ przebudowany `tailwind.build.css`), testy Jest kontrolera audio, `docs/UI_STANDARDS.html` i ten log.
+- **Co się zmieniło:** oprócz `ActiveSpeakersChanged` z LiveKit (aktualizacje co ~1 s, po stronie serwera) klient mierzy poziom audio zdalnych i lokalnego toru przez Web Audio API: `AudioContext` + `AnalyserNode` (fftSize 512) na `track.mediaStream`, próbkowanie RMS co 100 ms z progiem 0,015 i zanikiem 300 ms. Wynik VAD jest sumowany (OR) z kluczami mówców LiveKit w `activeSpeakerPresenceKeys`. Pulsowanie ikony mikrofonu dostało dedykowaną klasę `.tw-voice-speaking` (cykl 0,7 s zamiast domyślnego `tw-animate-pulse` ~2 s). Pełne sprzątanie (disconnect źródeł, zamknięcie `AudioContext`, wyczyszczenie timerów) odbywa się w `resetVoiceActivity` przy leave/disconnect/blędzie połączenia. Gdy `AudioContext`/`MediaStream` są niedostępne (np. jsdom), VAD po prostu nie działa, a ścieżka LiveKit pozostaje bez zmian.
+- **Uzasadnienie:** użytkownik poprosił o zwiększenie czułości, szybsze pulsowanie i mniejsze opóźnienie, o ile nie obciąża to CPU — analyser per tor audio i odczyt 512 sampli co 100 ms to koszt rzędu ułamka procenta rdzenia przy kilku uczestnikach.
+- **Weryfikacja:** `node --check`; `npm run build:css`; `npx jest obywatele/...citizens_list.test.js` — 19 testów przechodzi, w tym nowy test VAD (symulowany głośny/cichy sygnał analysta) i test pulsowania przez `ActiveSpeakersChanged`; `regression_scan.py`, `check_generated_css.py` i `ui_guard.py` OK.
+- **Spodziewany efekt:** ikona mikrofonu reaguje na początek mówienia w ~100–200 ms zamiast czekać na aktualizację serwera LiveKit; cichsza mowa (próg RMS 0,015) też zapala wskaźnik; pulsowanie jest ok. 3× szybsze. Timer bezczynności sesji jest podtrzymywany także przez wykrytą lokalnie aktywność głosową.
+
+## 2026-12-12: Przełączniki przechwytywania audio konfigurowalne przez `.env`
+
+- **Zmienione obszary:** `zzz/settings.py`, `obywatele/views.py`, `obywatele/static/obywatele/js/citizens_list.js`, testy Jest, `.env`, `.env.example`, `docs/AUDIO.md` i ten log.
+- **Co się zmieniło:** opcje mikrofonu (`echoCancellation`, `noiseSuppression`, `voiceIsolation`, `autoGainControl` oraz flagi Chrome `goog*`) nie są już zaszyte na sztywno w kliencie. `settings.CITIZENS_AUDIO_CAPTURE_OPTIONS` buduje słownik ze zmiennych `CITIZENS_AUDIO_*` (każda domyślnie `True`), endpoint tokena dokłada go do odpowiedzi jako `capture_options`, a `citizens_list.js` scala go z lokalnymi wartościami domyślnymi przy tworzeniu `sdk.Room` (wpisy niebędące booleanami są ignorowane). Do zestawu dodano `autoGainControl` (domyślnie włączone, zgodnie z domyślnym zachowaniem przeglądarek) — podgłaśnia cichy głos, co powinno pomóc na zgłoszoną cichą rozmowę.
+- **Uzasadnienie:** użytkownik chciał móc ręcznie eksperymentować z ustawieniami przechwytywania dźwięku (zbyt cichy dźwięk) bez zmian w kodzie.
+- **Weryfikacja:** `node --check` obu plików; `npx jest obywatele/...` — 18 testów przechodzi (test asertuje scalanie `capture_options` z tokena); `pytest obywatele/tests/test_views.py::CitizenAudioTokenViewTest` — 27 testów przechodzi; Django ładuje `CITIZENS_AUDIO_CAPTURE_OPTIONS` z wartościami z `.env`.
+- **Spodziewany efekt:** zmiana flagi w `.env` + restart serwera zmienia opcje capture dla nowych połączeń z pokojem audio.
+
+## 2026-12-12: Migający mikrofon mówcy w rozmowie audio
+
+- **Zmienione obszary:** `obywatele/static/obywatele/js/citizens_list.js`, testy Jest kontrolera audio i ten log.
+- **Co się zmieniło:** zdarzenie LiveKit `ActiveSpeakersChanged` zapisuje teraz klucze obecności aktywnych mówców w `activeSpeakerPresenceKeys` (wcześniej brano z niego tylko boolowski `voiceActivity` do licznika bezczynności). Znacznik `[data-voice-microphone-key]` danej osoby dostaje klasę `tw-animate-pulse` (miganie), gdy jej `identity` w pokoju wskazuje na ten klucz obecności; `updatePresence` utrzymuje klasę spójnie przy odświeżaniu znaczników, a zestaw kluczy jest czyszczony przy wyjściu/rozłączeniu pokoju.
+- **Uzasadnienie:** użytkownik poprosił o mikrofon migający jak podczas mówienia — ikona mikrofonu przy obywatelu wizualnie sygnalizuje, kto właśnie mówi.
+- **Weryfikacja:** `npx jest obywatele/static/obywatele/js/__tests__/citizens_list.test.js` — 18 testów przechodzi, w tym nowy test pulsowania ikony mówcy.
+- **Spodziewany efekt:** ikona mikrofonu osoby aktywnie mówiącej w pokoju audio pulsuje; po zakończeniu mówienia lub rozłączeniu pulsowanie ustaje.
+
+## 2026-12-12: Lokalny serwer LiveKit w Dockerze dla środowiska dev
+
+- **Zmienione obszary:** `docker-compose.yml`, nowy `livekit.yaml`, `.env.example`, `docs/AUDIO.md` i ten log.
+- **Co się zmieniło:** dodano serwis `livekit` (`livekit/livekit-server:v1.13.11`, pin na stabilną wersję — `v1.14.0` dopiero co wyszło i deklaruje zmiany mogące łamać tokeny) z konfiguracją `livekit.yaml`: porty 7880 (HTTP/WS), 7881 (TCP), 7882 (UDP mux), klucze dev `devkey` / `wikikracja-local-dev-secret-not-for-production`. `rtc.node_ip: 127.0.0.1` sprawia, że przeglądarka na hoście Docker Desktop osiąga opublikowane porty (IP kontenera nie jest routowalne z Windows/macOS).
+- **Uzasadnienie:** LiveKit Cloud odrzucał połączenia (HTTP 429 na `/validate`, `NS_ERROR_WEBSOCKET_CONNECTION_REFUSED` na WS); lokalny serwer usuwa zależność od chmury i ułatwia testy audio na dwóch kontach.
+- **Weryfikacja:** `docker compose config` poprawny; `docker compose up -d livekit` — serwer startuje czysto (HTTP 200 na :7880, brak błędów konfiguracji po wydłużeniu sekreta do ≥32 znaków).
+- **Spodziewany efekt:** po ustawieniu w `.env` `LIVEKIT_URL=ws://localhost:7880`, `LIVEKIT_API_URL=http://localhost:7880`, `LIVEKIT_API_KEY=devkey`, `LIVEKIT_API_SECRET=wikikracja-local-dev-secret-not-for-production` (wymaga `DEBUG=True`) rozmowa audio działa przez lokalny server. Instrukcja opisana w `docs/AUDIO.md`.
+
+## 2026-12-12: Naprawa odblokowania mikrofonu po dołączeniu do pokoju
+
+- **Zmienione obszary:** `obywatele/static/obywatele/js/citizens_list.js`, test Jest kontrolera audio i ten log.
+- **Co się zmieniło:** w `applyMutedPreference` błąd `setMicrophoneEnabled` jest logowany przez `console.warn` zamiast być połykany po cichu, a przywracany jest `requestedMuted` do poprzedniego, realnego stanu mikrofonu. Wcześniej nieudana próba włączenia mikrofonu zostawiała `requestedMuted = false` mimo wyciszonego toru, przez co kolejne kliknięcie liczyło `nextMuted = true` i mikrofonu nie dało się włączyć. Podobne logowanie dodano przy początkowym `setMicrophoneEnabled` w `connect()` i w ścieżce mikrofonu bez dołączonego pokoju.
+- **Odporność na zawieszone operacje audio:** dodano `withTimeout` (30 s) owijający wszystkie długotrwałe `await` w ścieżkach audio — `getUserMedia` przez `setMicrophoneEnabled`, `room.connect`, pobieranie tokena, `loadLiveKitSdk` oraz żądania preferencji i readiness. Firefox potrafi sprawić, że `getUserMedia` nie rozstrzyga się wcale (np. przy zignorowanym prompcie o zgodę), co wcześniej zostawiało przyciski trwale zablokowane, także po odświeżeniu strony. Do `setMicrophoneEnabled` dołączono też „watcher": jeśli operacja rozstrzygnie się po timeout, stan toru jest wyrównywany do aktualnej preferencji, żeby mikrofon nie pozostał cicho włączony przy wyświetlanym wyciszeniu.
+- **Uzasadnienie:** po rozdzieleniu głośnika i mikrofonu użytkownik nie mógł włączyć mikrofonu w dołączonym pokoju; cichy `catch` maskował przyczynę i desynchronizował stan przełącznika, a wisząca obietnica blokowała przyciski na stałe.
+- **Weryfikacja:** `node --check` i 17 testów Jest `citizens_list.test.js` przechodzi (zwiększono flush mikroprocesów w teście przełączania mikrofonu z powodu dodatkowej warstwy `withTimeout`).
+- **Spodziewany efekt:** każdy klik mikrofonu ponawia próbę włączenia po niepowodzeniu; faktyczny błąd (np. odmowa dostępu do mikrofonu, brak urządzenia, timeout) jest widoczny w konsoli przeglądarki, a przyciski odzyskują aktywność po maksymalnie 30 s.
+
+## 2026-12-12: Rozdzielenie włączania głośnika i mikrofonu w rozmowie audio
+
+- **Zmienione obszary:** `obywatele/static/obywatele/js/citizens_list.js`, testy Jest kontrolera audio, `docs/AUDIO.md` i ten log.
+- **Co się zmieniło:** świeże dołączenie do pokoju (przycisk głośnika) przestało wymuszać `muted: false` — sesja startuje z wyciszonym mikrofonem i preferencja `muted: true` jest zapisywana razem z `joined: true`. Kliknięcie przycisku mikrofonu bez dołączonego pokoju dołącza do rozmowy, a następnie od razu odcisza mikrofon (dwa żądania: `joined` potem `muted: false`). „Opuść rozmowę na wszystkich urządzeniach” dodatkowo resetuje preferencję mikrofonu na wyciszoną przed żądaniem leave, więc wyłączenie głośnika wyłącza też mikrofon globalnie. Odtworzenie zapisanej sesji po przeładowaniu nadal zachowuje bieżący stan mikrofonu.
+- **Uzasadnienie:** użytkownik poprosił o niezależne sterowanie głośnikiem (nasłuch) i mikrofonem — dołączenie nie może samo włączać mikrofonu, a wyłączenie ma go wyłączać.
+- **Weryfikacja:** `node --check` dla kontrolera i testu; 17 testów Jest `citizens_list.test.js` przechodzi. Zaktualizowano mocki tokena LiveKit (`muted: true`), bo `connect()` odczytuje preferencję mikrofonu z odpowiedzi tokena — po nowym `muted: true` z joinu serwer zwraca wyciszony stan.
+- **Spodziewany efekt:** „Dołącz do rozmowy" daje tylko nasłuchiwanie; mikrofon włącza się wyłącznie świadomym kliknięciem jego przycisku, a opuszczenie rozmowy wyłącza mikrofon na wszystkich urządzeniach.
+
+## 2026-12-12: Wymuszenie flag audio LiveKit (echo cancellation, izolacja głosu)
+
+- **Zmienione obszary:** `obywatele/static/obywatele/js/citizens_list.js`, test Jest kontrolera audio, `docs/AUDIO.md` i ten log.
+- **Co się zmieniło:** przy tworzeniu `sdk.Room` ustawiono `audioCaptureDefaults` z jawnymi flagami przechwytywania: `echoCancellation`, `noiseSuppression`, `voiceIsolation` oraz flagi Chrome `googEchoCancellation`, `googNoiseSuppression`, `googHighpassFilter`, `googNoiseSuppression2` i `googDAEchoCancellation` — wszystkie `true`. Domyślne opcje LiveKit stosują się do każdego `setMicrophoneEnabled` w bieżącej sesji, w tym po reconnect.
+- **Uzasadnienie:** użytkownik poprosił o jawne włączenie echo cancellation i powiązanych przełączników; wcześniej flags nie były ustawiane w kodzie (działały tylko przeglądarkowe defaulty).
+- **Weryfikacja:** `node --check` dla kontrolera i testu; 17 testów Jest `citizens_list.test.js` przechodzi, w tym nowy asert na dokładną zawartość `audioCaptureDefaults`.
+- **Spodziewany efekt:** mikrofon jest proszony o pełne przetwarzanie audio (usuwanie echa, tłumienie szumów, izolacja głosu, high-pass) na wszystkich obsługujących je przeglądarkach; nieznane klucze są ignorowane.
+- **Ograniczenie:** flagi to prośby do przeglądarki — realny efekt zależy od OS/hardware; EC działa po stronie nadawcy i nie eliminuje echa przy bardzo głośnych głośnikach.
+
 ## 2026-12-12: Usunięcie osadzonego czatu ze szczegółów obywatela
 
 - **Zmienione obszary:** szablon `obywatele/szczegoly.html`, widok szczegółów w `obywatele/views.py`, testy `CitizenListViewTest` i ten log.

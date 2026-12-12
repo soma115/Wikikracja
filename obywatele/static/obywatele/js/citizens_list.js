@@ -7,10 +7,47 @@ window.wkOnReady(function () {
 
     const initializeAudioRoom = () => {
         const audioInactivityTimeoutMs = 30 * 60 * 1000;
-        const audioStatsIntervalMs = 2000;
-        const audioStatsWindowMs = 10000;
+        const audioStatsIntervalMs = 1000;
+        const audioStatsWindowMs = 5000;
         const degradedPacketLossPercent = 1;
         const poorPacketLossPercent = 5;
+        const audioRequestTimeoutMs = 30000;
+        const voiceActivityPollMs = 100;
+        const voiceActivityReleaseMs = 300;
+        const voiceActivityLevelThreshold = 0.015;
+        const defaultAudioCaptureOptions = {
+            echoCancellation: true,
+            noiseSuppression: true,
+            voiceIsolation: true,
+            autoGainControl: true,
+            googEchoCancellation: true,
+            googNoiseSuppression: true,
+            googHighpassFilter: true,
+            googNoiseSuppression2: true,
+            googDAEchoCancellation: true,
+        };
+        const resolveCaptureOptions = (serverOptions) => {
+            const merged = {...defaultAudioCaptureOptions};
+            if (serverOptions && typeof serverOptions === 'object') {
+                Object.keys(merged).forEach((key) => {
+                    if (typeof serverOptions[key] === 'boolean') merged[key] = serverOptions[key];
+                });
+            }
+            return merged;
+        };
+        const withTimeout = (promise, message) => new Promise((resolve, reject) => {
+            const timer = window.setTimeout(() => reject(new Error(message)), audioRequestTimeoutMs);
+            promise.then(
+                (value) => {
+                    window.clearTimeout(timer);
+                    resolve(value);
+                },
+                (error) => {
+                    window.clearTimeout(timer);
+                    reject(error);
+                },
+            );
+        });
         const configButton = document.getElementById('global-citizens-audio-mute');
         const joinConfigButton = document.getElementById('global-citizens-audio-join');
         const tracksContainer = document.getElementById('citizens-audio-tracks');
@@ -67,6 +104,13 @@ window.wkOnReady(function () {
         let idleDisconnectTimer;
         let lastActivityAt = Date.now();
         let voiceActivity = false;
+        const activeSpeakerPresenceKeys = new Set();
+        const liveKitSpeakerPresenceKeys = new Set();
+        let liveKitHasSpeakers = false;
+        const vadSpeakerPresenceKeys = new Set();
+        const voiceActivityAnalysers = new Map();
+        let voiceActivityContext = null;
+        let voiceActivityTimer = null;
         const pendingAudio = new WeakSet();
         const participantQualities = new Map();
         const remoteAudioTracks = new Map();
@@ -447,18 +491,28 @@ window.wkOnReady(function () {
                 setMicrophoneState(joined ? isMuted : true);
                 if (joined) {
                     try {
-                        applyRoomState(await publishReadyState(true));
+                        applyRoomState(await withTimeout(publishReadyState(true), 'Audio readiness update timed out.'));
                     } catch (_) {
                     }
                 }
                 return;
             }
             try {
-                if (muted !== isMuted) await room.localParticipant.setMicrophoneEnabled(!isMuted);
+                if (muted !== isMuted) {
+                    const update = room.localParticipant.setMicrophoneEnabled(!isMuted);
+                    update.then(() => {
+                        if (requestedMuted === isMuted || room?.state !== 'connected') return;
+                        setMicrophoneState(requestedMuted);
+                        void room.localParticipant.setMicrophoneEnabled(!requestedMuted).then(() => setMicrophoneState(requestedMuted)).catch(() => {});
+                    }, () => {});
+                    await withTimeout(update, 'Timed out while updating the microphone.');
+                }
                 setMicrophoneState(isMuted);
-                if (joined) applyRoomState(await publishReadyState(true));
-            } catch (_) {
-                setMicrophoneState(true);
+                if (joined) applyRoomState(await withTimeout(publishReadyState(true), 'Audio readiness update timed out.'));
+            } catch (error) {
+                console.warn('Could not update the microphone.', error);
+                requestedMuted = muted;
+                setMicrophoneState(muted);
             }
         };
 
@@ -499,11 +553,136 @@ window.wkOnReady(function () {
             scheduleIdleDisconnect();
         };
 
-        const updateVoiceActivity = (speakers) => {
-            const hasActiveSpeakers = Array.isArray(speakers) && speakers.length > 0;
+        const syncActiveSpeakers = () => {
+            activeSpeakerPresenceKeys.clear();
+            liveKitSpeakerPresenceKeys.forEach((key) => activeSpeakerPresenceKeys.add(key));
+            vadSpeakerPresenceKeys.forEach((key) => activeSpeakerPresenceKeys.add(key));
+            document.querySelectorAll('[data-voice-microphone-key]').forEach((marker) => {
+                marker.classList.toggle('tw-voice-speaking', activeSpeakerPresenceKeys.has(marker.dataset.voiceMicrophoneKey));
+            });
+            const hasActiveSpeakers = liveKitHasSpeakers || activeSpeakerPresenceKeys.size > 0;
             if (hasActiveSpeakers === voiceActivity) return;
             voiceActivity = hasActiveSpeakers;
             markAudioActivity();
+        };
+
+        const updateVoiceActivity = (speakers) => {
+            const speakerList = Array.isArray(speakers) ? speakers : [];
+            liveKitHasSpeakers = speakerList.length > 0;
+            liveKitSpeakerPresenceKeys.clear();
+            speakerList.forEach((speaker) => {
+                const presenceKey = getParticipantPresenceKey(speaker);
+                if (presenceKey) liveKitSpeakerPresenceKeys.add(presenceKey);
+            });
+            syncActiveSpeakers();
+        };
+
+        const getTrackMediaStream = (track) => {
+            if (track?.mediaStream) return track.mediaStream;
+            const mediaTrack = track?.mediaStreamTrack;
+            return mediaTrack && typeof MediaStream === 'function' ? new MediaStream([mediaTrack]) : null;
+        };
+
+        const getVoiceActivityContext = () => {
+            const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextCtor) return null;
+            if (!voiceActivityContext) {
+                try {
+                    voiceActivityContext = new AudioContextCtor();
+                } catch (_) {
+                    return null;
+                }
+            }
+            if (voiceActivityContext.state === 'suspended') {
+                voiceActivityContext.resume().catch(() => {});
+            }
+            return voiceActivityContext;
+        };
+
+        const ensureVoiceActivityPolling = () => {
+            if (voiceActivityTimer || !voiceActivityAnalysers.size) return;
+            voiceActivityTimer = window.setInterval(pollVoiceActivityLevels, voiceActivityPollMs);
+        };
+
+        const pollVoiceActivityLevels = () => {
+            const now = Date.now();
+            voiceActivityAnalysers.forEach((entry) => {
+                let speaking = false;
+                try {
+                    entry.analyser.getByteTimeDomainData(entry.buffer);
+                    let sum = 0;
+                    for (let index = 0; index < entry.buffer.length; index += 1) {
+                        const deviation = (entry.buffer[index] - 128) / 128;
+                        sum += deviation * deviation;
+                    }
+                    const level = Math.sqrt(sum / entry.buffer.length);
+                    if (level >= voiceActivityLevelThreshold) {
+                        entry.lastLoudAt = now;
+                    }
+                    speaking = entry.lastLoudAt !== 0 && now - entry.lastLoudAt <= voiceActivityReleaseMs;
+                } catch (_) {
+                }
+                const wasSpeaking = vadSpeakerPresenceKeys.has(entry.presenceKey);
+                if (speaking === wasSpeaking) return;
+                if (speaking) vadSpeakerPresenceKeys.add(entry.presenceKey);
+                else vadSpeakerPresenceKeys.delete(entry.presenceKey);
+                syncActiveSpeakers();
+            });
+        };
+
+        const startVoiceActivityTracking = (track, presenceKey) => {
+            if (!presenceKey || voiceActivityAnalysers.has(track)) return;
+            const mediaStream = getTrackMediaStream(track);
+            if (!mediaStream || !mediaStream.getAudioTracks().length) return;
+            const context = getVoiceActivityContext();
+            if (!context) return;
+            try {
+                const source = context.createMediaStreamSource(mediaStream);
+                const analyser = context.createAnalyser();
+                analyser.fftSize = 512;
+                source.connect(analyser);
+                voiceActivityAnalysers.set(track, {
+                    presenceKey,
+                    source,
+                    analyser,
+                    buffer: new Uint8Array(analyser.fftSize),
+                    lastLoudAt: 0,
+                });
+                ensureVoiceActivityPolling();
+            } catch (_) {
+            }
+        };
+
+        const stopVoiceActivityTracking = (track) => {
+            const entry = voiceActivityAnalysers.get(track);
+            if (!entry) return;
+            voiceActivityAnalysers.delete(track);
+            try {
+                entry.source.disconnect();
+                entry.analyser.disconnect();
+            } catch (_) {
+            }
+            if (vadSpeakerPresenceKeys.delete(entry.presenceKey)) syncActiveSpeakers();
+            if (!voiceActivityAnalysers.size) {
+                window.clearInterval(voiceActivityTimer);
+                voiceActivityTimer = null;
+            }
+        };
+
+        const stopAllVoiceActivityTracking = () => {
+            Array.from(voiceActivityAnalysers.keys()).forEach(stopVoiceActivityTracking);
+            if (voiceActivityContext) {
+                voiceActivityContext.close().catch(() => {});
+                voiceActivityContext = null;
+            }
+        };
+
+        const resetVoiceActivity = () => {
+            voiceActivity = false;
+            liveKitHasSpeakers = false;
+            liveKitSpeakerPresenceKeys.clear();
+            stopAllVoiceActivityTracking();
+            syncActiveSpeakers();
         };
 
         const leaveLocalSession = () => {
@@ -517,7 +696,7 @@ window.wkOnReady(function () {
             retryTimer = null;
             window.clearTimeout(idleDisconnectTimer);
             idleDisconnectTimer = null;
-            voiceActivity = false;
+            resetVoiceActivity();
             const activeRoom = room;
             room = null;
             activeRoom?.disconnect?.();
@@ -547,7 +726,7 @@ window.wkOnReady(function () {
             setJoinControlsDisabled(true);
             setControlsDisabled(true);
             try {
-                const state = await fetchAudioPreferenceState();
+                const state = await withTimeout(fetchAudioPreferenceState(), 'Audio preference request timed out.');
                 const generation = Number(state.disconnect_generation);
                 const generationMatches = restoringExistingSession ? generation === restoreSession.generation : generation >= latestDisconnectGeneration;
                 if (!Number.isInteger(generation) || !generationMatches) {
@@ -571,14 +750,13 @@ window.wkOnReady(function () {
                     } else {
                         lastActivityAt = Date.now();
                     }
-                    requestedMuted = await resolveMutedPreference(state);
+                    requestedMuted = await withTimeout(resolveMutedPreference(state), 'Audio preference request timed out.');
                     saveMutedPreference(requestedMuted);
                 } else {
-                    await resolveMutedPreference(state);
-                    const preference = await postAudioPreference({muted: false, initialize: false, joined: true, disconnect_generation: generation});
-                    if (preference.muted !== false || preference.joined !== true) throw new Error('Voice room preference could not be enabled.');
-                    requestedMuted = false;
-                    saveMutedPreference(false);
+                    const preference = await withTimeout(postAudioPreference({muted: true, initialize: false, joined: true, disconnect_generation: generation}), 'Audio preference request timed out.');
+                    if (preference.muted !== true || preference.joined !== true) throw new Error('Voice room preference could not be enabled.');
+                    requestedMuted = true;
+                    saveMutedPreference(true);
                     lastActivityAt = Date.now();
                 }
                 latestDisconnectGeneration = generation;
@@ -589,7 +767,7 @@ window.wkOnReady(function () {
                 setJoinControlsDisabled(false);
                 scheduleIdleDisconnect();
                 saveJoinedSession();
-                applyRoomState(await publishReadyState(true));
+                applyRoomState(await withTimeout(publishReadyState(true), 'Audio readiness update timed out.'));
                 restorePending = false;
                 window.clearTimeout(restoreRetryTimer);
                 restoreRetryTimer = null;
@@ -617,10 +795,12 @@ window.wkOnReady(function () {
             setJoinControlsDisabled(true);
             setControlsDisabled(true);
             try {
-                const response = await window.apiFetch(joinConfigButton.dataset.leaveUrl, {
+                const mutedPreference = await withTimeout(postMutedPreference(true), 'Audio preference request timed out.').catch(() => null);
+                await applyMutedPreference(mutedPreference && typeof mutedPreference.muted === 'boolean' ? mutedPreference.muted : true);
+                const response = await withTimeout(window.apiFetch(joinConfigButton.dataset.leaveUrl, {
                     method: 'POST',
                     body: {},
-                });
+                }), 'Voice room leave request timed out.');
                 if (!response.ok) throw new Error('Could not leave the voice room on all devices.');
                 const state = await response.json();
                 applyDisconnectGeneration(Number(state.disconnect_generation));
@@ -664,6 +844,7 @@ window.wkOnReady(function () {
                 marker.setAttribute('title', enabled ? marker.dataset.labelOn : marker.dataset.labelOff);
                 marker.querySelector('[data-voice-microphone-enabled]')?.classList.toggle('tw-d-none', !enabled);
                 marker.querySelector('[data-voice-microphone-muted]')?.classList.toggle('tw-d-none', enabled);
+                marker.classList.toggle('tw-voice-speaking', activeSpeakerPresenceKeys.has(presenceKey));
             });
             getMuteButtons().forEach((button) => {
                 button.classList.toggle('tw-animate-pulse', listenerUserIds.size > 0);
@@ -679,7 +860,7 @@ window.wkOnReady(function () {
             const activeRoom = room;
             room = null;
             activeRoom?.disconnect?.();
-            voiceActivity = false;
+            resetVoiceActivity();
             setControlsDisabled(false);
             setMicrophoneState(joined ? requestedMuted : true);
             updatePresence();
@@ -768,14 +949,14 @@ window.wkOnReady(function () {
             try {
                 const tokenUrl = new URL(configButton.dataset.tokenUrl, window.location.href);
                 tokenUrl.searchParams.set('session_id', audioSessionId);
-                const response = await fetch(tokenUrl, {
+                const response = await withTimeout(fetch(tokenUrl, {
                     credentials: 'same-origin',
                     cache: 'no-store',
                     headers: {Accept: 'application/json'},
-                });
+                }), 'Voice token request timed out.');
                 if (response.status === 409) {
                     // The room may have stopped being ready while a websocket update was in flight.
-                    const state = await publishReadyState(true);
+                    const state = await withTimeout(publishReadyState(true), 'Audio readiness update timed out.');
                     if (!joined || activationAtStart !== roomActivationGeneration || generationAtStart !== joinedGeneration) return;
                     applyRoomState(state);
                     return;
@@ -789,18 +970,19 @@ window.wkOnReady(function () {
                     applyDisconnectGeneration(Number.isInteger(tokenGeneration) ? tokenGeneration : latestDisconnectGeneration + 1);
                     return;
                 }
-                requestedMuted = await resolveMutedPreference(credentials);
+                requestedMuted = await withTimeout(resolveMutedPreference(credentials), 'Audio preference request timed out.');
                 if (!joined || !roomActive || activationAtStart !== roomActivationGeneration || generationAtStart !== joinedGeneration) return;
                 saveMutedPreference(requestedMuted);
                 currentPresenceKey = /^[a-f0-9]{32}$/.test(credentials.presence_key || '') ? credentials.presence_key : '';
-                const sdk = await loadLiveKitSdk();
+                const sdk = await withTimeout(loadLiveKitSdk(), 'LiveKit SDK load timed out.');
                 if (!joined || !roomActive || activationAtStart !== roomActivationGeneration || generationAtStart !== joinedGeneration) return;
-                room = new sdk.Room();
+                room = new sdk.Room({audioCaptureDefaults: resolveCaptureOptions(credentials.capture_options)});
                 room
                     .on(sdk.RoomEvent.TrackSubscribed, (track, _publication, participant) => {
                         const participantPresenceKey = getParticipantPresenceKey(participant);
                         if (track.kind !== 'audio' || (currentPresenceKey && participantPresenceKey === currentPresenceKey)) return;
                         startAudioStatsSampling(track, participantPresenceKey);
+                        startVoiceActivityTracking(track, participantPresenceKey);
                         const attached = track.attach();
                         const elements = Array.isArray(attached) ? attached : [attached];
                         elements.forEach((audio) => {
@@ -811,6 +993,7 @@ window.wkOnReady(function () {
                         });
                     })
                     .on(sdk.RoomEvent.TrackUnsubscribed, (track) => {
+                        stopVoiceActivityTracking(track);
                         const presenceKey = remoteAudioTracks.get(track);
                         remoteAudioTracks.delete(track);
                         previousAudioStats.delete(track);
@@ -842,11 +1025,23 @@ window.wkOnReady(function () {
                         resetAudioQuality();
                         setControlsDisabled(false);
                         setJoinState(joined);
-                        voiceActivity = false;
+                        resetVoiceActivity();
                         setMicrophoneState(joined ? requestedMuted : true);
                         updatePresence();
                         scheduleReconnect();
                     });
+                if (sdk.RoomEvent.LocalTrackPublished) {
+                    room.on(sdk.RoomEvent.LocalTrackPublished, (publication) => {
+                        if (publication?.kind === 'audio' || publication?.source === sdk.Track?.Source?.Microphone) {
+                            startVoiceActivityTracking(publication.track, currentPresenceKey);
+                        }
+                    });
+                }
+                if (sdk.RoomEvent.LocalTrackUnpublished) {
+                    room.on(sdk.RoomEvent.LocalTrackUnpublished, (publication) => {
+                        stopVoiceActivityTracking(publication?.track);
+                    });
+                }
                 if (sdk.RoomEvent.ConnectionQualityChanged) {
                     room.on(sdk.RoomEvent.ConnectionQualityChanged, (quality, participant) => {
                         setParticipantConnectionQuality(participant, quality);
@@ -856,7 +1051,7 @@ window.wkOnReady(function () {
                     });
                 }
 
-                await room.connect(credentials.url, credentials.token);
+                await withTimeout(room.connect(credentials.url, credentials.token), 'Voice room connection timed out.');
                 if (!joined || !roomActive || activationAtStart !== roomActivationGeneration || generationAtStart !== joinedGeneration) {
                     room.disconnect();
                     room = null;
@@ -871,12 +1066,25 @@ window.wkOnReady(function () {
                 room.remoteParticipants.forEach((participant) => {
                     setParticipantConnectionQuality(participant, participant.connectionQuality);
                 });
+                const microphonePublication = room.localParticipant.getTrackPublication?.(sdk.Track?.Source?.Microphone);
+                if (microphonePublication?.track) {
+                    startVoiceActivityTracking(microphonePublication.track, currentPresenceKey);
+                }
                 updatePresence();
                 scheduleIdleDisconnect();
+                const desiredMuted = requestedMuted;
                 try {
-                    await room.localParticipant.setMicrophoneEnabled(!requestedMuted);
+                    const update = room.localParticipant.setMicrophoneEnabled(!desiredMuted);
+                    update.then(() => {
+                        if (room?.state !== 'connected' || requestedMuted === desiredMuted) return;
+                        setMicrophoneState(requestedMuted);
+                        void room.localParticipant.setMicrophoneEnabled(!requestedMuted).then(() => setMicrophoneState(requestedMuted)).catch(() => {});
+                    }, () => {});
+                    await withTimeout(update, 'Timed out while setting the initial microphone state.');
                     setMicrophoneState(requestedMuted);
-                } catch (_) {
+                } catch (error) {
+                    console.warn('Could not set the initial microphone state.', error);
+                    requestedMuted = true;
                     setMicrophoneState(true);
                 }
             } catch (_) {
@@ -885,6 +1093,7 @@ window.wkOnReady(function () {
                     room.disconnect();
                     room = null;
                 }
+                resetVoiceActivity();
                 setJoinState(joined);
                 setMicrophoneState(joined ? requestedMuted : true);
                 updatePresence();
@@ -906,16 +1115,26 @@ window.wkOnReady(function () {
             const muteButton = event.target.closest('[data-citizens-audio-mute]');
             if (!muteButton || muteButton.disabled) return;
             if (!joined) {
-                void joinLocalSession();
+                void (async () => {
+                    await joinLocalSession();
+                    if (!joined) return;
+                    try {
+                        const state = await withTimeout(postMutedPreference(false), 'Audio preference request timed out.');
+                        await applyMutedPreference(state.muted);
+                    } catch (error) {
+                        console.warn('Could not enable the microphone.', error);
+                    }
+                })();
                 return;
             }
             const nextMuted = !requestedMuted;
             setControlsDisabled(room?.state === 'connected');
             try {
                 if (nextMuted) await applyMutedPreference(true);
-                const state = await postMutedPreference(nextMuted);
+                const state = await withTimeout(postMutedPreference(nextMuted), 'Audio preference request timed out.');
                 await applyMutedPreference(state.muted);
-            } catch (_) {
+            } catch (error) {
+                console.warn('Could not update the microphone preference.', error);
                 if (nextMuted) await applyMutedPreference(true);
             } finally {
                 setControlsDisabled(connecting);

@@ -520,7 +520,7 @@ def citizens_audio_token(request: HttpRequest):
     }
     token = jwt.encode(claims, s.LIVEKIT_API_SECRET, algorithm='HS256')
     profile = _get_citizens_audio_profile(request.user)
-    return JsonResponse({'url': livekit_url, 'token': token, 'presence_key': presence_key, **_citizens_audio_state(profile)})
+    return JsonResponse({'url': livekit_url, 'token': token, 'presence_key': presence_key, 'capture_options': s.CITIZENS_AUDIO_CAPTURE_OPTIONS, **_citizens_audio_state(profile)})
 
 
 @login_required

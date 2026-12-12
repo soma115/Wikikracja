@@ -1,0 +1,20 @@
+# Local development LiveKit server (docker-compose service `livekit`).
+# Dev-only credentials from the official LiveKit quickstart — never reuse in production.
+port: 7880
+bind_addresses:
+  - 0.0.0.0
+
+rtc:
+  tcp_port: 7881
+  udp_port: 7882
+  # Advertise loopback so browsers on the Docker host reach the published ports;
+  # container IPs are not routable from Windows/macOS Docker Desktop.
+  # For clients on other LAN devices, replace with this machine's LAN IP.
+  node_ip: 127.0.0.1
+  use_external_ip: false
+
+keys:
+  devkey: wikikracja-local-dev-secret-not-for-production
+
+logging:
+  level: info

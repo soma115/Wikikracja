@@ -4,6 +4,10 @@ services:
     restart: unless-stopped
     env_file:
       - .env
+    environment:
+      # Inside the compose network the LiveKit API is reachable by service name;
+      # LIVEKIT_URL stays ws://localhost:7880 because the browser uses it, not the container.
+      LIVEKIT_API_URL: http://livekit:7880
     ports:
       - "8006:8000"
     volumes:
@@ -19,3 +23,14 @@ services:
     volumes:
       - ./data/db:/app/db
       - ./data/media:/app/media
+
+  livekit:
+    image: livekit/livekit-server:v1.13.11
+    restart: unless-stopped
+    command: ["--config", "/etc/livekit.yaml"]
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "7882:7882/udp"

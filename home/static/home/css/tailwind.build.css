@@ -8737,7 +8737,7 @@ html[data-citizen-names-hidden="true"] [data-citizen-names-toggle] {
   width: 3px;
   height: 4px;
   border-radius: 1px;
-  background: currentColor;
+  background: var(--badge-info-color);
   opacity: 0.25;
 }
 
@@ -8755,6 +8755,24 @@ html[data-citizen-names-hidden="true"] [data-citizen-names-toggle] {
 
 .tw-voice-bar-on {
   opacity: 1;
+}
+
+.tw-voice-loss {
+  color: var(--badge-info-color);
+}
+
+.tw-voice-speaking {
+  animation: tw-voice-speaking 0.7s ease-in-out infinite;
+}
+
+@keyframes tw-voice-speaking {
+  0%, 100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
 }
 
 .tw-width-30 {

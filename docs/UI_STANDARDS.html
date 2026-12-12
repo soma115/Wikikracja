@@ -703,6 +703,7 @@
         <li>Kropka nie może być jedynym nośnikiem informacji: musi mieć opis dostępności oraz tooltip ze źródłem i czasem sygnału.</li>
         <li>Źródłem statusu jest najnowsza aktywność aplikacji lub potwierdzony odbiór push; wskaźnik nie jest gwarancją, że użytkownik patrzy na ekran.</li>
         <li>Jakość połączenia głosowego pokazują cztery belki <code>.tw-voice-bars</code>/<code>.tw-voice-bar</code> w stylu siły sygnału GSM: liczba wypełnionych belek (<code>.tw-voice-bar-on</code>, przełączana przez JS) rośnie z jakością połączenia, a kolor całości (<code>tw-text-success</code>/<code>tw-text-warning</code>/<code>tw-text-danger</code>/<code>tw-text-muted</code>) odzwierciedla stan. Belki nie są jedynym nośnikiem informacji — tooltip i <code>aria-label</code> opisują jakość słownie.</li>
+        <li>Aktywnego mówcę w rozmowie głosowej oznacza pulsowanie ikony mikrofonu klasą <code>.tw-voice-speaking</code> (krótki cykl 0,7 s, przełączany przez JS na podstawie szybkiej detekcji poziomu dźwięku i zdarzeń LiveKit). Pulsowanie nie zmienia rozmiaru ikony — tylko jej przezroczystość. Klasa nie jest jedynym sygnałem — ikona i jej etykiety nadal opisują stan mikrofonu.</li>
       </ul>
     </div>
 
