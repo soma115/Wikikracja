@@ -4,6 +4,8 @@ from unittest.mock import Mock
 
 import pytest
 from django.core.cache import cache
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from chat.models import Message, MessageReadBy, Room
@@ -104,6 +106,23 @@ def test_preparation_rejects_misaligned_output(user, monkeypatch, digest, output
     with pytest.raises(ValueError):
         feed.build_user_digest(user, now - timedelta(days=1)) if digest else feed.generate_feed_items(user)
     callback.assert_called_once()
+
+
+def test_chat_feed_filters_prefetched_messages_in_database(user):
+    since = timezone.now() - timedelta(days=1)
+    room = Room.objects.create(title='feed-prefetch-window', public=True)
+    recent = Message.objects.create(room=room, sender=user, text='recent')
+    old = Message.objects.create(room=room, sender=user, text='old')
+    Message.objects.filter(pk=old.pk).update(time=since - timedelta(seconds=1))
+
+    with CaptureQueriesContext(connection) as queries:
+        items = get_provider('room_messages').get_items(since)
+
+    assert [item['object_id'] for item in items] == [recent.pk]
+    message_table = connection.ops.quote_name(Message._meta.db_table)
+    message_query = next(query['sql'] for query in queries.captured_queries if f'FROM {message_table}' in query['sql'])
+    quoted_time = connection.ops.quote_name(Message._meta.get_field('time').column)
+    assert f'{quoted_time} >=' in message_query
 
 
 @pytest.fixture

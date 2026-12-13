@@ -1,4 +1,4 @@
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 from django.utils import timezone
 
 from core.feed_registry import DIGEST_GROUP_ID
@@ -37,13 +37,14 @@ def _message_feed_item(message, room_context):
 
 def get_feed_items(since: timezone.datetime) -> list[dict]:
     """Return feed items for non-archived chat rooms with recent messages."""
-    all_rooms = Room.objects.filter(archived=False).prefetch_related('allowed', 'messages', 'messages__sender', 'messages__sender__uzytkownik')
+    recent_messages = Message.objects.filter(time__gte=since).select_related('sender', 'sender__uzytkownik')
+    all_rooms = Room.objects.filter(archived=False).prefetch_related('allowed', Prefetch('messages', queryset=recent_messages, to_attr='feed_messages'))
 
     items = []
     for room in all_rooms:
         allowed_users = list(room.allowed.all())
         room_context = _room_feed_context(room, allowed_users)
-        messages = sorted((m for m in room.messages.all() if m.time >= since), key=lambda m: m.time, reverse=True)
+        messages = sorted(room.feed_messages, key=lambda m: m.time, reverse=True)
         for msg in messages:
             item = _message_feed_item(msg, room_context)
             if item is not None:

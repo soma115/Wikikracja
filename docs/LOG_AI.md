@@ -1,8 +1,17 @@
+## 2026-12-13: Filtrowany prefetch wiadomości feedu czatu
+
+- **Zmienione obszary:** `chat/feed.py`, test regresji w `core/test_feed.py` i ten log.
+- **Co się zmieniło:** `get_feed_items` pobiera wiadomości z zakresu `since` przez filtrowany `Prefetch` zapisany do `feed_messages`; nadawca i profil są pobierani przez `select_related`. Dodano test sprawdzający, że starsza wiadomość nie trafia do wyników, a zapytanie SQL zawiera filtr czasu.
+- **Uzasadnienie:** cache miss nie powinien materializować pełnej historii wszystkich niezarchiwizowanych pokoi, skoro feed i tak odrzuca wiadomości starsze od daty granicznej.
+- **Zakres zachowania:** nie zmieniono sygnałów unieważniania, klucza ani TTL cache. `get_items_by_ids` nadal obsługuje starsze wiadomości zapisane w zakładkach. Zmieniono tylko odczyt używany do bieżącego feedu.
+- **Weryfikacja:** 31/31 testów `core/test_feed.py` i `chat/tests/test_notifications.py`; Ruff check/format, Django check oraz `git diff --check` przechodzą.
+- **Spodziewany efekt:** podczas budowania feedu Django ładuje z bazy tylko wiadomości należące do jego zakresu; zachowanie feedu i starszych zakładek pozostaje bez zmian.
+
 ## 2026-12-12: Usunięcie martwych szablonów i metadanych kart modułów
 
 - **Zmienione obszary:** `home/services/dashboard.py`, usunięte szablony `home/_language_switcher.html`, `home/includes/confirm_delete_buttons.html`, `home/includes/module_card.html`, `obywatele/map_public.html`, `bookkeeping/_nav.html`, `board/_post_detail_back.html`, tłumaczenie PL i ten log.
 - **Co się zmieniło:** usunięto sześć szablonów bez żadnych odwołań w kodzie oraz osierocone `DASHBOARD_MODULES` wraz ze wstrzykiwaniem `dashboard_modules` do kontekstu strony publicznej. Renderowanie kart usunął celowo commit `ff393825` (2026-09), zastępując je edytowalnym dokumentem startowym; przełącznik języka dla anonimów działa inline w `base.html` i pozostaje bez zmian.
-- **Uzasadnienie:** martwe pliki sugerowały, że edycja partiala zmienia produkt (np. rozbieżna, dwuopcyjna wersja przełącznika języka), a utrzymywane tłumaczenia `DASHBOARD_MODULES` nie trafiały do żadnego szablonu. Szczegóły i decyzje w `docs/ongoing/PLAN_PORZĄDKI_KODU.md` (punkt 1.2).
+- **Uzasadnienie:** martwe pliki sugerowały, że edycja partiala zmienia produkt (np. rozbieżna, dwuopcyjna wersja przełącznika języka), a utrzymywane tłumaczenia `DASHBOARD_MODULES` nie trafiały do żadnego szablonu. Commit `ff393825` celowo zastąpił karty modułów edytowalnym dokumentem startowym; martwy partial usunięto bez zmiany działającego przełącznika języka inline w `base.html`.
 - **Weryfikacja:** 544/544 testów pytest dla home, obywatele, board i bookkeeping; Ruff check/format, Django check, `regression_scan.py`, `git diff --check` zielone; `makemessages`/`compilemessages` usunęły osierocone stringi.
 - **Spodziewany efekt:** brak zmiany zachowania aplikacji; mniej mylących artefaktów przy kolejnych refaktoringach szablonów i odchudzony plik tłumaczeń.
 
