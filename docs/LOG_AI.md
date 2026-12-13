@@ -1,3 +1,137 @@
+> **Status prototypu (2026-12-13):** wpisy o integracji AI z tej daty opisują prototyp osadzony w Wikikracji, który został następnie wycofany z bieżącego kodu i nie trafił na produkcję. Są zapisem historycznym, nie opisem aktywnych funkcji. Aktualny kierunek przyszłych prac znajduje się w `docs/ongoing/PLAN_LOKALNEGO_AI_JAKO_CZLONKA.md`.
+
+## 2026-12-13: Przegląd i uproszczenie integracji AI
+
+- **Zmienione obszary:** `core/services/ai_bot.py`, opis modelu `AIBotState`, testy bota, plan lokalnego AI i ten log.
+- **Porządki:** czas feedu jest obliczany raz; treść historii jest sanitizowana raz; szczegóły decyzji wykorzystują już pobrane argumenty zamiast wykonywać osobne sortowane zapytanie oraz count; komentarz kursora nie sugeruje już stałego cyklu godzinowego.
+- **Wyszukiwanie:** wyszukiwanie w jednej wskazanej kategorii pobiera do 10 wyników, zgodnie z limitem narzędzia; szerokie wyszukiwanie nadal ogranicza liczbę wyników na provider.
+- **Wnioski i ryzyka:** plan opisuje ograniczenia pamięci i wyników, niezawodność receiptów oraz brak wspólnej blokady między cyklem natychmiastowym i APScheduler. Nie zmieniano schedulera ani zasad głosowania; blokada między procesami pozostaje odrębnym punktem do uzgodnienia.
+- **Weryfikacja:** 47/47 testów `core/test_ai_bot.py` oraz pełny `.venv/Scripts/python.exe scripts/run_tests.py --no-playwright` przeszły: 1723 testy pytest, 390 testów Jest i pozostałe kontrole.
+
+## 2026-12-13: Bezpośredni odczyt konkretnego głosowania
+
+- **Zmienione obszary:** `core/services/ai_bot.py`, `core/test_ai_bot.py` i ten log.
+- **Diagnoza:** feed zawiera jedynie skrót decyzji, a bot nie miał narzędzia do pobrania głosowania po numerze. Odczyt pełnej decyzji pomijał też m.in. konsekwencje, uchylane decyzje i szczegóły zmian parametrów, więc odpowiedź o konkretnym głosowaniu mogła być niepełna.
+- **Co się zmieniło:** dodano tylko-do-odczytu narzędzie `read_decision` dla numerowanego głosowania; instrukcje rozróżniają odczyt po ID, wyszukiwanie po tytule i listę trwających referendów. Pełny opis uzupełniono o widoczne członkowi pola decyzji i stare argumenty; wynik oznacza odrębnie status odczytu i status decyzji.
+- **Granice:** narzędzie nie zwraca wyborów głosujących, sum głosów ani kodów weryfikacyjnych. Lista argumentów pozostaje ograniczona do 20 wpisów i sygnalizuje, gdy została skrócona.
+- **Weryfikacja:** `.venv/Scripts/python.exe scripts/run_tests.py --no-playwright` przechodzi: 1722 testy pytest, 390 testów Jest oraz pozostałe kontrole. Test odczytu po ID sprawdza tekst, konsekwencje, uchylane decyzje, parametry oraz brak danych o głosach.
+- **Spodziewany efekt:** na pytanie o numer głosowania bot pobierze jego treść bez polegania na świeżości feedu albo dopasowaniu wyszukiwarki.
+
+## 2026-12-13: Odpowiedź czatu przy zwykłej treści modelu
+
+- **Zmienione obszary:** `core/services/ai_bot.py`, `core/test_ai_bot.py` i ten log.
+- **Diagnoza:** log z udanym HTTP 200, `items=1` i `actions=0` wskazywał, że cykl nie zakończył się błędem dostawcy, ale nie wykonał akcji. `_run_agent` ignorował pole `content`, gdy model nie zwrócił `tool_calls`; element dostawał receipt `no_action`, więc bot nie wysyłał odpowiedzi.
+- **Naprawa:** jeśli model zwróci tekst bez wywołania narzędzia, a w cyklu jest jednoznacznie jeden adresowany pokój, tekst jest przekazywany przez istniejącą ścieżkę `reply_in_chat`. Zachowuje ona kontrolę dostępu, limit długości i idempotencję. Nieadresowane wiadomości ani cykle z adresowanymi wiadomościami z wielu pokoi nie dostają takiego fallbacku.
+- **Diagnostyka:** logujemy wyłącznie obecność tekstu, liczbę/nazwy znanych narzędzi i status akcji; nie logujemy promptu, treści odpowiedzi ani argumentów narzędzi. Natychmiastowy cykl dopisuje teraz liczbę elementów i akcji.
+- **Spodziewany efekt:** zwykła tekstowa odpowiedź NVIDIA nie będzie już gubiona przy bezpośrednim DM-ie albo jednoznacznej wzmiance.
+- **Weryfikacja:** `.venv/Scripts/python.exe scripts/run_tests.py --no-playwright` przechodzi: 1721 testów pytest, 390 testów Jest oraz pozostałe kontrole.
+
+## 2026-12-13: Pełna historia prywatnej rozmowy bota
+
+- **Zmienione obszary:** `core/services/ai_bot.py`, `core/test_ai_bot.py` i ten log.
+- **Co się zmieniło:** do żądania Chat Completions trafiają wcześniejsze wiadomości z prywatnego DM-u jako natywne naprzemienne role `user`/`assistant`, w kolejności chronologicznej. Dla prywatnego pokoju 1:1 nie ograniczamy liczby wiadomości ani długości pojedynczej wiadomości.
+- **Uzasadnienie:** poprzednio historia była osadzona wewnątrz JSON bieżącego kontekstu, zamiast być przekazana jako rzeczywiste tury rozmowy. Model mógł więc nie traktować jej jako wcześniejszej rozmowy.
+- **Granice:** historia jest ładowana tylko z pokoi, do których bot ma dostęp. Dla jednego adresowanego pokoju trafia do API jako role rozmowy; przy kilku pokojach pozostaje rozdzielona według `room_id` w kontekście JSON, aby nie mieszać rozmów. Dla pokoi innych niż prywatny DM 1:1 nadal obowiązuje limit ostatnich tur. Bardzo długi DM może przekroczyć limit kontekstu dostawcy.
+- **Weryfikacja:** `.venv/Scripts/python.exe scripts/run_tests.py --no-playwright` przechodzi: 1719 testów pytest, 390 testów Jest oraz Ruff, Django check i pozostałe kontrole.
+- **Spodziewany efekt:** w kolejnym pytaniu w tym samym prywatnym DM-ie bot otrzymuje wcześniejsze pytania i własne odpowiedzi, a nie tylko ostatnie kilka wiadomości ani opis historii w JSON.
+
+## 2026-12-13: Ukrycie prywatnych DM-ów z botem w aktywności
+
+- **Zmienione obszary:** `home/services/dashboard.py`, `home/views.py`, `home/test_activity.py` i ten log.
+- **Co się zmieniło:** aktywność na stronie, pulpit, liczniki nieprzeczytanych i widok zakładek pomijają wiadomości z prywatnych rozmów 1:1, których uczestnikiem jest skonfigurowane konto bota.
+- **Uzasadnienie:** prywatna historia rozmowy z botem nie powinna pojawiać się w ogólnej aktywności.
+- **Granice:** filtr działa wyłącznie na warstwie prezentacji `home`; wiadomości pozostają w czacie i w feedzie wejściowym AI, więc natychmiastowe odpowiedzi oraz pamięć rozmowy nadal działają. Inne prywatne DM-y i pokoje grupowe nie są ukrywane.
+- **Weryfikacja:** `.venv/Scripts/python.exe scripts/run_tests.py --no-playwright` przechodzi: 1717 testów pytest, 390 testów Jest oraz Ruff, Django check i pozostałe kontrole.
+- **Spodziewany efekt:** prywatna historia DM z botem nie pojawia się w aktywności ani w jej zakładkach, ale bot nadal odbiera i pamięta tę rozmowę.
+
+## 2026-12-13: Wyszukiwarka aplikacji i tworzenie działań z czatu
+
+- **Zmienione obszary:** `core/search_registry.py`, `core/services/ai_bot.py`, `core/test_ai_bot.py`, plan członka AI i ten log.
+- **Co się zmieniło:** bot może wywołać istniejące globalne search providery dla zarejestrowanych kategorii, dostać do 10 wyników i otworzyć obsługiwane szczegóły. Nowe działanie może utworzyć przez standardowy `TaskForm` i serwis wyłącznie na bezpośrednie polecenie w DM albo wzmiankę `@bot`; źródło wiadomości zachowuje dotychczasową idempotencję.
+- **Uzasadnienie:** feed zawiera tylko nowe aktywności, a zapisane narzędzie tworzenia zadania wymagało źródła i nie było ograniczone do jawnej prośby na czacie.
+- **Granice:** wyszukiwarka używa tego samego `user` i providerów co globalna wyszukiwarka strony; otwieranie treści ponownie sprawdza dostęp. Nieadresowane wiadomości nie mogą wywołać tworzenia zadania, a standardowe walidacje i uprawnienia koordynatora pozostają bez zmian.
+- **Weryfikacja:** `.venv/Scripts/python.exe scripts/run_tests.py --no-playwright` przechodzi: 1716 testów pytest, 390 testów Jest oraz Ruff, Django check, tłumaczenia, collectstatic i pozostałe kontrole.
+- **Spodziewany efekt:** bot może sam znaleźć i przeczytać istniejące treści aplikacji, a po jednoznacznym poleceniu utworzyć działanie jako zwykły członek.
+
+## 2026-12-13: Krótka pamięć rozmowy bota
+
+- **Zmienione obszary:** `core/services/ai_bot.py`, `core/test_ai_bot.py` i ten log.
+- **Co się zmieniło:** przy DM-ach z botem i wiadomościach jawnie go wołających prompt zawiera do ośmiu poprzednich wiadomości z tego samego pokoju. Wiadomości są odtwarzane z istniejącego czatu, chronologicznie; bieżąca wiadomość pozostaje tylko w nowych elementach feedu.
+- **Uzasadnienie:** NVIDIA Chat Completions jest bezstanowe, a dotychczas każde wywołanie dostawało wyłącznie bieżący kontekst.
+- **Granice:** historia jest ograniczona do maksymalnie pięciu adresowanych pokoi na cykl, respektuje dostęp do prywatnych pokoi, nie obejmuje nieadresowanych wiadomości i nie dodaje osobnej tabeli ani długoterminowej pamięci. Anonimowe wiadomości nie ujawniają autora.
+- **Weryfikacja:** `.venv/Scripts/python.exe scripts/run_tests.py --no-playwright` przechodzi: 1712 testów pytest, 390 testów Jest oraz Ruff, Django check, tłumaczenia, collectstatic i pozostałe kontrole.
+- **Spodziewany efekt:** bot może nawiązywać do ostatnich wypowiedzi w tym samym DM-ie lub pokoju, także po restarcie procesu, o ile wiadomości nadal są zapisane.
+
+## 2026-12-13: Odczyt bieżących referendów przez bota
+
+- **Zmienione obszary:** `core/services/ai_bot.py`, `core/test_ai_bot.py` i ten log.
+- **Co się zmieniło:** dodano tylko do odczytu narzędzie `list_open_referenda`, które pobiera aktualne referenda niezależnie od kursora feedu. Wykorzystuje ten sam status i wymóg podpisu autora co lista referendów dla członka.
+- **Uzasadnienie:** feed zawiera tylko niedawne zmiany; istniejące `read_content` potrafi otworzyć jedynie element już obecny w kontekście.
+- **Granice:** narzędzie nie głosuje i nie ujawnia sum ani wyborów głosujących. Przed odczytem nadal sprawdzane jest `User.is_active`.
+- **Weryfikacja:** `.venv/Scripts/python.exe scripts/run_tests.py --no-playwright` przechodzi: 1710 testów pytest, 390 testów Jest oraz Ruff, Django check, tłumaczenia, collectstatic i pozostałe kontrole.
+- **Spodziewany efekt:** przy pytaniu o trwające referendum bot może znaleźć i przeczytać je, nawet jeśli referendum powstało przed ostatnim kursem feedu.
+
+## 2026-12-13: Wskaźnik komunikacji bota z NVIDIA
+
+- **Zmienione obszary:** `core/presence.py`, `core/services/ai_bot.py`, wspólne avatary, lista prywatnych pokoi, obsługa kropek w `chat/static/chat/js/presence.js` i ich tłumaczenia.
+- **Co się zmieniło:** wynik ostatniej poprawnej odpowiedzi NVIDIA ustawia zieloną kropkę; błąd lub brak wyniku ustawia czerwoną. Status trafia do współdzielonego cache i jest rozgłaszany przez istniejący kanał obecności.
+- **Uzasadnienie:** zwykła aktywność członka nie mówi, czy bot ostatnio komunikował się z API.
+- **Granice:** nie zmienia się `last_presence_at` ani statystyki aktywności ludzi. Kropka pokazuje ostatni znany wynik API, nie ciągły test zdrowia; nie dodano migracji ani schedulera.
+- **Weryfikacja:** `.venv/Scripts/python.exe scripts/run_tests.py --no-playwright` przechodzi: 1709 testów pytest, 390 testów Jest oraz Ruff, Django check, tłumaczenia, collectstatic i pozostałe kontrole.
+- **Spodziewany efekt:** status bota jest widoczny jako zielona/czerwona kropka w miejscach korzystających ze wspólnego avatara i aktualizuje się po odpowiedzi lub błędzie NVIDIA.
+
+## 2026-12-13: Natychmiastowa odpowiedź AI w czacie
+
+- **Zmienione obszary:** `chat/services.py`, `chat/tests/test_services.py`, `core/services/ai_bot.py`, `core/test_ai_bot.py` oraz plan członka AI.
+- **Co się zmieniło:** zapisana wiadomość w jednoosobowym DM z botem lub wzmianka `@bot` kolejkuje cykl AI w tle. Kolejne wywołania są scalane, a odpowiedź dopuszcza wyłącznie źródło będące DM-em lub zawierające wzmiankę; wiadomości bota same nie uruchamiają kolejnego cyklu.
+- **Uzasadnienie:** rozmowa bezpośrednia nie powinna czekać na kolejny przebieg APScheduler.
+- **Granice:** używany jest istniejący cykl i uprawnienia konta bota; harmonogram pozostaje mechanizmem obsługi pozostałych zmian i nadrabiania.
+- **Weryfikacja:** 46/46 testów `RoomPermissionRegistryTest` i `core/test_ai_bot.py` przeszło; pełny `scripts/run_tests.py --no-playwright` przechodzi: 1706 testów pytest, 388 testów Jest oraz pozostałe kontrole.
+- **Spodziewany efekt:** bot odpowiada zaraz po wysłaniu wiadomości w DM albo po wzmiance, bez blokowania wysyłki wiadomości przez wywołanie NVIDIA.
+
+## 2026-12-13: Logi komunikacji z NVIDIA
+
+- **Zmienione obszary:** `core/services/ai_bot.py`, `core/test_ai_bot.py` oraz ten log.
+- **Co się zmieniło:** cykl zapisuje w logu rozpoczęcie żądania, model i liczbę wiadomości/narzędzi, kod HTTP, czas odpowiedzi, rozmiar odpowiedzi oraz bezpieczny typ błędu.
+- **Prywatność:** treści promptu i odpowiedzi, argumenty narzędzi, klucz API, nagłówki autoryzacji i pełny URL nie są logowane.
+- **Weryfikacja:** 29/29 testów `core/test_ai_bot.py`, Ruff check/format i `git diff --check` przechodzą.
+- **Spodziewany efekt:** w konsoli można obserwować komunikację z NVIDIA bez ujawniania danych aplikacji ani poświadczeń.
+
+## 2026-12-13: Częstszy cykl AI w środowisku deweloperskim
+
+- **Zmienione obszary:** `zzz/scheduler.py`, `zzz/tests/test_scheduler.py` oraz plan członka AI.
+- **Co się zmieniło:** domyślny interwał wynosi 5 minut przy `DEBUG=True` i 60 minut poza debugowaniem; środowisko testowe z `DEBUG=False` może ustawić `AI_BOT_INTERVAL_MINUTES=5`. Scheduler nadal wymaga jawnego `SCHEDULER_ENABLED=true`.
+- **Uzasadnienie:** umożliwić szybsze sprawdzanie zachowania bota w środowisku lokalnym bez zwiększania częstotliwości w produkcji.
+- **Granice:** przełącznik schedulera pozostaje wyłączony, dopóki operator go nie włączy; jego włączenie uruchamia również pozostałe zadania harmonogramu.
+- **Weryfikacja:** 9 testów `SchedulerStartGuardTest` oraz pełny `scripts/run_tests.py --no-playwright` przechodzą: 1698 testów pytest, 388 testów Jest, Ruff, Django check, tłumaczenia, collectstatic i pozostałe kontrole.
+- **Spodziewany efekt:** zmiany konta i treści sprawdzane są w lokalnym trybie debugowania w maksymalnie pięć minut.
+
+## 2026-12-13: Własny profil i pełne zarządzanie działaniami przez AI
+
+- **Zmienione obszary:** `core/services/ai_bot.py`, `core/test_ai_bot.py`, `obywatele/services.py`, `obywatele/views.py`, `tasks/views.py`, `zzz/scheduler.py` oraz plan członka AI.
+- **Co się zmieniło:** bot może aktualizować własne dane przez standardowy `ProfileForm` po bezpośrednim oznaczeniu; akcja zachowuje walidację i nie obejmuje cudzych profili, e-maila, hasła ani awatara. Pełne zarządzanie działaniami obejmuje ich usuwanie i rezygnację z koordynacji, zarządzanie zatwierdzonym zespołem, podzadania/hierarchię oraz kategorie. Akcje AI i widoki używają wspólnych reguł zadań.
+- **Uzasadnienie:** realizacja wymogu, by bot mógł zachowywać się jak zwykły członek, przy zachowaniu tych samych ograniczeń własności, koordynacji i udziału w zespole. Trigger godzinny ustawiono na minutę 00, zgodnie z planem i testem schedulera.
+- **Granice:** profile innych osób, ustawienia konta wymagające poczty/poświadczeń, zasoby i skutki księgowe pozostają wyłączone; plan wylicza je jako jawne ograniczenia.
+- **Weryfikacja:** `.venv/Scripts/python.exe scripts/run_tests.py --no-playwright` — wszystkie kontrole przechodzą, 1697 testów pytest i 388 testów Jest. Test schedulera potwierdza uruchomienie o pełnej godzinie.
+- **Spodziewany efekt:** bot zarządza własnym profilem i zadaniami w granicach zwykłych reguł, bez osobnych uprawnień ani obejścia formularzy.
+
+## 2026-12-13: Pierwszy cykl godzinowego członka AI
+
+- **Zmienione obszary:** `core/services/ai_bot.py`, `core/models.py` i migracja stanu bota, `core/services/feed.py`, `zzz/settings.py`, `zzz/scheduler.py`, provisioning i retencja w `obywatele`, współdzielone ścieżki ankiet, propozycji głosowań i dokumentów oraz testy.
+- **Co się zmieniło:** dodano integrację NVIDIA Chat Completions z ograniczonym kontekstem i narzędziami, trwały kursor oraz rejestr wyników akcji, odczyt feedu i Daily Digest, odpowiedź w dostępnym pokoju, ocenianie/zapraszanie kandydatów, propozycje i anonimowe głosy, ankiety oraz tworzenie/edycję dokumentów. Akcje korzystają ze standardowych formularzy/usług; `is_active` jest sprawdzane przed odczytem, wywołaniem modelu i akcją. Scheduler uruchamia jeden niepokrywający się cykl co godzinę.
+- **Uzasadnienie:** bot ma działać jako zwykłe konto, podlegać reputacyjnemu blokowaniu i nie używać poczty ani odrębnej macierzy uprawnień. Zapis receiptu przed akcją zapobiega automatycznemu powtórzeniu niepewnego skutku po awarii; głos i kod weryfikacyjny nie trafiają do receiptu.
+- **Zakres:** to pierwszy zestaw narzędzi członka, nie komplet wszystkich możliwych operacji w aplikacji. Pozostałe akcje domenowe wymagają analogicznego, współdzielonego podłączenia; plan oznacza tę część jako niedokończoną.
+- **Weryfikacja:** `.venv/Scripts/python.exe scripts/run_tests.py --no-playwright` — wszystkie kontrole, 1682 testy pytest i 388 testów Jest przechodzą. `makemigrations --check --dry-run` nie wykrywa rozjazdu migracji.
+- **Spodziewany efekt:** po utworzeniu konta i ustawieniu `AI_BOT_ACCOUNT_ID` oraz `NVIDIA_API_KEY` bot reaguje godzinowo na nowe dostępne treści; wyłączenie konta natychmiast zatrzymuje kolejne odczyty i działania.
+
+## 2026-12-13: Rozszerzenie akcji członka AI
+
+- **Zmienione obszary:** `core/services/ai_bot.py`, `core/test_ai_bot.py`, współdzielone ścieżki `events`, `tasks`, `glosowania`, `ankiety` i `board`, plan członka AI.
+- **Co się zmieniło:** dodano wydarzenia CRUD; zadania: tworzenie, edycję, głosowanie, przejęcie koordynacji, zamykanie, ponowne otwieranie i ocenę; podpisy propozycji oraz dodawanie/edycję/usuwanie własnych argumentów; edycję/usuwanie ankiet oraz archiwizację/przywracanie dokumentów. Odczyt treści transakcji korzysta z widocznych członkowi danych feedu. Akcje używają standardowych formularzy i polityk, a `is_active` oraz idempotencja receiptu obowiązują bez zmian.
+- **Bezpieczeństwo i zakres:** prywatne pokoje pozostają niedostępne bez uprawnień, argumenty można zmieniać tylko zgodnie z regułą autora, a anonimowy głos i kod weryfikacyjny nie trafiają do receiptu. Przegląd nie rozszerzył autonomicznych narzędzi na zasoby, rozliczenia, profil ani zaawansowane zarządzanie zespołem zadań; plan oznacza te obszary jako niepełną zgodność, zamiast sugerować obsługę wszystkich funkcji aplikacji.
+- **Weryfikacja:** `.venv/Scripts/python.exe scripts/run_tests.py --no-playwright` — wszystkie kontrole, 1693 testy pytest i 388 testów Jest przechodzą. Nie wykonywano rzeczywistego żądania do NVIDIA.
+- **Spodziewany efekt:** bot potrafi wykonać dodatkowe, typowe czynności członka bez osobnej macierzy uprawnień; formularze i reguły istniejących modułów pozostają źródłem prawdy.
+
 ## 2026-12-13: Filtrowany prefetch wiadomości feedu czatu
 
 - **Zmienione obszary:** `chat/feed.py`, test regresji w `core/test_feed.py` i ten log.
