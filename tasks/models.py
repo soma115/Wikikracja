@@ -115,6 +115,12 @@ class Task(ChatRoomModel, models.Model):
             return True
         return self.approved_helpers.filter(id=user.id).exists()
 
+    def is_user_active_team_member(self, user):
+        return self.is_active and self.is_user_approved(user)
+
+    def can_edit_notes(self, user):
+        return self.is_user_active_team_member(user)
+
     def get_team_size(self):
         coordinator_count = int(self.assigned_to_id is not None)
         helper_count = self.approved_helpers.exclude(pk=self.assigned_to_id).count() if self.assigned_to_id else self.approved_helpers.count()
@@ -146,7 +152,7 @@ class Task(ChatRoomModel, models.Model):
             return True
 
     def can_manage_subtasks(self, user):
-        return self.is_active and self.is_user_approved(user)
+        return self.is_user_active_team_member(user)
 
     def can_user_post(self, user):
         """Return True if the user may write in the task chat room.

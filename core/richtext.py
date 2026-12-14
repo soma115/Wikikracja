@@ -74,6 +74,12 @@ def _allow_tinymce_attribute(tag, name, value):
     return True
 
 
+def _open_link_in_new_tab(attrs):
+    attrs[(None, 'target')] = '_blank'
+    attrs[(None, 'rel')] = 'noopener'
+    return attrs
+
+
 def _set_link_target(attrs, new=False):
     """bleach.linkify callback: external links open in a new tab."""
     from core.utils import get_site_domain
@@ -82,9 +88,13 @@ def _set_link_target(attrs, new=False):
     domain = get_site_domain()
     is_internal = href.startswith('/') or href.startswith(f'http://{domain}') or href.startswith(f'https://{domain}')
     if not is_internal:
-        attrs[(None, 'target')] = '_blank'
-        attrs[(None, 'rel')] = 'noopener'
+        _open_link_in_new_tab(attrs)
     return attrs
+
+
+def _set_link_target_new_tab(attrs, new=False):
+    """bleach.linkify callback: all links open in a new tab."""
+    return _open_link_in_new_tab(attrs)
 
 
 def _repair_utf8_mojibake(text: str) -> str:
@@ -107,6 +117,16 @@ def sanitize(text: str, *, linkify: bool = True) -> str:
     if linkify:
         cleaned = bleach.linkify(cleaned, callbacks=[_set_link_target])
     return cleaned
+
+
+def linkify_plain_text(text: str) -> str:
+    """Render plain text with clickable links without enabling user-entered HTML."""
+    if not text:
+        return ''
+    text = _repair_utf8_mojibake(text)
+    escaped = _html.escape(text)
+    normalized = escaped.replace('\r\n', '\n').replace('\r', '\n').replace('\n', '<br>')
+    return bleach.linkify(normalized, callbacks=[_set_link_target_new_tab])
 
 
 def sanitize_tinymce(text: str) -> str:

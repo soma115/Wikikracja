@@ -1,5 +1,29 @@
 > **Status prototypu (2026-12-13):** wpisy o integracji AI z tej daty opisują prototyp osadzony w Wikikracji, który został następnie wycofany z bieżącego kodu i nie trafił na produkcję. Są zapisem historycznym, nie opisem aktywnych funkcji. Aktualny kierunek przyszłych prac znajduje się w `docs/ongoing/PLAN_LOKALNEGO_AI_JAKO_CZLONKA.md`.
 
+## 2026-12-14: Klikalne linki w notatkach działania
+
+- **Zmienione obszary:** wspólne renderowanie tekstu w `core/richtext.py`, filtr szablonów `plain_links`, sekcja notatek w szczegółach działania, testy sanityzacji i widoku, referencje tłumaczeń PL oraz ten log.
+- **Co się zmieniło:** adresy URL i zapis `www.` w notatkach są renderowane jako klikalne linki. W notatkach każdy taki link otrzymuje `target="_blank"` i `rel="noopener"`, więc otwiera się w nowym oknie/karcie bez dostępu do `window.opener`. Notatki pozostają zwykłym tekstem: znaki nowej linii są zachowane, a HTML wpisany przez użytkownika jest wyświetlany jako tekst, nie wykonywany ani interpretowany jako znaczniki.
+- **Uzasadnienie:** notatki zespołu często wskazują zewnętrzne dokumenty lub powiązane strony; link nie powinien wymagać kopiowania adresu ani zastępować otwartego działania. Odrębna ścieżka dla zwykłego tekstu nie rozszerza notatek o HTML zasługujący na edytor rich text. Dotychczasowa polityka `richtext` w innych treściach pozostaje bez zmian: nadal tylko linki zewnętrzne otwierają nową kartę.
+- **Weryfikacja:** 42/42 testów `zzz/tests/test_richtext.py`, ukierunkowany test widoku szczegółów oraz pełny `E2E_BASE_URL=http://localhost:8006 .venv/Scripts/python.exe scripts/run_tests.py` — Ruff, Django check, regression scan, UI guard, kontrola Tailwind, compilemessages, collectstatic, pytest, 388/388 testów Jest i 50/50 uruchomionych testów Playwright (17 skipped zgodnie z konfiguracją).
+- **Spodziewany efekt:** członkowie zespołu mogą kliknąć adres zapisany w notatkach i otworzyć go obok aplikacji, bez utraty obecnego kontekstu działania.
+
+## 2026-12-14: Stała sekcja notatek w szczegółach działania
+
+- **Zmienione obszary:** szablon szczegółów działania, testy widoków, referencje tłumaczeń PL i ten log.
+- **Co się zmieniło:** karta „Notatki” jest renderowana zawsze, także gdy treść jest pusta; brak treści pokazuje neutralny znak `—`. Osoba z uprawnieniem do edycji notatek widzi w nagłówku sekcji przycisk „Edytuj”, prowadzący bezpośrednio do sekcji notatek formularza. Osoby bez uprawnień nadal nie widzą linku edycji.
+- **Uzasadnienie:** pusta sekcja ujawnia miejsce na robocze ustalenia zespołu, a kontekstowy przycisk czyni edycję wykrywalną bez szukania ogólnej ikony w nagłówku strony. Rozwiązanie wykorzystuje istniejący formularz i politykę uprawnień bez nowego endpointu.
+- **Weryfikacja:** 3 ukierunkowane testy widoków oraz pełny `E2E_BASE_URL=http://localhost:8006 .venv/Scripts/python.exe scripts/run_tests.py`: 1670 testów pytest, 388 testów Jest, 50 uruchomionych testów Playwright (17 skipped zgodnie z konfiguracją) oraz Ruff, Django check, regression scan, UI guard, kontrola Tailwind, compilemessages i collectstatic.
+- **Spodziewany efekt:** członek zespołu od razu widzi sekcję notatek — także pustą — i może rozpocząć ich edycję przyciskiem przy niej.
+
+## 2026-12-14: Edycja notatek działania przez zespół
+
+- **Zmienione obszary:** polityka uprawnień `Task`, formularze i widok edycji działania, akcja edycji w szczegółach, testy widoków, tłumaczenie PL i ten log.
+- **Co się zmieniło:** koordynator zachowuje dotychczasowy zakres edycji, a zatwierdzony członek zespołu otrzymuje ten sam formularz w wariancie wyłącznie z notatkami. Osoba spoza zespołu oraz zgłoszony, ale niezatwierdzony pomocnik nadal nie mają dostępu; pola specyfikacji, terminu i kategorii nie są zapisywane z wariantu notatek. Wspólny predykat aktywnego członka zespołu obowiązuje też przy zarządzaniu podzadaniami.
+- **Uzasadnienie:** notatki są roboczą informacją zespołu wykonującego działanie, więc ich aktualizacja nie powinna wymagać pośrednictwa koordynatora ani nadawania członkowi zespołu praw do specyfikacji.
+- **Weryfikacja:** pełny `.venv/Scripts/python.exe scripts/run_tests.py --no-playwright` przechodzi: 1668 testów pytest, 388 testów Jest oraz Ruff, Django check, regression scan, UI guard, kontrola Tailwind i compilemessages. Dodatkowo cały pakiet `tasks/tests` przeszedł wcześniej w 200 testach.
+- **Spodziewany efekt:** członek zespołu może uzupełniać i aktualizować notatki bez przejmowania koordynacji ani zmieniania specyfikacji działania.
+
 ## 2026-12-13: Przegląd i uproszczenie integracji AI
 
 - **Zmienione obszary:** `core/services/ai_bot.py`, opis modelu `AIBotState`, testy bota, plan lokalnego AI i ten log.

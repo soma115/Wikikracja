@@ -40,14 +40,19 @@
     </div>
   </section>
 
-  {% if task.notes %}
-    <section class="tw-card tw-mb-4" aria-labelledby="task-notes-heading">
-      <div class="tw-card-header">
-        <h2 id="task-notes-heading" class="tw-text-lg tw-font-semibold tw-mb-0">{% trans "Notes" %}</h2>
-      </div>
-      <div class="tw-card-body">{{ task.notes|linebreaksbr }}</div>
-    </section>
-  {% endif %}
+  <section class="tw-card tw-mb-4" aria-labelledby="task-notes-heading">
+    <div class="tw-card-header tw-flex tw-items-center tw-justify-between tw-gap-2">
+      <h2 id="task-notes-heading" class="tw-text-lg tw-font-semibold tw-mb-0">{% trans "Notes" %}</h2>
+      {% if can_edit_notes %}
+        <a href="{% url 'tasks:edit' task.pk %}#task-notes-heading" class="tw-btn tw-btn-sm tw-btn-outline-secondary" title="{% trans 'Edit notes' %}" aria-label="{% trans 'Edit notes' %}">
+          <i class="fas fa-pen fa-fw tw-me-1" aria-hidden="true"></i>{% trans "Edit" %}
+        </a>
+      {% endif %}
+    </div>
+    <div class="tw-card-body">
+      {% if task.notes %}{{ task.notes|plain_links }}{% else %}<span class="tw-text-muted">—</span>{% endif %}
+    </div>
+  </section>
 
   <section class="tw-card tw-mb-4" aria-labelledby="task-items-heading">
     <div class="tw-card-header">

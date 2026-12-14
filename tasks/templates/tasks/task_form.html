@@ -11,7 +11,7 @@
   <div class="tw-card">
     <div class="tw-card-header">
       <h1 class="tw-section-heading tw-mb-0">
-        {% if form.instance.pk %}{% if form.instance.phase == 'realization' %}{% trans "Update planning details" %}{% else %}{% trans "Edit activity" %}{% endif %}{% else %}{% trans "Add new activity" %}{% endif %}
+        {% if form.instance.pk %}{% if form.notes_only %}{% trans "Edit notes" %}{% elif form.instance.phase == 'realization' %}{% trans "Update planning details" %}{% else %}{% trans "Edit activity" %}{% endif %}{% else %}{% trans "Add new activity" %}{% endif %}
       </h1>
     </div>
     <div class="tw-card-body">
@@ -22,7 +22,7 @@
         </div>
         {% if form.non_field_errors %}<div class="tw-alert tw-alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
 
-        {% if form.instance.phase == 'proposal' %}
+        {% if form.title %}
         <section class="tw-card tw-mb-4" aria-labelledby="task-specification-heading">
           <div class="tw-card-header">
             <h2 id="task-specification-heading" class="tw-text-lg tw-font-semibold tw-mb-0">{% trans "Task specification" %}</h2>
@@ -73,6 +73,7 @@
         </section>
         {% endif %}
 
+        {% if not form.notes_only %}
         <section class="tw-card tw-mb-4" aria-labelledby="task-planning-heading">
           <div class="tw-card-header">
             <h2 id="task-planning-heading" class="tw-text-lg tw-font-semibold tw-mb-0">{% trans "Planning details" %}</h2>
@@ -98,6 +99,7 @@
             </div>
           </div>
         </section>
+        {% endif %}
 
         <section class="tw-card tw-mb-4" aria-labelledby="task-notes-heading">
           <div class="tw-card-header">

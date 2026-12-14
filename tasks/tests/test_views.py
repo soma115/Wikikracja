@@ -319,6 +319,20 @@ class TaskDetailViewTest(TestCase):
         response = self.client.get(reverse("tasks:detail", kwargs={"pk": self.task.pk}))
         self.assertEqual(response.status_code, 200)
 
+    def test_detail_shows_notes_section_even_when_empty(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("tasks:detail", kwargs={"pk": self.task.pk}))
+        self.assertContains(response, 'id="task-notes-heading"')
+        self.assertContains(response, '<span class="tw-text-muted">—</span>', html=True)
+        self.assertNotContains(response, reverse("tasks:edit", kwargs={"pk": self.task.pk}))
+
+    def test_detail_linkifies_notes_in_new_tab(self):
+        self.task.notes = 'Dokument: https://example.com/spec?x=1&y=2'
+        self.task.save(update_fields=['notes'])
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("tasks:detail", kwargs={"pk": self.task.pk}))
+        self.assertContains(response, '<a href="https://example.com/spec?x=1&amp;y=2" target="_blank" rel="noopener">https://example.com/spec?x=1&amp;y=2</a>', html=True)
+
     def test_proposal_explains_automatic_start_without_a_manual_button(self):
         self.client.force_login(self.user)
         response = self.client.get(reverse("tasks:detail", kwargs={"pk": self.task.pk}))
@@ -377,6 +391,10 @@ class TaskEditViewTest(TestCase):
         self.other = make_user("intruder")
         self.task = make_task(created_by=self.owner, assigned_to=self.owner)
 
+    def approve_team_member(self, user):
+        TaskVote.objects.create(task=self.task, user=user, value=TaskVote.Value.UP)
+        self.task.approve_helper(user)
+
     def test_assigned_user_can_access_edit(self):
         self.client.login(username=self.owner.username, password=self.owner._plain_password)
         response = self.client.get(reverse("tasks:edit", kwargs={"pk": self.task.pk}))
@@ -391,6 +409,79 @@ class TaskEditViewTest(TestCase):
         self.assertRedirects(response, detail_url)
         self.task.refresh_from_db()
         self.assertEqual(self.task.title, "Zadanie")
+
+    def test_approved_team_member_can_access_notes_only_edit(self):
+        member = make_user("team-member")
+        self.approve_team_member(member)
+        self.client.force_login(member)
+        response = self.client.get(reverse("tasks:edit", kwargs={"pk": self.task.pk}))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(set(response.context["form"].fields), {"notes"})
+        self.assertContains(response, gettext("Edit notes"))
+        self.assertContains(response, 'name="notes"')
+        self.assertNotContains(response, 'id="task-specification-heading"')
+        self.assertNotContains(response, 'id="task-planning-heading"')
+        self.assertNotContains(response, 'name="title"')
+        self.assertNotContains(response, 'name="due_date"')
+        self.assertNotContains(response, 'name="category"')
+
+    def test_approved_team_member_updates_only_notes(self):
+        member = make_user("team-member")
+        self.approve_team_member(member)
+        category = Category.objects.create(name="Infrastruktura")
+        self.task.phase = Task.Phase.REALIZATION
+        self.task.due_date = date(2026, 11, 20)
+        self.task.category = category
+        self.task.save(update_fields=["phase", "due_date", "category"])
+        self.client.force_login(member)
+        response = self.client.post(
+            reverse("tasks:edit", kwargs={"pk": self.task.pk}), {"notes": "Wspólna notatka", "title": "Nie zmieniaj", "description": "Nie zmieniaj", "due_date": "2027-01-01", "category": ""}
+        )
+        self.assertEqual(response.status_code, 302, response.context["form"].errors if response.status_code == 200 else "")
+        self.assertEqual(response.url, reverse("tasks:detail", kwargs={"pk": self.task.pk}))
+        self.task.refresh_from_db()
+        self.assertEqual(self.task.notes, "Wspólna notatka")
+        self.assertEqual(self.task.title, "Zadanie")
+        self.assertEqual(self.task.description, "Opis zadania")
+        self.assertEqual(self.task.due_date, date(2026, 11, 20))
+        self.assertEqual(self.task.category, category)
+
+    def test_unapproved_helper_cannot_edit_notes(self):
+        helper = make_user("pending-helper")
+        TaskVote.objects.create(task=self.task, user=helper, value=TaskVote.Value.UP)
+        self.client.force_login(helper)
+        detail_url = reverse("tasks:detail", kwargs={"pk": self.task.pk})
+        edit_url = reverse("tasks:edit", kwargs={"pk": self.task.pk})
+        self.assertRedirects(self.client.get(edit_url), detail_url)
+        self.assertRedirects(self.client.post(edit_url, {"notes": "Niedozwolona notatka"}), detail_url)
+        self.task.refresh_from_db()
+        self.assertEqual(self.task.notes, "")
+
+    def test_detail_shows_notes_edit_action_to_approved_team_member(self):
+        member = make_user("team-member")
+        self.approve_team_member(member)
+        self.client.force_login(member)
+        response = self.client.get(reverse("tasks:detail", kwargs={"pk": self.task.pk}))
+        edit_url = reverse("tasks:edit", kwargs={"pk": self.task.pk})
+        self.assertTrue(response.context["can_edit_notes"])
+        self.assertContains(response, edit_url)
+        self.assertContains(response, f'href="{edit_url}#task-notes-heading"')
+        self.assertContains(response, f'title="{gettext("Edit notes")}"')
+
+    def test_detail_shows_notes_edit_action_to_coordinator(self):
+        self.client.force_login(self.owner)
+        response = self.client.get(reverse("tasks:detail", kwargs={"pk": self.task.pk}))
+        edit_url = reverse("tasks:edit", kwargs={"pk": self.task.pk})
+        self.assertTrue(response.context["can_edit_notes"])
+        self.assertContains(response, f'href="{edit_url}#task-notes-heading"')
+
+    def test_detail_hides_notes_edit_action_from_unapproved_helper(self):
+        helper = make_user("pending-helper")
+        TaskVote.objects.create(task=self.task, user=helper, value=TaskVote.Value.UP)
+        self.client.force_login(helper)
+        response = self.client.get(reverse("tasks:detail", kwargs={"pk": self.task.pk}))
+        self.assertFalse(response.context["can_edit_notes"])
+        self.assertNotContains(response, reverse("tasks:edit", kwargs={"pk": self.task.pk}))
 
     def test_anonymous_user_cannot_access_edit(self):
         client = Client()

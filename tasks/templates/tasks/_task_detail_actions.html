@@ -10,16 +10,13 @@
       <i class="fas fa-trash fa-fw" aria-hidden="true"></i>
     </button>
   {% endif %}
-  {% if task.is_active %}
-    {% if not task.assigned_to or task.assigned_to == request.user %}
+  {% if can_edit_notes %}
     <a class="tw-detail-nav-btn"
        href="{% url 'tasks:edit' task.pk %}"
-       data-coord-state="me"{% if not task.assigned_to %} hidden{% endif %}
        data-tw-toggle="tooltip"
-       title="{% if task.phase == 'realization' %}{% trans 'Edit deadline and category' %}{% else %}{% trans 'Edit task specification' %}{% endif %}"
-       aria-label="{% if task.phase == 'realization' %}{% trans 'Edit deadline and category' %}{% else %}{% trans 'Edit task specification' %}{% endif %}">
+       title="{% if not is_coordinator %}{% trans 'Edit notes' %}{% elif task.phase == 'realization' %}{% trans 'Edit deadline and category' %}{% else %}{% trans 'Edit task specification' %}{% endif %}"
+       aria-label="{% if not is_coordinator %}{% trans 'Edit notes' %}{% elif task.phase == 'realization' %}{% trans 'Edit deadline and category' %}{% else %}{% trans 'Edit task specification' %}{% endif %}">
       <i class="fas fa-pen fa-fw" aria-hidden="true"></i>
     </a>
-    {% endif %}
   {% endif %}
 </div>

@@ -28,7 +28,7 @@ from core.signals import task_status_changed
 from core.utils import build_detail_navigation, citizen_color_class, default_toolbar_views, user_display_name, user_initials
 
 from .activity import get_task_status_label
-from .forms import TaskForm, TaskMetadataForm, TaskStatusForm
+from .forms import TaskForm, TaskMetadataForm, TaskNotesForm, TaskStatusForm
 from .models import Category, Task, TaskEvaluation, TaskSubtask, TaskVote
 
 User = get_user_model()
@@ -707,6 +707,7 @@ class TaskDetailView(LoginRequiredMixin, DetailView):
         context["required_team_size"] = task.required_people or 1
         context["realization_vote_threshold"] = Task.REALIZATION_VOTE_THRESHOLD
         context["can_manage_subtasks"] = task.can_manage_subtasks(self.request.user)
+        context["can_edit_notes"] = task.can_edit_notes(self.request.user)
         context["subtask_roots"] = task.subtasks.filter(parent__isnull=True).prefetch_related("children")
         sort, order, tab, categories = _task_sort_context(self.request)
         search_query = self.request.GET.get("q", "").strip()
@@ -736,11 +737,13 @@ class TaskEditView(CategoryContextMixin, LoginRequiredMixin, UpdateView):
 
     def dispatch(self, request, *args, **kwargs):
         task = self.get_object()
-        if task.assigned_to != request.user or not task.is_active:
+        if not task.can_edit_notes(request.user):
             return redirect("tasks:detail", pk=task.pk)
         return super().dispatch(request, *args, **kwargs)
 
     def get_form_class(self):
+        if self.object.assigned_to_id != self.request.user.id:
+            return TaskNotesForm
         if self.object.phase == Task.Phase.REALIZATION:
             return TaskMetadataForm
         return super().get_form_class()

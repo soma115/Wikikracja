@@ -1,7 +1,7 @@
 from django import template
 from django.utils.safestring import mark_safe
 
-from core.richtext import plain_text, sanitize, sanitize_tinymce
+from core.richtext import linkify_plain_text, plain_text, sanitize, sanitize_tinymce
 
 register = template.Library()
 
@@ -17,6 +17,14 @@ def richtext(value):
     if not value:
         return ''
     return mark_safe(sanitize(str(value), linkify=True))
+
+
+@register.filter(name='plain_links', is_safe=True)
+def plain_links(value):
+    """Render plain text with clickable links without enabling user-entered HTML."""
+    if not value:
+        return ''
+    return mark_safe(linkify_plain_text(str(value)))
 
 
 @register.filter(name='plain_text')

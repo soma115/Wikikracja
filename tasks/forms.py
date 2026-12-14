@@ -40,6 +40,13 @@ class TaskMetadataForm(TaskForm):
         self.fields = {name: field for name, field in self.fields.items() if name in self.Meta.fields}
 
 
+class TaskNotesForm(TaskMetadataForm):
+    notes_only = True
+
+    class Meta(TaskMetadataForm.Meta):
+        fields = ["notes"]
+
+
 class TaskStatusForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

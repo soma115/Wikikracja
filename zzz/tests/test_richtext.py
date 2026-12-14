@@ -6,10 +6,12 @@ w wartości. Sanitize musi je normalizować na <br>, żeby render w |richtext
 filter / RichTextWidget initial value nie produkował ghost empty lines.
 """
 
+from unittest.mock import patch
+
 from django.test import TestCase
 from django.utils.translation import gettext_lazy
 
-from core.richtext import one_line_snippet, plain_text, sanitize, sanitize_tinymce, strip_tags
+from core.richtext import linkify_plain_text, one_line_snippet, plain_text, sanitize, sanitize_tinymce, strip_tags
 
 
 class SanitizeNormalizesNewlinesTests(TestCase):
@@ -59,6 +61,45 @@ class SanitizeKeepsAllowedTagsTests(TestCase):
     def test_newline_between_tags_normalized(self):
         # \n między tagami (typowy whitespace formatowania w legacy content).
         self.assertEqual(sanitize('<b>A</b>\n<b>B</b>', linkify=False), '<b>A</b><br><b>B</b>')
+
+
+class SanitizeLinkifyTests(TestCase):
+    """Istniejący standard richtext: tylko linki zewnętrzne otwierają nową kartę."""
+
+    def test_external_link_opens_in_new_tab(self):
+        with patch('core.utils.get_site_domain', return_value='example.com'):
+            result = sanitize('Zobacz https://external.org/x')
+        self.assertEqual(result, 'Zobacz <a href="https://external.org/x" target="_blank" rel="noopener">https://external.org/x</a>')
+
+    def test_internal_link_stays_in_same_tab(self):
+        with patch('core.utils.get_site_domain', return_value='example.com'):
+            result = sanitize('Zobacz https://example.com/tasks/1/')
+        self.assertEqual(result, 'Zobacz <a href="https://example.com/tasks/1/">https://example.com/tasks/1/</a>')
+
+
+class LinkifyPlainTextTests(TestCase):
+    """Zwykły tekst może mieć klikalne linki bez aktywowania HTML użytkownika."""
+
+    def test_link_opens_in_new_tab_with_security_rel(self):
+        self.assertEqual(linkify_plain_text('Zobacz https://example.com/a?x=1&y=2'), 'Zobacz <a href="https://example.com/a?x=1&amp;y=2" target="_blank" rel="noopener">https://example.com/a?x=1&amp;y=2</a>')
+
+    def test_internal_link_also_opens_in_new_tab(self):
+        with patch('core.utils.get_site_domain', return_value='example.com'):
+            result = linkify_plain_text('Zobacz https://example.com/tasks/1/')
+        self.assertEqual(result, 'Zobacz <a href="https://example.com/tasks/1/" target="_blank" rel="noopener">https://example.com/tasks/1/</a>')
+
+    def test_bare_domain_is_linkified(self):
+        self.assertEqual(linkify_plain_text('www.example.com/test'), '<a href="http://www.example.com/test" target="_blank" rel="noopener">www.example.com/test</a>')
+
+    def test_user_html_is_escaped_not_rendered(self):
+        self.assertEqual(linkify_plain_text('<script>alert(1)</script> <b>ważne</b>'), '&lt;script&gt;alert(1)&lt;/script&gt; &lt;b&gt;ważne&lt;/b&gt;')
+
+    def test_newlines_become_br(self):
+        self.assertEqual(linkify_plain_text('A\r\nB\rC\nD'), 'A<br>B<br>C<br>D')
+
+    def test_empty_input_returns_empty(self):
+        self.assertEqual(linkify_plain_text(''), '')
+        self.assertEqual(linkify_plain_text(None), '')
 
 
 class TinyMCEContentTests(TestCase):
