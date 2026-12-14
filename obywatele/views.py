@@ -37,7 +37,7 @@ from chat.models import Room
 from chat.room_repository import ChatRoomRepository
 from core.services.notifications import clear_notifications_unsubscribe, unsubscribe_user_notifications, user_from_unsubscribe_token
 from core.signals import citizen_proposed
-from core.utils import default_toolbar_views, get_user_language
+from core.utils import default_toolbar_views, get_user_language, user_display_name
 from obywatele.forms import AvatarForm, EmailChangeForm, OnboardingDetailsForm, ProfileForm, UserForm, UsernameChangeForm
 from obywatele.map_data import build_map_payload, get_map_location_records
 from obywatele.map_geocoding import geocode_location, get_cached_coordinates
@@ -513,10 +513,11 @@ def citizens_audio_token(request: HttpRequest):
     claims = {
         'iss': s.LIVEKIT_API_KEY,
         'sub': f'citizens-audio-{presence_key}-{get_random_string(32)}',
+        'name': user_display_name(request.user),
         'iat': issued_at,
         'nbf': issued_at - 5,
         'exp': issued_at + 10 * 60,
-        'video': {'roomJoin': True, 'room': room_name, 'canPublish': True, 'canPublishSources': ['microphone'], 'canPublishData': False, 'canSubscribe': True},
+        'video': {'roomJoin': True, 'room': room_name, 'canPublish': True, 'canPublishSources': ['microphone', 'screen_share', 'screen_share_audio'], 'canPublishData': False, 'canSubscribe': True},
     }
     token = jwt.encode(claims, s.LIVEKIT_API_SECRET, algorithm='HS256')
     profile = _get_citizens_audio_profile(request.user)

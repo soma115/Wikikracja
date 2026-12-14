@@ -51,7 +51,7 @@ Uczestnicy rozmowy głosowej (LiveKit) mogą udostępniać swój ekran — obraz
 
 - Tor `screen_share_audio` jest dołączany i odtwarzany automatycznie jak mikrofon (ukryty kontener audio), niezależnie od stanu overlayu — dźwięk jest częścią miksu rozmowy.
 - **Wykluczony z VAD i wskaźników mówienia:** obecna ścieżka traktuje każdy tor audio jak mikrofon — bez filtracji po `track.source`/`publication.source` film odtwarzany przez uczestnika fałszywie zapalałby jego ikonę „mówi". Statystyki utraty pakietów audio mogą go obejmować bez szkody, ale detekcja mówienia — nie.
-- **Ryzyko echa:** udostępnienie dźwięku *systemowego* przechwytuje też głosy rozmówców i odsyła je do pokoju. Łagodzenie: (1) w dokumentacji dla użytkownika promować udostępnianie karty zamiast całego ekranu, (2) sprawdzić przy implementacji, czy używana wersja `livekit-client` przekazuje `restrictOwnAudio`/`suppressLocalAudioPlayback` do `getDisplayMedia` (por. livekit/client-sdk-js#1799, Chrome 141+) i jeśli tak — użyć; jeśli nie, rozważyć aktualizację pinowanej wersji SDK (obecnie 2.26.2) albo udokumentować ograniczenie.
+- **Ryzyko echa:** udostępnienie dźwięku *systemowego* przechwytuje też głosy rozmówców i odsyła je do pokoju. Łagodzenie: (1) w dokumentacji dla użytkownika promować udostępnianie karty zamiast całego ekranu, (2) ~~sprawdzić przy implementacji, czy używana wersja `livekit-client` przekazuje `restrictOwnAudio`/`suppressLocalAudioPlayback` do `getDisplayMedia`~~ — **zweryfikowano:** SDK 2.26.2 obsługuje `restrictOwnAudio` (`AudioCaptureOptions`) i `suppressLocalAudioPlayback` (`ScreenShareCaptureOptions`); `restrictOwnAudio: true` jest włączone przy publikacji. `suppressLocalAudioPlayback` celowo pominięte — wyciszałoby lokalne głośniki nadawcy.
 
 ### Aktywność i bezczynność
 
@@ -64,15 +64,15 @@ Uczestnicy rozmowy głosowej (LiveKit) mogą udostępniać swój ekran — obraz
 
 ## Etapy
 
-- [ ] **Backend tokena:** rozszerzyć `canPublishSources` o `screen_share`/`screen_share_audio`, dodać `name` do JWT; zaktualizować testy w `obywatele/tests/test_views.py` (asercja `canPublishSources` w linii ~985 i nowa asercja `name`). Bez migracji i bez zmian kontraktów.
-- [ ] **Fundament klienta:** opcje `adaptiveStream`/`dynacast` przy tworzeniu `Room`; rozgałęzienie `TrackSubscribed`/`TrackUnsubscribed` po `kind`/`source` (video → overlay, `screen_share_audio` → bez VAD); sprzątanie elementów wideo przy disconnect/leave/pagehide.
-- [ ] **Publikacja:** przycisk w topbarze, maszyna stanów (idle/connecting/sharing), integracja z dołączaniem do pokoju, wykrywanie natywnego stopu, feature-detection `getDisplayMedia`.
-- [ ] **Overlay UI:** kontener z `hx-preserve`, siatka kafelków, podpisy, wskaźnik w topbarze, fullscreen, responsywność; nowe klasy `tw-` i dokumentacja wzorca w `docs/UI_STANDARDS.html` + `docs/UI_DEVELOPMENT_GUIDE.md` (i safelista `tailwind.config.js`, jeśli potrzebna).
-- [ ] **Dźwięk ekranu:** dołączanie `screen_share_audio` do miksu, filtracja VAD, decyzja o `restrictOwnAudio` po sprawdzeniu wersji SDK.
-- [ ] **Aktywność:** utrzymywanie sesji przy udostępnianiu/oglądaniu.
-- [ ] **Tłumaczenia:** nowe stringi po angielsku w szablonach/JS + `makemessages`/`compilemessages`.
-- [ ] **Testy:** Jest (maszyna stanu przycisku, filtracja torów po source, otwieranie/zamykanie overlayu, wiele publikacji naraz — przy eksporcie testowalnej logiki zgodnie z istniejącym wzorcem `__tests__/citizens_list.test.js`); Django (token); `npm run build:css`; `regression_scan.py`, `check_generated_css.py`, `ui_guard.py`; pełny `scripts/run_tests.py`.
-- [ ] **Dokumentacja:** rozszerzyć `docs/AUDIO.md` o sekcję udostępniania ekranu (w tym zalecenie karty zamiast systemu przy dźwięku); wpis w `docs/LOG_AI.md` po implementacji.
+- [x] **Backend tokena:** rozszerzyć `canPublishSources` o `screen_share`/`screen_share_audio`, dodać `name` do JWT; zaktualizować testy w `obywatele/tests/test_views.py` (asercja `canPublishSources` w linii ~985 i nowa asercja `name`). Bez migracji i bez zmian kontraktów.
+- [x] **Fundament klienta:** opcje `adaptiveStream`/`dynacast` przy tworzeniu `Room`; rozgałęzienie `TrackSubscribed`/`TrackUnsubscribed` po `kind`/`source` (video → overlay, `screen_share_audio` → bez VAD); sprzątanie elementów wideo przy disconnect/leave/pagehide.
+- [x] **Publikacja:** przycisk w topbarze, maszyna stanów (idle/connecting/sharing), integracja z dołączaniem do pokoju, wykrywanie natywnego stopu, feature-detection `getDisplayMedia`.
+- [x] **Overlay UI:** kontener z `hx-preserve`, siatka kafelków, podpisy, wskaźnik w topbarze, fullscreen, responsywność; nowe klasy `tw-` i dokumentacja wzorca w `docs/UI_STANDARDS.html` + `docs/UI_DEVELOPMENT_GUIDE.md` (i safelista `tailwind.config.js`, jeśli potrzebna).
+- [x] **Dźwięk ekranu:** dołączanie `screen_share_audio` do miksu, filtracja VAD, decyzja o `restrictOwnAudio` po sprawdzeniu wersji SDK.
+- [x] **Aktywność:** utrzymywanie sesji przy udostępnianiu/oglądaniu.
+- [x] **Tłumaczenia:** nowe stringi po angielsku w szablonach/JS + `makemessages`/`compilemessages`.
+- [x] **Testy:** Jest (maszyna stanu przycisku, filtracja torów po source, otwieranie/zamykanie overlayu, wiele publikacji naraz — przy eksporcie testowalnej logiki zgodnie z istniejącym wzorcem `__tests__/citizens_list.test.js`); Django (token); `npm run build:css`; `regression_scan.py`, `check_generated_css.py`, `ui_guard.py`; pełny `scripts/run_tests.py`.
+- [x] **Dokumentacja:** rozszerzyć `docs/AUDIO.md` o sekcję udostępniania ekranu (w tym zalecenie karty zamiast systemu przy dźwięku); wpis w `docs/LOG_AI.md` po implementacji.
 
 ## Weryfikacja manualna (E2E nie do zautomatyzowania)
 

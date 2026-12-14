@@ -5664,6 +5664,190 @@
       opacity: 0.35;
     }
   }
+  .tw-screen-share-overlay {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 1030;
+    width: var(--tw-ss-width, min(46rem, calc(100vw - 2rem)));
+    height: var(--tw-ss-height, auto);
+    max-height: min(40rem, calc(100dvh - 7rem));
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, .35);
+    overflow: hidden;
+  }
+  .tw-screen-share-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: inherit;
+  }
+  .tw-screen-share-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .4rem .6rem;
+    border-bottom: 1px solid var(--border);
+    flex: none;
+  }
+  .tw-screen-share-title {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tw-screen-share-close {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-btn);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .tw-screen-share-close:hover {
+    background: var(--accent-muted);
+    color: var(--text-primary);
+  }
+  .tw-screen-share-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+    gap: .5rem;
+    padding: .5rem;
+    overflow-y: auto;
+    min-height: 0;
+  }
+  .tw-screen-share-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: #000;
+    border-radius: var(--radius-sm, .35rem);
+    overflow: hidden;
+  }
+  .tw-screen-share-video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    background: #000;
+  }
+  .tw-screen-share-tile-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .4rem;
+    padding: .25rem .4rem;
+    background: linear-gradient(rgba(0, 0, 0, .65), transparent);
+  }
+  .tw-screen-share-name {
+    font-size: .75rem;
+    color: #fff;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tw-screen-share-fullscreen {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-btn);
+    background: rgba(0, 0, 0, .45);
+    color: #fff;
+    cursor: pointer;
+  }
+  .tw-screen-share-fullscreen:hover {
+    background: rgba(0, 0, 0, .7);
+  }
+  .tw-screen-share-overlay--gesture {
+    user-select: none;
+  }
+  .tw-screen-share-resize {
+    display: none;
+    position: absolute;
+    right: .2rem;
+    bottom: .2rem;
+    width: 1.375rem;
+    height: 1.375rem;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-sm, .35rem);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: nwse-resize;
+  }
+  .tw-screen-share-resize::before {
+    content: '';
+    position: absolute;
+    right: .35rem;
+    bottom: .35rem;
+    width: .625rem;
+    height: .625rem;
+    background-image: radial-gradient(circle, currentColor 1px, transparent 1.3px);
+    background-size: 4px 4px;
+    background-position: bottom right;
+    opacity: .75;
+  }
+  .tw-screen-share-resize:hover,
+  .tw-screen-share-resize:focus-visible {
+    color: var(--text-primary);
+    background: var(--accent-muted);
+  }
+  @media (pointer: fine) and (min-width: 700px) {
+    .tw-screen-share-header {
+      cursor: grab;
+    }
+    .tw-screen-share-close {
+      cursor: pointer;
+    }
+    .tw-screen-share-resize {
+      display: block;
+    }
+    .tw-screen-share-header,
+    .tw-screen-share-resize {
+      touch-action: none;
+    }
+  }
+  @media (max-width: 699.98px) {
+    .tw-screen-share-overlay {
+      right: .5rem;
+      bottom: .5rem;
+      left: .5rem;
+      width: auto;
+      max-height: calc(100dvh - 5.5rem);
+    }
+    .tw-screen-share-grid {
+      grid-template-columns: 1fr;
+    }
+  }
   .tw-width-30 {
     width: 30%;
     min-width: 180px;

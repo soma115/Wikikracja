@@ -271,6 +271,26 @@
           <i data-microphone-on class="fas fa-microphone tw-text-base tw-d-none" aria-hidden="true"></i>
           <i data-microphone-off class="fas fa-microphone-slash tw-text-base tw-text-danger" aria-hidden="true"></i>
         </button>
+        <button id="global-citizens-screen-share" type="button" hx-preserve
+                class="tw-btn tw-btn-primary tw-btn-sm tw-w-8 tw-h-8 tw-p-0 tw-flex-none tw-d-none"
+                data-citizens-screen-share
+                data-label-share="{% trans 'Share screen' %}"
+                data-label-stop="{% trans 'Stop sharing screen' %}"
+                title="{% trans 'Share screen' %}"
+                aria-label="{% trans 'Share screen' %}"
+                aria-pressed="false">
+          <i data-screen-share-off class="fas fa-display tw-text-base" aria-hidden="true"></i>
+          <i data-screen-share-on class="fas fa-screen-share tw-text-base tw-d-none" aria-hidden="true"></i>
+          <i data-screen-share-busy class="fas fa-circle-notch fa-spin tw-text-base tw-d-none" aria-hidden="true"></i>
+        </button>
+        <button id="citizens-screen-share-indicator" type="button" hx-preserve
+                class="tw-btn tw-btn-secondary tw-btn-sm tw-h-8 tw-px-2 tw-flex-none tw-d-none"
+                data-citizens-screen-share-indicator
+                data-label="{% trans 'Watch shared screen' %}"
+                title="{% trans 'Someone is sharing their screen' %}"
+                aria-label="{% trans 'Watch shared screen' %}">
+          <i class="fas fa-display tw-text-base" aria-hidden="true"></i>
+        </button>
       <!-- Search (always searches everywhere) -->
       <div class="tw-hidden sm:tw-block" id="topbar-search-wrapper">
         <form method="get" action="{% url 'search' %}" id="topbar-search-form" autocomplete="off" hx-preserve data-hx-allow>
@@ -314,6 +334,24 @@
       <span id="current-user-display-name" class="tw-user-name tw-d-none" hx-preserve data-initials="{{ user|user_initials }}"{% if user.uzytkownik.avatar %} data-avatar="{{ user.uzytkownik.avatar.url }}"{% endif %}>{{ user|display_name }}</span>
 
     </header>
+
+    <div id="citizens-screen-share-overlay" class="tw-screen-share-overlay tw-d-none" hx-preserve
+         data-self-label="{% trans 'You' %}"
+         data-unknown-label="{% trans 'Participant' %}"
+         data-fullscreen-label="{% trans 'Fullscreen' %}">
+      <div class="tw-screen-share-panel">
+        <div class="tw-screen-share-header">
+          <span class="tw-screen-share-title"><i class="fas fa-display" aria-hidden="true"></i>{% trans 'Shared screen' %}</span>
+          <button type="button" id="citizens-screen-share-close" class="tw-screen-share-close"
+                  title="{% trans 'Close' %}" aria-label="{% trans 'Close' %}">
+            <i class="fas fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div id="citizens-screen-share-grid" class="tw-screen-share-grid"></div>
+      </div>
+      <button type="button" id="citizens-screen-share-resize" class="tw-screen-share-resize"
+              title="{% trans 'Resize shared screen' %}" aria-label="{% trans 'Resize shared screen' %}>"></button>
+    </div>
     {% endif %}
 
     {% if not user.is_authenticated %}

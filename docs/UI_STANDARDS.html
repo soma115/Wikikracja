@@ -562,6 +562,11 @@
           <tr><td><i class="fas fa-microphone-slash"></i></td><td><code>fa-microphone-slash</code></td><td>Mikrofon wyłączony</td><td>stan wyciszonego mikrofonu</td></tr>
           <tr><td><i class="fas fa-volume-high"></i></td><td><code>fa-volume-high</code></td><td>Gotowość do rozmowy grupowej</td><td>nasłuch/głośnik jest włączony; mikrofon ma niezależny stan, a ikona nie potwierdza słyszalnego odtwarzania</td></tr>
           <tr><td><i class="fas fa-volume-xmark"></i></td><td><code>fa-volume-xmark</code></td><td>Brak gotowości do rozmowy głosowej</td><td>czerwony stan przycisku dołączania do pokoju, gdy nasłuch/głośnik użytkownika jest wyłączony</td></tr>
+          <tr><td><i class="fas fa-display"></i></td><td><code>fa-display</code></td><td>Udostępnianie ekranu</td><td>przycisk udostępniania ekranu w topbarze i wskaźnik aktywnej transmisji</td></tr>
+          <tr><td><i class="fas fa-screen-share"></i></td><td><code>fa-screen-share</code></td><td>Trwa udostępnianie ekranu</td><td>stan przycisku udostępniania po rozpoczęciu transmisji</td></tr>
+          <tr><td><i class="fas fa-circle-notch"></i></td><td><code>fa-circle-notch</code></td><td>Oczekiwanie na odpowiedź systemu</td><td>stan pośredni przycisku udostępniania ekranu (z klasą <code>fa-spin</code>)</td></tr>
+          <tr><td><i class="fas fa-expand"></i></td><td><code>fa-expand</code></td><td>Pełny ekran</td><td>przycisk powiększenia kafelka udostępnianego ekranu</td></tr>
+          <tr><td><i class="fas fa-xmark"></i></td><td><code>fa-xmark</code></td><td>Zamknij</td><td>zamykanie overlayu udostępnianego ekranu i podobnych paneli</td></tr>
           <tr><td><i class="fas fa-comment-sms"></i></td><td><code>fa-comment-sms</code></td><td>SMS</td><td>kontakt SMS</td></tr>
           <tr><td><i class="fab fa-whatsapp"></i></td><td><code>fa-whatsapp</code></td><td>WhatsApp</td><td>kontakt WhatsApp</td></tr>
           <tr><td><i class="fab fa-facebook"></i></td><td><code>fa-facebook</code></td><td>Facebook</td><td>profil Facebook</td></tr>
@@ -798,6 +803,21 @@
         <li>Stan trzyma atrybut <code>data-citizen-names-hidden="true"</code> na <code>&lt;html&gt;</code>, utrwalany w <code>localStorage</code> pod kluczem <code>wikikracja:citizens:hide-names</code>. Atrybut na <code>&lt;html&gt;</code> przetrwa nawigację HTMX, a przy pełnym przeładowaniu odtwarza go przed malowaniem skrypt anti-FOUC w <code>base.html</code>.</li>
         <li>Ikony <code>fa-eye</code> / <code>fa-eye-slash</code> oraz podświetlenie aktywnego przycisku są sterowane wyłącznie CSS-em z atrybutu na <code>&lt;html&gt;</code>, więc nie wymagają synchronizacji po podmianach HTMX; JS obsługuje tylko kliknięcie, zapis preferencji i <code>aria-pressed</code>.</li>
         <li>Ukrywanie jest wyłącznie wizualne: dane pozostają w HTML strony. Nie jest to anonimizacja serwerowa ani mechanizm bezpieczeństwa.</li>
+      </ul>
+    </div>
+
+    <h2>21. Udostępnianie ekranu w rozmowie głosowej</h2>
+    <div class="section">
+      <ul class="rules">
+        <li>Przycisk <code>[data-citizens-screen-share]</code> w topbarze ma trzy ikony: <code>fa-display</code> (gotowy do udostępniania), <code>fa-screen-share</code> (trwa transmisja, wariant <code>tw-btn-success</code>) i <code>fa-circle-notch fa-spin</code> (oczekiwanie na zgodę przeglądarki). Etykiety i stany steruje <code>aria-pressed</code>, <code>aria-label</code>, <code>title</code> oraz klasy <code>tw-d-none</code> na ikonach.</li>
+        <li>Gdy ktoś inny udostępnia ekran, w topbarze pojawia się wskaźnik <code>[data-citizens-screen-share-indicator]</code> z ikoną <code>fa-display</code>; służy do ręcznego ponownego otwarcia overlayu po świadomym zamknięciu.</li>
+        <li>Overlay <code>#citizens-screen-share-overlay</code> to kontener <code>hx-preserve</code> z panelem <code>.tw-screen-share-panel</code>, nagłówkiem <code>.tw-screen-share-header</code> (tytuł + przycisk <code>.tw-screen-share-close</code> z <code>fa-xmark</code>) i siatką <code>.tw-screen-share-grid</code>. Jest to overlay aplikacyjny, nie modal <code>.tw-modal</code> — nie blokuje strony i nie przechwytuje fokusu.</li>
+        <li>Overlay otwiera się automatycznie przy pojawieniu się pierwszej zdalnej transmisji, ale świadome zamknięcie (przycisk albo <code>Escape</code>) tłumi auto-otwarcie do końca „epizodu", czyli dopóki istnieje co najmniej jedna zdalna transmisja. Nowy epizod (zero → jedna lub więcej transmisji) znowu otwiera overlay automatycznie.</li>
+        <li>Na desktopie (media <code>(pointer: fine) and (min-width: 700px)</code>) overlay da się przeciągać za nagłówek <code>.tw-screen-share-header</code> i rozciągać uchwytem <code>#citizens-screen-share-resize</code> w prawym dolnym rogu panelu. Pozycja zapisywana jest w inline <code>left/top</code>, a rozmiar w zmiennych CSS <code>--tw-ss-width</code>/<code>--tw-ss-height</code> (nie wolno używać inline <code>style.width/height</code> — zakaz <code>ui_guard</code>), z klamrowaniem do viewportu: margines 8 px, minimum 260×180 px. Uchwyt jest przyciskiem z etykietą — strzałki zmieniają rozmiar (Shift = większy krok). Na mobile gesty są wyłączone, bo panel i tak jest niemal pełnoekranowy.</li>
+        <li>Każdy nadawca ma kafelek <code>.tw-screen-share-tile</code> z paskiem <code>.tw-screen-share-tile-bar</code>: etykieta <code>.tw-screen-share-name</code> (imię z tokena LiveKit, fallback <code>data-unknown-label</code>, własny ekran z dopiskiem <code>data-self-label</code>) i przycisk pełnego ekranu <code>.tw-screen-share-fullscreen</code> z ikoną <code>fa-expand</code> wołający <code>requestFullscreen()</code> na kafelku.</li>
+        <li>Wideo w kafelku nosi klasę <code>.tw-screen-share-video</code> z <code>autoplay</code>, <code>playsinline</code> i <code>muted</code> (dźwięk idzie osobno jak zwykłe tory audio, żeby zachować routing i statystyki).</li>
+        <li>Dźwięk udostępnianego ekranu (<code>screen_share_audio</code>) jest miksowany do <code>#citizens-audio-tracks</code> jak mikrofon, ale jest wykluczony z detekcji „mówienia” (<code>.tw-voice-speaking</code>) i statystyk VAD — scena nie może fałszywie zapalać ikony mówcy.</li>
+        <li>Sam fakt udostępniania lub oglądania ekranu jest aktywnością audio i odnawia timer bezczynności sesji głosowej.</li>
       </ul>
     </div>
 

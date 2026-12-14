@@ -307,6 +307,17 @@ Every authenticated-dashboard tile in `home/templates/home/home.html` carries a 
 
 Tile *ordering* is a separate concern and stays in localStorage (`dashboardLayout-{user.id}`) via `initSortableGrid`; hidden tiles keep their position in the saved order.
 
+### Screen-share overlay
+
+The group voice room can share screens over LiveKit (see `docs/UI_STANDARDS.html`, section 21 and `docs/AUDIO.md`). Contract:
+
+- the overlay container `#citizens-screen-share-overlay` lives in `base.html` with `hx-preserve`, so it survives HTMX navigation; tiles are created by `citizens_list.js` inside `#citizens-screen-share-grid`;
+- it is an app-level overlay, not a `.tw-modal`: it must not block the page or steal focus; close via the header button or `Escape`;
+- auto-open fires only on the 0→1+ remote-share transition and is suppressed for the rest of the "episode" after a deliberate close; the topbar indicator `[data-citizens-screen-share-indicator]` reopens it manually;
+- on desktop (`(pointer: fine) and (min-width: 700px)`) the overlay is draggable via `.tw-screen-share-header` and resizable via `#citizens-screen-share-resize` (a button; arrow keys resize, Shift = larger step). Geometry is written as inline `left/top` plus `--tw-ss-width`/`--tw-ss-height` custom properties — inline `style.width/height` is banned by ui_guard — clamped to the viewport with 8 px margins and a 260×180 px minimum, and re-clamped on window resize; gestures stay disabled on mobile where the panel is near-fullscreen anyway;
+- `screen_share_audio` tracks attach to `#citizens-audio-tracks` like microphone audio but must stay out of VAD/"speaking" detection;
+- publishing requires `navigator.mediaDevices.getDisplayMedia`; the share button stays hidden where it is unavailable (e.g. mobile Safari).
+
 ## 7. Accessibility and localization
 
 - Give icon-only controls a localized `aria-label` and/or `title`.
@@ -332,6 +343,7 @@ Current icon conventions include:
 - `fa-microphone` / `fa-microphone-slash` — microphone enabled/muted state.
 - `fa-volume-high` — a user connected to the group voice room; this does not guarantee audible playback.
 - `.tw-voice-bars` / `.tw-voice-bar` — GSM-style voice connection quality: the number of filled bars (`.tw-voice-bar-on`, toggled by JS) reflects the quality level and the marker's text color class reflects the state; never the sole carrier of meaning (pair with tooltip/`aria-label`).
+- `fa-display` / `fa-screen-share` / `fa-circle-notch` — screen-share button states in the voice room topbar (idle / sharing / pending); `fa-expand` — fullscreen a share tile; `fa-xmark` — close the share overlay.
 
 ## 8. Responsive behavior
 

@@ -47,6 +47,7 @@ describe('citizens list presence refresh', () => {
         delete window.wkCitizensAudioMicrophoneStates;
         delete window.wkCitizensAudioQualities;
         delete window.performance.getEntriesByType;
+        delete window.navigator.mediaDevices;
     });
 
     test('refreshes both views after a presence update without reloading the page', async () => {
@@ -1404,5 +1405,323 @@ describe('citizens list presence refresh', () => {
 
         expect(document.documentElement.getAttribute('data-citizen-names-hidden')).toBe('true');
         expect(document.querySelector('[data-citizen-names-toggle]').getAttribute('aria-pressed')).toBe('true');
+    });
+
+    const screenShareDom = `
+        <button id="global-citizens-audio-join" data-citizens-audio-join
+            data-preference-url="/obywatele/audio/preference/" data-session-url="/obywatele/audio/session/"
+            data-leave-url="/obywatele/audio/leave/" data-join-label="Join" data-leave-label="Leave"></button>
+        <button id="global-citizens-audio-mute" data-citizens-audio-mute
+            data-token-url="/obywatele/audio/token/" data-preference-url="/obywatele/audio/preference/"
+            data-label-on="Microphone on" data-label-off="Microphone off"></button>
+        <button id="global-citizens-screen-share" data-citizens-screen-share
+            data-label-share="Share screen" data-label-stop="Stop sharing screen" class="tw-d-none"></button>
+        <button id="citizens-screen-share-indicator" data-citizens-screen-share-indicator
+            data-label="Watch shared screen" class="tw-d-none"></button>
+        <div id="citizens-screen-share-overlay" class="tw-screen-share-overlay tw-d-none"
+            data-self-label="You" data-unknown-label="Participant" data-fullscreen-label="Fullscreen">
+            <div class="tw-screen-share-panel">
+                <div class="tw-screen-share-header">
+                    <span class="tw-screen-share-title">Shared screen</span>
+                    <button type="button" id="citizens-screen-share-close">Close</button>
+                </div>
+                <div id="citizens-screen-share-grid" class="tw-screen-share-grid"></div>
+            </div>
+            <button type="button" id="citizens-screen-share-resize" class="tw-screen-share-resize"></button>
+        </div>
+        <div id="citizens-audio-tracks"></div>
+    `;
+
+    const mockScreenShareRoom = (handlers, roomRef) => {
+        class MockRoom {
+            constructor() {
+                this.state = 'connected';
+                this.remoteParticipants = new Map();
+                this.localParticipant = {
+                    connectionQuality: 'excellent',
+                    setMicrophoneEnabled: jest.fn().mockResolvedValue(undefined),
+                    setScreenShareEnabled: jest.fn().mockResolvedValue({
+                        source: 'screen_share',
+                        kind: 'video',
+                        track: {kind: 'video', mediaStreamTrack: {addEventListener: jest.fn()}},
+                    }),
+                };
+                roomRef.room = this;
+            }
+            on(event, callback) {
+                handlers[event] = callback;
+                return this;
+            }
+            connect = jest.fn().mockResolvedValue(undefined);
+            disconnect = jest.fn();
+        }
+        return MockRoom;
+    };
+
+    const mockScreenShareNetwork = () => {
+        window.fetch = jest.fn()
+            .mockResolvedValueOnce({ok: true, json: async () => ({disconnect_generation: 0})})
+            .mockResolvedValue({ok: true, json: async () => ({url: 'wss://voice.example.test', token: 'token', presence_key: 'b'.repeat(32), muted: true, preference_configured: true, disconnect_generation: 0})});
+        global.fetch = window.fetch;
+        window.apiFetch = jest.fn((url, {body}) => Promise.resolve({
+            ok: true,
+            json: async () => url.endsWith('/session/')
+                ? {room_active: true, ready_account_count: 2}
+                : {muted: body.muted, preference_configured: true, joined: body.joined === true},
+        }));
+    };
+
+    test('publishes and stops screen sharing from the topbar button', async () => {
+        Object.defineProperty(window.navigator, 'mediaDevices', {
+            configurable: true,
+            value: {getDisplayMedia: jest.fn().mockResolvedValue({})},
+        });
+        document.body.innerHTML = screenShareDom;
+        const handlers = {};
+        const roomRef = {};
+        window.LivekitClient = {
+            Room: mockScreenShareRoom(handlers, roomRef),
+            RoomEvent: {
+                TrackSubscribed: 'trackSubscribed',
+                TrackUnsubscribed: 'trackUnsubscribed',
+                ParticipantConnected: 'participantConnected',
+                ParticipantDisconnected: 'participantDisconnected',
+                ActiveSpeakersChanged: 'activeSpeakersChanged',
+                Disconnected: 'disconnected',
+                LocalTrackPublished: 'localTrackPublished',
+                LocalTrackUnpublished: 'localTrackUnpublished',
+            },
+        };
+        mockScreenShareNetwork();
+
+        loadCitizensList();
+        document.getElementById('global-citizens-audio-join').click();
+        for (let index = 0; index < 24; index++) await Promise.resolve();
+        await jest.advanceTimersByTimeAsync(1000);
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        expect(roomRef.room).toBeDefined();
+        window.fetch = jest.fn().mockRejectedValue(new Error('offline'));
+        global.fetch = window.fetch;
+        window.apiFetch = jest.fn().mockRejectedValue(new Error('offline'));
+
+        const shareButton = document.getElementById('global-citizens-screen-share');
+        expect(shareButton.disabled).toBe(false);
+        expect(shareButton.classList.contains('tw-d-none')).toBe(false);
+        shareButton.click();
+        for (let index = 0; index < 12; index++) await Promise.resolve();
+        expect(roomRef.room.localParticipant.setScreenShareEnabled).toHaveBeenCalledWith(true, {
+            audio: {restrictOwnAudio: true},
+            systemAudio: 'include',
+            contentHint: 'detail',
+        });
+
+        const localVideoEl = document.createElement('video');
+        handlers.localTrackPublished({
+            source: 'screen_share',
+            kind: 'video',
+            track: {kind: 'video', attach: () => localVideoEl, mediaStreamTrack: {addEventListener: jest.fn()}},
+        });
+        expect(shareButton.getAttribute('aria-pressed')).toBe('true');
+        expect(shareButton.getAttribute('aria-label')).toBe('Stop sharing screen');
+        expect(shareButton.classList.contains('tw-btn-success')).toBe(true);
+
+        const grid = document.getElementById('citizens-screen-share-grid');
+        expect(grid.querySelectorAll('.tw-screen-share-tile')).toHaveLength(1);
+        expect(grid.querySelector('.tw-screen-share-name').textContent).toContain('You');
+        expect(document.getElementById('citizens-screen-share-indicator').classList.contains('tw-d-none')).toBe(false);
+        expect(document.getElementById('citizens-screen-share-overlay').classList.contains('tw-d-none')).toBe(true);
+
+        shareButton.click();
+        for (let index = 0; index < 12; index++) await Promise.resolve();
+        expect(roomRef.room.localParticipant.setScreenShareEnabled).toHaveBeenLastCalledWith(false);
+        handlers.localTrackUnpublished({source: 'screen_share', kind: 'video', track: {kind: 'video'}});
+        expect(grid.querySelectorAll('.tw-screen-share-tile')).toHaveLength(0);
+        expect(shareButton.getAttribute('aria-pressed')).toBe('false');
+        expect(shareButton.getAttribute('aria-label')).toBe('Share screen');
+        expect(document.getElementById('citizens-screen-share-indicator').classList.contains('tw-d-none')).toBe(true);
+    });
+
+    test('auto-opens the overlay for remote screen shares and respects manual dismissal', async () => {
+        document.body.innerHTML = screenShareDom;
+        const handlers = {};
+        const roomRef = {};
+        window.LivekitClient = {
+            Room: mockScreenShareRoom(handlers, roomRef),
+            RoomEvent: {
+                TrackSubscribed: 'trackSubscribed',
+                TrackUnsubscribed: 'trackUnsubscribed',
+                ParticipantConnected: 'participantConnected',
+                ParticipantDisconnected: 'participantDisconnected',
+                ActiveSpeakersChanged: 'activeSpeakersChanged',
+                Disconnected: 'disconnected',
+                LocalTrackPublished: 'localTrackPublished',
+                LocalTrackUnpublished: 'localTrackUnpublished',
+            },
+        };
+        mockScreenShareNetwork();
+
+        loadCitizensList();
+        document.getElementById('global-citizens-audio-join').click();
+        for (let index = 0; index < 24; index++) await Promise.resolve();
+        await jest.advanceTimersByTimeAsync(1000);
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        window.fetch = jest.fn().mockRejectedValue(new Error('offline'));
+        global.fetch = window.fetch;
+        window.apiFetch = jest.fn().mockRejectedValue(new Error('offline'));
+
+        const overlay = document.getElementById('citizens-screen-share-overlay');
+        const grid = document.getElementById('citizens-screen-share-grid');
+        const indicator = document.getElementById('citizens-screen-share-indicator');
+        const sharer = {identity: 'citizens-audio-aaa-bbb', name: 'Alice'};
+        const shareVideoEl = document.createElement('video');
+        const shareTrack = {kind: 'video', source: 'screen_share', attach: () => shareVideoEl};
+        handlers.trackSubscribed(shareTrack, {source: 'screen_share'}, sharer);
+
+        expect(overlay.classList.contains('tw-d-none')).toBe(false);
+        expect(indicator.classList.contains('tw-d-none')).toBe(false);
+        expect(grid.querySelectorAll('.tw-screen-share-tile')).toHaveLength(1);
+        expect(grid.querySelector('.tw-screen-share-name').textContent).toBe('Alice');
+
+        const shareAudioEl = document.createElement('audio');
+        shareAudioEl.play = jest.fn().mockResolvedValue(undefined);
+        const shareAudioTrack = {kind: 'audio', source: 'screen_share_audio', attach: () => shareAudioEl, detach: () => [shareAudioEl]};
+        handlers.trackSubscribed(shareAudioTrack, {source: 'screen_share_audio'}, sharer);
+        expect(document.getElementById('citizens-audio-tracks').contains(shareAudioEl)).toBe(true);
+        expect(shareAudioEl.play).toHaveBeenCalled();
+
+        document.getElementById('citizens-screen-share-close').click();
+        expect(overlay.classList.contains('tw-d-none')).toBe(true);
+
+        handlers.trackUnsubscribed(shareTrack, {source: 'screen_share'}, sharer);
+        handlers.trackUnsubscribed(shareAudioTrack, {source: 'screen_share_audio'}, sharer);
+        expect(grid.querySelectorAll('.tw-screen-share-tile')).toHaveLength(0);
+        expect(indicator.classList.contains('tw-d-none')).toBe(true);
+        expect(document.getElementById('citizens-audio-tracks').contains(shareAudioEl)).toBe(false);
+
+        const secondSharer = {identity: 'citizens-audio-ccc-ddd', name: 'Bob'};
+        const secondVideoEl = document.createElement('video');
+        handlers.trackSubscribed({kind: 'video', source: 'screen_share', attach: () => secondVideoEl}, {source: 'screen_share'}, secondSharer);
+        expect(overlay.classList.contains('tw-d-none')).toBe(false);
+
+        overlay.classList.add('tw-d-none');
+        document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}));
+        expect(overlay.classList.contains('tw-d-none')).toBe(true);
+
+        const thirdSharer = {identity: 'citizens-audio-eee-fff', name: 'Carol'};
+        handlers.trackSubscribed({kind: 'video', source: 'screen_share', attach: () => document.createElement('video')}, {source: 'screen_share'}, thirdSharer);
+        expect(grid.querySelectorAll('.tw-screen-share-tile')).toHaveLength(2);
+        expect(overlay.classList.contains('tw-d-none')).toBe(true);
+
+        handlers.trackUnsubscribed({kind: 'video', source: 'screen_share'}, {source: 'screen_share'}, sharer);
+        handlers.trackUnsubscribed({kind: 'video', source: 'screen_share'}, {source: 'screen_share'}, secondSharer);
+        handlers.trackUnsubscribed({kind: 'video', source: 'screen_share'}, {source: 'screen_share'}, thirdSharer);
+        expect(grid.querySelectorAll('.tw-screen-share-tile')).toHaveLength(0);
+
+        const fourthSharer = {identity: 'citizens-audio-ggg-hhh', name: 'Dave'};
+        handlers.trackSubscribed({kind: 'video', source: 'screen_share', attach: () => document.createElement('video')}, {source: 'screen_share'}, fourthSharer);
+        expect(overlay.classList.contains('tw-d-none')).toBe(false);
+
+        indicator.click();
+        expect(overlay.classList.contains('tw-d-none')).toBe(false);
+    });
+
+    test('drags and resizes the screen share overlay on desktop pointers', async () => {
+        window.matchMedia = jest.fn().mockReturnValue({
+            matches: true,
+            media: '(pointer: fine) and (min-width: 700px)',
+            addEventListener: jest.fn(),
+            removeEventListener: jest.fn(),
+            addListener: jest.fn(),
+            removeListener: jest.fn(),
+        });
+        document.body.innerHTML = screenShareDom;
+        const handlers = {};
+        const roomRef = {};
+        window.LivekitClient = {
+            Room: mockScreenShareRoom(handlers, roomRef),
+            RoomEvent: {
+                TrackSubscribed: 'trackSubscribed',
+                TrackUnsubscribed: 'trackUnsubscribed',
+                ParticipantConnected: 'participantConnected',
+                ParticipantDisconnected: 'participantDisconnected',
+                ActiveSpeakersChanged: 'activeSpeakersChanged',
+                Disconnected: 'disconnected',
+                LocalTrackPublished: 'localTrackPublished',
+                LocalTrackUnpublished: 'localTrackUnpublished',
+            },
+        };
+        mockScreenShareNetwork();
+
+        loadCitizensList();
+        document.getElementById('global-citizens-audio-join').click();
+        for (let index = 0; index < 24; index++) await Promise.resolve();
+        await jest.advanceTimersByTimeAsync(1000);
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        window.fetch = jest.fn().mockRejectedValue(new Error('offline'));
+        global.fetch = window.fetch;
+        window.apiFetch = jest.fn().mockRejectedValue(new Error('offline'));
+
+        const sharer = {identity: 'citizens-audio-aaa-bbb', name: 'Alice'};
+        handlers.trackSubscribed(
+            {kind: 'video', source: 'screen_share', attach: () => document.createElement('video')},
+            {source: 'screen_share'},
+            sharer,
+        );
+
+        const overlay = document.getElementById('citizens-screen-share-overlay');
+        const header = overlay.querySelector('.tw-screen-share-header');
+        const grip = document.getElementById('citizens-screen-share-resize');
+        overlay.setPointerCapture = jest.fn();
+        overlay.releasePointerCapture = jest.fn();
+        overlay.hasPointerCapture = jest.fn().mockReturnValue(false);
+        const setRect = (left, top, width, height) => {
+            overlay.getBoundingClientRect = jest.fn(() => ({
+                left, top, width, height,
+                right: left + width, bottom: top + height,
+                x: left, y: top, toJSON: () => ({}),
+            }));
+        };
+        const firePointer = (target, type, clientX, clientY, pointerId = 1) => {
+            const event = new MouseEvent(type, {bubbles: true, clientX, clientY, button: 0});
+            Object.defineProperty(event, 'pointerId', {value: pointerId});
+            Object.defineProperty(event, 'pointerType', {value: 'mouse'});
+            target.dispatchEvent(event);
+        };
+
+        setRect(100, 50, 400, 300);
+        firePointer(header, 'pointerdown', 200, 150, 1);
+        firePointer(overlay, 'pointermove', 250, 200, 1);
+        firePointer(overlay, 'pointerup', 250, 200, 1);
+        expect(overlay.style.left).toBe('150px');
+        expect(overlay.style.top).toBe('100px');
+        expect(overlay.style.getPropertyValue('--tw-ss-width')).toBe('');
+        expect(overlay.classList.contains('tw-screen-share-overlay--gesture')).toBe(false);
+
+        setRect(150, 100, 400, 300);
+        firePointer(grip, 'pointerdown', 450, 350, 2);
+        expect(overlay.classList.contains('tw-screen-share-overlay--gesture')).toBe(true);
+        firePointer(overlay, 'pointermove', 490, 390, 2);
+        firePointer(overlay, 'pointerup', 490, 390, 2);
+        expect(overlay.style.getPropertyValue('--tw-ss-width')).toBe('440px');
+        expect(overlay.style.getPropertyValue('--tw-ss-height')).toBe('340px');
+        expect(overlay.style.left).toBe('150px');
+        expect(overlay.style.top).toBe('100px');
+
+        setRect(150, 100, 456, 340);
+        grip.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true}));
+        expect(overlay.style.getPropertyValue('--tw-ss-width')).toBe('472px');
+        expect(overlay.style.getPropertyValue('--tw-ss-height')).toBe('340px');
+
+        setRect(150, 100, 472, 340);
+        grip.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowDown', shiftKey: true, bubbles: true}));
+        expect(overlay.style.getPropertyValue('--tw-ss-width')).toBe('472px');
+        expect(overlay.style.getPropertyValue('--tw-ss-height')).toBe('388px');
+
+        setRect(150, 100, 472, 388);
+        grip.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowLeft', bubbles: true}));
+        expect(overlay.style.getPropertyValue('--tw-ss-width')).toBe('456px');
+        expect(overlay.style.getPropertyValue('--tw-ss-height')).toBe('388px');
+
+        handlers.trackUnsubscribed({kind: 'video', source: 'screen_share'}, {source: 'screen_share'}, sharer);
     });
 });

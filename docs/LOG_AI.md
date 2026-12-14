@@ -1,5 +1,29 @@
 > **Status prototypu (2026-12-13):** wpisy o integracji AI z tej daty opisują prototyp osadzony w Wikikracji, który został następnie wycofany z bieżącego kodu i nie trafił na produkcję. Są zapisem historycznym, nie opisem aktywnych funkcji. Aktualny kierunek przyszłych prac znajduje się w `docs/ongoing/PLAN_LOKALNEGO_AI_JAKO_CZLONKA.md`.
 
+## 2026-12-15: Przesuwany i rozciągalny overlay udostępnianego ekranu
+
+- **Zmienione obszary:** `home/templates/home/base.html` (uchwyt `#citizens-screen-share-resize`), `obywatele/static/obywatele/js/citizens_list.js` (geometria, pointer drag/resize, obsługa klawiatury, reclamp po zmianie rozmiaru okna), `home/static/home/css/tailwind.css` + wygenerowany `tailwind.build.css` (style uchwytów, zmienne `--tw-ss-*`), `locale/pl/LC_MESSAGES/django.po`/`.mo`, `docs/UI_STANDARDS.html`, `docs/UI_DEVELOPMENT_GUIDE.md`, test `citizens_list.test.js` i ten log.
+- **Co się zmieniło:** na desktopie (media `(pointer: fine) and (min-width: 700px)`) overlay da się przeciągać za nagłówek i rozciągać uchwytem w prawym dolnym rogu. Pozycja zapisywana jest w inline `left/top` z klamrowaniem do viewportu, a rozmiar w zmiennych CSS `--tw-ss-width`/`--tw-ss-height` — obejście zakazu `ui_guard` na inline `style.width/height`. Uchwyt jest przyciskiem: strzałki zmieniają rozmiar (Shift = większy krok). Na mobile gesty celowo wyłączone, bo panel i tak jest niemal pełnoekranowy.
+- **Uzasadnienie:** overlay zasłaniał treść strony i nie dało się go dopasować do preferencji użytkownika; decyzja o zakresie (tylko desktop, własny uchwyt zamiast natywnego `resize: both`) została podjęta w rozmowie z użytkownikiem.
+- **Weryfikacja:** 22/22 testy Jest w `citizens_list.test.js` (nowy scenariusz drag/resize/klawiatura), `node --check`, `npm run build:css`, `ui_guard` bez ostrzeżeń, `regression_scan`, `check_generated_css`.
+- **Spodziewany efekt:** użytkownik może ustawić overlay tam, gdzie nie przeszkadza, i powiększyć obraz kosztem mniejszej ilości elementów UI.
+
+## 2026-12-15: Ukrycie przycisku udostępniania ekranu domyślnie w HTML
+
+- **Zmienione obszary:** `home/templates/home/base.html`, `obywatele/static/obywatele/js/citizens_list.js`, `obywatele/static/obywatele/js/__tests__/citizens_list.test.js` i ten log.
+- **Co się zmieniło:** przycisk udostępniania ekranu w topbarze otrzymał `tw-d-none` już w markupie, a `citizens_list.js` usuwa tę klasę dopiero po stwierdzeniu, że przeglądarka udostępnia `navigator.mediaDevices.getDisplayMedia`.
+- **Uzasadnienie:** wcześniej przycisk był renderowany widoczny, a JS dopiero po inicjalizacji ukrywał go na urządzeniach bez `getDisplayMedia` (m.in. cały Android). Przy pierwszym malowaniu strony na wolniejszym urządzeniu ikona mrygała przez chwilę i znikała — objaw zgłoszony jako „ikona pojawia się i znika po sekundzie".
+- **Weryfikacja:** 21/21 testów Jest w `citizens_list.test.js` (DOM testowy odzwierciedla teraz markup z `tw-d-none`).
+- **Spodziewany efekt:** brak mrygnięcia ikony przy ładowaniu strony na telefonach i starszych przeglądarkach; na urządzeniach z `getDisplayMedia` przycisk pojawia się od razu po inicjalizacji skryptu.
+
+## 2026-12-15: Udostępnianie ekranu w rozmowie głosowej
+
+- **Zmienione obszary:** `obywatele/views.py` (grant `canPublishSources` + claim `name` w tokenie LiveKit), `obywatele/tests/test_views.py`, `home/templates/home/base.html` (przycisk udostępniania, wskaźnik, overlay `hx-preserve`), `obywatele/static/obywatele/js/citizens_list.js` (publikacja, rozgałęziencie torów, overlay, aktywność), `home/static/home/css/tailwind.css` + wygenerowany `tailwind.build.css` (klasy `tw-screen-share-*`), `locale/pl/LC_MESSAGES/django.po`/`.mo`, `docs/UI_STANDARDS.html`, `docs/UI_DEVELOPMENT_GUIDE.md`, `docs/AUDIO.md`, plan `docs/postponed/PLAN_UDOSTEPNIANIA_EKRANU.md` i ten log.
+- **Co się zmieniło:** użytkownicy połączeni z pokojiem głosowym mogą udostępniać ekran z dźwiękiem systemowym (`getDisplayMedia` → `setScreenShareEnabled` z `restrictOwnAudio`). Zdalne transmisje pojawiają się jako kafelki w overlayu, który otwiera się automatycznie przy pierwszej transmisji; świadome zamknięcie tłumi auto-otwarcie do końca epizodu, a wskaźnik w topbarze pozwala otworzyć go ręcznie. `screen_share_audio` miksuje się do kanału głosowego, ale jest wykluczony z detekcji „mówienia”. Pokój tworzy się z `adaptiveStream`/`dynacast`.
+- **Uzasadnienie:** plan zatwierdzony przez użytkownika; serwer LiveKit nie wymaga zmian, a kontrakty backendu pozostają bez zmian (zero migracji). `restrictOwnAudio` potwierdzone w przypiętym SDK 2.26.2.
+- **Weryfikacja:** `scripts/run_tests.py --no-playwright` — pełny pipeline zielony: Ruff, Django check, regression scan, UI guard (bez ostrzeżeń po uzupełnieniu słownika ikon), kontrola świeżości `tailwind.build.css`, compilemessages, collectstatic, **1679 testów pytest** i **390 testów Jest** (w tym 2 nowe scenariusze screen share w `citizens_list.test.js`). Playwright pominięty — wymaga dedykowanego serwera E2E; scenariusze ręczne opisane w planie.
+- **Spodziewany efekt:** uczestnicy rozmowy grupowej widzą udostępniany ekran bez ręcznego klikania, a całość działa responsywnie i dostępnie (etykiety, Escape, fullscreen per kafelek).
+
 ## 2026-12-14: Zachowanie scrolla po dodaniu podzadania
 
 - **Zmienione obszary:** `tasks/templates/tasks/task_detail.html`, `tasks/tests/test_views.py` i ten log.

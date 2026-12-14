@@ -73,6 +73,51 @@ platformowe AEC na Androidzie).
 | `deviceId` | Wybór konkretnego mikrofonu |
 | `groupId` | Wybór grupy urządzeń (np. słuchawka z jej mikrofonem) |
 
+## Udostępnianie ekranu
+
+Obok dźwięku użytkownicy połączeni z pokojem mogą udostępniać ekran
+(przez `getDisplayMedia`). Implementacja:
+
+- **Token:** `citizens_audio_token` w `obywatele/views.py` nadaje grant
+  `canPublishSources` z `microphone`, `screen_share` i `screen_share_audio`
+  oraz claim `name` (wyświetlana w podpisach kafelków). Bez rozszerzenia
+  serwer LiveKit odrzuciłby publikację wideo.
+- **Publikacja:** przycisk `[data-citizens-screen-share]` w topbarze
+  (`base.html`) jest widoczny tylko gdy przeglądarka ma
+  `navigator.mediaDevices.getDisplayMedia` (brak np. na iOS Safari).
+  `setScreenShareEnabled(true, {audio: true, systemAudio: 'include',
+  contentHint: 'detail'})` pozwala wybrać dźwięk systemowy tam, gdzie
+  przeglądarka go oferuje; `contentHint: 'detail'` prosi system o
+  maksymalną jakość tekstu. Zatrzymanie: ponowny klik, przycisk stop
+  w chooserze przeglądarki albo zakończenie ścieżki — `ended` na
+  `MediaStreamTrack` jest nasłuchiwane i wyłącza publikację.
+  Udostępnianie **nigdy** nie wznawia się automatycznie po reloadzie.
+- **Pokój:** `new Room({adaptiveStream: true, dynacast: true})` —
+  subskrypcja wideo jest zarządzana dynamicznie (niższa jakość
+  dla nieaktywnego kafelka, pause dla całkowicie niewidocznego).
+- **Odbiór:** `TrackSubscribed` rozdziela tory po `track.source` /
+  `publication.source`: `screen_share` (wideo) → kafelek
+  `.tw-screen-share-tile` w `#citizens-screen-share-grid`,
+  `screen_share_audio` → zwykły `<audio>` w `#citizens-audio-tracks`,
+  mikrofon → dotychczasowa ścieżka. Dźwięk ekranu jest **wykluczony**
+  z detekcji VAD/„mówienia”, żeby scena nie zapalała ikony mówcy.
+- **UI:** overlay `#citizens-screen-share-overlay` (hx-preserve)
+  otwiera się automatycznie przy pierwszej zdalnej transmisji;
+  świadome zamknięcie tłumi auto-otwarcie do końca epizodu
+  (reset przy zniknięciu wszystkich transmisji). Szczegóły we
+  `docs/UI_STANDARDS.html` sekcja 21.
+- **Echo:** przy włączonym dźwięku systemowym przeglądarka może
+  przechwycić głosy rozmówców i odesłać je do pokoju. SDK 2.26.2
+  obsługuje `restrictOwnAudio` (Chrome 141+, livekit/client-sdk-js#1799)
+  — jest włączone przy publikacji i wyklucza własne audio nadawcy
+  z przechwytywanego strumienia; nie wspierające przeglądarki ignorują
+  constraint. Głosy innych uczestników dochodzące głośnikami nadal
+  mogą być przechwycone — wtedy zalecać udostępnianie samego
+  okna/aplikacji zamiast całego ekranu z dźwiękiem.
+- **Sesja:** udostępnianie i oglądanie liczą się jako aktywność
+  (`markAudioActivity`), więc 30-minutowy idle timeout nie rozłącza
+  oglądającego prezentację.
+
 ## Praktyczne uwagi
 
 - `echoCancellation`, `noiseSuppression` i `autoGainControl` są **domyślnie
