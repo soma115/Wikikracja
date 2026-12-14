@@ -45,6 +45,8 @@ Uczestnicy rozmowy głosowej (LiveKit) mogą udostępniać swój ekran — obraz
 - Własna transmisja nie wymusza auto-otwarcia (nadawca sam zainicjował akcję), ale kafelek podglądu własnej transmisji jest widoczny po otwarciu overlayu.
 - Wskaźnik w topbarze (osobny, dyskretny — nie mylić z przyciskiem własnego udostępniania) pojawia się, gdy w pokoju istnieje co najmniej jedna zdalna publikacja ekranu lub trwa własna; kliknięcie otwiera overlay ręcznie (np. po świadomym zamknięciu).
 - Responsywność: na mobile overlay pełnoekranowy, wideo z `object-fit: contain` i zawijaniem; bez poziomego overflow. Kafelek z przyciskiem fullscreen (native fullscreen elementu wideo).
+- **Geometria overlayu (dopisek po implementacji):** na desktopie (`(pointer: fine)` i `min-width: 700px`) overlay da się przeciągać za nagłówek i rozciągać uchwytem w rogu; pozycja/rozmiar zapisywane inline z klamrowaniem do viewportu. Na mobile gesty celowo wyłączone — panel i tak jest niemal pełnoekranowy.
+- **Widoczność przycisku udostępniania (dopisek po implementacji):** przycisk jest domyślnie ukryty (`tw-d-none` w markupie) i odsłaniany przez JS dopiero po potwierdzeniu `getDisplayMedia` — bez mrygnięcia ikony przy ładowaniu strony na urządzeniach bez wsparcia (m.in. Android).
 - `contentHint: 'detail'` dla czytelności tekstu; domyślne parametry enkodowania LiveKit (1080p) jako punkt startowy — ewentualne strojenie bitrate/fps dopiero po testach na żywym łączu.
 
 ### Dźwięk udostępnianego ekranu
@@ -86,6 +88,17 @@ Uczestnicy rozmowy głosowej (LiveKit) mogą udostępniać swój ekran — obraz
 6. Widok na mobile (bez możliwości nadawania) — overlay pełnoekranowy, brak overflow.
 7. Słabe łącze (throttling) — głos pozostaje stabilny kosztem wideo.
 8. Oglądanie prezentacji bez interakcji > 30 min — brak rozłączenia z powodu bezczynności.
+
+## Weryfikacja po wdrożeniu na produkcję (2026-12-15)
+
+- [ ] Potwierdzić, że wdrożony obraz zawiera funkcję (np. przycisk udostępniania widoczny na desktopie po dołączeniu do rozmowy).
+- [ ] **Prawdziwy telefon (Android) w sieci komórkowej/WiFi:** dołączenie do rozmowy → ktoś udostępnia → overlay otwiera się automatycznie, panel przy dolnej krawędzi, wideo czytelne, bez poziomego overflow; przycisk udostępniania **nie mryga** przy ładowaniu strony (ukryty na stałe — Android nie ma `getDisplayMedia`).
+- [ ] **iPhone (Safari):** to samo oglądanie; jeśli iOS ≥ 27 udostępnia `getDisplayMedia`, sprawdzić dodatkowo publikację z iPhone'a.
+- [ ] Jeśli na telefonie komórkowym dźwięk/obraz nie dochodzi mimo połączenia sygnałowego — podejrzenie: produkcyjny LiveKit nie ma TURN (`clusters/apps/livekit/configmap.yaml`), symetryczny NAT operatora może blokować media; wtedy rozważyć TURN.
+
+## Status
+
+Implementacja zakończona i zweryfikowana lokalnie (pełny `run_tests.py --no-playwright` zielony; testy ręczne desktopowe). Wersja z geometrią overlayu i poprawką mobilną wdrażana na produkcję 2026-12-15 — wyniki weryfikacji powyżej do uzupełnienia po testach na żywym wdrożeniu.
 
 ## Kryteria akceptacji
 
