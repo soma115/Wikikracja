@@ -1037,6 +1037,7 @@ class TaskSubtaskViewTest(TestCase):
         self.assertContains(response, 'id="editSubtaskModal"')
         self.assertContains(response, "data-subtask-edit")
         self.assertContains(response, "data-subtask-delete")
+        self.assertContains(response, f'id="editSubtaskForm" method="post" action="{reverse("tasks:subtask_add", kwargs={"pk": self.task.pk})}" data-preserve-scroll')
         self.assertContains(response, 'id="editSubtaskTitle" class="tw-form-control" type="text" name="title" maxlength="240" required autofocus')
         self.assertContains(response, 'data-parent-id=""><li')
         self.assertContains(response, f'data-parent-id="{self.subtask.pk}" data-subtask-drop-target><li')

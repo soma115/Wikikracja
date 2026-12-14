@@ -1,5 +1,13 @@
 > **Status prototypu (2026-12-13):** wpisy o integracji AI z tej daty opisują prototyp osadzony w Wikikracji, który został następnie wycofany z bieżącego kodu i nie trafił na produkcję. Są zapisem historycznym, nie opisem aktywnych funkcji. Aktualny kierunek przyszłych prac znajduje się w `docs/ongoing/PLAN_LOKALNEGO_AI_JAKO_CZLONKA.md`.
 
+## 2026-12-14: Zachowanie scrolla po dodaniu podzadania
+
+- **Zmienione obszary:** `tasks/templates/tasks/task_detail.html`, `tasks/tests/test_views.py` i ten log.
+- **Co się zmieniło:** formularz modalny dodawania i edycji podzadania oznaczono atrybutem `data-preserve-scroll`, więc istniejący `scroll-restore.js` zapisuje pozycję scrolla przed POST-em i przywraca ją po przeładowaniu szczegółów działania.
+- **Uzasadnienie:** dodanie lub edycja podzadania nadal kończy się standardowym POST-em i redirectem na tę samą stronę; bez zapisanego scrolla przeglądarka otwiera ją od góry.
+- **Weryfikacja:** ukierunkowany test `TaskSubtaskViewTest::test_subtask_name_editing_uses_a_modal_and_renders_nested_items`, `ruff check tasks/tests/test_views.py`, `scripts/regression_scan.py` i `git diff --check`; pełny zestaw testów nie był uruchamiany.
+- **Spodziewany efekt:** po zapisaniu podzadania strona pozostaje w tym samym miejscu, w którym użytkownik otworzył formularz.
+
 ## 2026-12-14: Klikalne linki w notatkach działania
 
 - **Zmienione obszary:** wspólne renderowanie tekstu w `core/richtext.py`, filtr szablonów `plain_links`, sekcja notatek w szczegółach działania, testy sanityzacji i widoku, referencje tłumaczeń PL oraz ten log.

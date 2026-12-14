@@ -291,7 +291,7 @@
       <div class="tw-modal-dialog" role="document">
         <div class="tw-modal-content">
           {% include 'home/includes/modal_header.html' with title=subtask_modal_title title_id='editSubtaskModalLabel' %}
-          <form id="editSubtaskForm" method="post" action="{% url 'tasks:subtask_add' task.pk %}">
+          <form id="editSubtaskForm" method="post" action="{% url 'tasks:subtask_add' task.pk %}" data-preserve-scroll>
             {% csrf_token %}
             <div class="tw-modal-body">
               <label class="tw-form-label" for="editSubtaskTitle">{% trans "Task title" %}</label>
