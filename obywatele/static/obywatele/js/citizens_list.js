@@ -1066,7 +1066,11 @@ window.wkOnReady(function () {
             fullscreenButton.addEventListener('click', (event) => {
                 event.stopPropagation();
                 try {
-                    tile.requestFullscreen?.()?.catch?.(() => {});
+                    if (document.fullscreenElement) {
+                        document.exitFullscreen?.()?.catch?.(() => {});
+                    } else {
+                        tile.requestFullscreen?.()?.catch?.(() => {});
+                    }
                 } catch (_) {
                 }
             });
@@ -1874,6 +1878,22 @@ window.wkOnReady(function () {
             shareOverlay.addEventListener('pointercancel', endScreenShareGesture);
             shareOverlay.addEventListener('lostpointercapture', endScreenShareGesture);
             window.addEventListener('resize', reclampScreenShareOverlay);
+            document.addEventListener('fullscreenchange', () => {
+                const activeElement = document.fullscreenElement;
+                screenShareTiles.forEach((entry) => {
+                    const button = entry.root?.querySelector?.('.tw-screen-share-fullscreen');
+                    if (!button) return;
+                    const active = activeElement === entry.root;
+                    const icon = button.querySelector('i');
+                    icon?.classList.toggle('fa-expand', !active);
+                    icon?.classList.toggle('fa-compress', active);
+                    const label = active ? shareOverlay?.dataset.fullscreenExitLabel : shareOverlay?.dataset.fullscreenLabel;
+                    if (label) {
+                        button.setAttribute('aria-label', label);
+                        button.setAttribute('title', label);
+                    }
+                });
+            });
         }
         document.addEventListener('keydown', (event) => {
             if (event.key === 'Escape' && screenShareOverlayOpen) closeScreenShareOverlay(true);

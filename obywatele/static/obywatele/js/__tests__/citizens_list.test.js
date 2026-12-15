@@ -1420,6 +1420,7 @@ describe('citizens list presence refresh', () => {
             data-label="Watch shared screen" data-label-hide="Hide shared screen" class="tw-d-none"></button>
         <div id="citizens-screen-share-overlay" class="tw-screen-share-overlay tw-d-none"
             data-self-label="You" data-unknown-label="Participant" data-fullscreen-label="Fullscreen"
+            data-fullscreen-exit-label="Exit fullscreen"
             data-takeover-note="is now sharing their screen — your share was stopped">
             <div class="tw-screen-share-panel">
                 <div class="tw-screen-share-header">
@@ -1958,6 +1959,49 @@ describe('citizens list presence refresh', () => {
         expect(roomRef.room.localParticipant.setScreenShareEnabled).toHaveBeenLastCalledWith(false);
         expect(window.showToast).toHaveBeenCalledWith('Carol is now sharing their screen — your share was stopped');
         delete window.showToast;
+    });
+
+    test('toggles tile fullscreen and swaps the button icon and label', async () => {
+        const {handlers} = await joinScreenShareRoom();
+        const sharer = {identity: 'citizens-audio-aaa-bbb', name: 'Alice'};
+        handlers.trackSubscribed(
+            {kind: 'video', source: 'screen_share', attach: () => document.createElement('video')},
+            {source: 'screen_share'},
+            sharer,
+        );
+
+        const tile = document.querySelector('.tw-screen-share-tile');
+        const button = tile.querySelector('.tw-screen-share-fullscreen');
+        const icon = button.querySelector('i');
+        expect(icon.classList.contains('fa-expand')).toBe(true);
+        expect(button.getAttribute('aria-label')).toBe('Fullscreen');
+
+        const requestFs = jest.fn().mockResolvedValue(undefined);
+        tile.requestFullscreen = requestFs;
+        button.click();
+        expect(requestFs).toHaveBeenCalledTimes(1);
+
+        let fsElement = null;
+        Object.defineProperty(document, 'fullscreenElement', {configurable: true, get: () => fsElement});
+        document.exitFullscreen = jest.fn().mockResolvedValue(undefined);
+        fsElement = tile;
+        document.dispatchEvent(new Event('fullscreenchange'));
+        expect(icon.classList.contains('fa-compress')).toBe(true);
+        expect(icon.classList.contains('fa-expand')).toBe(false);
+        expect(button.getAttribute('aria-label')).toBe('Exit fullscreen');
+
+        button.click();
+        expect(document.exitFullscreen).toHaveBeenCalledTimes(1);
+        expect(requestFs).toHaveBeenCalledTimes(1);
+
+        fsElement = null;
+        document.dispatchEvent(new Event('fullscreenchange'));
+        expect(icon.classList.contains('fa-expand')).toBe(true);
+        expect(icon.classList.contains('fa-compress')).toBe(false);
+        expect(button.getAttribute('aria-label')).toBe('Fullscreen');
+
+        delete document.exitFullscreen;
+        delete document.fullscreenElement;
     });
 
     test('lists microphones in the device picker and persists the selection', async () => {

@@ -52,6 +52,14 @@
 - **Weryfikacja:** 11/11 testów Django (`chat/tests/test_transcription.py`, `board/test_services.py`), 4/4 testy Jest (`transcription.test.js`), 25/25 `citizens_list.test.js`, `npm run build:css`, `check_generated_css`, `regression_scan`, `ui_guard` (ikonę `fa-closed-captioning` dodano do słownika), `manage.py check`, `makemessages`/`compilemessages`.
 - **Spodziewany efekt:** tekst rozmów trafia do dziennych dokumentów na tabie `group` w board; bez `ASR_NIM_URL` funkcja jest wyłączona. Znane ograniczenia v1: nakładające się wypowiedzi dają osobne fragmenty, brak retry/jobów porządkowych, audio z ukrytych kart może być niekompletne.
 
+## 2026-12-15: Przycisk pełnego ekranu kafelka jako przełącznik
+
+- **Zmienione obszary:** `obywatele/static/obywatele/js/citizens_list.js` (handler kliknięcia kafelka + nasłuchiwanie `fullscreenchange`), `home/templates/home/base.html` (`data-fullscreen-exit-label`), `locale/pl/LC_MESSAGES/django.po`/`.mo`, test `citizens_list.test.js`, `docs/UI_STANDARDS.html`, `docs/UI_DEVELOPMENT_GUIDE.md` i ten log.
+- **Co się zmieniło:** przycisk pełnego ekranu na kafelku udostępniania wcześniej wołał `requestFullscreen()` bezwarunkowo — w trybie fullscreen klik nie robił nic. Teraz jest przełącznikiem: `document.fullscreenElement` → `exitFullscreen()`, inaczej `requestFullscreen()`. Ikona i etykieta ARIA podążają za zdarzeniem `fullscreenchange`: `fa-expand`/„Fullscreen" ↔ `fa-compress`/„Exit fullscreen".
+- **Uzasadnienie:** zgłoszenie użytkownika — ikona powiększania nie pozwalała wyjść z pełnego ekranu.
+- **Weryfikacja:** 29/29 testów Jest w `citizens_list.test.js` (nowy scenariusz toggle: wejście, podmiana ikony/etykiety, wyjście, powrót ikony), `node --check`, `ui_guard` (`fa-compress` dopisany do słownika ikon), `regression_scan`, `compilemessages`.
+- **Spodziewany efekt:** kafelek wchodzi i wychodzi z pełnego ekranu tym samym przyciskiem; ikona zawsze odzwierciedla kolejny stan.
+
 ## 2026-12-15: Ikona stanu udostępniania — monitor na zielonym tle
 
 - **Zmienione obszary:** `home/templates/home/base.html` (`[data-screen-share-on]` → `fa-display`), `docs/UI_STANDARDS.html`, `docs/UI_DEVELOPMENT_GUIDE.md` i ten log.

@@ -355,7 +355,7 @@ Current icon conventions include:
 - `fa-microphone` / `fa-microphone-slash` — microphone enabled/muted state.
 - `fa-volume-high` — a user connected to the group voice room; this does not guarantee audible playback.
 - `.tw-voice-bars` / `.tw-voice-bar` — GSM-style voice connection quality: the number of filled bars (`.tw-voice-bar-on`, toggled by JS) reflects the quality level and the marker's text color class reflects the state; never the sole carrier of meaning (pair with tooltip/`aria-label`).
-- `fa-display` / `fa-display` (on `tw-btn-success`) / `fa-circle-notch` — screen-share button states in the voice room topbar (idle / sharing / pending — the monitor glyph is reused, state is carried by the green background); `fa-expand` — fullscreen a share tile; `fa-xmark` — close the share overlay.
+- `fa-display` / `fa-display` (on `tw-btn-success`) / `fa-circle-notch` — screen-share button states in the voice room topbar (idle / sharing / pending — the monitor glyph is reused, state is carried by the green background); `fa-expand` / `fa-compress` — fullscreen toggle on a share tile (swapped on `fullscreenchange`); `fa-xmark` — close the share overlay.
 
 ## 8. Responsive behavior
 
