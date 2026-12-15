@@ -6,6 +6,7 @@ from django.contrib.auth import get_user_model
 
 from core.notifications import NOTIF_LOG_TAG
 from core.presence import PRESENCE_GROUP, get_presence_status, record_presence
+from core.services.transcription import get_state as get_transcription_state
 from obywatele.services import citizens_audio_room_state_group_name
 
 from .command_handlers import ChatCommandHandlers
@@ -73,7 +74,7 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
             # send current unread count and own presence immediately on connect
             count = await self.room_repo.get_unread_count()
             presence_update = await self.record_presence('app')
-            initial_response = {"unread_count": count}
+            initial_response = {"unread_count": count, "transcription_state": await database_sync_to_async(get_transcription_state)()}
             if presence_update:
                 initial_response['presence_update'] = presence_update
             await self.send_json(initial_response)
@@ -178,6 +179,10 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
     async def citizens_audio_room_state_updated(self, event):
         """Relay the shared readiness quorum without exposing participant identifiers."""
         await self.send_json({'citizens_audio_room_state': {'room_active': bool(event.get('room_active')), 'ready_account_count': int(event.get('ready_account_count', 0))}})
+
+    async def transcription_state(self, event):
+        """Relay the global meeting-transcription on/off state to every connected user."""
+        await self.send_json({'transcription_state': {'active': bool(event.get('active')), 'enabled_at': event.get('enabled_at')}})
 
     async def chat_room_unread(self, event):
         """Relay a per-room unread counter update to every user's tab."""

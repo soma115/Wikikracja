@@ -1,5 +1,57 @@
 > **Status prototypu (2026-12-13):** wpisy o integracji AI z tej daty opisują prototyp osadzony w Wikikracji, który został następnie wycofany z bieżącego kodu i nie trafił na produkcję. Są zapisem historycznym, nie opisem aktywnych funkcji. Aktualny kierunek przyszłych prac znajduje się w `docs/ongoing/PLAN_LOKALNEGO_AI_JAKO_CZLONKA.md`.
 
+## 2026-12-15: Topbar — grupa segmentowa kontrolek audio, kolejność przycisków
+
+- **Zmienione obszary:** `home/templates/home/base.html` (join+mute+picker w `tw-btn-group`, transkrypcja przed udostępnianiem ekranu), `home/static/home/css/tailwind.css` + `tailwind.build.css` (nowy komponent `tw-btn-group`), `obywatele/static/obywatele/js/citizens_list.js` (odsłanianie wrappera dropdownu), testy Jest, `docs/UI_STANDARDS.html`, `docs/UI_DEVELOPMENT_GUIDE.md`.
+- **Co się zmieniło:** przyciski głośnika (dołącz/rozłącz), mikrofonu i wyboru mikrofonu zlewają się w jedną segmentową grupę o wspólnych krawędziach, więc widać, że tworzą grupę ustawień pokoju głosowego. Kolejność w topbarze: grupa audio → transkrypcja → udostępnianie ekranu. `tw-btn-group` to nowy wspólny komponent (zaokrąglenie tylko na końcach, nachodzące bordery, dziećmi mogą być `tw-btn` albo wrapper `tw-dropdown`); udokumentowany w UI_STANDARDS i UI_DEVELOPMENT_GUIDE.
+- **Weryfikacja:** 401/401 Jest, `build:css`, `check_generated_css`, `regression_scan`, `ui_guard`, parsowanie `base.html`.
+- **Spodziewany efekt:** topbar czytelniej komunikuje powiązanie kontrolek audio; wzorzec grupy segmentowej można reuse'ować.
+
+## 2026-12-15: Wybór mikrofonu w pokoju głosowym
+
+- **Zmienione obszary:** `obywatele/static/obywatele/js/citizens_list.js` (picker urządzeń, preferencja, constraint `deviceId`, republikacja toru), `home/templates/home/base.html` (caret + dropdown obok przycisku mikrofonu), `obywatele/static/obywatele/js/__tests__/citizens_list.test.js` (3 nowe testy), `locale/pl` (3 nowe msgid).
+- **Co się zmieniło:** obok przycisku mikrofonu w topbarze jest caret otwierający dropdown z wyborem mikrofonu: „Domyślny mikrofon systemowy" plus urządzenia z `enumerateDevices()` (lista odświeżana po `devicechange` i po pierwszym nadaniu uprawnienia — wcześniej etykiety są niedostępne). Wybór zapisywany w `localStorage` per użytkownik jako `{id, label}`; Firefox rotuje `deviceId` między sesjami bez trwałego uprawnienia, więc nieaktualne `id` jest dopasowywane ponownie po etykiecie. Constraint trafia do `audioCaptureDefaults` jako `{ideal: id}` — odłączone urządzenie fallbackuje na domyślne zamiast wywalać przechwytywanie. Zmiana w trakcie rozmowy republikuje tor (`unpublishTrack` + `setMicrophoneEnabled(true)`), bo w LiveKit v2 `setMicrophoneEnabled(false)` tylko wycisza istniejący track; przy wyciszeniu tor jest odrzucany i odtwarzany przy najbliższym włączeniu mikrofonu.
+- **Uzasadnienie:** Firefox (ani inne przeglądarki) nie daje trwałej kontroli nad wyborem mikrofonu — zawsze używa domyślnego urządzenia systemowego; wybór musi być po stronie aplikacji.
+- **Weryfikacja:** 401/401 testów Jest (28 w `citizens_list.test.js`, w tym 3 nowe: renderowanie/persistencja pickera, constraint `{ideal}` + remap po etykiecie, republikacja w trakcie rozmowy), `npm run build:css`, `regression_scan`, `ui_guard`, `compilemessages`.
+- **Spodziewany efekt:** użytkownik może wybrać inny mikrofon niż domyślny systemowy, także w trakcie rozmowy; wybór przeżywa odświeżenia i rotację deviceId w Firefoxie.
+
+## 2026-12-15: Transkrypcja — auto-wyłączanie po 10 min ciszy, porządki
+
+- **Zmienione obszary:** `core/services/transcription.py` (`note_speech`, `silence_exceeded`, `SILENCE_AUTO_DISABLE_SECONDS`, `set_active(auto=)`), `chat/views.py` (auto-disable przy segmencie), `chat/static/chat/js/transcription.js` (usunięte logi debugowe), `chat/tests/test_transcription.py`, `.env` (usunięte `ASR_KEEP_SEGMENTS`), `docs/AUDIO.md`.
+- **Co się zmieniło:** transkrypcja wyłącza się automatycznie po 10 minutach bez rozpoznanej mowy żadnego uczestnika (licznik resetuje każdy niepusty transkrypt; baseline to moment włączenia). Oceniane leniwie przy napływie segmentu — wyłączenie broadcastuje stan jak ręczny toggle, więc klienci przestają nagrywać. Usunięte diagnostyczne `console.debug` z klienta i testowe segmenty audio z `media/transkrypcje/`.
+- **Weryfikacja:** 13/13 testów `test_transcription.py` (w tym 3 nowe: auto-disable, reset licznika przez mowę, znacznik mowy po transkrypcji), 4/4 Jest, `ruff`.
+- **Spodziewany efekt:** oszczędność kosztów ElevenLabs przy ciszy lub zakończonym spotkaniu bez ręcznego wyłączania; czystsze logi przeglądarki.
+
+## 2026-12-15: Transkrypcja — ElevenLabs Scribe zamiast NVIDIA, grace period
+
+- **Zmienione obszary:** `core/services/transcription.py` (`_transcribe_elevenlabs`, wybór transportu HTTP > ElevenLabs > gRPC, `accepts_segments` z grace period, logowanie toggle), `zzz/settings.py` (`ELEVENLABS_API_KEY`, `ELEVENLABS_STT_MODEL`, `ASR_KEEP_SEGMENTS`), `chat/views.py` (logi odrzuceń/segmentów), `chat/static/chat/js/transcription.js` (trailing flush, logi debug, resync przy 409), `chat/tests/test_transcription.py`, `docs/AUDIO.md`.
+- **Co się zmieniło:** hostowany Parakeet RNNT zawsze auto-wykrywa język (polskiego nie da się wymusić — wariant `prompt` go nie obsługuje), więc polska mowa była transkrybowana po rosyjsku. Dodano backend ElevenLabs Scribe (`POST /v1/speech-to-text`, `model_id=scribe_v1`, `language_code` z `ASR_LANGUAGE`), który ma pierwszeństwo przed gRPC NVIDII gdy ustawiony `ELEVENLABS_API_KEY`. Segmenty są akceptowane jeszcze 120 s po wyłączeniu transkrypcji (trailing flush klienta), a klient po 409 resynchronizuje stan. `ASR_KEEP_SEGMENTS=True` pozwala zatrzymać audio do debugowania.
+- **Weryfikacja:** live test ElevenLabs — polska mowa TTS → poprawny polski tekst („Dzień dobry. To jest test polskiej transkrypcji spotkania."), rosyjska próbka → poprawny angielski; 10/10 testów `test_transcription.py`, 4/4 Jest, `ruff`.
+- **Spodziewany efekt:** transkrypcje po polsku bez cyrylicy; brak utraty segmentów przy wyłączaniu transkrypcji.
+
+## 2026-12-15: Transkrypcja — poprawki po teście na żywo
+
+- **Zmienione obszary:** `core/services/transcription.py` (`_transcribe_grpc` → `StreamingRecognize`, `_wav_pcm_bytes`), `chat/static/chat/js/transcription.js` (żądanie stanu mikrofonu przy każdym komunikacie stanu).
+- **Co się zmieniło:** hostingowy NIM NVIDIA nie zwraca transkryptu przez unary `Recognize` ani przez streaming bez `max_alternatives=1` — `_transcribe_grpc` wysyła teraz config + chunki PCM (~200 ms) przez `StreamingRecognize` i skleja finalne transkrypcje; z pliku WAV wycinany jest sam PCM (wcześniej wysyłany był kontener WAV). W `transcription.js` zdarzenie `wk:citizens-audio-mic-sync` wysyłane jest przy każdym stanie `active=true` (nie tylko przy przejściu OFF→ON), więc użytkownik, który włączył transkrypcję po dołączeniu do pokoju z mikrofonem, zaczyna nagrywać.
+- **Uzasadnienie:** test na żywo nie tworzył dokumentu — segmenty nie docierały albo ASR zwracało puste wyniki.
+- **Weryfikacja:** end-to-end przez `manage.py shell` — prawdziwy WAV (mowa TTS) przeszedł gRPC NVIDIA i utworzył dokument `transkrypcje-YYYY-MM-DD` z dopiskiem; 12/12 testów `test_transcription.py` + `board/test_services.py`; `ruff`.
+- **Spodziewany efekt:** segmenty z mikrofonu faktycznie trafiają do dziennego dokumentu transkrypcji.
+
+## 2026-12-15: Transkrypcja — obsługa hostowanego API NVIDIA (gRPC)
+
+- **Zmienione obszary:** `core/services/transcription.py` (wybór transportu HTTP/gRPC, `_transcribe_grpc` przez `riva.client.proto`), `zzz/settings.py` (`ASR_NIM_GRPC_TARGET`, `ASR_NIM_FUNCTION_ID`), `.env.example`, `requirements.txt` (`grpcio==1.86.1`, `nvidia-riva-client==2.28.0`, `websockets==15.0.1`), test `test_transport_prefers_http_then_grpc`, `docs/AUDIO.md`.
+- **Co się zmieniło:** hostowany endpoint NVIDIA z build.nvidia.com jest dostępny wyłącznie przez gRPC — dodano drugą ścieżkę ASR (`Recognize` na `RivaSpeechRecognition`, metadane `function-id` + `authorization: Bearer`). Przy obu ustawionych URL i target gRPC wygrywa HTTP. `.env` deweloperskie przełączone na `grpc.nvcf.nvidia.com:443` + function-id modelu; `ASR_LANGUAGE` naprawione z `polish` na `multi` (wymagany kod BCP-47).
+- **Weryfikacja:** probe gRPC na `grpc.nvcf.nvidia.com:443` z kluczem nvapi- przeszedł (połączenie + auth OK); 12/12 testów `test_transcription.py` + `board/test_services.py`; `ruff`.
+- **Spodziewany efekt:** transkrypcja działa bez self-hosted GPU — audio idzie do hostowanego NVIDIA NIM.
+
+## 2026-12-15: Transkrypcja głosu spotkań (NVIDIA Parakeet RNNT)
+
+- **Zmienione obszary:** `core/services/transcription.py` (nowy — stan w Redis, klient Riva ASR NIM, zapis/obróbka segmentów), `board/services.py` (nowy — dokument dzienny + atomowy dopisek), `chat/views.py` + `chat/urls.py` (endpointy stanu/toggle/segmentu), `chat/consumers.py` (`transcription_state` w connect i relay), `chat/static/chat/js/transcription.js` (nowy moduł ES — toggle, miganie, nagrywanie WAV), `chat/static/chat/js/__tests__/transcription.test.js`, `obywatele/static/obywatele/js/citizens_list.js` (zdarzenie `wk:citizens-audio-mic`), `home/templates/home/base.html` (przycisk topbara + moduł), `home/static/home/css/tailwind.css` + `tailwind.build.css` (`tw-transcription-active`/`tw-transcription-blink`), `zzz/settings.py` + `.env.example` (`ASR_NIM_URL`, `ASR_NIM_API_KEY`, `ASR_LANGUAGE`), `locale/pl`, `docs/UI_STANDARDS.html`, `docs/UI_DEVELOPMENT_GUIDE.md`, `docs/AUDIO.md`, `board/test_services.py`, `chat/tests/test_transcription.py`, plan `docs/postponed/PLAN_TRANSKRYPCJI_SPOTKAN.md`.
+- **Co się zmieniło:** globalny przełącznik transkrypcji w topbarze — każdy zalogowany może go włączyć/wyłączyć; stan trzymany w Redis i rozsyłany przez `/chat/stream/` (`transcription_state`), więc przycisk miga wszystkim zalogowanym. Przy włączonej transkrypcji każdy uczestnik z aktywnym mikrofonem nagrywa własny tor LiveKit jako ~30-s segmenty WAV 16 kHz mono (AudioContext + ScriptProcessor przez węzeł zerowego wzmocnienia — bez odtwarzania lokalnego) i wysyła je binarnie na `/chat/api/transcription/segment/`; backend transkrybuje przez Riva ASR NIM (`POST /v1/audio/transcriptions`) i dopisuje `[HH:MM] Mówca: tekst` do dokumentu board `transkrypcje-YYYY-MM-DD` (`visibility=group`, kategoria System, jeden dokument dziennie, dopiski atomowe przez `select_for_update`). Pliki audio są usuwane po udanej transkrypcji.
+- **Uzasadnienie:** realizacja zatwierdzonego planu; wariant A (przechwytywanie per uczestnik po stronie klienta) daje etykiety mówców bez dekodowania audio na serwerze i bez nowych zależności.
+- **Weryfikacja:** 11/11 testów Django (`chat/tests/test_transcription.py`, `board/test_services.py`), 4/4 testy Jest (`transcription.test.js`), 25/25 `citizens_list.test.js`, `npm run build:css`, `check_generated_css`, `regression_scan`, `ui_guard` (ikonę `fa-closed-captioning` dodano do słownika), `manage.py check`, `makemessages`/`compilemessages`.
+- **Spodziewany efekt:** tekst rozmów trafia do dziennych dokumentów na tabie `group` w board; bez `ASR_NIM_URL` funkcja jest wyłączona. Znane ograniczenia v1: nakładające się wypowiedzi dają osobne fragmenty, brak retry/jobów porządkowych, audio z ukrytych kart może być niekompletne.
+
 ## 2026-12-15: Ikona stanu udostępniania — monitor na zielonym tle
 
 - **Zmienione obszary:** `home/templates/home/base.html` (`[data-screen-share-on]` → `fa-display`), `docs/UI_STANDARDS.html`, `docs/UI_DEVELOPMENT_GUIDE.md` i ten log.

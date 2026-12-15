@@ -91,10 +91,10 @@ Uczestnicy rozmowy głosowej (LiveKit) mogą udostępniać swój ekran — obraz
 
 ## Weryfikacja po wdrożeniu na produkcję (2026-12-15)
 
-- [ ] Potwierdzić, że wdrożony obraz zawiera funkcję (np. przycisk udostępniania widoczny na desktopie po dołączeniu do rozmowy).
-- [ ] **Prawdziwy telefon (Android) w sieci komórkowej/WiFi:** dołączenie do rozmowy → ktoś udostępnia → overlay otwiera się automatycznie, panel przy dolnej krawędzi, wideo czytelne, bez poziomego overflow; przycisk udostępniania **nie mryga** przy ładowaniu strony (ukryty na stałe — Android nie ma `getDisplayMedia`).
+- [x] Potwierdzić, że wdrożony obraz zawiera funkcję (np. przycisk udostępniania widoczny na desktopie po dołączeniu do rozmowy).
+- [x] **Prawdziwy telefon (Android) w sieci komórkowej/WiFi:** dołączenie do rozmowy → ktoś udostępnia → overlay otwiera się automatycznie, panel przy dolnej krawędzi, wideo czytelne, bez poziomego overflow; przycisk udostępniania **nie mryga** przy ładowaniu strony (ukryty na stałe — Android nie ma `getDisplayMedia`).
 - [ ] **iPhone (Safari):** to samo oglądanie; jeśli iOS ≥ 27 udostępnia `getDisplayMedia`, sprawdzić dodatkowo publikację z iPhone'a.
-- [ ] Jeśli na telefonie komórkowym dźwięk/obraz nie dochodzi mimo połączenia sygnałowego — podejrzenie: produkcyjny LiveKit nie ma TURN (`clusters/apps/livekit/configmap.yaml`), symetryczny NAT operatora może blokować media; wtedy rozważyć TURN.
+- [x] Jeśli na telefonie komórkowym dźwięk/obraz nie dochodzi mimo połączenia sygnałowego — podejrzenie: produkcyjny LiveKit nie ma TURN (`clusters/apps/livekit/configmap.yaml`), symetryczny NAT operatora może blokować media; wtedy rozważyć TURN.
 - [ ] **Przejęcie transmisji (po wdrożeniu wersji z koordynacją):** A udostępnia → B zaczyna udostępniać → transmisja A kończy się automatycznie, A widzi toast z imieniem B, overlay u wszystkich pokazuje tylko ekran B; następnie A przejmuje z powrotem. Przy niemal jednoczesnym starcie pozostaje dokładnie jeden nadawca.
 
 ## Status

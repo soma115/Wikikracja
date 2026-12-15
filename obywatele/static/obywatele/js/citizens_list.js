@@ -438,6 +438,18 @@ window.wkOnReady(function () {
                 button.querySelector('[data-microphone-off]')?.classList.toggle('tw-d-none', !muted);
             });
             updatePresence();
+            notifyTranscriptionMic();
+        };
+
+        const notifyTranscriptionMic = () => {
+            let track = null;
+            let available = false;
+            if (joined && room && room.state === 'connected' && !muted) {
+                const publication = room.localParticipant?.getTrackPublication?.('microphone');
+                track = publication?.track?.mediaStreamTrack || null;
+                available = Boolean(track);
+            }
+            document.dispatchEvent(new CustomEvent('wk:citizens-audio-mic', {detail: {track, active: available}}));
         };
 
         const setControlsDisabled = (disabled) => {
@@ -468,6 +480,111 @@ window.wkOnReady(function () {
             try {
                 window.localStorage.setItem(preferenceKey, String(isMuted));
             } catch (_) {
+            }
+        };
+
+        const deviceButton = document.getElementById('global-citizens-audio-device');
+        const deviceMenu = document.querySelector('[data-citizens-audio-device-menu]');
+        const devicePreferenceKey = `wikikracja:citizens-audio:device:${document.documentElement.dataset.userId || 'anonymous'}`;
+        const readAudioDevicePreference = () => {
+            try {
+                const stored = JSON.parse(window.localStorage.getItem(devicePreferenceKey) || 'null');
+                if (stored && typeof stored.id === 'string' && stored.id) {
+                    return {id: stored.id, label: typeof stored.label === 'string' ? stored.label : ''};
+                }
+            } catch (_) {
+            }
+            return null;
+        };
+        const saveAudioDevicePreference = (selection) => {
+            try {
+                if (selection) window.localStorage.setItem(devicePreferenceKey, JSON.stringify(selection));
+                else window.localStorage.removeItem(devicePreferenceKey);
+            } catch (_) {
+            }
+        };
+        let audioInputDevices = [];
+        let selectedAudioDevice = readAudioDevicePreference();
+
+        const resolveSelectedAudioDeviceId = () => {
+            // Firefox rotates deviceIds per session unless mic permission is persisted,
+            // so fall back to matching the remembered label and adopt the current id.
+            if (!selectedAudioDevice) return null;
+            if (audioInputDevices.some((device) => device.id === selectedAudioDevice.id)) return selectedAudioDevice.id;
+            const byLabel = selectedAudioDevice.label
+                ? audioInputDevices.find((device) => device.label && device.label === selectedAudioDevice.label)
+                : null;
+            if (!byLabel) return null;
+            selectedAudioDevice = {id: byLabel.id, label: byLabel.label};
+            saveAudioDevicePreference(selectedAudioDevice);
+            return byLabel.id;
+        };
+        const audioDeviceConstraint = () => {
+            const id = resolveSelectedAudioDeviceId();
+            // `ideal` rather than `exact`: a missing/unplugged device must fall back
+            // to the system default instead of failing the whole capture.
+            return id ? {ideal: id} : null;
+        };
+        const renderAudioDeviceMenu = () => {
+            if (!deviceMenu || !deviceButton) return;
+            const activeId = resolveSelectedAudioDeviceId();
+            const entries = [{id: '', label: deviceButton.dataset.labelDefault || 'System default microphone'}];
+            audioInputDevices.forEach((device, index) => {
+                entries.push({id: device.id, label: device.label || `${deviceButton.dataset.labelUnknown || 'Microphone'} ${index + 1}`});
+            });
+            deviceMenu.replaceChildren(...entries.map((entry) => {
+                const li = document.createElement('li');
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'tw-dropdown-item';
+                button.setAttribute('data-citizens-audio-device-option', '');
+                button.dataset.deviceId = entry.id;
+                button.textContent = entry.label;
+                const isActive = entry.id ? entry.id === activeId : !activeId;
+                button.classList.toggle('tw-active', isActive);
+                if (isActive) button.setAttribute('aria-current', 'true');
+                li.appendChild(button);
+                return li;
+            }));
+        };
+        const refreshAudioInputDevices = async () => {
+            if (!navigator.mediaDevices?.enumerateDevices) return;
+            try {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                audioInputDevices = devices
+                    .filter((device) => device.kind === 'audioinput' && device.deviceId && device.deviceId !== 'default')
+                    .map((device) => ({id: device.deviceId, label: device.label || ''}));
+            } catch (_) {
+                audioInputDevices = [];
+            }
+            renderAudioDeviceMenu();
+        };
+        const applyAudioDeviceToRoom = () => {
+            // The SDK itself mutates room.options.audioCaptureDefaults in
+            // switchActiveDevice, so this is the supported way to control which
+            // device future microphone captures use.
+            if (!room?.options?.audioCaptureDefaults) return;
+            const constraint = audioDeviceConstraint();
+            if (constraint) room.options.audioCaptureDefaults.deviceId = constraint;
+            else delete room.options.audioCaptureDefaults.deviceId;
+        };
+        const selectAudioInputDevice = async (deviceId) => {
+            const device = audioInputDevices.find((entry) => entry.id === deviceId) || null;
+            selectedAudioDevice = device ? {id: device.id, label: device.label} : null;
+            saveAudioDevicePreference(selectedAudioDevice);
+            applyAudioDeviceToRoom();
+            renderAudioDeviceMenu();
+            if (!room || room.state !== 'connected') return;
+            // setMicrophoneEnabled(false) only mutes the existing track in LiveKit v2,
+            // so the capture has to be republished to pick up the new device. While
+            // muted the track is dropped silently and recreated on the next unmute.
+            const publication = room.localParticipant?.getTrackPublication?.('microphone');
+            if (!publication?.track) return;
+            try {
+                await room.localParticipant.unpublishTrack(publication.track);
+                if (!muted) await room.localParticipant.setMicrophoneEnabled(true);
+            } catch (error) {
+                console.warn('Could not switch the microphone device.', error);
             }
         };
 
@@ -1392,7 +1509,10 @@ window.wkOnReady(function () {
                 currentPresenceKey = /^[a-f0-9]{32}$/.test(credentials.presence_key || '') ? credentials.presence_key : '';
                 const sdk = await withTimeout(loadLiveKitSdk(), 'LiveKit SDK load timed out.');
                 if (!joined || !roomActive || activationAtStart !== roomActivationGeneration || generationAtStart !== joinedGeneration) return;
-                room = new sdk.Room({audioCaptureDefaults: resolveCaptureOptions(credentials.capture_options), adaptiveStream: true, dynacast: true});
+                const captureOptions = resolveCaptureOptions(credentials.capture_options);
+                const deviceConstraint = audioDeviceConstraint();
+                if (deviceConstraint) captureOptions.deviceId = deviceConstraint;
+                room = new sdk.Room({audioCaptureDefaults: captureOptions, adaptiveStream: true, dynacast: true});
                 room
                     .on(sdk.RoomEvent.TrackSubscribed, (track, publication, participant) => {
                         const participantPresenceKey = getParticipantPresenceKey(participant);
@@ -1505,12 +1625,17 @@ window.wkOnReady(function () {
                         }
                         if (source !== TRACK_SOURCE_SCREEN_SHARE_AUDIO && (publication?.kind === 'audio' || publication?.source === sdk.Track?.Source?.Microphone)) {
                             startVoiceActivityTracking(publication.track, currentPresenceKey);
+                            notifyTranscriptionMic();
+                            // Device labels only become readable once mic capture was
+                            // granted in this session, so refresh the picker entries now.
+                            void refreshAudioInputDevices();
                         }
                     });
                 }
                 if (sdk.RoomEvent.LocalTrackUnpublished) {
                     room.on(sdk.RoomEvent.LocalTrackUnpublished, (publication) => {
                         stopVoiceActivityTracking(publication?.track);
+                        if (publication?.source !== TRACK_SOURCE_SCREEN_SHARE) notifyTranscriptionMic();
                         if (publication?.source === TRACK_SOURCE_SCREEN_SHARE) {
                             sharingScreen = false;
                             myScreenShareStartedAt = 0;
@@ -1583,6 +1708,12 @@ window.wkOnReady(function () {
         };
 
         document.addEventListener('click', async (event) => {
+            const deviceOption = event.target.closest('[data-citizens-audio-device-option]');
+            if (deviceOption) {
+                void selectAudioInputDevice(deviceOption.dataset.deviceId || '');
+                return;
+            }
+
             const joinButton = event.target.closest('[data-citizens-audio-join]');
             if (joinButton) {
                 if (joined) void leaveAllSessions();
@@ -1657,6 +1788,7 @@ window.wkOnReady(function () {
             applyRoomState(detail);
             updatePresence();
         });
+        document.addEventListener('wk:citizens-audio-mic-sync', notifyTranscriptionMic);
         document.addEventListener('wk:citizens-audio-room-state', (event) => {
             applyRoomState(event.detail);
         });
@@ -1667,6 +1799,7 @@ window.wkOnReady(function () {
         window.addEventListener('pagehide', () => {
             leavingPage = true;
             saveJoinedSession();
+            document.dispatchEvent(new CustomEvent('wk:citizens-audio-mic', {detail: {track: null, active: false}}));
             if (joined) void publishReadyState(true, true).catch(() => {});
             window.clearTimeout(restoreRetryTimer);
             restoreRetryTimer = null;
@@ -1750,6 +1883,11 @@ window.wkOnReady(function () {
         setMicrophoneState(true);
         setControlsDisabled(false);
         syncScreenShareButton();
+        if (deviceButton && navigator.mediaDevices?.enumerateDevices) {
+            document.getElementById('citizens-audio-device-dropdown')?.classList.remove('tw-d-none');
+            void refreshAudioInputDevices();
+            navigator.mediaDevices.addEventListener?.('devicechange', () => void refreshAudioInputDevices());
+        }
         const navigationType = window.performance?.getEntriesByType?.('navigation')?.[0]?.type;
         const savedSession = navigationType === 'reload' ? readSavedSession() : null;
         if (joinConfigButton.dataset.initialJoined === 'true') {

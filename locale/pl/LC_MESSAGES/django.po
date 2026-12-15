@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 01:21+0100\n"
+"POT-Creation-Date: 2026-12-15 15:28+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -15,9 +15,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && "
-"(n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && "
-"n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
+"Plural-Forms: nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
 
 #: .\ankiety\forms.py:13 .\ankiety\templates\ankiety\survey_form.html:52
 #: .\ankiety\templates\ankiety\survey_list.html:49
@@ -49,12 +47,8 @@ msgid "The survey is closed; options cannot be changed."
 msgstr "Ankieta jest zamknięta; opcje nie mogą być zmienione."
 
 #: .\ankiety\forms.py:37
-msgid ""
-"You can change options while the survey is ongoing. Renaming or removing an "
-"option will delete votes cast for it."
-msgstr ""
-"Możesz zmieniać opcje w trakcie trwania ankiety. Zmiana nazwy lub usunięcie "
-"opcji spowoduje usunięcie głosów oddanych na nią."
+msgid "You can change options while the survey is ongoing. Renaming or removing an option will delete votes cast for it."
+msgstr "Możesz zmieniać opcje w trakcie trwania ankiety. Zmiana nazwy lub usunięcie opcji spowoduje usunięcie głosów oddanych na nią."
 
 #: .\ankiety\forms.py:49
 msgid "End date must be in the future."
@@ -139,21 +133,15 @@ msgstr "Zezwól na wybór wielu opcji"
 
 #: .\ankiety\models.py:16
 msgid "If enabled, users can select more than one option when voting."
-msgstr ""
-"Jeśli ta opcja jest włączona, użytkownicy będą mogli wybrać więcej niż jedną "
-"opcję podczas głosowania."
+msgstr "Jeśli ta opcja jest włączona, użytkownicy będą mogli wybrać więcej niż jedną opcję podczas głosowania."
 
 #: .\ankiety\models.py:17
 msgid "Allow participants to add options"
 msgstr "Zezwól uczestnikom dodawać opcje"
 
 #: .\ankiety\models.py:17
-msgid ""
-"If enabled, participants can add their own options while the survey is "
-"active."
-msgstr ""
-"Jeśli ta opcja jest włączona, uczestnicy mogą dodawać własne opcje, dopóki "
-"ankieta jest aktywna."
+msgid "If enabled, participants can add their own options while the survey is active."
+msgstr "Jeśli ta opcja jest włączona, uczestnicy mogą dodawać własne opcje, dopóki ankieta jest aktywna."
 
 #: .\ankiety\models.py:23 .\ankiety\models.py:45 .\ankiety\models.py:60
 #: .\ankiety\templates\ankiety\_survey_detail_actions.html:18
@@ -313,8 +301,8 @@ msgstr "Brak opcji."
 #: .\bookkeeping\templates\bookkeeping\_list_search.html:3
 #: .\bookkeeping\templates\bookkeeping\_resource_search.html:58
 #: .\glosowania\templates\glosowania\_search.html:5
-#: .\home\templates\home\base.html:302 .\home\templates\home\base.html:304
-#: .\home\templates\home\base.html:314 .\home\templates\home\search.html:15
+#: .\home\templates\home\base.html:331 .\home\templates\home\base.html:333
+#: .\home\templates\home\base.html:343 .\home\templates\home\search.html:15
 #: .\home\templates\home\search.html:37
 #: .\tasks\templates\tasks\_task_search.html:7
 msgid "Search"
@@ -664,6 +652,11 @@ msgstr "Data wersji"
 msgid "Version"
 msgstr "Wersja"
 
+#: .\board\services.py:24
+#, python-format
+msgid "Meeting transcripts — %(date)s"
+msgstr ""
+
 #: .\board\signals.py:45
 #, python-format
 msgid "New important document by %(username)s: %(link)s"
@@ -727,22 +720,12 @@ msgstr "Kosz"
 
 #: .\board\templates\board\board.html:18
 #, python-format
-msgid ""
-"Documents in the trash are deleted %(days)s day after their last update."
-msgid_plural ""
-"Documents in the trash are deleted %(days)s days after their last update."
-msgstr[0] ""
-"Dokumenty w koszu są usuwane po upływie %(days)s dnia od ostatniej "
-"aktualizacji."
-msgstr[1] ""
-"Dokumenty w koszu są usuwane po upływie %(days)s dni od ostatniej "
-"aktualizacji."
-msgstr[2] ""
-"Dokumenty w koszu są usuwane po upływie %(days)s dni od ostatniej "
-"aktualizacji."
-msgstr[3] ""
-"Dokumenty w koszu są usuwane po upływie %(days)s dni od ostatniej "
-"aktualizacji."
+msgid "Documents in the trash are deleted %(days)s day after their last update."
+msgid_plural "Documents in the trash are deleted %(days)s days after their last update."
+msgstr[0] "Dokumenty w koszu są usuwane po upływie %(days)s dnia od ostatniej aktualizacji."
+msgstr[1] "Dokumenty w koszu są usuwane po upływie %(days)s dni od ostatniej aktualizacji."
+msgstr[2] "Dokumenty w koszu są usuwane po upływie %(days)s dni od ostatniej aktualizacji."
+msgstr[3] "Dokumenty w koszu są usuwane po upływie %(days)s dni od ostatniej aktualizacji."
 
 #: .\board\templates\board\board.html:25
 msgid "Create document"
@@ -770,12 +753,8 @@ msgstr "dokumenty"
 
 #: .\board\templates\board\board.html:142
 #, python-brace-format
-msgid ""
-"This category has {n} document(s). Deleting it will leave those documents "
-"without a category. Continue?"
-msgstr ""
-"Ta kategoria ma {n} dokument(ów). Usunięcie jej pozostawi te dokumenty bez "
-"kategorii. Kontynuować?"
+msgid "This category has {n} document(s). Deleting it will leave those documents without a category. Continue?"
+msgstr "Ta kategoria ma {n} dokument(ów). Usunięcie jej pozostawi te dokumenty bez kategorii. Kontynuować?"
 
 #: .\board\templates\board\post_detail.html:16
 msgid "Saved version"
@@ -1069,9 +1048,7 @@ msgstr "Wybierz członka, któremu przypisać zasób."
 
 #: .\bookkeeping\forms.py:146
 msgid "Community ownership cannot also be assigned to an individual."
-msgstr ""
-"Zasób będący współwłasnością społeczności nie może być jednocześnie "
-"przypisany jednej osobie."
+msgstr "Zasób będący współwłasnością społeczności nie może być jednocześnie przypisany jednej osobie."
 
 #: .\bookkeeping\forms.py:148
 msgid "Select assignment."
@@ -1132,13 +1109,8 @@ msgid "Members who pay"
 msgstr "Członkowie płacący"
 
 #: .\bookkeeping\forms.py:215
-msgid ""
-"Select members and/or partners; each selected payer gets a separate payment "
-"due and transaction. Hold Shift and click another option to select a range."
-msgstr ""
-"Wybierz członków i/lub partnerów. Dla każdego wskazanego płatnika powstanie "
-"osobny termin płatności i transakcja. Przytrzymaj Shift i kliknij inną "
-"pozycję, aby zaznaczyć zakres."
+msgid "Select members and/or partners; each selected payer gets a separate payment due and transaction. Hold Shift and click another option to select a range."
+msgstr "Wybierz członków i/lub partnerów. Dla każdego wskazanego płatnika powstanie osobny termin płatności i transakcja. Przytrzymaj Shift i kliknij inną pozycję, aby zaznaczyć zakres."
 
 #: .\bookkeeping\forms.py:221 .\bookkeeping\models.py:62
 msgid "Partners who pay"
@@ -1157,12 +1129,8 @@ msgid "Treasurer"
 msgstr "Skarbnik"
 
 #: .\bookkeeping\forms.py:229
-msgid ""
-"This person receives reminders for payments made by the group. Member dues "
-"are sent through the Daily Digest."
-msgstr ""
-"Ta osoba otrzymuje przypomnienia o płatnościach dokonywanych przez grupę. "
-"Składki członkowskie trafiają do dziennego podsumowania."
+msgid "This person receives reminders for payments made by the group. Member dues are sent through the Daily Digest."
+msgstr "Ta osoba otrzymuje przypomnienia o płatnościach dokonywanych przez grupę. Składki członkowskie trafiają do dziennego podsumowania."
 
 #: .\bookkeeping\forms.py:246
 #: .\bookkeeping\templates\bookkeeping\_asset_card.html:21
@@ -1401,12 +1369,8 @@ msgstr "wpisy finansowe"
 
 #: .\bookkeeping\templates\bookkeeping\_category_manager.html:8
 #, python-brace-format
-msgid ""
-"This category is used by {n} financial record(s). Reassign or remove them "
-"before deleting."
-msgstr ""
-"Kategoria jest używana przez {n} wpisów finansowych. Przed usunięciem zmień "
-"im kategorię lub usuń te wpisy."
+msgid "This category is used by {n} financial record(s). Reassign or remove them before deleting."
+msgstr "Kategoria jest używana przez {n} wpisów finansowych. Przed usunięciem zmień im kategorię lub usuń te wpisy."
 
 #: .\bookkeeping\templates\bookkeeping\_detail_actions.html:15
 #: .\bookkeeping\templates\bookkeeping\_payment_due_actions.html:5
@@ -1563,7 +1527,7 @@ msgstr "Wspólna własność społeczności"
 
 #: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:28
 #: .\chat\i18n.py:18 .\chat\templates\chat\chat.html:307
-#: .\chat\templates\chat\chat.html:391 .\home\templates\home\base.html:349
+#: .\chat\templates\chat\chat.html:391 .\home\templates\home\base.html:378
 #: .\home\templates\home\includes\modal_header.html:14
 msgid "Close"
 msgstr "Zamknij"
@@ -1842,12 +1806,8 @@ msgid "Paid transactions to preserve"
 msgstr "Opłacone transakcje do zachowania"
 
 #: .\bookkeeping\templates\bookkeeping\payment_plan_confirm_delete.html:11
-msgid ""
-"Unpaid dues and planned transactions will be deleted. Paid transactions will "
-"be kept without a link to the plan."
-msgstr ""
-"Nieopłacone należności i planowane transakcje zostaną usunięte. Opłacone "
-"transakcje zostaną zachowane bez powiązania z planem."
+msgid "Unpaid dues and planned transactions will be deleted. Paid transactions will be kept without a link to the plan."
+msgstr "Nieopłacone należności i planowane transakcje zostaną usunięte. Opłacone transakcje zostaną zachowane bez powiązania z planem."
 
 #: .\bookkeeping\templates\bookkeeping\payment_plan_confirm_delete.html:13
 msgid "Yes, Delete Payment Plan"
@@ -1878,14 +1838,8 @@ msgid "New payment plan"
 msgstr "Nowy plan opłat"
 
 #: .\bookkeeping\templates\bookkeeping\payment_plan_form.html:24
-msgid ""
-"The payment direction, recurrence, and first due date cannot be changed "
-"after the plan is created. They determine the schedule and generated "
-"payments. To change them, end this plan and create a new one."
-msgstr ""
-"Po utworzeniu reguły nie można zmienić kierunku płatności, częstotliwości "
-"ani pierwszej daty płatności. Te ustawienia określają harmonogram i "
-"generowane płatności. Aby je zmienić, zakończ tę regułę i utwórz nową."
+msgid "The payment direction, recurrence, and first due date cannot be changed after the plan is created. They determine the schedule and generated payments. To change them, end this plan and create a new one."
+msgstr "Po utworzeniu reguły nie można zmienić kierunku płatności, częstotliwości ani pierwszej daty płatności. Te ustawienia określają harmonogram i generowane płatności. Aby je zmienić, zakończ tę regułę i utwórz nową."
 
 #: .\bookkeeping\templates\bookkeeping\payment_plan_list.html:7
 msgid "Recurring payments"
@@ -1958,9 +1912,7 @@ msgstr "Oferty pasujące do Twoich potrzeb"
 
 #: .\bookkeeping\templates\bookkeeping\resource_list.html:22
 msgid "Matches use the resource name. Only active public offers are shown."
-msgstr ""
-"Dopasowanie opiera się na nazwie zasobu. Pokazywane są tylko aktywne, "
-"publiczne oferty."
+msgstr "Dopasowanie opiera się na nazwie zasobu. Pokazywane są tylko aktywne, publiczne oferty."
 
 #: .\bookkeeping\templates\bookkeeping\resource_list.html:27
 #: .\bookkeeping\templates\bookkeeping\resource_list.html:97
@@ -2103,12 +2055,8 @@ msgid "Add"
 msgstr "Dodaj"
 
 #: .\bookkeeping\views.py:237
-msgid ""
-"Cannot delete asset because it is in use. Remove all transactions that use "
-"it first."
-msgstr ""
-"Nie można usunąć zasobu, ponieważ jest w użyciu. Usuń najpierw wszystkie "
-"transakcje, które go wykorzystują."
+msgid "Cannot delete asset because it is in use. Remove all transactions that use it first."
+msgstr "Nie można usunąć zasobu, ponieważ jest w użyciu. Usuń najpierw wszystkie transakcje, które go wykorzystują."
 
 #: .\bookkeeping\views.py:324
 msgid "All entity types"
@@ -2173,20 +2121,12 @@ msgid "Manage categories"
 msgstr "Zarządzaj kategoriami"
 
 #: .\bookkeeping\views.py:690
-msgid ""
-"Cannot delete category because it is used by transactions or payment plans. "
-"Reassign or remove those items first."
-msgstr ""
-"Nie można usunąć kategorii, ponieważ używają jej transakcje lub plany opłat. "
-"Najpierw zmień kategorię tych pozycji albo je usuń."
+msgid "Cannot delete category because it is used by transactions or payment plans. Reassign or remove those items first."
+msgstr "Nie można usunąć kategorii, ponieważ używają jej transakcje lub plany opłat. Najpierw zmień kategorię tych pozycji albo je usuń."
 
 #: .\bookkeeping\views.py:809
-msgid ""
-"Cannot delete partner while it is referenced by transactions, payment plans, "
-"or payment dues. Reassign or remove those references first."
-msgstr ""
-"Nie można usunąć partnera, ponieważ jest używany przez transakcje, plany "
-"płatności lub należności. Najpierw zmień albo usuń te powiązania."
+msgid "Cannot delete partner while it is referenced by transactions, payment plans, or payment dues. Reassign or remove those references first."
+msgstr "Nie można usunąć partnera, ponieważ jest używany przez transakcje, plany płatności lub należności. Najpierw zmień albo usuń te powiązania."
 
 #: .\bookkeeping\views.py:1053
 msgid "Payment plan created."
@@ -2201,10 +2141,8 @@ msgid "Payment plan ended. Existing payment dues were preserved."
 msgstr "Zakończono plan opłat. Istniejące należności pozostawiono."
 
 #: .\bookkeeping\views.py:1108
-msgid ""
-"Payment plan deleted. Paid transactions were preserved without the plan."
-msgstr ""
-"Usunięto plan opłat. Opłacone transakcje zachowano bez powiązania z planem."
+msgid "Payment plan deleted. Paid transactions were preserved without the plan."
+msgstr "Usunięto plan opłat. Opłacone transakcje zachowano bez powiązania z planem."
 
 #: .\bookkeeping\views.py:1146
 msgid "Payment confirmed and transaction recorded."
@@ -2294,7 +2232,7 @@ msgstr "Jutro"
 msgid "Anonymous"
 msgstr "Anonim"
 
-#: .\chat\i18n.py:13 .\home\templates\home\base.html:409
+#: .\chat\i18n.py:13 .\home\templates\home\base.html:438
 msgid "Enable Notifications"
 msgstr "Włącz powiadomienia"
 
@@ -2660,12 +2598,8 @@ msgid "Chat message"
 msgstr "Wiadomość"
 
 #: .\chat\services.py:36
-msgid ""
-"This is where messages from unregistered people outside the group appear. "
-"They used the Contact (Send a message to the group) option."
-msgstr ""
-"Tutaj pojawiają się wiadomości od niezalogowanych ludzi z zewnątrz, którzy "
-"użyli opcji Kontakt (Wyślij wiadomość do grupy)."
+msgid "This is where messages from unregistered people outside the group appear. They used the Contact (Send a message to the group) option."
+msgstr "Tutaj pojawiają się wiadomości od niezalogowanych ludzi z zewnątrz, którzy użyli opcji Kontakt (Wyślij wiadomość do grupy)."
 
 #: .\chat\services.py:38
 msgid "Important documents and announcements appear in this room."
@@ -2752,11 +2686,8 @@ msgid "Private"
 msgstr "Prywatne"
 
 #: .\chat\templates\chat\chat.html:283
-msgid ""
-"Check existing rooms before creating a new one. Archived rooms are included."
-msgstr ""
-"Przed utworzeniem nowego pokoju sprawdź istniejące pokoje. Uwzględniono "
-"pokoje zarchiwizowane."
+msgid "Check existing rooms before creating a new one. Archived rooms are included."
+msgstr "Przed utworzeniem nowego pokoju sprawdź istniejące pokoje. Uwzględniono pokoje zarchiwizowane."
 
 #: .\chat\templates\chat\chat.html:284
 msgid "Room name"
@@ -2788,8 +2719,7 @@ msgstr "Sterowanie czatem"
 
 #: .\chat\templates\chat\chat.html:345
 msgid "Opens this window with information about chat rooms and controls."
-msgstr ""
-"Otwiera to okno z informacjami o pokojach czatu i przyciskach sterowania."
+msgstr "Otwiera to okno z informacjami o pokojach czatu i przyciskach sterowania."
 
 #: .\chat\templates\chat\chat.html:349
 msgid "Opens the form for creating a new chat room."
@@ -2804,12 +2734,8 @@ msgid "Shows or hides archived rooms in every category."
 msgstr "Pokazuje lub ukrywa zarchiwizowane pokoje we wszystkich kategoriach."
 
 #: .\chat\templates\chat\chat.html:361
-msgid ""
-"Sorts rooms by latest activity; click repeatedly to change direction and "
-"return to the default order."
-msgstr ""
-"Sortuje pokoje według ostatniej aktywności; kolejne kliknięcia zmieniają "
-"kierunek i przywracają domyślną kolejność."
+msgid "Sorts rooms by latest activity; click repeatedly to change direction and return to the default order."
+msgstr "Sortuje pokoje według ostatniej aktywności; kolejne kliknięcia zmieniają kierunek i przywracają domyślną kolejność."
 
 #: .\chat\templates\chat\chat.html:366
 msgid "Public Rooms"
@@ -2817,40 +2743,20 @@ msgstr "Publiczne"
 
 #: .\chat\templates\chat\chat.html:367
 #, python-format
-msgid ""
-"Public chat rooms are archived if they are not used for %(archive_days)s "
-"days. After %(delete_days)s days they are deleted."
-msgstr ""
-"Publiczne pokoje czatu są archiwizowane, jeśli nie są używane przez "
-"%(archive_days)s dni. Po %(delete_days)s dniach są usuwane."
+msgid "Public chat rooms are archived if they are not used for %(archive_days)s days. After %(delete_days)s days they are deleted."
+msgstr "Publiczne pokoje czatu są archiwizowane, jeśli nie są używane przez %(archive_days)s dni. Po %(delete_days)s dniach są usuwane."
 
 #: .\chat\templates\chat\chat.html:371
-msgid ""
-"Activity rooms are created for specific activities and projects. They are "
-"protected from automatic deletion and are used for collaborative work "
-"discussions."
-msgstr ""
-"Pokoje działań są tworzone dla konkretnych działań i projektów. Są chronione "
-"przed automatycznym usunięciem i służą do dyskusji nad pracą zespołową."
+msgid "Activity rooms are created for specific activities and projects. They are protected from automatic deletion and are used for collaborative work discussions."
+msgstr "Pokoje działań są tworzone dla konkretnych działań i projektów. Są chronione przed automatycznym usunięciem i służą do dyskusji nad pracą zespołową."
 
 #: .\chat\templates\chat\chat.html:375
-msgid ""
-"Referendum rooms are created for voting and decision-making processes. They "
-"are protected from automatic deletion and provide a space for discussions "
-"about proposals."
-msgstr ""
-"Pokoje głosowań są tworzone dla procesów głosowania i podejmowania decyzji. "
-"Są one chronione przed automatycznym usunięciem i zapewniają przestrzeń do "
-"dyskusji na temat propozycji."
+msgid "Referendum rooms are created for voting and decision-making processes. They are protected from automatic deletion and provide a space for discussions about proposals."
+msgstr "Pokoje głosowań są tworzone dla procesów głosowania i podejmowania decyzji. Są one chronione przed automatycznym usunięciem i zapewniają przestrzeń do dyskusji na temat propozycji."
 
 #: .\chat\templates\chat\chat.html:379
-msgid ""
-"Document rooms are created for each board document. They are protected from "
-"automatic deletion and provide a space for discussions about documents."
-msgstr ""
-"Pokoje dokumentów są tworzone dla każdego dokumentu tablicy. Są chronione "
-"przed automatycznym usunięciem i zapewniają przestrzeń do dyskusji na temat "
-"dokumentów."
+msgid "Document rooms are created for each board document. They are protected from automatic deletion and provide a space for discussions about documents."
+msgstr "Pokoje dokumentów są tworzone dla każdego dokumentu tablicy. Są chronione przed automatycznym usunięciem i zapewniają przestrzeń do dyskusji na temat dokumentów."
 
 #: .\chat\templates\chat\chat.html:382
 msgid "Private Messages"
@@ -2858,24 +2764,16 @@ msgstr "Prywatne wiadomości"
 
 #: .\chat\templates\chat\chat.html:383
 #, python-format
-msgid ""
-"Private messages are archived when user is blocked and deleted after "
-"%(delete_days)s days."
-msgstr ""
-"Prywatne wiadomości są archiwizowane, gdy użytkownik jest blokowany i "
-"usuwany po %(delete_days)s dniach."
+msgid "Private messages are archived when user is blocked and deleted after %(delete_days)s days."
+msgstr "Prywatne wiadomości są archiwizowane, gdy użytkownik jest blokowany i usuwany po %(delete_days)s dniach."
 
 #: .\chat\templates\chat\chat.html:386
 msgid "Archives"
 msgstr "Archiwa"
 
 #: .\chat\templates\chat\chat.html:387
-msgid ""
-"Click the archive button (folder icon) next to each category to show "
-"archived rooms."
-msgstr ""
-"Kliknij przycisk archiwum (ikona folderu) obok każdej kategorii, aby pokazać "
-"zarchiwizowane pokoje."
+msgid "Click the archive button (folder icon) next to each category to show archived rooms."
+msgstr "Kliknij przycisk archiwum (ikona folderu) obok każdej kategorii, aby pokazać zarchiwizowane pokoje."
 
 #: .\chat\templates\chat\guest_message.html:5 .\chat\tests\test_views.py:398
 msgid "Send a message"
@@ -2908,15 +2806,15 @@ msgstr "Działania"
 msgid "Mark as unread"
 msgstr "Oznacz jako nieprzeczytane"
 
-#: .\chat\views.py:87
+#: .\chat\views.py:90
 msgid "Invalid room name."
 msgstr "Nieprawidłowa nazwa pokoju."
 
-#: .\chat\views.py:323
+#: .\chat\views.py:326
 msgid "Too many messages. Please try again later."
 msgstr "Zbyt wiele wiadomości. Spróbuj ponownie później."
 
-#: .\chat\views.py:327
+#: .\chat\views.py:330
 msgid "The public inbox is not available at the moment."
 msgstr "Publiczna skrzynka nie jest obecnie dostępna."
 
@@ -3055,9 +2953,7 @@ msgstr "Miejsce"
 
 #: .\events\forms.py:95 .\events\forms.py:97
 msgid "This field is required for monthly ordinal events."
-msgstr ""
-"To pole jest wymagane dla wydarzeń powtarzających się w określonym dniu "
-"tygodnia."
+msgstr "To pole jest wymagane dla wydarzeń powtarzających się w określonym dniu tygodnia."
 
 #: .\events\models.py:13
 msgid "One-time"
@@ -3127,28 +3023,19 @@ msgstr "Jak często się powtarza to wydarzenie?"
 
 #: .\events\models.py:26
 msgid "For monthly ordinal events: which week? (e.g., First, Second, Last)"
-msgstr ""
-"Dla wydarzeń powtarzających się w określonym dniu tygodnia: który tydzień? "
-"(np., Pierwszy, Drugi, Ostatni)"
+msgstr "Dla wydarzeń powtarzających się w określonym dniu tygodnia: który tydzień? (np., Pierwszy, Drugi, Ostatni)"
 
 #: .\events\models.py:28
-msgid ""
-"For monthly ordinal events: which day of the week? (e.g., Monday, Tuesday)"
-msgstr ""
-"Dla wydarzeń powtarzających się w określonym dniu tygodnia: który dzień "
-"tygodnia? (np., Poniedziałek, Wtorek)"
+msgid "For monthly ordinal events: which day of the week? (e.g., Monday, Tuesday)"
+msgstr "Dla wydarzeń powtarzających się w określonym dniu tygodnia: który dzień tygodnia? (np., Poniedziałek, Wtorek)"
 
 #: .\events\models.py:30
 msgid "Uncheck to disable this event"
 msgstr "Odznacz aby wyłączyć to wydarzenie"
 
 #: .\events\models.py:31
-msgid ""
-"Public events are visible to everyone. Private events are only visible to "
-"logged-in users."
-msgstr ""
-"Wydarzenia publiczne są widoczne dla wszystkich. Wydarzenia prywatne są "
-"widoczne tylko dla zalogowanych użytkowników."
+msgid "Public events are visible to everyone. Private events are only visible to logged-in users."
+msgstr "Wydarzenia publiczne są widoczne dla wszystkich. Wydarzenia prywatne są widoczne tylko dla zalogowanych użytkowników."
 
 #: .\events\models.py:38
 msgid "Events"
@@ -3175,7 +3062,7 @@ msgid "Add to Google Calendar"
 msgstr "Dodaj do swojego Kalendarza Google"
 
 #: .\events\templates\events\_event_card.html:59 .\events\views.py:29
-#: .\home\navigation.py:13 .\home\templates\home\base.html:376
+#: .\home\navigation.py:13 .\home\templates\home\base.html:405
 #: .\home\templates\home\home.html:479 .\home\views.py:42
 #: .\obywatele\views.py:904
 msgid "Calendar"
@@ -3235,11 +3122,8 @@ msgid "Add Event"
 msgstr "Dodaj Wydarzenie"
 
 #: .\events\templates\events\event_list.html:21
-msgid ""
-"The list shows events from the selected month's start through the next 31 "
-"days."
-msgstr ""
-"Lista pokazuje wydarzenia od początku wybranego miesiąca do 31 dni naprzód."
+msgid "The list shows events from the selected month's start through the next 31 days."
+msgstr "Lista pokazuje wydarzenia od początku wybranego miesiąca do 31 dni naprzód."
 
 #: .\events\templates\events\event_list.html:40
 msgid "No events in this period"
@@ -3284,26 +3168,16 @@ msgid "New logo (optional)"
 msgstr "Nowe logo (opcjonalne)"
 
 #: .\glosowania\forms.py:44
-msgid ""
-"PNG only, max 5 MB, any longest side 64-4096 px. Use a transparent "
-"background. Automatically resized to 1024×1024 px PNG and applied as the "
-"site logo if the referendum is approved."
-msgstr ""
-"Tylko PNG, maks. 5 MB, dowolny najdłuższy bok 64–4096 px. Użyj "
-"przezroczystego tła. Automatycznie skalowane do formatu PNG 1024×1024 px i "
-"stosowane jako logo witryny w przypadku zatwierdzenia referendum."
+msgid "PNG only, max 5 MB, any longest side 64-4096 px. Use a transparent background. Automatically resized to 1024×1024 px PNG and applied as the site logo if the referendum is approved."
+msgstr "Tylko PNG, maks. 5 MB, dowolny najdłuższy bok 64–4096 px. Użyj przezroczystego tła. Automatycznie skalowane do formatu PNG 1024×1024 px i stosowane jako logo witryny w przypadku zatwierdzenia referendum."
 
 #: .\glosowania\forms.py:48
 msgid "Remove the proposed logo"
 msgstr "Usuń proponowane logo"
 
 #: .\glosowania\forms.py:48
-msgid ""
-"This only removes the logo from this referendum; it does not change the "
-"current site logo."
-msgstr ""
-"Ta operacja usuwa logo tylko z referendum i nie zmienia obecnego logo "
-"witryny."
+msgid "This only removes the logo from this referendum; it does not change the current site logo."
+msgstr "Ta operacja usuwa logo tylko z referendum i nie zmienia obecnego logo witryny."
 
 #: .\glosowania\forms.py:72
 msgid "allowed range"
@@ -3315,9 +3189,7 @@ msgstr "Logo musi być plikiem PNG z przezroczystym tłem."
 
 #: .\glosowania\forms.py:111
 msgid "Upload a replacement logo or remove the current one, not both."
-msgstr ""
-"Prześlij nowe logo albo usuń obecne — nie możesz zrobić obu rzeczy "
-"jednocześnie."
+msgstr "Prześlij nowe logo albo usuń obecne — nie możesz zrobić obu rzeczy jednocześnie."
 
 #: .\glosowania\forms.py:116
 msgid "You did not change any parameter."
@@ -3406,16 +3278,12 @@ msgid "technical failure - restarting"
 msgstr "awaria techniczna - ponowne uruchomienie"
 
 #: .\glosowania\management\commands\vote.py:109
-msgid ""
-"votes cast so far were lost due to a technical problem with vote storage"
-msgstr ""
-"oddane dotychczas głosy zostały utracone z powodu awarii technicznej "
-"magazynu głosów"
+msgid "votes cast so far were lost due to a technical problem with vote storage"
+msgstr "oddane dotychczas głosy zostały utracone z powodu awarii technicznej magazynu głosów"
 
 #: .\glosowania\management\commands\vote.py:110
 msgid "no results were ever shown and no one could see how anyone voted"
-msgstr ""
-"żadne wyniki nie zostały nigdy ujawnione i nikt nie widział, kto jak głosował"
+msgstr "żadne wyniki nie zostały nigdy ujawnione i nikt nie widział, kto jak głosował"
 
 #: .\glosowania\management\commands\vote.py:111
 msgid "all verification codes issued so far are void"
@@ -3423,8 +3291,7 @@ msgstr "wszystkie dotychczas wydane kody weryfikacyjne są nieważne"
 
 #: .\glosowania\management\commands\vote.py:112
 msgid "voting restarts today for a full new period"
-msgstr ""
-"głosowanie zostało uruchomione dzisiaj od początku, na pełny nowy okres"
+msgstr "głosowanie zostało uruchomione dzisiaj od początku, na pełny nowy okres"
 
 #: .\glosowania\management\commands\vote.py:113
 #: .\glosowania\tests\test_vote_command.py:177
@@ -3492,42 +3359,27 @@ msgstr "Treść przepisu"
 
 #: .\glosowania\models.py:37
 msgid "Enter the exact wording of the law as it is to be applied."
-msgstr ""
-"Wpisz treść przepisu dokładnie w takim brzmieniu w jakim ma obowiązywać."
+msgstr "Wpisz treść przepisu dokładnie w takim brzmieniu w jakim ma obowiązywać."
 
 #: .\glosowania\models.py:42
 msgid "Penalty for non-compliance (optional)"
 msgstr "Konsekwencje złamania przepisu (opcjonalne)"
 
 #: .\glosowania\models.py:44
-msgid ""
-"Fill in only if the rule execution depends on human action and is not "
-"automatic. What is the penalty for non-compliance? This can be, for example: "
-"\"Banishment for 3 months\", \"Banishment forever\", etc."
-msgstr ""
-"Wypełnij tylko wtedy, gdy realizacja przepisu zależy od człowieka i nie jest "
-"automatyczna. Jakie są konsekwencje złamania przepisu? Może to być na "
-"przykład: \"Wygnanie na 3 miesiące\", \"Wygnanie na zawsze\" itd."
+msgid "Fill in only if the rule execution depends on human action and is not automatic. What is the penalty for non-compliance? This can be, for example: \"Banishment for 3 months\", \"Banishment forever\", etc."
+msgstr "Wypełnij tylko wtedy, gdy realizacja przepisu zależy od człowieka i nie jest automatyczna. Jakie są konsekwencje złamania przepisu? Może to być na przykład: \"Wygnanie na 3 miesiące\", \"Wygnanie na zawsze\" itd."
 
 #: .\glosowania\models.py:47
-msgid ""
-"Why do we need this law? What events or thoughts inspired this bill? What "
-"are the expected results?"
-msgstr ""
-"Dlaczego potrzebujemy tego przepisu? Jakie wydarzenia lub przemyślenia "
-"zainspirowały ten projekt? Jakie są oczekiwane efekty?"
+msgid "Why do we need this law? What events or thoughts inspired this bill? What are the expected results?"
+msgstr "Dlaczego potrzebujemy tego przepisu? Jakie wydarzenia lub przemyślenia zainspirowały ten projekt? Jakie są oczekiwane efekty?"
 
 #: .\glosowania\models.py:49
 msgid "Positive Aspects of the Idea"
 msgstr "Pozytywne Aspekty Pomysłu"
 
 #: .\glosowania\models.py:49
-msgid ""
-"Enter the benefits for the group, environment, economy, etc. resulting from "
-"the introduction of the idea."
-msgstr ""
-"Określ korzyści dla grupy, otoczenia, środowiska, ekonomi etc. wynikające z "
-"wprowadzenia pomysłu."
+msgid "Enter the benefits for the group, environment, economy, etc. resulting from the introduction of the idea."
+msgstr "Określ korzyści dla grupy, otoczenia, środowiska, ekonomi etc. wynikające z wprowadzenia pomysłu."
 
 #: .\glosowania\models.py:51
 msgid "Negative Aspects of the Idea"
@@ -3542,12 +3394,8 @@ msgid "Abolishes the rules"
 msgstr "Znosi przepis/y"
 
 #: .\glosowania\models.py:57
-msgid ""
-"If the proposed law supersedes other bills, enter their comma separated "
-"numbers here."
-msgstr ""
-"Jeśli proponowane prawo zastępuje inne przepisy, wprowadź tutaj ich numery "
-"rozdzielone przecinkami."
+msgid "If the proposed law supersedes other bills, enter their comma separated numbers here."
+msgstr "Jeśli proponowane prawo zastępuje inne przepisy, wprowadź tutaj ich numery rozdzielone przecinkami."
 
 #: .\glosowania\models.py:60
 msgid "The path this bill took."
@@ -3562,23 +3410,16 @@ msgid "Referendum restart count"
 msgstr "Licznik restartów referendum"
 
 #: .\glosowania\models.py:76
-msgid ""
-"How many times voting had to restart from scratch because the vote buffer "
-"was lost (e.g. Redis restart) before it closed."
-msgstr ""
-"Ile razy głosowanie musiało zostać zrestartowane od zera, ponieważ bufor "
-"głosów został utracony (np. restart Redis) przed zamknięciem."
+msgid "How many times voting had to restart from scratch because the vote buffer was lost (e.g. Redis restart) before it closed."
+msgstr "Ile razy głosowanie musiało zostać zrestartowane od zera, ponieważ bufor głosów został utracony (np. restart Redis) przed zamknięciem."
 
 #: .\glosowania\models.py:79 .\glosowania\models.py:172
 msgid "Proposed system parameters"
 msgstr "Proponowane parametry systemu"
 
 #: .\glosowania\models.py:79
-msgid ""
-"If set, this referendum changes system parameters. Applied when approved."
-msgstr ""
-"Jeśli zostanie użyte, referendum zmieni ustawienia systemu. Zmiana zostanie "
-"zastosowana po zatwierdzeniu."
+msgid "If set, this referendum changes system parameters. Applied when approved."
+msgstr "Jeśli zostanie użyte, referendum zmieni ustawienia systemu. Zmiana zostanie zastosowana po zatwierdzeniu."
 
 #: .\glosowania\models.py:82 .\glosowania\models.py:173
 #: .\glosowania\templates\glosowania\_proposed_brand_mark.html:3
@@ -3591,9 +3432,7 @@ msgstr "Propozycja logo"
 
 #: .\glosowania\models.py:82
 msgid "If set, this referendum changes the site logo. Applied when approved."
-msgstr ""
-"Jeśli zostanie użyte, referendum zmieni logo witryny. Zmiana zostanie "
-"zastosowana po zatwierdzeniu."
+msgstr "Jeśli zostanie użyte, referendum zmieni logo witryny. Zmiana zostanie zastosowana po zatwierdzeniu."
 
 #: .\glosowania\models.py:107
 msgid "draft"
@@ -3815,26 +3654,16 @@ msgid "New proposal needs to gather"
 msgstr "Nowa propozycja musi zebrać"
 
 #: .\glosowania\templates\glosowania\parameters.html:18
-msgid ""
-"signature in order to trigger referendum. This number should remain low "
-"enough for any sensible proposal to be voted on, and only high enough to "
-"filter out obvious spam."
-msgstr ""
-"podpisów, aby wywołać referendum. Ta liczba powinna pozostać na tyle niska, "
-"by każda sensowna propozycja mogła zostać przegłosowana, i tylko na tyle "
-"wysoka, by odfiltrować oczywisty spam."
+msgid "signature in order to trigger referendum. This number should remain low enough for any sensible proposal to be voted on, and only high enough to filter out obvious spam."
+msgstr "podpisów, aby wywołać referendum. Ta liczba powinna pozostać na tyle niska, by każda sensowna propozycja mogła zostać przegłosowana, i tylko na tyle wysoka, by odfiltrować oczywisty spam."
 
 #: .\glosowania\templates\glosowania\parameters.html:21
 msgid "Maximum time to gather signatures is"
 msgstr "Maksymalny czas na zebranie podpisów to"
 
 #: .\glosowania\templates\glosowania\parameters.html:21
-msgid ""
-"days. If there is not enough signatures - after this time, proposal is "
-"rejected."
-msgstr ""
-"dni. Jeśli nie ma wystarczającej liczby podpisów - po tym czasie propozycja "
-"jest odrzucana."
+msgid "days. If there is not enough signatures - after this time, proposal is rejected."
+msgstr "dni. Jeśli nie ma wystarczającej liczby podpisów - po tym czasie propozycja jest odrzucana."
 
 #: .\glosowania\templates\glosowania\parameters.html:28
 msgid "Discussion phase"
@@ -3854,12 +3683,8 @@ msgid "days"
 msgstr "dni"
 
 #: .\glosowania\templates\glosowania\parameters.html:33
-msgid ""
-"The discussion phase starts once the proposal has gathered the required "
-"signatures and 2 days have passed since its last modification."
-msgstr ""
-"Faza dyskusji rozpoczyna się po zebraniu wymaganej liczby podpisów i upływie "
-"2 dni od ostatniej modyfikacji propozycji."
+msgid "The discussion phase starts once the proposal has gathered the required signatures and 2 days have passed since its last modification."
+msgstr "Faza dyskusji rozpoczyna się po zebraniu wymaganej liczby podpisów i upływie 2 dni od ostatniej modyfikacji propozycji."
 
 #: .\glosowania\templates\glosowania\parameters.html:42
 msgid "Referendum lasts for"
@@ -3888,8 +3713,7 @@ msgstr "Utwórz referendum dotyczące zmiany parametrów systemu"
 
 #: .\glosowania\templates\glosowania\parameters.html:75
 msgid "Open the form to start a referendum changing system parameters."
-msgstr ""
-"Otwórz formularz, aby rozpocząć referendum zmieniające parametry systemu."
+msgstr "Otwórz formularz, aby rozpocząć referendum zmieniające parametry systemu."
 
 #: .\glosowania\templates\glosowania\parameters.html:91
 msgid "Vote storage reliability"
@@ -3901,35 +3725,23 @@ msgstr "W trakcie trwania referendum głosy przechowywane są poza bazą danych.
 
 #: .\glosowania\templates\glosowania\parameters.html:96
 msgid "This way nobody can see who voted for what, or the running result."
-msgstr ""
-"W ten sposób nikt nie może zobaczyć, kto na co głosował, ani jakie były "
-"wyniki."
+msgstr "W ten sposób nikt nie może zobaczyć, kto na co głosował, ani jakie były wyniki."
 
 #: .\glosowania\templates\glosowania\parameters.html:97
-msgid ""
-"Votes are written to the database and counted only after the referendum "
-"closes."
-msgstr ""
-"Głosy trafiają do bazy danych i są liczone dopiero po zamknięciu referendum."
+msgid "Votes are written to the database and counted only after the referendum closes."
+msgstr "Głosy trafiają do bazy danych i są liczone dopiero po zamknięciu referendum."
 
 #: .\glosowania\templates\glosowania\parameters.html:100
-msgid ""
-"If that storage fails before the referendum closes, the votes cast so far "
-"are lost."
-msgstr ""
-"Jeśli ta pamięć ulegnie awarii przed zamknięciem referendum, dotychczas "
-"oddane głosy zostają utracone."
+msgid "If that storage fails before the referendum closes, the votes cast so far are lost."
+msgstr "Jeśli ta pamięć ulegnie awarii przed zamknięciem referendum, dotychczas oddane głosy zostają utracone."
 
 #: .\glosowania\templates\glosowania\parameters.html:101
 msgid "The system does not count a partial result in that case."
 msgstr "W takim przypadku system nie liczy częściowego wyniku."
 
 #: .\glosowania\templates\glosowania\parameters.html:102
-msgid ""
-"Everyone who voted is removed from the list of people who already voted."
-msgstr ""
-"Wszyscy, którzy oddali głos, zostają usunięci z listy osób, które już "
-"głosowały."
+msgid "Everyone who voted is removed from the list of people who already voted."
+msgstr "Wszyscy, którzy oddali głos, zostają usunięci z listy osób, które już głosowały."
 
 #: .\glosowania\templates\glosowania\parameters.html:103
 msgid "All verification codes issued so far become invalid."
@@ -3940,12 +3752,8 @@ msgid "Voting restarts from scratch for a full new period."
 msgstr "Głosowanie zaczyna się od nowa na pełny nowy okres."
 
 #: .\glosowania\templates\glosowania\parameters.html:105
-msgid ""
-"A restart is announced by push notification (if enabled) and included in the "
-"Daily Digest according to each user's settings."
-msgstr ""
-"Informacja o restarcie trafia do powiadomień push (jeśli są włączone) oraz "
-"do Daily Digest zgodnie z ustawieniami użytkownika."
+msgid "A restart is announced by push notification (if enabled) and included in the Daily Digest according to each user's settings."
+msgstr "Informacja o restarcie trafia do powiadomień push (jeśli są włączone) oraz do Daily Digest zgodnie z ustawieniami użytkownika."
 
 #: .\glosowania\templates\glosowania\parameters.html:112
 msgid "Restarts so far:"
@@ -3956,11 +3764,8 @@ msgid "Restarts:"
 msgstr "Restarty:"
 
 #: .\glosowania\templates\glosowania\parameters.html:126
-msgid ""
-"No referendum has ever had to restart because of a vote storage failure."
-msgstr ""
-"Nigdy dotąd nie zdarzyło się, aby referendum musiało zostać przeprowadzone "
-"ponownie z powodu awarii pamięci zapisu głosów."
+msgid "No referendum has ever had to restart because of a vote storage failure."
+msgstr "Nigdy dotąd nie zdarzyło się, aby referendum musiało zostać przeprowadzone ponownie z powodu awarii pamięci zapisu głosów."
 
 #: .\glosowania\templates\glosowania\parameters_propose.html:11
 msgid "Edit system parameters referendum"
@@ -3971,12 +3776,8 @@ msgid "Change system parameters"
 msgstr "Zmień parametry systemu"
 
 #: .\glosowania\templates\glosowania\parameters_propose.html:15
-msgid ""
-"Adjust the values below. Only the parameters you change will be included in "
-"the referendum."
-msgstr ""
-"Dostosuj poniższe wartości. Tylko zmienione przez Ciebie parametry zostaną "
-"uwzględnione w referendum."
+msgid "Adjust the values below. Only the parameters you change will be included in the referendum."
+msgstr "Dostosuj poniższe wartości. Tylko zmienione przez Ciebie parametry zostaną uwzględnione w referendum."
 
 #: .\glosowania\templates\glosowania\parameters_propose.html:38
 #: .\glosowania\views.py:687
@@ -3999,21 +3800,13 @@ msgstr "To referendum zostało uruchomione ponownie po awarii technicznej."
 #: .\glosowania\templates\glosowania\szczegoly.html:20
 #: .\glosowania\tests\test_views.py:216
 #, python-format
-msgid ""
-"Votes and verification codes from before the restart are no longer valid. If "
-"you voted earlier, please vote again before %(end_date)s."
-msgstr ""
-"Głosy oddane przed restartem i ich kody weryfikacyjne są już nieważne. Jeśli "
-"głosowałeś wcześniej, zagłosuj ponownie przed %(end_date)s."
+msgid "Votes and verification codes from before the restart are no longer valid. If you voted earlier, please vote again before %(end_date)s."
+msgstr "Głosy oddane przed restartem i ich kody weryfikacyjne są już nieważne. Jeśli głosowałeś wcześniej, zagłosuj ponownie przed %(end_date)s."
 
 #: .\glosowania\templates\glosowania\szczegoly.html:24
 #: .\glosowania\tests\test_views.py:229
-msgid ""
-"Votes and verification codes from earlier rounds were discarded. The result "
-"reflects only the final round."
-msgstr ""
-"Głosy i kody weryfikacyjne z poprzednich rund zostały unieważnione. Wynik "
-"obejmuje wyłącznie ostatnią rundę."
+msgid "Votes and verification codes from earlier rounds were discarded. The result reflects only the final round."
+msgstr "Głosy i kody weryfikacyjne z poprzednich rund zostały unieważnione. Wynik obejmuje wyłącznie ostatnią rundę."
 
 #: .\glosowania\templates\glosowania\szczegoly.html:38
 msgid "I support"
@@ -4136,11 +3929,8 @@ msgid "A new argument was added to this referendum:"
 msgstr "Dodano nowy argument do tego głosowania:"
 
 #: .\glosowania\tests\test_views.py:1228 .\glosowania\views.py:236
-msgid ""
-"You have already voted in this referendum. Your second vote was not saved."
-msgstr ""
-"Twój głos w tym referendum został już zapisany. Drugi głos nie został "
-"zapisany."
+msgid "You have already voted in this referendum. Your second vote was not saved."
+msgstr "Twój głos w tym referendum został już zapisany. Drugi głos nie został zapisany."
 
 #: .\glosowania\tests\test_views.py:1425 .\glosowania\views.py:108
 msgid "Please correct the errors below."
@@ -4220,14 +4010,8 @@ msgid "Your verification code is: %(code)s"
 msgstr "Twój kod weryfikacyjny to: %(code)s"
 
 #: .\glosowania\views.py:357 .\glosowania\views.py:383
-msgid ""
-"Write down your code or create screenshot to verify it when the referendum "
-"is over. This code will be presented just once and will be not related to "
-"you."
-msgstr ""
-"Zapisz swój kod na kartce lub zrób zrzut ekranu aby zweryfikować go po "
-"zakończeniu referendum. Ten kod zostanie przedstawiony tylko raz i nie "
-"będzie powiązany z twoją osobą."
+msgid "Write down your code or create screenshot to verify it when the referendum is over. This code will be presented just once and will be not related to you."
+msgstr "Zapisz swój kod na kartce lub zrób zrzut ekranu aby zweryfikować go po zakończeniu referendum. Ten kod zostanie przedstawiony tylko raz i nie będzie powiązany z twoją osobą."
 
 #: .\glosowania\views.py:377
 msgid "Your vote has been saved. You voted No."
@@ -4339,12 +4123,8 @@ msgid "Important: voting was restarted after a technical failure"
 msgstr "Ważne: głosowanie zostało wznowione po awarii technicznej"
 
 #: .\home\management\commands\send_email_digest.py:331
-msgid ""
-"Votes cast before the failure were lost and these referenda have started "
-"again. Please vote again:"
-msgstr ""
-"Głosy oddane przed awarią zostały utracone, a te referenda rozpoczęły się "
-"ponownie. Zagłosuj ponownie:"
+msgid "Votes cast before the failure were lost and these referenda have started again. Please vote again:"
+msgstr "Głosy oddane przed awarią zostały utracone, a te referenda rozpoczęły się ponownie. Zagłosuj ponownie:"
 
 #: .\home\management\commands\send_email_digest.py:335
 #: .\home\test_email_digest.py:564
@@ -4386,14 +4166,14 @@ msgstr "Głosowania"
 msgid "…"
 msgstr "…"
 
-#: .\home\navigation.py:41 .\home\templates\home\base.html:330
+#: .\home\navigation.py:41 .\home\templates\home\base.html:359
 #: .\home\templates\home\home.html:87 .\home\templates\home\home.html:116
 #: .\home\templates\home\home.html:468
 #: .\tasks\templates\tasks\task_detail.html:362
 msgid "Activity"
 msgstr "Aktywność"
 
-#: .\home\navigation.py:43 .\home\templates\home\base.html:171
+#: .\home\navigation.py:43 .\home\templates\home\base.html:172
 #: .\home\tests.py:66
 msgid "Settings"
 msgstr "Ustawienia"
@@ -4505,176 +4285,199 @@ msgstr "Aktywność w aplikacji"
 msgid "Push notification received"
 msgstr "Odebrano powiadomienie push"
 
-#: .\home\templates\home\base.html:161
+#: .\home\templates\home\base.html:162
 msgid "Someone else is ready for a group conversation"
 msgstr "Ktoś jest gotowy do rozmowy grupowej"
 
-#: .\home\templates\home\base.html:177
+#: .\home\templates\home\base.html:178
 msgid "Log out"
 msgstr "Wyloguj"
 
-#: .\home\templates\home\base.html:183
+#: .\home\templates\home\base.html:184
 msgid "Close menu"
 msgstr "Zwiń menu"
 
-#: .\home\templates\home\base.html:189
+#: .\home\templates\home\base.html:190
 msgid "Collapse/expand menu"
 msgstr "Zwiń/rozwiń menu"
 
-#: .\home\templates\home\base.html:220
+#: .\home\templates\home\base.html:221
 msgid "Open navigation"
 msgstr "Otwórz nawigację"
 
-#: .\home\templates\home\base.html:223 .\home\templates\home\base.html:365
+#: .\home\templates\home\base.html:224 .\home\templates\home\base.html:394
 msgid "Home"
 msgstr "Strona główna"
 
-#: .\home\templates\home\base.html:245 .\home\templates\home\base.html:254
-#: .\home\templates\home\base.html:255
+#: .\home\templates\home\base.html:246 .\home\templates\home\base.html:255
+#: .\home\templates\home\base.html:256
 msgid "Join group conversation"
 msgstr "Dołącz do rozmowy"
 
-#: .\home\templates\home\base.html:246
+#: .\home\templates\home\base.html:247
 msgid "Leave group conversation on all devices"
 msgstr "Opuść rozmowę na wszystkich urządzeniach"
 
-#: .\home\templates\home\base.html:247
+#: .\home\templates\home\base.html:248
 msgid "Very good connection"
 msgstr "Bardzo dobra jakość połączenia"
 
-#: .\home\templates\home\base.html:248
+#: .\home\templates\home\base.html:249
 msgid "Good connection"
 msgstr "Dobra jakość połączenia"
 
-#: .\home\templates\home\base.html:249
+#: .\home\templates\home\base.html:250
 msgid "Connection quality degraded"
 msgstr "Pogorszona jakość połączenia"
 
-#: .\home\templates\home\base.html:250
+#: .\home\templates\home\base.html:251
 msgid "Poor connection"
 msgstr "Słaba jakość połączenia"
 
-#: .\home\templates\home\base.html:251
+#: .\home\templates\home\base.html:252
 msgid "Connection lost"
 msgstr "Połączenie utracone"
 
-#: .\home\templates\home\base.html:252
+#: .\home\templates\home\base.html:253
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:13
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:50
 msgid "Connection quality unknown"
 msgstr "Nieznana jakość połączenia"
 
-#: .\home\templates\home\base.html:253
+#: .\home\templates\home\base.html:254
 msgid "Incoming audio packet loss"
 msgstr "Utrata pakietów przy odbiorze audio"
 
-#: .\home\templates\home\base.html:266
+#: .\home\templates\home\base.html:267
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:13
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:49
 msgid "Microphone on"
 msgstr "Mikrofon włączony"
 
-#: .\home\templates\home\base.html:267 .\home\templates\home\base.html:268
-#: .\home\templates\home\base.html:269
+#: .\home\templates\home\base.html:268 .\home\templates\home\base.html:269
+#: .\home\templates\home\base.html:270
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:13
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:49
 msgid "Microphone off"
 msgstr "Mikrofon wyłączony"
 
-#: .\home\templates\home\base.html:277 .\home\templates\home\base.html:279
-#: .\home\templates\home\base.html:280
+#: .\home\templates\home\base.html:281
+msgid "System default microphone"
+msgstr "Domyślny mikrofon systemowy"
+
+#: .\home\templates\home\base.html:282
+msgid "Microphone"
+msgstr "Mikrofon"
+
+#: .\home\templates\home\base.html:283 .\home\templates\home\base.html:284
+msgid "Choose microphone"
+msgstr "Wybierz mikrofon"
+
+#: .\home\templates\home\base.html:293 .\home\templates\home\base.html:295
+#: .\home\templates\home\base.html:296
 msgid "Share screen"
 msgstr "Udostępnij ekran"
 
-#: .\home\templates\home\base.html:278
+#: .\home\templates\home\base.html:294
 msgid "Stop sharing screen"
 msgstr "Zatrzymaj udostępnianie ekranu"
 
-#: .\home\templates\home\base.html:289 .\home\templates\home\base.html:291
-#: .\home\templates\home\base.html:292
+#: .\home\templates\home\base.html:305 .\home\templates\home\base.html:307
+#: .\home\templates\home\base.html:308
 msgid "Watch shared screen"
 msgstr "Obejrzyj udostępniony ekran"
 
-#: .\home\templates\home\base.html:290
+#: .\home\templates\home\base.html:306
 msgid "Hide shared screen"
 msgstr "Ukryj udostępniony ekran"
 
+#: .\home\templates\home\base.html:318
+#, fuzzy
+#| msgid "Main description"
+msgid "Meeting transcription on"
+msgstr "Opis zasadniczy"
+
+#: .\home\templates\home\base.html:319 .\home\templates\home\base.html:320
 #: .\home\templates\home\base.html:321
+#, fuzzy
+#| msgid "Main description"
+msgid "Meeting transcription off"
+msgstr "Opis zasadniczy"
+
+#: .\home\templates\home\base.html:350
 msgid "Toggle light / dark mode"
 msgstr "Przełącz tryb jasny/ciemny"
 
-#: .\home\templates\home\base.html:341
+#: .\home\templates\home\base.html:370
 msgid "You"
 msgstr "Ty"
 
-#: .\home\templates\home\base.html:342
+#: .\home\templates\home\base.html:371
 msgid "Participant"
 msgstr "Uczestnik"
 
-#: .\home\templates\home\base.html:343
+#: .\home\templates\home\base.html:372
 msgid "Fullscreen"
 msgstr "Pełny ekran"
 
-#: .\home\templates\home\base.html:344
+#: .\home\templates\home\base.html:373
 msgid "is now sharing their screen — your share was stopped"
 msgstr "udostępnia teraz ekran — Twoje udostępnianie zostało zatrzymane"
 
-#: .\home\templates\home\base.html:347
+#: .\home\templates\home\base.html:376
 msgid "Shared screen"
 msgstr "Udostępniony ekran"
 
-#: .\home\templates\home\base.html:356
+#: .\home\templates\home\base.html:385
 msgid "Resize shared screen"
 msgstr "Zmień rozmiar udostępnionego ekranu"
 
-#: .\home\templates\home\base.html:372
+#: .\home\templates\home\base.html:401
 msgid "Announcements"
 msgstr "Ogłoszenia"
 
-#: .\home\templates\home\base.html:382
+#: .\home\templates\home\base.html:411
 msgid "Open menu"
 msgstr "Otwórz menu"
 
-#: .\home\templates\home\base.html:385 .\home\templates\home\home.html:16
+#: .\home\templates\home\base.html:414 .\home\templates\home\home.html:16
 msgid "Login"
 msgstr "Zaloguj"
 
-#: .\home\templates\home\base.html:386 .\home\templates\home\home.html:18
+#: .\home\templates\home\base.html:415 .\home\templates\home\home.html:18
 msgid "Join"
 msgstr "Dołącz"
 
-#: .\home\templates\home\base.html:387 .\home\templates\home\home.html:21
+#: .\home\templates\home\base.html:416 .\home\templates\home\home.html:21
 #: .\obywatele\models.py:217
 msgid "Contact"
 msgstr "Kontakt"
 
-#: .\home\templates\home\base.html:394 .\zzz\settings.py:148
+#: .\home\templates\home\base.html:423 .\zzz\settings.py:168
 msgid "English"
 msgstr "Angielski"
 
-#: .\home\templates\home\base.html:394 .\zzz\settings.py:148
+#: .\home\templates\home\base.html:423 .\zzz\settings.py:168
 msgid "Polish"
 msgstr "Polski"
 
-#: .\home\templates\home\base.html:397 .\obywatele\models.py:124
+#: .\home\templates\home\base.html:426 .\obywatele\models.py:124
 msgid "Theme"
 msgstr "Motyw"
 
-#: .\home\templates\home\base.html:407
+#: .\home\templates\home\base.html:436
 msgid "Enable notifications to stay updated with new messages and activities"
-msgstr ""
-"Włącz powiadomienia, aby być na bieżąco z nowymi wiadomościami i "
-"aktywnościami"
+msgstr "Włącz powiadomienia, aby być na bieżąco z nowymi wiadomościami i aktywnościami"
 
-#: .\home\templates\home\base.html:412
+#: .\home\templates\home\base.html:441
 msgid "Not now"
 msgstr "Nie teraz"
 
-#: .\home\templates\home\base.html:419
+#: .\home\templates\home\base.html:448
 msgid "Notifications are blocked. Please enable them in your browser settings"
 msgstr "Powiadomienia są zablokowane. Włącz je w ustawieniach przeglądarki"
 
-#: .\home\templates\home\base.html:421
+#: .\home\templates\home\base.html:450
 msgid "Dismiss"
 msgstr "Odrzuć"
 
@@ -4840,12 +4643,8 @@ msgid "Balance"
 msgstr "Bilans"
 
 #: .\home\templates\home\home.html:393
-msgid ""
-"No financial data yet. Add your first asset to start tracking community "
-"finances."
-msgstr ""
-"Brak danych finansowych. Dodaj pierwsze aktywo, aby zacząć śledzić finanse "
-"społeczności."
+msgid "No financial data yet. Add your first asset to start tracking community finances."
+msgstr "Brak danych finansowych. Dodaj pierwsze aktywo, aby zacząć śledzić finanse społeczności."
 
 #: .\home\templates\home\home.html:410 .\home\templates\home\home.html:412
 msgid "New people"
@@ -4884,16 +4683,8 @@ msgid "Activity pulse"
 msgstr "Puls aktywności"
 
 #: .\home\templates\home\home.html:498
-msgid ""
-"Green means activity within 15 minutes. Yellow means activity more than 15 "
-"minutes ago, but within 7 days. Blue means activity more than 7 days ago, "
-"but within 30 days. Gray means no activity for over 30 days or no recorded "
-"activity."
-msgstr ""
-"Zielony oznacza aktywność w ciągu 15 minut. Żółty oznacza aktywność sprzed "
-"ponad 15 minut, ale nie dawniej niż 7 dni. Niebieski oznacza aktywność "
-"sprzed ponad 7 dni, ale nie dawniej niż 30 dni. Szary oznacza brak "
-"aktywności od ponad 30 dni lub brak zarejestrowanej aktywności."
+msgid "Green means activity within 15 minutes. Yellow means activity more than 15 minutes ago, but within 7 days. Blue means activity more than 7 days ago, but within 30 days. Gray means no activity for over 30 days or no recorded activity."
+msgstr "Zielony oznacza aktywność w ciągu 15 minut. Żółty oznacza aktywność sprzed ponad 15 minut, ale nie dawniej niż 7 dni. Niebieski oznacza aktywność sprzed ponad 7 dni, ale nie dawniej niż 30 dni. Szary oznacza brak aktywności od ponad 30 dni lub brak zarejestrowanej aktywności."
 
 #: .\home\templates\home\home.html:498
 msgid "How activity status works"
@@ -4942,30 +4733,20 @@ msgid "here"
 msgstr "tutaj"
 
 #: .\home\templates\home\password_reset_confirm.html:20
-msgid ""
-"The link you used is invalid, possibly because it has already been used."
-msgstr ""
-"Użyty link jest nieprawidłowy, prawdopodobnie dlatego, że został już użyty."
+msgid "The link you used is invalid, possibly because it has already been used."
+msgstr "Użyty link jest nieprawidłowy, prawdopodobnie dlatego, że został już użyty."
 
 #: .\home\templates\home\password_reset_confirm.html:21
 msgid "You must restart the password change process"
 msgstr "Musisz ponownie uruchomić proces zmiany hasła"
 
 #: .\home\templates\home\password_reset_done.html:7
-msgid ""
-"We've emailed you instructions for setting your password, if an account "
-"exists with the email you entered. You should receive them shortly."
-msgstr ""
-"Wysłaliśmy Ci e-mailem instrukcje dotyczące ustawiania hasła, jeśli istnieje "
-"konto z podanym adresem e-mail. Wkrótce powinieneś je otrzymać."
+msgid "We've emailed you instructions for setting your password, if an account exists with the email you entered. You should receive them shortly."
+msgstr "Wysłaliśmy Ci e-mailem instrukcje dotyczące ustawiania hasła, jeśli istnieje konto z podanym adresem e-mail. Wkrótce powinieneś je otrzymać."
 
 #: .\home\templates\home\password_reset_done.html:11
-msgid ""
-"If you don't receive an email, please make sure you've entered the address "
-"you registered with, and check your spam folder."
-msgstr ""
-"Jeśli nie otrzymasz wiadomości e-mail, upewnij się, że podałeś adres, na "
-"który się zarejestrowałeś i sprawdź folder ze spamem."
+msgid "If you don't receive an email, please make sure you've entered the address you registered with, and check your spam folder."
+msgstr "Jeśli nie otrzymasz wiadomości e-mail, upewnij się, że podałeś adres, na który się zarejestrowałeś i sprawdź folder ze spamem."
 
 #: .\home\templates\home\password_reset_done.html:15
 #: .\templates\allauth\account\password_reset_done.html:23
@@ -5100,12 +4881,8 @@ msgid "Generate secret"
 msgstr "Wygeneruj sekret"
 
 #: .\home\templates\home\site_admin.html:128
-msgid ""
-"Share this value securely. Generating a new secret invalidates the current "
-"one."
-msgstr ""
-"Przekaż tę wartość drugiej grupie bezpiecznym kanałem. Wygenerowanie nowego "
-"sekretu unieważni obecny."
+msgid "Share this value securely. Generating a new secret invalidates the current one."
+msgstr "Przekaż tę wartość drugiej grupie bezpiecznym kanałem. Wygenerowanie nowego sekretu unieważni obecny."
 
 #: .\home\templates\home\site_admin.html:133
 msgid "Secret received from peer"
@@ -5116,24 +4893,16 @@ msgid "Save secret"
 msgstr "Zapisz sekret"
 
 #: .\home\templates\home\site_admin.html:138
-msgid ""
-"Enter the secret provided by the other group to use the same key on both "
-"instances."
-msgstr ""
-"Wprowadź sekret otrzymany od drugiej grupy, aby obie instancje używały tego "
-"samego klucza."
+msgid "Enter the secret provided by the other group to use the same key on both instances."
+msgstr "Wprowadź sekret otrzymany od drugiej grupy, aby obie instancje używały tego samego klucza."
 
 #: .\home\templates\home\site_admin.html:147
 msgid "Add address of a new group"
 msgstr "Dodaj adres nowej grupy"
 
 #: .\home\templates\home\site_admin.html:149
-msgid ""
-"Add the HTTPS address of another Wikikracja instance. The other group must "
-"add this instance as well."
-msgstr ""
-"Dodaj adres HTTPS innej instancji Wikikracji. Druga grupa również musi dodać "
-"tę instancję."
+msgid "Add the HTTPS address of another Wikikracja instance. The other group must add this instance as well."
+msgstr "Dodaj adres HTTPS innej instancji Wikikracji. Druga grupa również musi dodać tę instancję."
 
 #: .\home\templates\home\site_admin.html:154
 msgid "Add group"
@@ -5186,8 +4955,7 @@ msgstr "Twoje hasło zostało zmienione."
 
 #: .\home\views.py:350
 msgid "You typed something wrong. See what error appeared above and try again."
-msgstr ""
-"Coś źle wpisałeś. Zobacz, jaki błąd pojawił się powyżej i spróbuj ponownie."
+msgstr "Coś źle wpisałeś. Zobacz, jaki błąd pojawił się powyżej i spróbuj ponownie."
 
 #: .\home\views.py:457 .\home\views.py:461 .\home\views.py:470
 #: .\home\views.py:478 .\home\views.py:500
@@ -5346,9 +5114,7 @@ msgstr "Użyj bezpiecznego linku do profilu z wybranego serwisu."
 
 #: .\obywatele\forms.py:357
 msgid "Your candidacy is still in the queue. Please wait for verification."
-msgstr ""
-"Twoja kandydatura nadal czeka na zatwierdzenie. Poprosimy jeszcze o trochę "
-"cierpliwości."
+msgstr "Twoja kandydatura nadal czeka na zatwierdzenie. Poprosimy jeszcze o trochę cierpliwości."
 
 #: .\obywatele\management\commands\count_citizens.py:188
 msgid "Candidate has been accepted as a citizen"
@@ -5738,13 +5504,11 @@ msgstr "Żądanie usunięcia"
 #: .\obywatele\services.py:178
 #, python-format
 msgid ""
-"Account-deletion feedback from a former group member. This message was "
-"published because its author chose to share it.\n"
+"Account-deletion feedback from a former group member. This message was published because its author chose to share it.\n"
 "\n"
 "%(reason)s"
 msgstr ""
-"Opinia osoby odchodzącej z grupy. Ta wiadomość została opublikowana, "
-"ponieważ jej autor zdecydował się ją udostępnić.\n"
+"Opinia osoby odchodzącej z grupy. Ta wiadomość została opublikowana, ponieważ jej autor zdecydował się ją udostępnić.\n"
 "\n"
 "%(reason)s"
 
@@ -5931,15 +5695,11 @@ msgstr "Zmień nazwę użytkownika"
 
 #: .\obywatele\templates\obywatele\dodaj.html:58
 msgid "Below fields are not mandatory but they will help us with cooperate."
-msgstr ""
-"Pola poniżej nie są obowiązkowe, ale ich wypełnienie pomoże nam we "
-"współpracy."
+msgstr "Pola poniżej nie są obowiązkowe, ale ich wypełnienie pomoże nam we współpracy."
 
 #: .\obywatele\templates\obywatele\map_canvas.html:10
-msgid ""
-"Map locations are approximate unless a detailed address has been entered."
-msgstr ""
-"Lokalizacje na mapie są orientacyjne, chyba że został podany dokładny adres."
+msgid "Map locations are approximate unless a detailed address has been entered."
+msgstr "Lokalizacje na mapie są orientacyjne, chyba że został podany dokładny adres."
 
 #: .\obywatele\templates\obywatele\map_canvas.html:25
 msgid "Map data could not be loaded."
@@ -6029,41 +5789,28 @@ msgid "Permanently delete your account and all associated data."
 msgstr "Trwale usuń swoje konto i wszystkie powiązane dane."
 
 #: .\obywatele\templates\obywatele\my_profile.html:393
-msgid ""
-"This action has a 30-day grace period — you can cancel any time before the "
-"deadline."
-msgstr ""
-"Ta czynność ma 30-dniowy okres karencji — możesz anulować w dowolnym "
-"momencie przed upływem terminu."
+msgid "This action has a 30-day grace period — you can cancel any time before the deadline."
+msgstr "Ta czynność ma 30-dniowy okres karencji — możesz anulować w dowolnym momencie przed upływem terminu."
 
 #: .\obywatele\templates\obywatele\my_profile.html:396
 msgid "Delete all my data"
 msgstr "Skasuj wszystkie moje dane"
 
 #: .\obywatele\templates\obywatele\my_profile.html:413
-msgid ""
-"Are you sure you want to request deletion of your account and all your data?"
+msgid "Are you sure you want to request deletion of your account and all your data?"
 msgstr "Czy na pewno chcesz zażądać usunięcia swojego konta i danych?"
 
 #: .\obywatele\templates\obywatele\my_profile.html:414
-msgid ""
-"Your account will remain active for 30 days. After that, all data will be "
-"permanently removed and cannot be recovered."
-msgstr ""
-"Twoje konto pozostanie aktywne przez 30 dni. Po tym czasie wszystkie dane "
-"zostaną trwale usunięte i nie będą mogły być przywrócone."
+msgid "Your account will remain active for 30 days. After that, all data will be permanently removed and cannot be recovered."
+msgstr "Twoje konto pozostanie aktywne przez 30 dni. Po tym czasie wszystkie dane zostaną trwale usunięte i nie będą mogły być przywrócone."
 
 #: .\obywatele\templates\obywatele\my_profile.html:415
 msgid "You can cancel this request at any time during the 30-day period."
 msgstr "Możesz anulować to żądanie w dowolnym momencie w ciągu 30 dni."
 
 #: .\obywatele\templates\obywatele\my_profile.html:417
-msgid ""
-"We would be very grateful if you could provide a reason for deleting your "
-"account (optional)."
-msgstr ""
-"Będziemy bardzo wdzięczni, jeśli podasz nam powód usunięcia konta "
-"(opcjonalnie)."
+msgid "We would be very grateful if you could provide a reason for deleting your account (optional)."
+msgstr "Będziemy bardzo wdzięczni, jeśli podasz nam powód usunięcia konta (opcjonalnie)."
 
 #: .\obywatele\templates\obywatele\my_profile.html:418
 msgid "Your feedback helps us improve..."
@@ -6082,14 +5829,8 @@ msgid "Publish after my account is deleted"
 msgstr "Opublikuj po usunięciu mojego konta"
 
 #: .\obywatele\templates\obywatele\my_profile.html:430
-msgid ""
-"Publish now makes the opinion visible to group members immediately. The "
-"later option waits until your account is deleted; a waiting opinion is "
-"deleted if you cancel."
-msgstr ""
-"Publikacja teraz oznacza, że opinia będzie od razu widoczna dla członków "
-"grupy. Druga opcja opublikuje ją dopiero po usunięciu konta; anulowanie "
-"usuwa oczekującą opinię."
+msgid "Publish now makes the opinion visible to group members immediately. The later option waits until your account is deleted; a waiting opinion is deleted if you cancel."
+msgstr "Publikacja teraz oznacza, że opinia będzie od razu widoczna dla członków grupy. Druga opcja opublikuje ją dopiero po usunięciu konta; anulowanie usuwa oczekującą opinię."
 
 #: .\obywatele\templates\obywatele\my_profile.html:433
 msgid "Author visibility"
@@ -6100,12 +5841,8 @@ msgid "With my name"
 msgstr "Z moim imieniem i nazwiskiem"
 
 #: .\obywatele\templates\obywatele\my_profile.html:442
-msgid ""
-"Anonymous opinions do not identify you. A named opinion shows the name on "
-"your profile."
-msgstr ""
-"Anonimowa opinia nie ujawnia Twojej tożsamości. Imienna opinia pokaże nazwę "
-"z Twojego profilu."
+msgid "Anonymous opinions do not identify you. A named opinion shows the name on your profile."
+msgstr "Anonimowa opinia nie ujawnia Twojej tożsamości. Imienna opinia pokaże nazwę z Twojego profilu."
 
 #: .\obywatele\templates\obywatele\my_profile.html:448
 msgid "Yes, schedule deletion"
@@ -6116,22 +5853,16 @@ msgid "Onboarding form"
 msgstr "Formularz rejestracyjny"
 
 #: .\obywatele\templates\obywatele\onboarding_details.html:15
-msgid ""
-"Remember: your email is not confirmed yet. Please confirm it using the link "
-"from your inbox."
-msgstr ""
-"Pamiętaj: Twój email nie został jeszcze potwierdzony. Poprosimy o "
-"potwierdzenie go poprzez kliknięcie linka z emaila wysłanego do Ciebie."
+msgid "Remember: your email is not confirmed yet. Please confirm it using the link from your inbox."
+msgstr "Pamiętaj: Twój email nie został jeszcze potwierdzony. Poprosimy o potwierdzenie go poprzez kliknięcie linka z emaila wysłanego do Ciebie."
 
 #: .\obywatele\templates\obywatele\onboarding_details.html:27
 msgid "Please fill the form below."
 msgstr "Wypełnij proszę poniższy formularz."
 
 #: .\obywatele\templates\obywatele\onboarding_details.html:28
-msgid ""
-"This information will allow us to contact you and activate your account."
-msgstr ""
-"Te informacje pozwolą nam skontaktować się z Tobą i aktywować Twoje konto."
+msgid "This information will allow us to contact you and activate your account."
+msgstr "Te informacje pozwolą nam skontaktować się z Tobą i aktywować Twoje konto."
 
 #: .\obywatele\templates\obywatele\onboarding_details.html:29
 msgid "You will be able to edit this information later."
@@ -6146,12 +5877,8 @@ msgid "Save form"
 msgstr "Zapisz formularz"
 
 #: .\obywatele\templates\obywatele\onboarding_waiting.html:9
-msgid ""
-"You still need to confirm your email address using the link sent to your "
-"inbox."
-msgstr ""
-"Twój email nie został jeszcze potwierdzony. Poprosimy o potwierdzenie go "
-"poprzez kliknięcie linka z emaila wysłanego do Ciebie."
+msgid "You still need to confirm your email address using the link sent to your inbox."
+msgstr "Twój email nie został jeszcze potwierdzony. Poprosimy o potwierdzenie go poprzez kliknięcie linka z emaila wysłanego do Ciebie."
 
 #: .\obywatele\templates\obywatele\parameters.html:11
 msgid "Population"
@@ -6179,8 +5906,7 @@ msgstr "punktów akceptacji."
 
 #: .\obywatele\templates\obywatele\parameters.html:29
 msgid "Existing person will be banned bellow"
-msgstr ""
-"Istniejąca osoba zostanie zablokowane gdy jej reputacja spadnie poniżej"
+msgstr "Istniejąca osoba zostanie zablokowane gdy jej reputacja spadnie poniżej"
 
 #: .\obywatele\templates\obywatele\parameters.html:33
 msgid "You can check your reputation in your"
@@ -6303,9 +6029,7 @@ msgstr "E-maile o aktywności i powiadomienia push zostały wyłączone."
 
 #: .\obywatele\templates\obywatele\unsubscribe_notifications.html:19
 msgid "Click the button below to stop activity emails and push notifications."
-msgstr ""
-"Kliknij poniższy przycisk, aby wyłączyć e-maile o aktywności i powiadomienia "
-"push."
+msgstr "Kliknij poniższy przycisk, aby wyłączyć e-maile o aktywności i powiadomienia push."
 
 #: .\obywatele\templates\obywatele\unsubscribe_notifications.html:23
 msgid "Unsubscribe"
@@ -6460,13 +6184,8 @@ msgid "A deletion request already exists for your account."
 msgstr "Żądanie usunięcia konta już istnieje."
 
 #: .\obywatele\views.py:1373
-msgid ""
-"Your account deletion has been scheduled. Your data will be permanently "
-"removed in 30 days. You can cancel this request at any time before then."
-msgstr ""
-"Usunięcie Twojego konta zostało zaplanowane. Twoje dane zostaną trwale "
-"usunięte za 30 dni. Możesz anulować to żądanie w dowolnym momencie przed tym "
-"czasem."
+msgid "Your account deletion has been scheduled. Your data will be permanently removed in 30 days. You can cancel this request at any time before then."
+msgstr "Usunięcie Twojego konta zostało zaplanowane. Twoje dane zostaną trwale usunięte za 30 dni. Możesz anulować to żądanie w dowolnym momencie przed tym czasem."
 
 #: .\obywatele\views.py:1385
 msgid "Your account deletion request has been cancelled."
@@ -6513,8 +6232,7 @@ msgid "Updated at"
 msgstr "Zaktualizowano"
 
 #: .\resources\models.py:84
-msgid ""
-"An entity cannot be assigned to a member and the community at the same time."
+msgid "An entity cannot be assigned to a member and the community at the same time."
 msgstr "Encji nie można jednocześnie przypisać członkowi i całej społeczności."
 
 #: .\resources\models.py:88
@@ -6531,8 +6249,7 @@ msgstr "Wpisz symbol jednostki finansowej."
 
 #: .\resources\models.py:96
 msgid "Financial assets cannot be assigned to a member or the community."
-msgstr ""
-"Jednostek finansowych nie przypisuje się członkom ani całej społeczności."
+msgstr "Jednostek finansowych nie przypisuje się członkom ani całej społeczności."
 
 #: .\resources\models.py:98
 msgid "Financial assets cannot have a physical location."
@@ -6555,13 +6272,8 @@ msgid "Assign this entity to a member or the community."
 msgstr "Przypisz encję członkowi albo całej społeczności."
 
 #: .\site_settings\models.py:24
-msgid ""
-"Graphic mark (PNG/JPEG/WebP/GIF, max 5 MB, source 64-4096 px). Resized to "
-"1024×1024 px PNG with letterbox and converted to favicon/PWA icons on save."
-msgstr ""
-"Znak graficzny (PNG/JPEG/WebP/GIF, maks. 5 MB, źródło 64–4096 px). Zmieniono "
-"rozmiar na PNG o rozdzielczości 1024×1024 px z czarnymi paskami i "
-"przekonwertowano na ikony favicon/PWA podczas zapisywania."
+msgid "Graphic mark (PNG/JPEG/WebP/GIF, max 5 MB, source 64-4096 px). Resized to 1024×1024 px PNG with letterbox and converted to favicon/PWA icons on save."
+msgstr "Znak graficzny (PNG/JPEG/WebP/GIF, maks. 5 MB, źródło 64–4096 px). Zmieniono rozmiar na PNG o rozdzielczości 1024×1024 px z czarnymi paskami i przekonwertowano na ikony favicon/PWA podczas zapisywania."
 
 #: .\site_settings\models.py:28
 msgid "Required signatures"
@@ -6628,33 +6340,24 @@ msgid "Required signatures for referendum"
 msgstr "Wymaganych podpisów pod wnioskiem o referendum"
 
 #: .\site_settings\params.py:52
-msgid ""
-"Number of signatures a new proposal must gather to trigger a referendum."
-msgstr ""
-"Liczba podpisów, którą nowa propozycja musi zgromadzić, aby wywołać "
-"referendum."
+msgid "Number of signatures a new proposal must gather to trigger a referendum."
+msgstr "Liczba podpisów, którą nowa propozycja musi zgromadzić, aby wywołać referendum."
 
 #: .\site_settings\params.py:57
 msgid "Time to gather signatures"
 msgstr "Maksymalny czas na zebranie podpisów"
 
 #: .\site_settings\params.py:58
-msgid ""
-"Maximum number of days to gather signatures before a proposal is rejected."
-msgstr ""
-"Maksymalna liczba dni na zebranie podpisów przed odrzuceniem propozycji."
+msgid "Maximum number of days to gather signatures before a proposal is rejected."
+msgstr "Maksymalna liczba dni na zebranie podpisów przed odrzuceniem propozycji."
 
 #: .\site_settings\params.py:63
 msgid "Discussion period"
 msgstr "Okres dyskusji"
 
 #: .\site_settings\params.py:63
-msgid ""
-"Number of days a proposal stays in queue/discussion before the referendum "
-"starts."
-msgstr ""
-"Liczba dni, przez które propozycja pozostaje w kolejce/dyskusji przed "
-"rozpoczęciem referendum."
+msgid "Number of days a proposal stays in queue/discussion before the referendum starts."
+msgstr "Liczba dni, przez które propozycja pozostaje w kolejce/dyskusji przed rozpoczęciem referendum."
 
 #: .\site_settings\params.py:64
 msgid "Referendum duration"
@@ -6670,8 +6373,7 @@ msgstr "Archiwizuj publiczny pokój czatu po"
 
 #: .\site_settings\params.py:71
 msgid "Public chat rooms are archived after this many days without activity."
-msgstr ""
-"Publiczne pokoje czatu są archiwizowane po tej liczbie dni bez aktywności."
+msgstr "Publiczne pokoje czatu są archiwizowane po tej liczbie dni bez aktywności."
 
 #: .\site_settings\params.py:80
 msgid "Delete public chat room after"
@@ -6682,11 +6384,8 @@ msgid "Public chat rooms are deleted after this many days without activity."
 msgstr "Publiczne pokoje bez aktywności są kasowane po upływie tylu dni."
 
 #: .\site_settings\params.py:87
-msgid ""
-"Reputation threshold for accepting new members and protecting existing ones."
-msgstr ""
-"Liczba punktów reputacji przy akceptowaniu nowych członków i usuwaniu "
-"istniejących."
+msgid "Reputation threshold for accepting new members and protecting existing ones."
+msgstr "Liczba punktów reputacji przy akceptowaniu nowych członków i usuwaniu istniejących."
 
 #: .\site_settings\params.py:89
 msgid "Delete inactive user after"
@@ -6694,8 +6393,7 @@ msgstr "Usuń nieaktywnego użytkownika po upływie"
 
 #: .\site_settings\params.py:89
 msgid "Inactive/unconfirmed users are removed after this many days."
-msgstr ""
-"Nieaktywni i niezatwierdzenie użytkownicy są usuwani po upływie tylu dni."
+msgstr "Nieaktywni i niezatwierdzenie użytkownicy są usuwani po upływie tylu dni."
 
 #: .\site_settings\params.py:92
 msgid "If enabled, anyone can register and the public inbox is available."
@@ -6731,8 +6429,7 @@ msgstr "Najdłuższy bok logo może mieć maksymalnie %(max)d pikseli."
 #: .\site_settings\validators.py:56
 #, python-format
 msgid "Brand mark must be a PNG, JPEG, WebP or GIF file. Got %(fmt)s."
-msgstr ""
-"Znak marki musi być plikiem PNG, JPEG, WebP lub GIF. Otrzymano %(fmt)s."
+msgstr "Znak marki musi być plikiem PNG, JPEG, WebP lub GIF. Otrzymano %(fmt)s."
 
 #: .\tasks\feed.py:35
 msgid "Opposes activity"
@@ -6801,8 +6498,7 @@ msgstr "Ten użytkownik nie zgłosił się jako pomocnik tego działania."
 
 #: .\tasks\models.py:219
 msgid "A task and its nested tasks must belong to the same activity."
-msgstr ""
-"Zadanie i jego zadania zagnieżdżone muszą należeć do tego samego działania."
+msgstr "Zadanie i jego zadania zagnieżdżone muszą należeć do tego samego działania."
 
 #: .\tasks\models.py:221
 msgid "Tasks can only be nested one level deep."
@@ -6913,12 +6609,8 @@ msgstr "Blokuj"
 #: .\tasks\templates\tasks\_task_card.html:149
 #: .\tasks\templates\tasks\task_detail.html:156
 #: .\tasks\templates\tasks\task_detail.html:157
-msgid ""
-"Vote to block this activity. It is rejected when votes against outnumber "
-"votes for by at least one."
-msgstr ""
-"Zagłosuj, aby zablokować działanie. Zostanie odrzucone, gdy głosów przeciw "
-"będzie co najmniej o jeden więcej niż głosów za."
+msgid "Vote to block this activity. It is rejected when votes against outnumber votes for by at least one."
+msgstr "Zagłosuj, aby zablokować działanie. Zostanie odrzucone, gdy głosów przeciw będzie co najmniej o jeden więcej niż głosów za."
 
 #: .\tasks\templates\tasks\_task_card.html:165
 msgid "Step down from coordinating this activity"
@@ -7032,12 +6724,8 @@ msgstr "Zespół"
 
 #: .\tasks\templates\tasks\task_detail.html:170 .\tasks\tests\test_views.py:339
 #, python-format
-msgid ""
-"Realization starts automatically when the vote balance reaches %(threshold)s "
-"and the full team is assembled."
-msgstr ""
-"Realizacja rozpoczyna się automatycznie, gdy bilans głosów osiągnie "
-"%(threshold)s, a zespół będzie w pełnym składzie."
+msgid "Realization starts automatically when the vote balance reaches %(threshold)s and the full team is assembled."
+msgstr "Realizacja rozpoczyna się automatycznie, gdy bilans głosów osiągnie %(threshold)s, a zespół będzie w pełnym składzie."
 
 #: .\tasks\templates\tasks\task_detail.html:197
 msgid "Step down and release this activity back to the waiting pool"
@@ -7048,25 +6736,16 @@ msgid "Mark activity as completed or cancelled"
 msgstr "Oznacz działanie jako zakończone lub anulowane"
 
 #: .\tasks\templates\tasks\task_detail.html:217 .\tasks\tests\test_views.py:350
-msgid ""
-"The activity automatically returns to proposal if vote, coordinator, or team "
-"requirements are no longer met; votes and team are kept."
-msgstr ""
-"Działanie automatycznie wraca do propozycji, jeśli przestaną być spełnione "
-"wymagania dotyczące głosowania, koordynatora lub zespołu; głosy i zespół "
-"pozostają bez zmian."
+msgid "The activity automatically returns to proposal if vote, coordinator, or team requirements are no longer met; votes and team are kept."
+msgstr "Działanie automatycznie wraca do propozycji, jeśli przestaną być spełnione wymagania dotyczące głosowania, koordynatora lub zespołu; głosy i zespół pozostają bez zmian."
 
 #: .\tasks\templates\tasks\task_detail.html:229
 msgid "Willing to help"
 msgstr "Chętni do pomocy"
 
 #: .\tasks\templates\tasks\task_detail.html:230
-msgid ""
-"The coordinator and approved volunteers carry out the activity; the whole "
-"group does not."
-msgstr ""
-"Działanie realizują koordynator i zatwierdzone osoby, które się zgłosiły — "
-"nie cała grupa."
+msgid "The coordinator and approved volunteers carry out the activity; the whole group does not."
+msgstr "Działanie realizują koordynator i zatwierdzone osoby, które się zgłosiły — nie cała grupa."
 
 #: .\tasks\templates\tasks\task_detail.html:243
 #: .\tasks\templates\tasks\task_detail.html:244
@@ -7169,68 +6848,28 @@ msgid "Mine"
 msgstr "Moje"
 
 #: .\tasks\templates\tasks\task_help.html:13
-msgid ""
-"The tab collects activities that directly concern you: activities that you "
-"have undertaken (you are the owner) and activities in which you have "
-"declared your help (you have clicked \"I want to help\")."
-msgstr ""
-"Zakładka zbiera działania, które Cię bezpośrednio dotyczą: działania, które "
-"podjąłeś (jesteś właścicielem) oraz działania, w których zadeklarowałeś "
-"pomoc (kliknąłeś „Chcę pomóc\")."
+msgid "The tab collects activities that directly concern you: activities that you have undertaken (you are the owner) and activities in which you have declared your help (you have clicked \"I want to help\")."
+msgstr "Zakładka zbiera działania, które Cię bezpośrednio dotyczą: działania, które podjąłeś (jesteś właścicielem) oraz działania, w których zadeklarowałeś pomoc (kliknąłeś „Chcę pomóc\")."
 
 #: .\tasks\templates\tasks\task_help.html:22
-msgid ""
-"Proposals move to realization automatically when the vote balance reaches 2 "
-"and the required team size is met. A coordinator must be assigned and counts "
-"as one team member."
-msgstr ""
-"Propozycje automatycznie przechodzą do realizacji, gdy bilans głosów "
-"osiągnie 2, a wymagany skład zespołu zostanie zebrany. Musi być przypisany "
-"koordynator, który wlicza się do składu."
+msgid "Proposals move to realization automatically when the vote balance reaches 2 and the required team size is met. A coordinator must be assigned and counts as one team member."
+msgstr "Propozycje automatycznie przechodzą do realizacji, gdy bilans głosów osiągnie 2, a wymagany skład zespołu zostanie zebrany. Musi być przypisany koordynator, który wlicza się do składu."
 
 #: .\tasks\templates\tasks\task_help.html:31
-msgid ""
-"Activities move automatically to realization once the vote and team "
-"requirements have been met. If those requirements stop being met, the "
-"activity automatically returns to proposal and keeps its votes and team. "
-"Voting remains open, and the activity is automatically rejected when votes "
-"against outnumber votes for by at least one."
-msgstr ""
-"Działania automatycznie przechodzą do realizacji po spełnieniu wymagań "
-"dotyczących głosów i zespołu. Jeśli przestaną być spełnione, działanie "
-"automatycznie wraca do propozycji, zachowując głosy i zespół. Głosowanie "
-"pozostaje otwarte, a działanie jest automatycznie odrzucane, gdy głosów "
-"przeciw jest co najmniej o jeden więcej niż głosów za."
+msgid "Activities move automatically to realization once the vote and team requirements have been met. If those requirements stop being met, the activity automatically returns to proposal and keeps its votes and team. Voting remains open, and the activity is automatically rejected when votes against outnumber votes for by at least one."
+msgstr "Działania automatycznie przechodzą do realizacji po spełnieniu wymagań dotyczących głosów i zespołu. Jeśli przestaną być spełnione, działanie automatycznie wraca do propozycji, zachowując głosy i zespół. Głosowanie pozostaje otwarte, a działanie jest automatycznie odrzucane, gdy głosów przeciw jest co najmniej o jeden więcej niż głosów za."
 
 #: .\tasks\templates\tasks\task_help.html:40
-msgid ""
-"Activities closed as completed or cancelled, plus activities automatically "
-"rejected when votes against outnumber votes for by at least one. Reopening "
-"returns an activity to proposal, resets votes, and keeps the coordinator and "
-"approved helpers."
-msgstr ""
-"Działania zamknięte jako ukończone lub anulowane oraz automatycznie "
-"odrzucone, gdy głosów przeciw jest co najmniej o jeden więcej niż głosów za. "
-"Ponowne otwarcie przywraca propozycję, zeruje głosy i zachowuje koordynatora "
-"oraz zatwierdzonych pomocników."
+msgid "Activities closed as completed or cancelled, plus activities automatically rejected when votes against outnumber votes for by at least one. Reopening returns an activity to proposal, resets votes, and keeps the coordinator and approved helpers."
+msgstr "Działania zamknięte jako ukończone lub anulowane oraz automatycznie odrzucone, gdy głosów przeciw jest co najmniej o jeden więcej niż głosów za. Ponowne otwarcie przywraca propozycję, zeruje głosy i zachowuje koordynatora oraz zatwierdzonych pomocników."
 
 #: .\tasks\templates\tasks\task_help.html:47
 msgid "Declaration of aid"
 msgstr "Deklaracja pomocy"
 
 #: .\tasks\templates\tasks\task_help.html:49
-msgid ""
-"The \"I want to help\" button is a declaration of commitment - not a like. "
-"The number of people who clicked it is visible on the activity tile. The "
-"coordinator and approved volunteers carry out the activity, not the whole "
-"group. Realization starts automatically when the vote balance reaches 2 and "
-"the required approved team size is met."
-msgstr ""
-"Przycisk „Pomogę” to deklaracja zaangażowania — nie lajk. Liczba osób, które "
-"go kliknęły, jest widoczna na kafelku działania. Działanie realizują "
-"koordynator i zatwierdzone osoby, które się zgłosiły, a nie cała grupa. "
-"Realizacja rozpoczyna się automatycznie po osiągnięciu bilansu głosów 2 i "
-"wymaganego składu zatwierdzonego zespołu."
+msgid "The \"I want to help\" button is a declaration of commitment - not a like. The number of people who clicked it is visible on the activity tile. The coordinator and approved volunteers carry out the activity, not the whole group. Realization starts automatically when the vote balance reaches 2 and the required approved team size is met."
+msgstr "Przycisk „Pomogę” to deklaracja zaangażowania — nie lajk. Liczba osób, które go kliknęły, jest widoczna na kafelku działania. Działanie realizują koordynator i zatwierdzone osoby, które się zgłosiły, a nie cała grupa. Realizacja rozpoczyna się automatycznie po osiągnięciu bilansu głosów 2 i wymaganego składu zatwierdzonego zespołu."
 
 #: .\tasks\templates\tasks\task_list.html:26
 msgid "No one helps yet"
@@ -7260,24 +6899,16 @@ msgstr "działania"
 
 #: .\tasks\templates\tasks\task_list.html:40
 #, python-brace-format
-msgid ""
-"This category has {n} activity(ies). Deleting it will leave those activities "
-"without a category. Continue?"
-msgstr ""
-"Ta kategoria ma {n} działanie/działań. Usunięcie jej pozostawi te działania "
-"bez kategorii. Kontynuować?"
+msgid "This category has {n} activity(ies). Deleting it will leave those activities without a category. Continue?"
+msgstr "Ta kategoria ma {n} działanie/działań. Usunięcie jej pozostawi te działania bez kategorii. Kontynuować?"
 
 #: .\tasks\templates\tasks\task_stats.html:8
 msgid "Activity Statistics"
 msgstr "Statystyki działań"
 
 #: .\tasks\templates\tasks\task_stats.html:9
-msgid ""
-"The summary cards cover completed activities; the coordinator ranking "
-"separates completed, cancelled and rejected outcomes."
-msgstr ""
-"Karty podsumowania dotyczą ukończonych działań; ranking koordynatorów "
-"rozdziela wyniki działań ukończonych, anulowanych i odrzuconych."
+msgid "The summary cards cover completed activities; the coordinator ranking separates completed, cancelled and rejected outcomes."
+msgstr "Karty podsumowania dotyczą ukończonych działań; ranking koordynatorów rozdziela wyniki działań ukończonych, anulowanych i odrzuconych."
 
 #: .\tasks\templates\tasks\task_stats.html:14
 msgid "Total Completed"
@@ -7316,12 +6947,8 @@ msgid "Coordinator ranking"
 msgstr "Ranking koordynatorów"
 
 #: .\tasks\templates\tasks\task_stats.html:62
-msgid ""
-"Ranked by successful evaluations across completed, cancelled and rejected "
-"activities; ties are broken by total activities."
-msgstr ""
-"Według liczby ocenionych jako sukces działań ukończonych, anulowanych i "
-"odrzuconych; remisy rozstrzyga liczba wszystkich działań."
+msgid "Ranked by successful evaluations across completed, cancelled and rejected activities; ties are broken by total activities."
+msgstr "Według liczby ocenionych jako sukces działań ukończonych, anulowanych i odrzuconych; remisy rozstrzyga liczba wszystkich działań."
 
 #: .\tasks\templates\tasks\task_stats.html:84
 msgid "Successful outcomes"
@@ -7388,12 +7015,8 @@ msgstr "Wprowadź kod logowania"
 
 #: .\templates\allauth\account\confirm_login_code.html:16
 #, python-format
-msgid ""
-"We've sent a code to %(recipient)s. The code expires shortly, so please "
-"enter it soon."
-msgstr ""
-"Wysłaliśmy kod na %(recipient)s. Kod wkrótce wygaśnie, więc wpisz go jak "
-"najszybciej."
+msgid "We've sent a code to %(recipient)s. The code expires shortly, so please enter it soon."
+msgstr "Wysłaliśmy kod na %(recipient)s. Kod wkrótce wygaśnie, więc wpisz go jak najszybciej."
 
 #: .\templates\allauth\account\confirm_login_code.html:27
 #: .\templates\allauth\account\email_confirm.html:22
@@ -7442,12 +7065,8 @@ msgid "Warning:"
 msgstr "Ostrzeżenie:"
 
 #: .\templates\allauth\account\email.html:44
-msgid ""
-"You currently do not have any e-mail address set up. You should really add "
-"an e-mail address so you can receive notifications, reset your password, etc."
-msgstr ""
-"Obecnie nie masz skonfigurowanego żadnego adresu e-mail. Powinieneś dodać "
-"adres e-mail, aby otrzymywać powiadomienia, resetować hasło itp."
+msgid "You currently do not have any e-mail address set up. You should really add an e-mail address so you can receive notifications, reset your password, etc."
+msgstr "Obecnie nie masz skonfigurowanego żadnego adresu e-mail. Powinieneś dodać adres e-mail, aby otrzymywać powiadomienia, resetować hasło itp."
 
 #: .\templates\allauth\account\email.html:49
 msgid "Add E-mail Address"
@@ -7478,13 +7097,11 @@ msgstr ""
 #: .\templates\allauth\account\email\email_confirmation_message.txt:5
 #, python-format
 msgid ""
-"You're receiving this e-mail because user %(user_display)s has given your e-"
-"mail address to register an account on %(site_domain)s.\n"
+"You're receiving this e-mail because user %(user_display)s has given your e-mail address to register an account on %(site_domain)s.\n"
 "\n"
 "To confirm this is correct, go to %(activate_url)s"
 msgstr ""
-"Otrzymujesz ten e-mail, ponieważ użytkownik %(user_display)s podał Twój "
-"adres e-mail do rejestracji konta na %(site_domain)s.\n"
+"Otrzymujesz ten e-mail, ponieważ użytkownik %(user_display)s podał Twój adres e-mail do rejestracji konta na %(site_domain)s.\n"
 "\n"
 "Aby potwierdzić, że to poprawne, przejdź do %(activate_url)s"
 
@@ -7494,15 +7111,11 @@ msgstr "Potwierdź swój adres e-mail"
 
 #: .\templates\allauth\account\email\password_reset_key_message.txt:4
 msgid ""
-"You're receiving this e-mail because you or someone else has requested a "
-"password for your user account.\n"
-"It can be safely ignored if you did not request a password reset. Click the "
-"link below to reset your password."
+"You're receiving this e-mail because you or someone else has requested a password for your user account.\n"
+"It can be safely ignored if you did not request a password reset. Click the link below to reset your password."
 msgstr ""
-"Otrzymujesz tę wiadomość, ponieważ Ty lub ktoś inny poprosił o hasło do "
-"Twojego konta użytkownika.\n"
-"Możesz bezpiecznie zignorować tę wiadomość, jeśli nie prosiłeś o reset "
-"hasła. Kliknij poniższy link, aby zresetować hasło."
+"Otrzymujesz tę wiadomość, ponieważ Ty lub ktoś inny poprosił o hasło do Twojego konta użytkownika.\n"
+"Możesz bezpiecznie zignorować tę wiadomość, jeśli nie prosiłeś o reset hasła. Kliknij poniższy link, aby zresetować hasło."
 
 #: .\templates\allauth\account\email\password_reset_key_message.txt:9
 #, python-format
@@ -7520,21 +7133,13 @@ msgstr "Potwierdź adres email"
 
 #: .\templates\allauth\account\email_confirm.html:18
 #, python-format
-msgid ""
-"Please confirm that <a href=\"mailto:%(email)s\">%(email)s</a> is your e-"
-"mail."
-msgstr ""
-"Potwierdź, że <a href=\"mailto:%(email)s\">%(email)s</a> jest Twoim adresem "
-"e-mail."
+msgid "Please confirm that <a href=\"mailto:%(email)s\">%(email)s</a> is your e-mail."
+msgstr "Potwierdź, że <a href=\"mailto:%(email)s\">%(email)s</a> jest Twoim adresem e-mail."
 
 #: .\templates\allauth\account\email_confirm.html:29
 #, python-format
-msgid ""
-"This e-mail confirmation link expired or is invalid. Please <a "
-"href=\"%(email_url)s\">issue a new e-mail confirmation request</a>."
-msgstr ""
-"Ten link potwierdzający e-mail wygasł lub jest nieprawidłowy. <a "
-"href=\"%(email_url)s\">Wyślij nową prośbę o potwierdzenie e-maila</a>."
+msgid "This e-mail confirmation link expired or is invalid. Please <a href=\"%(email_url)s\">issue a new e-mail confirmation request</a>."
+msgstr "Ten link potwierdzający e-mail wygasł lub jest nieprawidłowy. <a href=\"%(email_url)s\">Wyślij nową prośbę o potwierdzenie e-maila</a>."
 
 #: .\templates\allauth\account\login.html:31
 #: .\templates\allauth\account\request_login_code.html:5
@@ -7608,12 +7213,8 @@ msgid "Password Reset"
 msgstr "Reset hasła"
 
 #: .\templates\allauth\account\password_reset.html:16
-msgid ""
-"Forgotten your password? Enter your e-mail address below, and we'll send you "
-"an e-mail allowing you to reset it."
-msgstr ""
-"Zapomniałeś hasła? Wpisz poniżej swój adres e-mail, a wyślemy Ci wiadomość "
-"umożliwiającą jego zresetowanie."
+msgid "Forgotten your password? Enter your e-mail address below, and we'll send you an e-mail allowing you to reset it."
+msgstr "Zapomniałeś hasła? Wpisz poniżej swój adres e-mail, a wyślemy Ci wiadomość umożliwiającą jego zresetowanie."
 
 #: .\templates\allauth\account\password_reset.html:24
 msgid "Reset My Password"
@@ -7621,21 +7222,13 @@ msgstr "Zresetuj moje hasło"
 
 #: .\templates\allauth\account\password_reset.html:29
 #, python-format
-msgid ""
-"Please <a href=\"%(contact_url)s\">contact us</a> if you have any trouble "
-"resetting your password."
-msgstr ""
-"Jeśli masz problem ze zresetowaniem hasła, <a "
-"href=\"%(contact_url)s\">skontaktuj się z nami</a>."
+msgid "Please <a href=\"%(contact_url)s\">contact us</a> if you have any trouble resetting your password."
+msgstr "Jeśli masz problem ze zresetowaniem hasła, <a href=\"%(contact_url)s\">skontaktuj się z nami</a>."
 
 #: .\templates\allauth\account\password_reset_done.html:21
 #, python-format
-msgid ""
-"We have sent you an e-mail. Please <a href=\"%(contact_url)s\">contact us</"
-"a> if you do not receive it within a few minutes."
-msgstr ""
-"Wysłaliśmy Ci e-mail. <a href=\"%(contact_url)s\">Skontaktuj się z nami</a>, "
-"jeśli nie otrzymasz go w ciągu kilku minut."
+msgid "We have sent you an e-mail. Please <a href=\"%(contact_url)s\">contact us</a> if you do not receive it within a few minutes."
+msgstr "Wysłaliśmy Ci e-mail. <a href=\"%(contact_url)s\">Skontaktuj się z nami</a>, jeśli nie otrzymasz go w ciągu kilku minut."
 
 #: .\templates\allauth\account\password_reset_from_key.html:8
 msgid "Bad Token"
@@ -7643,14 +7236,8 @@ msgstr "Nieprawidłowy token"
 
 #: .\templates\allauth\account\password_reset_from_key.html:12
 #, python-format
-msgid ""
-"The password reset link was invalid, possibly because it has already been "
-"used.  Please request a <a href=\"%(passwd_reset_url)s\">new password reset</"
-"a>."
-msgstr ""
-"Link do resetowania hasła był nieprawidłowy, prawdopodobnie dlatego, że "
-"został już użyty. Poproś o <a href=\"%(passwd_reset_url)s\">nowy reset "
-"hasła</a>."
+msgid "The password reset link was invalid, possibly because it has already been used.  Please request a <a href=\"%(passwd_reset_url)s\">new password reset</a>."
+msgstr "Link do resetowania hasła był nieprawidłowy, prawdopodobnie dlatego, że został już użyty. Poproś o <a href=\"%(passwd_reset_url)s\">nowy reset hasła</a>."
 
 #: .\templates\allauth\account\password_reset_from_key.html:21
 #: .\templates\allauth\account\password_reset_from_key_done.html:8
@@ -7702,25 +7289,15 @@ msgstr "Zweryfikuj swój adres email"
 
 #: .\templates\allauth\account\verification_sent.html:13
 msgid "Your e-mail address is not confirmed yet, so you cannot sign in."
-msgstr ""
-"Twój adres e-mail nie został jeszcze potwierdzony, więc nie możesz się "
-"zalogować."
+msgstr "Twój adres e-mail nie został jeszcze potwierdzony, więc nie możesz się zalogować."
 
 #: .\templates\allauth\account\verification_sent.html:14
-msgid ""
-"We sent a confirmation link to your e-mail address. Open the message and "
-"follow the link. Check your spam folder if it is not in your inbox."
-msgstr ""
-"Wysłaliśmy link potwierdzający na Twój adres e-mail. Otwórz wiadomość i "
-"kliknij link. Jeśli nie widzisz wiadomości, sprawdź folder ze spamem."
+msgid "We sent a confirmation link to your e-mail address. Open the message and follow the link. Check your spam folder if it is not in your inbox."
+msgstr "Wysłaliśmy link potwierdzający na Twój adres e-mail. Otwórz wiadomość i kliknij link. Jeśli nie widzisz wiadomości, sprawdź folder ze spamem."
 
 #: .\templates\allauth\account\verification_sent.html:15
-msgid ""
-"If you are signing up, we will send you a separate message with the "
-"onboarding form link after confirmation."
-msgstr ""
-"Jeśli zakładasz konto, po potwierdzeniu adresu wyślemy osobną wiadomość z "
-"linkiem do formularza onboardingu."
+msgid "If you are signing up, we will send you a separate message with the onboarding form link after confirmation."
+msgstr "Jeśli zakładasz konto, po potwierdzeniu adresu wyślemy osobną wiadomość z linkiem do formularza onboardingu."
 
 #: .\templates\allauth\account\verification_sent.html:19
 msgid "Send me a link to confirm my e-mail"
@@ -7748,21 +7325,13 @@ msgstr ""
 
 #: .\templates\allauth\account\verified_email_required.html:20
 #, python-format
-msgid ""
-"<strong>Note:</strong> you can still <a href=\"%(email_url)s\">change your e-"
-"mail address</a>."
-msgstr ""
-"<strong>Uwaga:</strong> nadal możesz <a href=\"%(email_url)s\">zmienić adres "
-"e-mail</a>."
+msgid "<strong>Note:</strong> you can still <a href=\"%(email_url)s\">change your e-mail address</a>."
+msgstr "<strong>Uwaga:</strong> nadal możesz <a href=\"%(email_url)s\">zmienić adres e-mail</a>."
 
 #: .\templates\registration\password_reset_email.html:2
 #, python-format
-msgid ""
-"You're receiving this email because you requested a password reset for your "
-"user account at %(site_name)s."
-msgstr ""
-"Otrzymujesz tę wiadomość e-mail, ponieważ poprosiłeś(aś) o zresetowanie "
-"hasła na stronie %(site_name)s."
+msgid "You're receiving this email because you requested a password reset for your user account at %(site_name)s."
+msgstr "Otrzymujesz tę wiadomość e-mail, ponieważ poprosiłeś(aś) o zresetowanie hasła na stronie %(site_name)s."
 
 #: .\templates\registration\password_reset_email.html:4
 msgid "Please go to the following page and choose a new password:"
@@ -7793,6 +7362,3 @@ msgstr "Godzina"
 #: .\zzz\tests\test_richtext.py:175
 msgid "<b>Translated</b>"
 msgstr ""
-
-#~ msgid "Someone is sharing their screen"
-#~ msgstr "Ktoś udostępnia swój ekran"

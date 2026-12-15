@@ -57,6 +57,26 @@ LIVEKIT_API_SECRET = getenv('LIVEKIT_API_SECRET', '').strip()
 # Unique logical Wikikracja instance number. All pods for one deployment share it.
 LIVEKIT_INSTANCE_NUMBER = getenv('LIVEKIT_INSTANCE_NUMBER', '').strip()
 
+# Meeting transcription (NVIDIA Riva ASR NIM, e.g. Parakeet RNNT). Optional:
+# without ASR_NIM_URL/ASR_NIM_GRPC_TARGET the transcription toggle stays disabled.
+# HTTP REST path (self-hosted NIM, port 9000):
+ASR_NIM_URL = getenv('ASR_NIM_URL', '').strip().rstrip('/')
+# gRPC path (hosted NVIDIA API, e.g. grpc.nvcf.nvidia.com:443):
+ASR_NIM_GRPC_TARGET = getenv('ASR_NIM_GRPC_TARGET', '').strip()
+# Function id metadata required by the hosted NVIDIA endpoint (see the model's
+# "Try API" snippet on build.nvidia.com).
+ASR_NIM_FUNCTION_ID = getenv('ASR_NIM_FUNCTION_ID', '').strip()
+ASR_NIM_API_KEY = getenv('ASR_NIM_API_KEY', '').strip()
+ASR_LANGUAGE = getenv('ASR_LANGUAGE', 'multi').strip() or 'multi'
+# ElevenLabs Scribe speech-to-text (hosted REST API). When the key is set it
+# takes precedence over the NVIDIA gRPC path — Scribe accepts a language hint
+# (`pl` etc.), unlike the auto-detect-only NVIDIA endpoint.
+ELEVENLABS_API_KEY = getenv('ELEVENLABS_API_KEY', '').strip()
+ELEVENLABS_STT_MODEL = getenv('ELEVENLABS_STT_MODEL', 'scribe_v1').strip() or 'scribe_v1'
+# Debug aid: keep uploaded audio segments instead of deleting them after
+# transcription (files land in MEDIA_ROOT/transkrypcje/).
+ASR_KEEP_SEGMENTS = env_bool('ASR_KEEP_SEGMENTS', False)
+
 # Microphone capture defaults for the citizens voice room, sent to the browser
 # with the LiveKit token (see docs/AUDIO.md for what each switch does).
 CITIZENS_AUDIO_CAPTURE_OPTIONS = {

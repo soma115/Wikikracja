@@ -203,6 +203,7 @@ Prefer these existing components before writing new markup:
 - `tw-btn-ghost` for low-emphasis or icon actions;
 - `tw-btn-cta tw-btn-cta--round` for the shared add/primary CTA;
 - `tw-btn-contact` with `data-contact-method` for brand-recognizable contact actions;
+- `tw-btn-group` for segmented groups of related buttons (merged borders, e.g. the voice room controls in the topbar); children may be plain `tw-btn` or a `tw-dropdown` wrapper;
 - `tw-form-actions tw-form-actions--top` and `tw-form-action-btn` for full-page form actions;
 - `tw-card`, `tw-card-header`, `tw-card-body`;
 - `tw-badge-*` for statuses and categories;
@@ -319,6 +320,15 @@ The group voice room can share screens over LiveKit (see `docs/UI_STANDARDS.html
 - `screen_share_audio` tracks attach to `#citizens-audio-tracks` like microphone audio but must stay out of VAD/"speaking" detection;
 - screen sharing is single-occupant: when a remote screen-share subscription appears while the local user is sharing, the later claim wins — `citizens_list.js` records each remote share's `seenAt`/`sid` (`remoteScreenShareClaims`) and yields via `setScreenShareEnabled(false)` when the remote claim is clearly newer (>1 s) or wins the ±1 s simultaneity tiebreak by participant `sid`; the displaced sharer gets a `window.showToast` notice (`data-takeover-note` on the overlay);
 - publishing requires `navigator.mediaDevices.getDisplayMedia`; the share button stays hidden where it is unavailable (e.g. mobile Safari).
+
+### Meeting transcription indicator
+
+The global meeting-transcription toggle lives in the `base.html` topbar next to the voice-room controls (`#global-transcription-toggle`, `hx-preserve`). Contract:
+
+- state is global, not per-device: it arrives over the shared chat WebSocket as `transcription_state` and is re-fetched via `GET /chat/api/transcription/` on load — WebSocket is not the only source of truth;
+- while active, the icon blinks via `.tw-transcription-blink` (defined in `tailwind.css`, respects `prefers-reduced-motion`); `.tw-transcription-active` marks the button itself;
+- `chat/static/chat/js/transcription.js` is an ES module on the singleton `websocket-manager.js`; it never touches the LiveKit room — `citizens_list.js` announces microphone availability through the `wk:citizens-audio-mic` CustomEvent (`{track, active}`), and recording starts only when transcription is on AND the user is in the room with an unmuted published microphone;
+- audio is captured as 16 kHz mono PCM WAV segments (~30 s) through `AudioContext` + `ScriptProcessorNode` routed through a zero-gain node (never played back locally) and POSTed as binary to `/chat/api/transcription/segment/`.
 
 ## 7. Accessibility and localization
 

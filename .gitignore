@@ -12,6 +12,7 @@ media/avatars/
 media/elibrary/*
 !media/elibrary/.gitkeep
 media/site_branding/
+media/transkrypcje/
 memory/
 
 *.DS_Store

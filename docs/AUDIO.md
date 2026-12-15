@@ -162,3 +162,100 @@ Obok dźwięku użytkownicy połączeni z pokojem mogą udostępniać ekran
 
 - Wersje `livekit-client` różnią się sygnaturą `AudioCaptureOptions` —
   przed zmianą warto sprawdzić aktualną dokumentację SDK.
+
+## Wybór mikrofonu
+
+Obok przycisku mikrofonu w topbarze znajduje się dropdown
+(`#global-citizens-audio-device` + `#citizens-audio-device-menu`)
+do wyboru konkretnego urządzenia wejściowego.
+
+- **Lista urządzeń** pochodzi z `navigator.mediaDevices.enumerateDevices()`
+  (filtr `audioinput`, bez wpisu `default`); pierwsza pozycja to zawsze
+  „System default microphone". Lista jest odświeżana po zdarzeniu
+  `devicechange` oraz po pierwszym opublikowaniu mikrofonu w sesji —
+  dopiero po nadaniu uprawnień przeglądarka udostępnia etykiety urządzeń.
+- **Preferencja** zapisywana jest w `localStorage` per użytkownik
+  (`wikikracja:citizens-audio:device:<userId>`, `{id, label}`). Firefox
+  rotuje `deviceId` między sesjami bez trwałego uprawnienia, więc przy
+  braku zapisanej wartości `id` dopasowanie następuje po etykiecie,
+  a bieżące `id` jest przejmowane.
+- **Zastosowanie:** constraint `deviceId` trafia do
+  `room.options.audioCaptureDefaults` jako `{ideal: id}` (nie `exact` —
+  odłączone urządzenie musi fallbackować na domyślny mikrofon systemu
+  zamiast wywalać przechwytywanie). Przy połączonym pokoju zmiana
+  urządzenia wymaga republikacji toru (`unpublishTrack` + ponowne
+  `setMicrophoneEnabled(true)`), bo `setMicrophoneEnabled(false)`
+  w LiveKit v2 tylko wycisza istniejący track.
+
+## Transkrypcja spotkań
+
+Globalny przełącznik transkrypcji głosu rozmowy grupowej znajduje się w
+topbarze (`#global-transcription-toggle`, ikona `fa-closed-captioning`).
+Każdy zalogowany użytkownik może go włączyć i wyłączyć — stan jest
+wspólny dla wszystkich i miga przyciskiem każdemu zalogowanemu, póki
+transkrypcja jest aktywna.
+
+- **Stan:** Redis (cache `meeting_transcription:state`), broadcast przez
+  `/chat/stream/` jako `transcription_state`; pełny stan (w tym
+  `asr_configured`) pobierany też przez `GET /chat/api/transcription/`.
+- **Przechwytywanie:** gdy transkrypcja jest włączona, każdy uczestnik
+  z aktywnym (niewyciszonym) mikrofonem nagrywa własny tor LiveKit
+  jako segmenty ~30 s WAV (16 kHz, mono 16-bit PCM, `AudioContext` +
+  `ScriptProcessorNode` — dźwięk nie jest odtwarzany lokalnie) i wysyła
+  je na `POST /chat/api/transcription/segment/`. Wyciszony mikrofon,
+  wyjście z pokoju i `pagehide` zatrzymują nagrywanie.
+- **ASR:** segmenty trafiają do jednego z trzech backendów, wybieranych env
+  (pierwszeństwo jak niżej):
+  - **HTTP REST** (self-hosted NVIDIA NIM, port 9000, tryb offline
+    `NIM_TAGS_SELECTOR=mode=ofl`/`all`, wymaga GPU):
+    `POST {ASR_NIM_URL}/v1/audio/transcriptions`.
+  - **ElevenLabs Scribe** (hostowane REST, `ELEVENLABS_API_KEY`,
+    model `ELEVENLABS_STT_MODEL` domyślnie `scribe_v1`) — akceptuje
+    podpowiedź języka (`ASR_LANGUAGE` → ISO 639-1, np. `pl`), czego
+    hostowany NVIDIA nie potrafi wymusić. Gdy klucz jest ustawiony,
+    wygrywa nad gRPC NVIDII.
+  - **gRPC** (hostowany endpoint NVIDIA z build.nvidia.com, tylko
+    gRPC — `nvidia-riva-client`, `ASR_NIM_GRPC_TARGET` np.
+    `grpc.nvcf.nvidia.com:443`, `ASR_NIM_FUNCTION_ID` z zakładki
+    „Try API" modelu, `ASR_NIM_API_KEY` jako Bearer). Uwaga: model
+    Parakeet RNNT zawsze auto-wykrywa język (typ `default`; wariant
+    `prompt` nie obsługuje polskiego), więc krótkie/nieczyste fragmenty
+    mogą trafić w zły język.
+  `ASR_LANGUAGE` to kod BCP-47 (np. `pl-PL`) albo `multi` (auto-wykrywanie).
+  Bez żadnego z nich funkcja jest wyłączona.
+- **Wynik:** tekst dopisywany jest do dokumentu board z jednego dnia
+  (`visibility=group`, kategoria System, slug `transkrypcje-YYYY-MM-DD`),
+  format `[HH:MM] Mówca: tekst`. Autorami segmentów są znani
+  uczestnicy, więc etykiety mówców są dokładne.
+- **Auto-wyłączanie po ciszy:** serwer zapamiętuje czas ostatniej rozpoznanej
+  mowy (dowolnego uczestnika, baseline to moment włączenia). Gdy przy
+  kolejnym segmencie minęło ponad 10 minut bez rozpoznanego tekstu,
+  transkrypcja wyłącza się automatycznie (broadcast jak przy ręcznym
+  toggle'u) — oszczędza to koszty ASR, gdy spotkanie ucichło lub nikt nie
+  mówi. Krótkie przerwy w rozmowie nie wyłączają nagrywania, bo liczy się
+  mowa wszystkich uczestników łącznie. Po wyłączeniu segmenty są jeszcze
+  akceptowane przez 120 s (grace period na końcowy flush klientów).
+- **Retencja:** pliki audio w `MEDIA_ROOT/transkrypcje/` są usuwane po
+  udanej transkrypcji; po błędzie ASR plik zostaje do ręcznej inspekcji.
+  `ASR_KEEP_SEGMENTS=True` (tylko debug) zatrzymuje wszystkie segmenty.
+- **Ograniczenia v1:** nakładające się wypowiedzi różnych osób dają
+  osobne fragmenty scalane po czasie segmentu; brak joba domykającego
+  osierocone segmenty (scheduler to osobna decyzja); audio z
+  nieaktywnego taba może być niekompletne.
+
+### Decyzje architektoniczne i uwagi
+
+- **Dlaczego przechwytywanie po stronie klienta:** każdy uczestnik nagrywa
+  własny tor mikrofonowy, więc etykiety mówców są dokładne za darmo
+  (każdy strumień = znany użytkownik), nie ma echa i nie potrzeba nowych
+  zależności backendowych. Ścieżka ewolucji przy problemach z jakością:
+  serwerowa subskrypcja do pokoju LiveKit albo kontener `livekit/egress` —
+  kontrakt „dokument dzienny + globalny przełącznik" się nie zmieni.
+- **Koszt:** każdy uczestnik to osobny strumień i osobne wywołania API ASR
+  (ElevenLabs rozlicza minuty) — auto-wyłączanie po ciszy ogranicza
+  największe marnotrawstwo, ale długie spotkania z wieloma mówcami
+  warto monitorować.
+- **Prywatność:** nagrywany jest głos wszystkich mówiących uczestników —
+  migający przycisk u każdego zalogowanego jest świadomym wskaźnikiem
+  „trwa transkrypcja". Audio nie zostaje na serwerze po transkrypcji
+  (zob. retencja wyżej); w dokumencie zostaje tylko tekst.

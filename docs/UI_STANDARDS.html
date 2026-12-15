@@ -50,6 +50,20 @@
         <button class="tw-btn tw-btn-danger"><i class="fas fa-trash"></i> Delete</button>
       </div>
       <p>Każdy guzik powinien mieć ikonę. Ikona zawsze po lewej, tekst po prawej.</p>
+      <div class="component-label">Segmentowa grupa przycisków — <code>tw-btn-group</code></div>
+      <div class="row">
+        <div class="tw-btn-group">
+          <button class="tw-btn tw-btn-primary"><i class="fas fa-volume-high"></i></button>
+          <button class="tw-btn tw-btn-primary"><i class="fas fa-microphone"></i></button>
+          <div class="tw-dropdown">
+            <button class="tw-btn tw-btn-primary"><i class="fas fa-chevron-down"></i></button>
+          </div>
+        </div>
+      </div>
+      <ul class="rules">
+        <li><code>tw-btn-group</code> zlewa przyciski w jedną całość (wspólne krawędzie, zaokrąglenie tylko na końcach) — stosujemy, gdy kontrolki tworzą grupę powiązanych ustawień, np. pokój głosowy w topbarze.</li>
+        <li>Dziećmi mogą być przyciski <code>tw-btn</code> albo wrapper <code>tw-dropdown</code> z przyciskiem; segmenty pośrodku nie mają zaokrągleń.</li>
+      </ul>
     </div>
 
     <h2>3. Akcje formularza</h2>
@@ -563,6 +577,7 @@
           <tr><td><i class="fas fa-volume-high"></i></td><td><code>fa-volume-high</code></td><td>Gotowość do rozmowy grupowej</td><td>nasłuch/głośnik jest włączony; mikrofon ma niezależny stan, a ikona nie potwierdza słyszalnego odtwarzania</td></tr>
           <tr><td><i class="fas fa-volume-xmark"></i></td><td><code>fa-volume-xmark</code></td><td>Brak gotowości do rozmowy głosowej</td><td>czerwony stan przycisku dołączania do pokoju, gdy nasłuch/głośnik użytkownika jest wyłączony</td></tr>
           <tr><td><i class="fas fa-display"></i></td><td><code>fa-display</code></td><td>Udostępnianie ekranu</td><td>przycisk udostępniania ekranu w topbarze (oba stany — spoczynek i trwająca transmisja na zielonym tle) oraz wskaźnik aktywnej transmisji</td></tr>
+          <tr><td><i class="fas fa-closed-captioning"></i></td><td><code>fa-closed-captioning</code></td><td>Transkrypcja spotkania</td><td>przycisk globalnej transkrypcji głosu w topbarze; aktywny stan miga klasą <code>tw-transcription-blink</code></td></tr>
           <tr><td><i class="fas fa-circle-notch"></i></td><td><code>fa-circle-notch</code></td><td>Oczekiwanie na odpowiedź systemu</td><td>stan pośredni przycisku udostępniania ekranu (z klasą <code>fa-spin</code>)</td></tr>
           <tr><td><i class="fas fa-expand"></i></td><td><code>fa-expand</code></td><td>Pełny ekran</td><td>przycisk powiększenia kafelka udostępnianego ekranu</td></tr>
           <tr><td><i class="fas fa-xmark"></i></td><td><code>fa-xmark</code></td><td>Zamknij</td><td>zamykanie overlayu udostępnianego ekranu i podobnych paneli</td></tr>

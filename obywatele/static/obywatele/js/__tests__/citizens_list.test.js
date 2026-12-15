@@ -1959,4 +1959,207 @@ describe('citizens list presence refresh', () => {
         expect(window.showToast).toHaveBeenCalledWith('Carol is now sharing their screen — your share was stopped');
         delete window.showToast;
     });
+
+    test('lists microphones in the device picker and persists the selection', async () => {
+        document.documentElement.dataset.userId = 'devpick1';
+        document.body.innerHTML = `
+            <button id="global-citizens-audio-join" data-citizens-audio-join
+                data-preference-url="/obywatele/audio/preference/" data-session-url="/obywatele/audio/session/"
+                data-leave-url="/obywatele/audio/leave/" data-join-label="Join" data-leave-label="Leave"></button>
+            <button id="global-citizens-audio-mute" data-citizens-audio-mute
+                data-token-url="/obywatele/audio/token/" data-preference-url="/obywatele/audio/preference/"
+                data-label-on="Microphone on" data-label-off="Microphone off"></button>
+            <div id="citizens-audio-device-dropdown" class="tw-d-none">
+                <button id="global-citizens-audio-device" data-citizens-audio-device
+                    data-label-default="System default microphone" data-label-unknown="Microphone"></button>
+                <ul id="citizens-audio-device-menu" data-citizens-audio-device-menu></ul>
+            </div>
+            <div id="citizens-audio-tracks"></div>
+        `;
+        Object.defineProperty(window.navigator, 'mediaDevices', {
+            configurable: true,
+            value: {
+                enumerateDevices: jest.fn().mockResolvedValue([
+                    {kind: 'audioinput', deviceId: 'mic-1', label: 'USB Microphone'},
+                    {kind: 'audioinput', deviceId: 'mic-2', label: ''},
+                    {kind: 'audioinput', deviceId: 'default', label: 'Default duplicate'},
+                    {kind: 'audioinput', deviceId: '', label: ''},
+                    {kind: 'videoinput', deviceId: 'cam-1', label: 'Camera'},
+                ]),
+                addEventListener: jest.fn(),
+            },
+        });
+
+        loadCitizensList();
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+
+        expect(document.getElementById('citizens-audio-device-dropdown').classList.contains('tw-d-none')).toBe(false);
+        const labels = Array.from(document.querySelectorAll('[data-citizens-audio-device-option]')).map((item) => item.textContent);
+        expect(labels).toEqual(['System default microphone', 'USB Microphone', 'Microphone 2']);
+        expect(document.querySelector('[data-citizens-audio-device-option]').classList.contains('tw-active')).toBe(true);
+
+        document.querySelectorAll('[data-citizens-audio-device-option]')[1].click();
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        expect(JSON.parse(window.localStorage.getItem('wikikracja:citizens-audio:device:devpick1'))).toEqual({id: 'mic-1', label: 'USB Microphone'});
+        expect(document.querySelectorAll('[data-citizens-audio-device-option]')[1].classList.contains('tw-active')).toBe(true);
+
+        document.querySelectorAll('[data-citizens-audio-device-option]')[0].click();
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        expect(window.localStorage.getItem('wikikracja:citizens-audio:device:devpick1')).toBeNull();
+        expect(document.querySelector('[data-citizens-audio-device-option]').classList.contains('tw-active')).toBe(true);
+    });
+
+    test('applies the stored microphone as an ideal capture constraint and remaps rotated ids by label', async () => {
+        document.documentElement.dataset.userId = 'devpick2';
+        const ownPresenceKey = 'b'.repeat(32);
+        document.body.innerHTML = `
+            <button id="global-citizens-audio-join" data-citizens-audio-join
+                data-preference-url="/obywatele/audio/preference/" data-session-url="/obywatele/audio/session/"
+                data-leave-url="/obywatele/audio/leave/" data-join-label="Join" data-leave-label="Leave"
+                data-quality-label-excellent="Very good connection" data-quality-label-good="Good connection"
+                data-quality-label-degraded="Connection quality degraded" data-quality-label-poor="Poor connection"
+                data-quality-label-lost="Connection lost" data-quality-label-unknown="Connection quality unknown"
+                data-quality-loss-label="Incoming audio packet loss"></button>
+            <button id="global-citizens-audio-mute" data-citizens-audio-mute
+                data-token-url="/obywatele/audio/token/" data-preference-url="/obywatele/audio/preference/"
+                data-label-on="Microphone on" data-label-off="Microphone off"></button>
+            <div id="citizens-audio-device-dropdown" class="tw-d-none">
+                <button id="global-citizens-audio-device" data-citizens-audio-device
+                    data-label-default="System default microphone" data-label-unknown="Microphone"></button>
+                <ul id="citizens-audio-device-menu" data-citizens-audio-device-menu></ul>
+            </div>
+            <div id="citizens-audio-tracks"></div>
+        `;
+        Object.defineProperty(window.navigator, 'mediaDevices', {
+            configurable: true,
+            value: {
+                enumerateDevices: jest.fn().mockResolvedValue([
+                    {kind: 'audioinput', deviceId: 'mic-rotated', label: 'USB Microphone'},
+                ]),
+                addEventListener: jest.fn(),
+            },
+        });
+        window.localStorage.setItem('wikikracja:citizens-audio:device:devpick2', JSON.stringify({id: 'mic-stale-id', label: 'USB Microphone'}));
+
+        let room;
+        class MockRoom {
+            constructor(options) {
+                this.options = options;
+                this.state = 'connected';
+                this.remoteParticipants = new Map();
+                this.localParticipant = {setMicrophoneEnabled: jest.fn().mockResolvedValue(undefined)};
+                this.connect = jest.fn().mockResolvedValue(undefined);
+                this.disconnect = jest.fn();
+                room = this;
+            }
+            on() { return this; }
+        }
+        window.fetch = jest.fn()
+            .mockResolvedValueOnce({ok: true, json: async () => ({disconnect_generation: 0})})
+            .mockResolvedValue({ok: true, json: async () => ({url: 'wss://voice.example.test', token: 'token', presence_key: ownPresenceKey, muted: true, preference_configured: true, disconnect_generation: 0})});
+        global.fetch = window.fetch;
+        window.apiFetch = jest.fn((url, {body}) => Promise.resolve({
+            ok: true,
+            json: async () => url.endsWith('/session/') ? {room_active: true, ready_account_count: 2} : {muted: body.muted, joined: body.joined === true},
+        }));
+        window.LivekitClient = {Room: MockRoom, RoomEvent: {}};
+
+        loadCitizensList();
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        document.getElementById('global-citizens-audio-join').click();
+        for (let index = 0; index < 24; index++) await Promise.resolve();
+        await jest.advanceTimersByTimeAsync(1000);
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+
+        expect(room.options.audioCaptureDefaults.deviceId).toEqual({ideal: 'mic-rotated'});
+        expect(JSON.parse(window.localStorage.getItem('wikikracja:citizens-audio:device:devpick2'))).toEqual({id: 'mic-rotated', label: 'USB Microphone'});
+    });
+
+    test('republishes the microphone when the device changes mid-call', async () => {
+        document.documentElement.dataset.userId = 'devpick3';
+        const ownPresenceKey = 'b'.repeat(32);
+        document.body.innerHTML = `
+            <button id="global-citizens-audio-join" data-citizens-audio-join
+                data-preference-url="/obywatele/audio/preference/" data-session-url="/obywatele/audio/session/"
+                data-leave-url="/obywatele/audio/leave/" data-join-label="Join" data-leave-label="Leave"
+                data-quality-label-excellent="Very good connection" data-quality-label-good="Good connection"
+                data-quality-label-degraded="Connection quality degraded" data-quality-label-poor="Poor connection"
+                data-quality-label-lost="Connection lost" data-quality-label-unknown="Connection quality unknown"
+                data-quality-loss-label="Incoming audio packet loss"></button>
+            <button id="global-citizens-audio-mute" data-citizens-audio-mute
+                data-token-url="/obywatele/audio/token/" data-preference-url="/obywatele/audio/preference/"
+                data-label-on="Microphone on" data-label-off="Microphone off"></button>
+            <div id="citizens-audio-device-dropdown" class="tw-d-none">
+                <button id="global-citizens-audio-device" data-citizens-audio-device
+                    data-label-default="System default microphone" data-label-unknown="Microphone"></button>
+                <ul id="citizens-audio-device-menu" data-citizens-audio-device-menu></ul>
+            </div>
+            <div id="citizens-audio-tracks"></div>
+        `;
+        Object.defineProperty(window.navigator, 'mediaDevices', {
+            configurable: true,
+            value: {
+                enumerateDevices: jest.fn().mockResolvedValue([
+                    {kind: 'audioinput', deviceId: 'mic-1', label: 'USB Microphone'},
+                    {kind: 'audioinput', deviceId: 'mic-2', label: 'Headset Mic'},
+                ]),
+                addEventListener: jest.fn(),
+            },
+        });
+
+        let room;
+        const micTrack = {kind: 'audio', mediaStreamTrack: {}};
+        const micPublication = {track: micTrack, source: 'microphone'};
+        class MockRoom {
+            constructor(options) {
+                this.options = options;
+                this.state = 'connected';
+                this.remoteParticipants = new Map();
+                this.localParticipant = {
+                    setMicrophoneEnabled: jest.fn().mockResolvedValue(undefined),
+                    unpublishTrack: jest.fn().mockResolvedValue(undefined),
+                    getTrackPublication: jest.fn(() => micPublication),
+                };
+                this.connect = jest.fn().mockResolvedValue(undefined);
+                this.disconnect = jest.fn();
+                room = this;
+            }
+            on() { return this; }
+        }
+        window.fetch = jest.fn()
+            .mockResolvedValueOnce({ok: true, json: async () => ({disconnect_generation: 0})})
+            .mockResolvedValue({ok: true, json: async () => ({url: 'wss://voice.example.test', token: 'token', presence_key: ownPresenceKey, muted: true, preference_configured: true, disconnect_generation: 0})});
+        global.fetch = window.fetch;
+        window.apiFetch = jest.fn((url, {body}) => Promise.resolve({
+            ok: true,
+            json: async () => url.endsWith('/session/') ? {room_active: true, ready_account_count: 2} : {muted: body.muted, joined: body.joined === true},
+        }));
+        window.LivekitClient = {Room: MockRoom, RoomEvent: {}};
+
+        loadCitizensList();
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        document.getElementById('global-citizens-audio-join').click();
+        for (let index = 0; index < 24; index++) await Promise.resolve();
+        await jest.advanceTimersByTimeAsync(1000);
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        expect(room.options.audioCaptureDefaults.deviceId).toBeUndefined();
+
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-mute', {detail: false}));
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(true);
+
+        document.querySelectorAll('[data-citizens-audio-device-option]')[1].click();
+        for (let index = 0; index < 12; index++) await Promise.resolve();
+        expect(room.options.audioCaptureDefaults.deviceId).toEqual({ideal: 'mic-1'});
+        expect(room.localParticipant.unpublishTrack).toHaveBeenCalledWith(micTrack);
+        expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(true);
+        expect(JSON.parse(window.localStorage.getItem('wikikracja:citizens-audio:device:devpick3'))).toEqual({id: 'mic-1', label: 'USB Microphone'});
+
+        room.localParticipant.unpublishTrack.mockClear();
+        document.querySelectorAll('[data-citizens-audio-device-option]')[0].click();
+        for (let index = 0; index < 12; index++) await Promise.resolve();
+        expect(room.options.audioCaptureDefaults.deviceId).toBeUndefined();
+        expect(room.localParticipant.unpublishTrack).toHaveBeenCalledWith(micTrack);
+        expect(window.localStorage.getItem('wikikracja:citizens-audio:device:devpick3')).toBeNull();
+    });
 });

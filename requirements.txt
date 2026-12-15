@@ -25,7 +25,10 @@ django-simple-captcha==0.7.0
 django-tinymce==5.0.0
 django-watchfiles==1.4.0
 firebase-admin==7.4.0
+grpcio==1.86.1
+nvidia-riva-client==2.28.0
 python-dotenv==1.2.2
+websockets==15.0.1
 redis==7.4.0
 setuptools==84.1.0
 urllib3==2.8.0
