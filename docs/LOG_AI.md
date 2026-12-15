@@ -1,5 +1,12 @@
 > **Status prototypu (2026-12-13):** wpisy o integracji AI z tej daty opisują prototyp osadzony w Wikikracji, który został następnie wycofany z bieżącego kodu i nie trafił na produkcję. Są zapisem historycznym, nie opisem aktywnych funkcji. Aktualny kierunek przyszłych prac znajduje się w `docs/ongoing/PLAN_LOKALNEGO_AI_JAKO_CZLONKA.md`.
 
+## 2026-12-15: Naprawa regresji hx-boost — zagnieżdżony hx-preserve usuwał przyciski audio
+
+- **Zmienione obszary:** `home/templates/home/base.html` (usunięcie `hx-preserve` z elementów zagnieżdżonych w `#citizens-audio-controls`), `e2e/dashboard-tiles.spec.js` (oczekiwanie na zapis preferencji przed reloadem).
+- **Co się zmieniło:** htmx 2.0.8 nie obsługuje `hx-preserve` na elementach zagnieżdżonych w innym zachowywanym elemencie — podczas boostowanej nawigacji stare węzły potomków są wynoszone do „pantry”, a przy odtwarzaniu `Re()` kolidują z już przeniesionym kontenerem, przez co przyciski `global-citizens-audio-join`/`-mute`/`-device` znikały z DOM (test E2E „internal navigation preserves the authenticated audio document" padał na desktop i mobile). `hx-preserve` pozostało tylko na najbardziej zewnętrznym `#citizens-audio-controls`, który zachowuje całą grupę jako jednostkę — spójnie z resztą `base.html` (np. overlay udostępniania ekranu). Przy okazji utwardzony test `dashboard-tiles.spec.js`: po kliknięciu wiersza czeka teraz na odpowiedź POST `/dashboard-tiles/`, eliminując wyścig między optymistycznym UI a `page.reload()`.
+- **Weryfikacja:** `npx playwright test` lokalnie na serwerze dev — cały zestaw E2E (w tym wcześniej padający test na obu viewportach) przechodzi; `scripts/regression_scan.py` OK.
+- **Spodziewany efekt:** wewnętrzna nawigacja hx-boost zachowuje przyciski audio i wybór mikrofonu; mniej flakesów w E2E.
+
 ## 2026-12-15: Topbar — grupa segmentowa kontrolek audio, kolejność przycisków
 
 - **Zmienione obszary:** `home/templates/home/base.html` (join+mute+picker w `tw-btn-group`, transkrypcja przed udostępnianiem ekranu), `home/static/home/css/tailwind.css` + `tailwind.build.css` (nowy komponent `tw-btn-group`), `obywatele/static/obywatele/js/citizens_list.js` (odsłanianie wrappera dropdownu), testy Jest, `docs/UI_STANDARDS.html`, `docs/UI_DEVELOPMENT_GUIDE.md`.

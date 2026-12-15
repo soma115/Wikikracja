@@ -238,7 +238,7 @@
 
       <div class="tw-flex tw-flex-none tw-items-center tw-gap-2">
         <div class="tw-btn-group" id="citizens-audio-controls" hx-preserve>
-        <button id="global-citizens-audio-join" type="button" hx-preserve
+        <button id="global-citizens-audio-join" type="button"
                 class="tw-btn tw-btn-primary tw-btn-sm tw-w-8 tw-h-8 tw-p-0 tw-flex-none"
                 data-citizens-audio-join
                 data-initial-joined="{% if request.user.uzytkownik.citizens_audio_joined %}true{% else %}false{% endif %}"
@@ -259,7 +259,7 @@
           <i data-audio-room-on class="fas fa-volume-high tw-text-base tw-d-none" aria-hidden="true"></i>
           <i data-audio-room-off class="fas fa-volume-xmark tw-text-base tw-text-danger" aria-hidden="true"></i>
         </button>
-        <button id="global-citizens-audio-mute" type="button" hx-preserve
+        <button id="global-citizens-audio-mute" type="button"
                 class="tw-btn tw-btn-primary tw-btn-sm tw-w-8 tw-h-8 tw-p-0 tw-flex-none"
                 data-citizens-audio-mute
                 data-token-url="{% url 'obywatele:citizens_audio_token' %}"
@@ -273,8 +273,8 @@
           <i data-microphone-on class="fas fa-microphone tw-text-base tw-d-none" aria-hidden="true"></i>
           <i data-microphone-off class="fas fa-microphone-slash tw-text-base tw-text-danger" aria-hidden="true"></i>
         </button>
-        <div class="tw-dropdown tw-d-none" hx-preserve id="citizens-audio-device-dropdown">
-          <button id="global-citizens-audio-device" type="button" hx-preserve
+        <div class="tw-dropdown tw-d-none" id="citizens-audio-device-dropdown">
+          <button id="global-citizens-audio-device" type="button"
                   class="tw-btn tw-btn-primary tw-btn-sm tw-h-8 tw-px-1 tw-flex-none"
                   data-citizens-audio-device
                   data-tw-toggle="dropdown"
@@ -286,7 +286,7 @@
                   aria-expanded="false">
             <i class="fas fa-chevron-down tw-text-xs" aria-hidden="true"></i>
           </button>
-          <ul class="tw-dropdown-menu tw-dropdown-menu-end" id="citizens-audio-device-menu" data-citizens-audio-device-menu hx-preserve></ul>
+          <ul class="tw-dropdown-menu tw-dropdown-menu-end" id="citizens-audio-device-menu" data-citizens-audio-device-menu></ul>
         </div>
         </div>
         <button id="global-transcription-toggle" type="button" hx-preserve

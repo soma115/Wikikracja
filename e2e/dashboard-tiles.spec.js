@@ -20,7 +20,12 @@ test.describe('dashboard tile visibility', () => {
             }
             const row = p.locator(rowSelector);
             await expect(row).toBeVisible();
+            const saved = p.waitForResponse(
+                (resp) => resp.url().includes('/dashboard-tiles/') && resp.request().method() === 'POST',
+                { timeout: 15000 }
+            );
             await row.click();
+            await saved;
         }
 
         await page.goto('/');
