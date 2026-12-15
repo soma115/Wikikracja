@@ -69,6 +69,7 @@ window.wkOnReady(function () {
         const TRACK_SOURCE_SCREEN_SHARE = 'screen_share';
         const TRACK_SOURCE_SCREEN_SHARE_AUDIO = 'screen_share_audio';
         const LOCAL_SCREEN_SHARE_TILE_KEY = 'local-screen-share';
+        const SCREEN_SHARE_TAKEOVER_GRACE_MS = 1000;
 
         const getMuteButtons = () => Array.from(document.querySelectorAll('[data-citizens-audio-mute]'));
         const getJoinButtons = () => Array.from(document.querySelectorAll('[data-citizens-audio-join]'));
@@ -139,6 +140,8 @@ window.wkOnReady(function () {
         let screenShareOverlayOpen = false;
         let screenShareSuppressed = false;
         const screenShareTiles = new Map();
+        const remoteScreenShareClaims = new Map();
+        let myScreenShareStartedAt = 0;
         const getPacketLossPercentByPresenceKey = () => {
             const now = Date.now();
             while (packetLossSamples.length && now - packetLossSamples[0].at > audioStatsWindowMs) packetLossSamples.shift();
@@ -715,6 +718,19 @@ window.wkOnReady(function () {
             return false;
         };
 
+        const syncScreenShareIndicatorState = () => {
+            if (!shareIndicatorButton) return;
+            const open = screenShareOverlayOpen;
+            shareIndicatorButton.setAttribute('aria-pressed', String(open));
+            const label = open
+                ? (shareIndicatorButton.dataset.labelHide || shareIndicatorButton.dataset.label)
+                : shareIndicatorButton.dataset.label;
+            if (label) {
+                shareIndicatorButton.setAttribute('aria-label', label);
+                shareIndicatorButton.setAttribute('title', label);
+            }
+        };
+
         const updateScreenShareIndicator = () => {
             if (!screenShareViewing) return;
             const hasShares = screenShareTiles.size > 0;
@@ -726,6 +742,7 @@ window.wkOnReady(function () {
                 screenShareOverlayOpen = false;
                 shareOverlay.classList.add('tw-d-none');
             }
+            syncScreenShareIndicatorState();
         };
 
         const openScreenShareOverlay = () => {
@@ -733,6 +750,7 @@ window.wkOnReady(function () {
             screenShareSuppressed = false;
             screenShareOverlayOpen = true;
             shareOverlay.classList.remove('tw-d-none');
+            syncScreenShareIndicatorState();
             markAudioActivity();
         };
 
@@ -740,6 +758,7 @@ window.wkOnReady(function () {
             if (!screenShareViewing) return;
             screenShareOverlayOpen = false;
             shareOverlay.classList.add('tw-d-none');
+            syncScreenShareIndicatorState();
             if (manual && hasRemoteScreenShares()) screenShareSuppressed = true;
         };
 
@@ -748,6 +767,7 @@ window.wkOnReady(function () {
         const screenShareEdge = 8;
         const screenShareMinWidth = 260;
         const screenShareMinHeight = 180;
+        const screenShareGridPadding = 16;
         let screenShareGesture = null;
 
         const clampScreenSharePosition = (left, top, width, height) => ({
@@ -755,10 +775,37 @@ window.wkOnReady(function () {
             top: Math.min(Math.max(top, screenShareEdge), Math.max(screenShareEdge, window.innerHeight - height - screenShareEdge)),
         });
 
-        const clampScreenShareSize = (width, height) => ({
-            width: Math.min(Math.max(width, screenShareMinWidth), Math.max(screenShareMinWidth, window.innerWidth - screenShareEdge * 2)),
-            height: Math.min(Math.max(height, screenShareMinHeight), Math.max(screenShareMinHeight, window.innerHeight - screenShareEdge * 2)),
-        });
+        const screenShareChromeHeight = () => {
+            const header = shareOverlay?.querySelector('.tw-screen-share-header');
+            return (header?.offsetHeight || 33) + screenShareGridPadding;
+        };
+
+        const screenShareVideoAspect = () => {
+            if (!screenShareViewing || screenShareTiles.size !== 1) return null;
+            const video = screenShareTiles.values().next().value?.video;
+            if (!video || video.videoWidth <= 0 || video.videoHeight <= 0) return null;
+            return video.videoWidth / video.videoHeight;
+        };
+
+        const clampScreenShareSize = (width, height, aspect = null) => {
+            const maxWidth = Math.max(screenShareMinWidth, window.innerWidth - screenShareEdge * 2);
+            const maxHeight = Math.max(screenShareMinHeight, window.innerHeight - screenShareEdge * 2);
+            if (!aspect) {
+                return {
+                    width: Math.min(Math.max(width, screenShareMinWidth), maxWidth),
+                    height: Math.min(Math.max(height, screenShareMinHeight), maxHeight),
+                };
+            }
+            const chrome = screenShareChromeHeight();
+            let w = Math.round(Math.min(Math.max(width, screenShareMinWidth), maxWidth));
+            let h = Math.round((w - screenShareGridPadding) / aspect + chrome);
+            if (h > maxHeight || h < screenShareMinHeight) {
+                h = Math.min(Math.max(h, screenShareMinHeight), maxHeight);
+                w = Math.round((h - chrome) * aspect + screenShareGridPadding);
+                w = Math.min(Math.max(w, screenShareMinWidth), maxWidth);
+            }
+            return {width: w, height: h};
+        };
 
         const applyScreenShareBox = ({left, top, width, height}, {size = false} = {}) => {
             shareOverlay.style.left = `${left}px`;
@@ -807,7 +854,10 @@ window.wkOnReady(function () {
                 ));
                 return;
             }
-            const size = clampScreenShareSize(gesture.origin.width + dx, gesture.origin.height + dy);
+            const aspect = screenShareVideoAspect();
+            const size = aspect
+                ? clampScreenShareSize(gesture.origin.width + dx + dy * aspect, 0, aspect)
+                : clampScreenShareSize(gesture.origin.width + dx, gesture.origin.height + dy);
             applyScreenShareBox({
                 ...clampScreenSharePosition(gesture.origin.left, gesture.origin.top, size.width, size.height),
                 width: size.width,
@@ -828,7 +878,10 @@ window.wkOnReady(function () {
 
         const resizeScreenShareBy = (deltaWidth, deltaHeight) => {
             const origin = anchorScreenShareBox();
-            const size = clampScreenShareSize(origin.width + deltaWidth, origin.height + deltaHeight);
+            const aspect = screenShareVideoAspect();
+            const size = aspect
+                ? clampScreenShareSize(origin.width + deltaWidth + deltaHeight * aspect, 0, aspect)
+                : clampScreenShareSize(origin.width + deltaWidth, origin.height + deltaHeight);
             applyScreenShareBox({
                 ...clampScreenSharePosition(origin.left, origin.top, size.width, size.height),
                 width: size.width,
@@ -853,7 +906,7 @@ window.wkOnReady(function () {
                 applyScreenShareBox(clampScreenSharePosition(rect.left, rect.top, rect.width, rect.height));
                 return;
             }
-            const size = clampScreenShareSize(rect.width, rect.height);
+            const size = clampScreenShareSize(rect.width, rect.height, screenShareVideoAspect());
             applyScreenShareBox({
                 ...clampScreenSharePosition(rect.left, rect.top, size.width, size.height),
                 width: size.width,
@@ -913,6 +966,13 @@ window.wkOnReady(function () {
             video.autoplay = true;
             video.playsInline = true;
             video.muted = true;
+            const applyVideoAspect = () => {
+                if (video.videoWidth > 0 && video.videoHeight > 0) {
+                    video.style.setProperty('--tw-video-ar', `${video.videoWidth} / ${video.videoHeight}`);
+                }
+            };
+            video.addEventListener?.('loadedmetadata', applyVideoAspect);
+            applyVideoAspect();
             tile.root.insertBefore(video, tile.root.firstChild);
             tile.video = video;
         };
@@ -924,6 +984,24 @@ window.wkOnReady(function () {
 
         const getOwnDisplayName = () =>
             document.getElementById('current-user-display-name')?.textContent?.trim() || shareOverlay?.dataset.selfLabel || '';
+
+        const getScreenShareClaimKey = (participant, track) =>
+            participant?.sid || participant?.identity || track?.sid || track;
+
+        const maybeYieldScreenShare = () => {
+            if (!sharingScreen || sharingScreenPending || !room || room.state !== 'connected' || !myScreenShareStartedAt) return;
+            const mySid = room.localParticipant?.sid || room.localParticipant?.identity || '';
+            for (const claim of remoteScreenShareClaims.values()) {
+                const delta = claim.seenAt - myScreenShareStartedAt;
+                const contested = mySid !== '' && Math.abs(delta) <= SCREEN_SHARE_TAKEOVER_GRACE_MS;
+                if (delta > SCREEN_SHARE_TAKEOVER_GRACE_MS || (contested && claim.sid > mySid)) {
+                    const note = shareOverlay?.dataset.takeoverNote;
+                    if (note) window.showToast?.(`${claim.label} ${note}`.trim());
+                    void stopScreenShare();
+                    return;
+                }
+            }
+        };
 
         const addScreenShareTile = (key, track, label, isLocal) => {
             if (!screenShareViewing) return;
@@ -962,6 +1040,8 @@ window.wkOnReady(function () {
                 tile.root.remove();
             });
             screenShareTiles.clear();
+            remoteScreenShareClaims.clear();
+            myScreenShareStartedAt = 0;
             sharingScreen = false;
             sharingScreenPending = false;
             screenShareSuppressed = false;
@@ -1318,7 +1398,14 @@ window.wkOnReady(function () {
                         const participantPresenceKey = getParticipantPresenceKey(participant);
                         const source = publication?.source || track?.source || '';
                         if (track.kind === 'video' && source === TRACK_SOURCE_SCREEN_SHARE) {
-                            addScreenShareTile(participant?.identity || track, track, getParticipantTileLabel(participant), false);
+                            const label = getParticipantTileLabel(participant);
+                            remoteScreenShareClaims.set(getScreenShareClaimKey(participant, track), {
+                                seenAt: Date.now(),
+                                sid: participant?.sid || participant?.identity || '',
+                                label,
+                            });
+                            addScreenShareTile(participant?.identity || track, track, label, false);
+                            maybeYieldScreenShare();
                             return;
                         }
                         if (track.kind !== 'audio') return;
@@ -1348,6 +1435,7 @@ window.wkOnReady(function () {
                     .on(sdk.RoomEvent.TrackUnsubscribed, (track, publication, participant) => {
                         const source = publication?.source || track?.source || '';
                         if (source === TRACK_SOURCE_SCREEN_SHARE) {
+                            remoteScreenShareClaims.delete(getScreenShareClaimKey(participant, track));
                             removeScreenShareTile(participant?.identity || track);
                             return;
                         }
@@ -1409,9 +1497,11 @@ window.wkOnReady(function () {
                                 });
                             }
                             sharingScreen = true;
+                            myScreenShareStartedAt = Date.now();
                             sharingScreenPending = false;
                             syncScreenShareButton();
                             addScreenShareTile(LOCAL_SCREEN_SHARE_TILE_KEY, publication.track, getOwnDisplayName(), true);
+                            maybeYieldScreenShare();
                         }
                         if (source !== TRACK_SOURCE_SCREEN_SHARE_AUDIO && (publication?.kind === 'audio' || publication?.source === sdk.Track?.Source?.Microphone)) {
                             startVoiceActivityTracking(publication.track, currentPresenceKey);
@@ -1423,6 +1513,7 @@ window.wkOnReady(function () {
                         stopVoiceActivityTracking(publication?.track);
                         if (publication?.source === TRACK_SOURCE_SCREEN_SHARE) {
                             sharingScreen = false;
+                            myScreenShareStartedAt = 0;
                             removeScreenShareTile(LOCAL_SCREEN_SHARE_TILE_KEY);
                             syncScreenShareButton();
                         }
@@ -1507,7 +1598,8 @@ window.wkOnReady(function () {
             }
             const shareIndicatorClick = event.target.closest('[data-citizens-screen-share-indicator]');
             if (shareIndicatorClick) {
-                openScreenShareOverlay();
+                if (screenShareOverlayOpen) closeScreenShareOverlay(true);
+                else openScreenShareOverlay();
                 return;
             }
 

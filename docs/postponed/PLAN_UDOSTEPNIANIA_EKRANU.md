@@ -7,7 +7,7 @@ Uczestnicy rozmowy głosowej (LiveKit) mogą udostępniać swój ekran — obraz
 ## Decyzje projektowe (uzgodnione)
 
 - **Miejsce wideo:** modal/overlay z `hx-preserve` (przetrwa nawigację HTMX tak jak sterowanie audio). **Overlay otwiera się automatycznie u wszystkich słuchających, gdy ktoś zaczyna udostępniać** — oglądanie nie wymaga żadnego kliknięcia. Wskaźnik w topbarze pozostaje jako sposób ręcznego otwarcia (np. po świadomym zamknięciu).
-- **Wielu nadawców naraz:** LiveKit natywnie wspiera wiele jednoczesnych transmisji ekranu; nie budujemy koordynacji „jeden ekran" po stronie backendu.
+- **Jeden nadawca naraz (zmiana decyzji po implementacji):** początkowo planowano wiele jednoczesnych transmisji (natywna cecha LiveKit); po wdrożeniu użytkownik zdecydował o semantyce przejmowania — **ostatni wygrywa**. Koordynacja jest czysto kliencka (`canPublishData` pozostaje `False`, zero zmian backendu): klient zapamiętuje moment startu własnej publikacji oraz czas pojawienia się i `sid` każdego zdalnego screen share; gdy zdalna transmisja jest wyraźnie nowsza (ponad 1 s po starcie własnej) albo wygrywa rozstrzyganie remisu (okno ±1 s, porównanie `sid` — deterministycznie, dokładnie jeden klient ustępuje), własne udostępnianie jest kończone, a nadawca dostaje powiadomienie toast z imieniem przejmującego. Wiele kafelków może więc wystąpić co najwyżej przejściowo lub przy pominiętym zdarzeniu.
 - **Dźwięk ekranu:** tak — udostępnianie obejmuje dźwięk karty/systemu (`screen_share_audio`), o ile przeglądarka i wybór użytkownika w oknie systemowego pickera na to pozwalają.
 - **Subskrypcja wideo:** `adaptiveStream` + `dynacast` w opcjach `Room` — LiveKit sam wstrzymuje warstwy wideo, których nikt nie ogląda (overlay zamknięty/ukryty). Nie piszemy własnego zarządzania subskrypcjami.
 
@@ -43,9 +43,9 @@ Uczestnicy rozmowy głosowej (LiveKit) mogą udostępniać swój ekran — obraz
 - **Świadome zamknięcie wygrywa z automatem:** ręczne zamknięcie overlayu tłumi automatyczne otwieranie do końca bieżącego „epizodu" udostępniania — dopiero gdy wszystkie zdalne transmisje znikną (liczba źródeł spadnie do 0), tłumienie się resetuje i kolejne udostępnienie znowu otworzy overlay automatycznie. Nowi nadawcy dołączający w trakcie epizodu nie wywołują ponownego auto-otwarcia.
 - Auto-otwarcie nie może kraść fokusu klawiatury ani przerywać pisania — overlay nie jest modalem blokującym, tylko warstwą nad treścią; zamknięcie zawsze jednym kliknięciem (i klawiszem Escape).
 - Własna transmisja nie wymusza auto-otwarcia (nadawca sam zainicjował akcję), ale kafelek podglądu własnej transmisji jest widoczny po otwarciu overlayu.
-- Wskaźnik w topbarze (osobny, dyskretny — nie mylić z przyciskiem własnego udostępniania) pojawia się, gdy w pokoju istnieje co najmniej jedna zdalna publikacja ekranu lub trwa własna; kliknięcie otwiera overlay ręcznie (np. po świadomym zamknięciu).
+- Wskaźnik w topbarze (osobny, dyskretny — nie mylić z przyciskiem własnego udostępniania) pojawia się, gdy w pokoju istnieje co najmniej jedna zdalna publikacja ekranu lub trwa własna; jest przyciskiem przełączającym overlay (otwiera i zamyka, `aria-pressed` + etykiety `data-label`/`data-label-hide`).
 - Responsywność: na mobile overlay pełnoekranowy, wideo z `object-fit: contain` i zawijaniem; bez poziomego overflow. Kafelek z przyciskiem fullscreen (native fullscreen elementu wideo).
-- **Geometria overlayu (dopisek po implementacji):** na desktopie (`(pointer: fine)` i `min-width: 700px`) overlay da się przeciągać za nagłówek i rozciągać uchwytem w rogu; pozycja/rozmiar zapisywane inline z klamrowaniem do viewportu. Na mobile gesty celowo wyłączone — panel i tak jest niemal pełnoekranowy.
+- **Geometria overlayu (dopisek po implementacji):** na desktopie (`(pointer: fine)` i `min-width: 700px`) overlay da się przeciągać za nagłówek i rozciągać uchwytem w rogu; pozycja/rozmiar zapisywane inline z klamrowaniem do viewportu. Gdy w siatce jest dokładnie jeden kafelek, resize zachowuje proporcje udostępnianego ekranu (`videoWidth`/`videoHeight`); przy wielu nadawcach rozmiar jest swobodny. Na mobile gesty celowo wyłączone — panel i tak jest niemal pełnoekranowy.
 - **Widoczność przycisku udostępniania (dopisek po implementacji):** przycisk jest domyślnie ukryty (`tw-d-none` w markupie) i odsłaniany przez JS dopiero po potwierdzeniu `getDisplayMedia` — bez mrygnięcia ikony przy ładowaniu strony na urządzeniach bez wsparcia (m.in. Android).
 - `contentHint: 'detail'` dla czytelności tekstu; domyślne parametry enkodowania LiveKit (1080p) jako punkt startowy — ewentualne strojenie bitrate/fps dopiero po testach na żywym łączu.
 
@@ -81,7 +81,7 @@ Uczestnicy rozmowy głosowej (LiveKit) mogą udostępniać swój ekran — obraz
 `getDisplayMedia` wymaga prawdziwego systemowego pickera — Playwright tego nie obsługuje wiarygodnie, więc protokół ręczny na dwóch profilach przeglądarki (dev, `E2E_BASE_URL` nie dotyczy):
 
 1. A i B w rozmowie → B udostępnia kartę z dźwiękiem → overlay u A otwiera się **bez żadnego kliknięcia**, A widzi i słyszy; A zamyka overlay → wideo zatrzymane (sprawdzić w `chrome://webrtc-internals` brak dekodowania), dźwięk nadal gra; B kończy i zaczyna udostępniać ponownie → overlay u A znowu otwiera się automatycznie.
-2. A udostępnia jednocześnie → oboje widzą dwa podpisane kafelki. A zamyka overlay w trakcie trwania obu transmisji → C zaczyna udostępniać → overlay u A **nie** otwiera się automatycznie (tłumienie epizodu), ale A może go otworzyć wskaźnikiem w topbarze.
+2. A i B udostępniają na przemian: B zaczyna udostępniać w trakcie transmisji A → udostępnianie A kończy się automatycznie, A dostaje toast „B udostępnia teraz ekran — Twoje udostępnianie zostało zatrzymane", overlay pokazuje tylko kafelek B; potem A może przejąć z powrotem analogicznie. A zamyka overlay w trakcie transmisji B → C zaczyna udostępniać (przejmując od B) → overlay u A **nie** otwiera się automatycznie (tłumienie epizodu), ale A może go otworzyć wskaźnikiem w topbarze.
 3. Nawigacja po stronach z otwartym overlayem — wideo nie zrywa (hx-preserve).
 4. Natywne „stop sharing" przeglądarki → przycisk i kafelki wracają do stanu spoczynku u obu stron.
 5. Udostępnienie dźwięku systemowego → ocena echa głosów rozmówców (zależnie od wsparcia `restrictOwnAudio`).
@@ -95,6 +95,7 @@ Uczestnicy rozmowy głosowej (LiveKit) mogą udostępniać swój ekran — obraz
 - [ ] **Prawdziwy telefon (Android) w sieci komórkowej/WiFi:** dołączenie do rozmowy → ktoś udostępnia → overlay otwiera się automatycznie, panel przy dolnej krawędzi, wideo czytelne, bez poziomego overflow; przycisk udostępniania **nie mryga** przy ładowaniu strony (ukryty na stałe — Android nie ma `getDisplayMedia`).
 - [ ] **iPhone (Safari):** to samo oglądanie; jeśli iOS ≥ 27 udostępnia `getDisplayMedia`, sprawdzić dodatkowo publikację z iPhone'a.
 - [ ] Jeśli na telefonie komórkowym dźwięk/obraz nie dochodzi mimo połączenia sygnałowego — podejrzenie: produkcyjny LiveKit nie ma TURN (`clusters/apps/livekit/configmap.yaml`), symetryczny NAT operatora może blokować media; wtedy rozważyć TURN.
+- [ ] **Przejęcie transmisji (po wdrożeniu wersji z koordynacją):** A udostępnia → B zaczyna udostępniać → transmisja A kończy się automatycznie, A widzi toast z imieniem B, overlay u wszystkich pokazuje tylko ekran B; następnie A przejmuje z powrotem. Przy niemal jednoczesnym starcie pozostaje dokładnie jeden nadawca.
 
 ## Status
 
@@ -104,7 +105,7 @@ Implementacja zakończona i zweryfikowana lokalnie (pełny `run_tests.py --no-pl
 
 - Uczestnik rozmowy może zacząć i zakończyć udostępnianie ekranu (z dźwiękiem, gdy dostępne) bez przeładowania strony i bez wpływu na mikrofon.
 - Po rozpoczęciu udostępniania overlay z wideo pojawia się u wszystkich słuchających automatycznie, bez żadnego kliknięcia; świadome zamknięcie nie jest nadpisywane w trakcie trwania tego samego epizodu udostępniania.
-- Wielu uczestników może nadawać jednocześnie; widzowie rozróżniają transmisje po podpisach.
+- Jednocześnie aktywna jest co najwyżej jedna transmisja ekranu — nowsza przejmuje: klient, który udostępnia, kończy swoją transmisję, gdy pojawi się nowsza zdalna, i dostaje o tym powiadomienie; rozstrzyganie remisu czasowego jest deterministyczne (właśnie jeden nadawca zostaje).
 - Zamknięty overlay nie konsumuje pasma wideo (adaptiveStream/dynacast), a dźwięk ekranu gra niezależnie od overlayu.
 - Film udostępniany przez uczestnika nie zapala jego wskaźnika „mówi".
 - Żadna preferencja ani stan nie powoduje automatycznego startu udostępniania po reloadzie czy reconnect.

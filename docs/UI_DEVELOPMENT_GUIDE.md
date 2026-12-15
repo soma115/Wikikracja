@@ -313,9 +313,11 @@ The group voice room can share screens over LiveKit (see `docs/UI_STANDARDS.html
 
 - the overlay container `#citizens-screen-share-overlay` lives in `base.html` with `hx-preserve`, so it survives HTMX navigation; tiles are created by `citizens_list.js` inside `#citizens-screen-share-grid`;
 - it is an app-level overlay, not a `.tw-modal`: it must not block the page or steal focus; close via the header button or `Escape`;
-- auto-open fires only on the 0→1+ remote-share transition and is suppressed for the rest of the "episode" after a deliberate close; the topbar indicator `[data-citizens-screen-share-indicator]` reopens it manually;
+- auto-open fires only on the 0→1+ remote-share transition and is suppressed for the rest of the "episode" after a deliberate close; the topbar indicator `[data-citizens-screen-share-indicator]` toggles the overlay manually (open/close, `aria-pressed` + `data-label`/`data-label-hide`);
 - on desktop (`(pointer: fine) and (min-width: 700px)`) the overlay is draggable via `.tw-screen-share-header` and resizable via `#citizens-screen-share-resize` (a button; arrow keys resize, Shift = larger step). Geometry is written as inline `left/top` plus `--tw-ss-width`/`--tw-ss-height` custom properties — inline `style.width/height` is banned by ui_guard — clamped to the viewport with 8 px margins and a 260×180 px minimum, and re-clamped on window resize; gestures stay disabled on mobile where the panel is near-fullscreen anyway;
+- with exactly one tile in the grid, resizing preserves the shared screen's aspect ratio (`videoWidth`/`videoHeight`, accounting for the header and grid padding); with multiple sharers the size is free-form. Each tile's video takes its native ratio via the `--tw-video-ar` custom property set on `loadedmetadata` (16/9 fallback);
 - `screen_share_audio` tracks attach to `#citizens-audio-tracks` like microphone audio but must stay out of VAD/"speaking" detection;
+- screen sharing is single-occupant: when a remote screen-share subscription appears while the local user is sharing, the later claim wins — `citizens_list.js` records each remote share's `seenAt`/`sid` (`remoteScreenShareClaims`) and yields via `setScreenShareEnabled(false)` when the remote claim is clearly newer (>1 s) or wins the ±1 s simultaneity tiebreak by participant `sid`; the displaced sharer gets a `window.showToast` notice (`data-takeover-note` on the overlay);
 - publishing requires `navigator.mediaDevices.getDisplayMedia`; the share button stays hidden where it is unavailable (e.g. mobile Safari).
 
 ## 7. Accessibility and localization
@@ -343,7 +345,7 @@ Current icon conventions include:
 - `fa-microphone` / `fa-microphone-slash` — microphone enabled/muted state.
 - `fa-volume-high` — a user connected to the group voice room; this does not guarantee audible playback.
 - `.tw-voice-bars` / `.tw-voice-bar` — GSM-style voice connection quality: the number of filled bars (`.tw-voice-bar-on`, toggled by JS) reflects the quality level and the marker's text color class reflects the state; never the sole carrier of meaning (pair with tooltip/`aria-label`).
-- `fa-display` / `fa-screen-share` / `fa-circle-notch` — screen-share button states in the voice room topbar (idle / sharing / pending); `fa-expand` — fullscreen a share tile; `fa-xmark` — close the share overlay.
+- `fa-display` / `fa-display` (on `tw-btn-success`) / `fa-circle-notch` — screen-share button states in the voice room topbar (idle / sharing / pending — the monitor glyph is reused, state is carried by the green background); `fa-expand` — fullscreen a share tile; `fa-xmark` — close the share overlay.
 
 ## 8. Responsive behavior
 

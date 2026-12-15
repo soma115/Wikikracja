@@ -5671,7 +5671,7 @@
     z-index: 1030;
     width: var(--tw-ss-width, min(46rem, calc(100vw - 2rem)));
     height: var(--tw-ss-height, auto);
-    max-height: min(40rem, calc(100dvh - 7rem));
+    max-height: calc(100dvh - 1rem);
     display: flex;
     flex-direction: column;
     background: var(--bg-card);
@@ -5746,7 +5746,7 @@
   .tw-screen-share-video {
     display: block;
     width: 100%;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: var(--tw-video-ar, 16 / 9);
     object-fit: contain;
     background: #000;
   }

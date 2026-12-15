@@ -1,5 +1,43 @@
 > **Status prototypu (2026-12-13):** wpisy o integracji AI z tej daty opisują prototyp osadzony w Wikikracji, który został następnie wycofany z bieżącego kodu i nie trafił na produkcję. Są zapisem historycznym, nie opisem aktywnych funkcji. Aktualny kierunek przyszłych prac znajduje się w `docs/ongoing/PLAN_LOKALNEGO_AI_JAKO_CZLONKA.md`.
 
+## 2026-12-15: Ikona stanu udostępniania — monitor na zielonym tle
+
+- **Zmienione obszary:** `home/templates/home/base.html` (`[data-screen-share-on]` → `fa-display`), `docs/UI_STANDARDS.html`, `docs/UI_DEVELOPMENT_GUIDE.md` i ten log.
+- **Co się zmieniło:** stan „trwa transmisja" przycisku udostępniania używa tego samego glifu monitora `fa-display` co stan spoczynku — stan jest rozróżniany kolorem tła (`tw-btn-success`). `fa-tower-broadcast` wprowadzone wcześniej tego dnia zostało wycofane na wniosek użytkownika.
+- **Weryfikacja:** `ui_guard` (słownik ikon — `fa-tower-broadcast` usunięty jako nieużywany).
+
+## 2026-12-15: Usunięcie limitu wysokości overlayu do 640 px
+
+- **Zmienione obszary:** `home/static/home/css/tailwind.css` + wygenerowany `tailwind.build.css`.
+- **Co się zmieniło:** `.tw-screen-share-overlay` miało `max-height: min(40rem, calc(100dvh - 7rem))` — limit 640 px pozostał po wersji sprzed geometrii drag/resize. Mimo że JS klamrował rozmiar do `innerHeight - 16px`, CSS przycinał wyrenderowaną wysokość do 640 px, zostawiając nieużywalne miejsce na dole okna. Limit zastąpiono `calc(100dvh - 1rem)`, spójnym z klamrą JS (margines 8 px z każdej strony); reguła mobilna `calc(100dvh - 5.5rem)` bez zmian.
+- **Uzasadnienie:** zgłoszenie użytkownika — powiększany ekran nie sięgał dolnej krawędzi okna przeglądarki.
+- **Weryfikacja:** `npm run build:css`, `check_generated_css`, `ui_guard`, `regression_scan`.
+- **Spodziewany efekt:** overlay da się rozciągnąć do ~całej wysokości viewportu (przy zachowaniu proporcji pojedynczego kafelka szerokość dopasowuje się do wysokości).
+
+## 2026-12-15: Ikona stanu udostępniania i wskaźnik jako przełącznik overlayu
+
+- **Zmienione obszary:** `home/templates/home/base.html` (ikona `[data-screen-share-on]` → `fa-tower-broadcast`, atrybuty `data-label-hide`/`aria-pressed` na wskaźniku), `obywatele/static/obywatele/js/citizens_list.js` (`syncScreenShareIndicatorState`, handler kliknięcia wskaźnika jako toggle), `locale/pl/LC_MESSAGES/django.po`/`.mo`, test `citizens_list.test.js`, `docs/UI_STANDARDS.html`, `docs/UI_DEVELOPMENT_GUIDE.md`, plan i ten log.
+- **Co się zmieniło:** przycisk udostępniania w stanie „trwa transmisja" ma nową ikonę `fa-tower-broadcast` zamiast `fa-screen-share` (czytelniejsza w małym rozmiarze, wariant `tw-btn-success` bez zmian). Wskaźnik `[data-citizens-screen-share-indicator]` nie tylko otwiera, ale i zamyka overlay — zamknięcie liczy się jako świadome (tłumienie auto-otwarcia do końca epizodu), a `aria-pressed` oraz `aria-label`/`title` przełączają się między `data-label` („Watch shared screen") a `data-label-hide` („Hide shared screen").
+- **Uzasadnienie:** zgłoszenie użytkownika — ikona stanu transmitowania wyglądała nieczytelnie, a wskaźnik nie pozwalał zamknąć okienka bez szukania krzyżyka w nagłówku.
+- **Weryfikacja:** 25/25 testów Jest w `citizens_list.test.js` (rozszerzony scenariusz toggle: zamknięcie, ponowne otwarcie, tłumienie auto-otwarcia nowego nadawcy, atrybuty ARIA), `node --check`, `ui_guard` (słownik ikon uzupełniony o `fa-tower-broadcast`), `regression_scan`, `compilemessages`.
+- **Spodziewany efekt:** stan „udostępnianie trwa" jest wizualnie odróżnialny od stanu spoczynku; overlay da się schować i przywrócić jednym przyciskiem w topbarze.
+
+## 2026-12-15: Przejęcie udostępniania ekranu — ostatni nadawca wygrywa
+
+- **Zmienione obszary:** `obywatele/static/obywatele/js/citizens_list.js` (stan `remoteScreenShareClaims`/`myScreenShareStartedAt`, `maybeYieldScreenShare`, hooki w `TrackSubscribed`/`TrackUnsubscribed`/`LocalTrackPublished`/`LocalTrackUnpublished`/`resetScreenShareState`), `home/templates/home/base.html` (`data-takeover-note` na overlayu), `locale/pl/LC_MESSAGES/django.po`/`.mo`, testy `citizens_list.test.js`, `docs/UI_DEVELOPMENT_GUIDE.md`, plan i ten log.
+- **Co się zmieniło:** udostępnianie ekranu jest jednomiejscowe — gdy zdalny screen share pojawia się w trakcie własnej transmisji, klient kończy swoje udostępnianie, jeśli zdalna transmisja jest wyraźnie nowsza (ponad 1 s po starcie własnej) lub wygrywa rozstrzyganie remisu w oknie ±1 s (deterministyczne porównanie `sid` uczestników — dokładnie jeden ustępuje). Przejęty nadawca dostaje toast z imieniem przejmującego (`window.showToast`). Koordynacja jest w całości kliencka: wnioskowanie z kolejności zdarzeń subskrypcji, bez data-channel — `canPublishData` pozostaje `False`, token i backend bez zmian. Wiele kafelków może wystąpić co najwyżej przejściowo; `seenAt` zdalnej transmisji nadpisywany jest przy każdej subskrypcji, więc restart transmisji też liczy się jako nowe przejęcie.
+- **Uzasadnienie:** użytkownik zgłosił, że dwa równoległe okna udostępniania są niepożądane — następny użytkownik powinien zastępować pierwszego. Wybrano prostsze podejście bez zmian uprawnień w tokenie; alternatywa przez LiveKit data channel (`publishData` + `canPublishData: True`) została odrzucona jako cięższa i security-relevant.
+- **Weryfikacja:** 25/25 testów Jest w `citizens_list.test.js` (nowe scenariusze: yield przy wyraźnie nowszej transmisji + toast, rozstrzyganie remisu po `sid` w obie strony, ignorowanie starszych transmisji), `node --check`, `ui_guard`, `regression_scan`, `check_generated_css`, `compilemessages`.
+- **Spodziewany efekt:** zawsze pozostaje jeden nadawca ekranu; przejęcie jest automatyczne i sygnalizowane; znaną granicą są bardzo nietypowe asymetrie opóźnień przy prawie idealnie jednoczesnym starcie — wtedy obaj mogą zakończyć i ponowienie udostępnienia działa normalnie.
+
+## 2026-12-15: Proporcje okna overlayu wg udostępnianego ekranu
+
+- **Zmienione obszary:** `obywatele/static/obywatele/js/citizens_list.js` (`screenShareVideoAspect`, chrome-aware `clampScreenShareSize`, delta resize, `--tw-video-ar` z metadanych wideo), `home/static/home/css/tailwind.css` + wygenerowany `tailwind.build.css` (`aspect-ratio` wideo z zmiennej), test `citizens_list.test.js`, `docs/UI_STANDARDS.html`, `docs/UI_DEVELOPMENT_GUIDE.md`, plan i ten log.
+- **Co się zmieniło:** przy dokładnie jednym kafelku w siatce resize overlayu (uchwyt i strzałki) zachowuje proporcje udostępnianego ekranu — wysokość wyliczana z szerokości i `videoWidth`/`videoHeight`, z uwzględnieniem wysokości nagłówka i paddingów siatki. Przy wielu nadawcach rozmiar pozostaje swobodny. Kafelki wideo przechodzą z wymuszonego 16/9 na proporcje natywne (`--tw-video-ar` ustawiane przy `loadedmetadata`, fallback 16/9), więc ekrany o innym kształcie (np. pionowe) nie są już letterboxowane.
+- **Uzasadnienie:** użytkownik zgłosił, że proporcje okienka przy resize są dowolne; naturalnym punktem odniesienia jest proporcja samego udostępnianego ekranu. Decyzja o zakresie (tylko pojedynczy kafelek) potwierdzona z użytkownikiem.
+- **Weryfikacja:** 23/23 testy Jest w `citizens_list.test.js` (nowy scenariusz aspect-lock: pointer resize, klawiatura, powrót do swobodnego resize przy drugim nadawcy), `node --check`, `npm run build:css`, `ui_guard`, `regression_scan`.
+- **Spodziewany efekt:** przy jednym udostępnionym ekranie okienko zachowuje jego proporcje podczas skalowania; obraz w kafelku wypełnia całą powierzchnię bez pasów dla nie-16:9.
+
 ## 2026-12-15: Przesuwany i rozciągalny overlay udostępnianego ekranu
 
 - **Zmienione obszary:** `home/templates/home/base.html` (uchwyt `#citizens-screen-share-resize`), `obywatele/static/obywatele/js/citizens_list.js` (geometria, pointer drag/resize, obsługa klawiatury, reclamp po zmianie rozmiaru okna), `home/static/home/css/tailwind.css` + wygenerowany `tailwind.build.css` (style uchwytów, zmienne `--tw-ss-*`), `locale/pl/LC_MESSAGES/django.po`/`.mo`, `docs/UI_STANDARDS.html`, `docs/UI_DEVELOPMENT_GUIDE.md`, test `citizens_list.test.js` i ten log.

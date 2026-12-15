@@ -280,15 +280,17 @@
                 aria-label="{% trans 'Share screen' %}"
                 aria-pressed="false">
           <i data-screen-share-off class="fas fa-display tw-text-base" aria-hidden="true"></i>
-          <i data-screen-share-on class="fas fa-screen-share tw-text-base tw-d-none" aria-hidden="true"></i>
+          <i data-screen-share-on class="fas fa-display tw-text-base tw-d-none" aria-hidden="true"></i>
           <i data-screen-share-busy class="fas fa-circle-notch fa-spin tw-text-base tw-d-none" aria-hidden="true"></i>
         </button>
         <button id="citizens-screen-share-indicator" type="button" hx-preserve
                 class="tw-btn tw-btn-secondary tw-btn-sm tw-h-8 tw-px-2 tw-flex-none tw-d-none"
                 data-citizens-screen-share-indicator
                 data-label="{% trans 'Watch shared screen' %}"
-                title="{% trans 'Someone is sharing their screen' %}"
-                aria-label="{% trans 'Watch shared screen' %}">
+                data-label-hide="{% trans 'Hide shared screen' %}"
+                title="{% trans 'Watch shared screen' %}"
+                aria-label="{% trans 'Watch shared screen' %}"
+                aria-pressed="false">
           <i class="fas fa-display tw-text-base" aria-hidden="true"></i>
         </button>
       <!-- Search (always searches everywhere) -->
@@ -338,7 +340,8 @@
     <div id="citizens-screen-share-overlay" class="tw-screen-share-overlay tw-d-none" hx-preserve
          data-self-label="{% trans 'You' %}"
          data-unknown-label="{% trans 'Participant' %}"
-         data-fullscreen-label="{% trans 'Fullscreen' %}">
+         data-fullscreen-label="{% trans 'Fullscreen' %}"
+         data-takeover-note="{% trans 'is now sharing their screen — your share was stopped' %}">
       <div class="tw-screen-share-panel">
         <div class="tw-screen-share-header">
           <span class="tw-screen-share-title"><i class="fas fa-display" aria-hidden="true"></i>{% trans 'Shared screen' %}</span>
