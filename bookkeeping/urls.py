@@ -4,9 +4,6 @@ from .views import (
     AssetCreateView,
     AssetDeleteView,
     AssetDetailView,
-    AssetEntityDeleteView,
-    AssetEntityDetailView,
-    AssetEntityUpdateView,
     AssetListView,
     AssetUpdateView,
     BookkeepingCategoryAPI,
@@ -42,13 +39,10 @@ from .views import (
     TransactionListView,
     TransactionUpdateView,
     resource_create,
-    resource_delete,
     resource_entity_delete,
     resource_entity_toggle_closed,
     resource_entity_update,
     resource_search,
-    resource_toggle_closed,
-    resource_update,
 )
 
 app_name = 'bookkeeping'
@@ -64,12 +58,9 @@ urlpatterns = [
     # Asset URLs
     path('asset/', AssetListView.as_view(), name='asset_list'),
     path('asset/create/', AssetCreateView.as_view(), name='asset_create'),
-    path('asset/entity/<int:pk>/', AssetEntityDetailView.as_view(), name='asset_entity_detail'),
-    path('asset/entity/<int:pk>/update/', AssetEntityUpdateView.as_view(), name='asset_entity_update'),
-    path('asset/entity/<int:pk>/delete/', AssetEntityDeleteView.as_view(), name='asset_entity_delete'),
-    path('asset/<int:pk>/', AssetDetailView.as_view(), name='asset_detail'),
-    path('asset/<int:pk>/update/', AssetUpdateView.as_view(), name='asset_update'),
-    path('asset/<int:pk>/delete/', AssetDeleteView.as_view(), name='asset_delete'),
+    path('asset/entity/<int:pk>/', AssetDetailView.as_view(), name='asset_entity_detail'),
+    path('asset/entity/<int:pk>/update/', AssetUpdateView.as_view(), name='asset_entity_update'),
+    path('asset/entity/<int:pk>/delete/', AssetDeleteView.as_view(), name='asset_entity_delete'),
     # Partner URLs
     path('partner/', PartnerListView.as_view(), name='partner_list'),
     path('partner/create/', PartnerCreateView.as_view(), name='partner_create'),
@@ -103,9 +94,6 @@ urlpatterns = [
     # Member offers and needs, kept separate from financial Asset records.
     path('resource/', ResourceListView.as_view(), name='resource_list'),
     path('resource/create/', resource_create, name='resource_create'),
-    path('resource/<int:pk>/update/', resource_update, name='resource_update'),
-    path('resource/<int:pk>/delete/', resource_delete, name='resource_delete'),
-    path('resource/<int:pk>/close/', resource_toggle_closed, name='resource_toggle_closed'),
     path('resource/entity/<int:pk>/update/', resource_entity_update, name='resource_entity_update'),
     path('resource/entity/<int:pk>/delete/', resource_entity_delete, name='resource_entity_delete'),
     path('resource/entity/<int:pk>/close/', resource_entity_toggle_closed, name='resource_entity_toggle_closed'),

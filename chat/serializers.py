@@ -1,6 +1,6 @@
 from core.presence import presence_data
 from core.richtext import strip_tags
-from core.utils import citizen_color_class, user_display_name, user_initials
+from core.utils import citizen_color_class, serialize_user_brief, user_display_name, user_initials
 
 from .models import Message
 from .reactions import _reactions, _voter_lists, _voter_names_by_id, reaction_counts
@@ -29,20 +29,6 @@ def _message_author_labels(message: Message) -> tuple[str, str]:
         label = message.sender_display_name or 'System'
         return label, label
     return message.sender.username, user_display_name(message.sender)
-
-
-def get_avatar_url(user):
-    """Get user's uploaded avatar URL, or None when user has no avatar.
-
-    Callers decide the fallback (placeholder image, initials, etc.).
-    """
-    try:
-        profile = user.uzytkownik
-        if profile.avatar:
-            return profile.avatar.url
-    except Exception:
-        pass
-    return None
 
 
 def build_chat_message_event(message: Message, *, new: bool = False, temp_id: str = None, include_voters: bool = False, read_by=None, voter_names=None, reply_to=None) -> dict:
@@ -80,17 +66,7 @@ def build_chat_message_event(message: Message, *, new: bool = False, temp_id: st
     if read_by:
         for entry in read_by:
             user = entry.user
-            read_by_data.append(
-                {
-                    'user_id': user.id,
-                    'username': user.username,
-                    'display_name': user_display_name(user),
-                    'initials': user_initials(user),
-                    'avatar_url': get_avatar_url(user) or '/static/home/images/favicon.ico',
-                    'citizen_color_class': citizen_color_class(user.username),
-                    **presence_data(user),
-                }
-            )
+            read_by_data.append({'user_id': user.id, **serialize_user_brief(user, avatar_fallback='/static/home/images/favicon.ico')})
 
     event = {
         'type': 'chat.message',

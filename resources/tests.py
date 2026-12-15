@@ -1,13 +1,9 @@
-from decimal import Decimal
-
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
-from django.db import IntegrityError, connection, transaction
-from django.db.migrations.executor import MigrationExecutor
-from django.test import TestCase, TransactionTestCase
+from django.db import IntegrityError, transaction
+from django.test import TestCase
 
-from resources.models import Entity, LegacyEntityReference
+from resources.models import Entity
 from resources.services import match_active_offers_for_needs
 
 
@@ -107,13 +103,6 @@ class EntityModelTests(TestCase):
         with self.assertRaises(IntegrityError), transaction.atomic():
             Entity.objects.create(entity_type='physical_asset', name='Retired physical type')
 
-    def test_legacy_identity_is_unique_per_source_model(self):
-        resource_entity = Entity.objects.create(entity_type=Entity.Type.RESOURCE, resource_kind=Entity.ResourceKind.GIVE, name='Legacy resource item', is_community_owned=True)
-        LegacyEntityReference.objects.create(entity=resource_entity, source_model='bookkeeping.ResourceListing', source_pk=1)
-
-        with self.assertRaises(IntegrityError), transaction.atomic():
-            LegacyEntityReference.objects.create(entity=resource_entity, source_model='bookkeeping.ResourceListing', source_pk=1)
-
     def test_resource_names_are_unique_per_member_and_kind(self):
         first_user = get_user_model().objects.create_user(username='resource-owner-first')
         second_user = get_user_model().objects.create_user(username='resource-owner-second')
@@ -179,160 +168,3 @@ class ResourceMatchingServiceTests(TestCase):
         user = get_user_model().objects.create_user(username='matching-inactive-user', is_active=False)
 
         self.assertEqual(match_active_offers_for_needs(user, user.uzytkownik), [])
-
-
-class ResourceMigrationExecutorMixin:
-    def migrate(self, targets):
-        MigrationExecutor(connection).migrate(targets)
-        executor = MigrationExecutor(connection)
-        self.apps = executor.loader.project_state(list(executor.loader.applied_migrations)).apps
-
-
-class PhysicalAssetMigrationTests(ResourceMigrationExecutorMixin, TransactionTestCase):
-    migrate_from = [('resources', '0002_legacyentityreference')]
-    migrate_to = [('resources', '0003_copy_physical_assets')]
-
-    def setUp(self):
-        super().setUp()
-        self.assertTrue(connection.vendor == 'sqlite' and connection.creation.is_in_memory_db(connection.settings_dict['NAME']), 'Migration tests require an in-memory test database')
-        self.original_targets = MigrationExecutor(connection).loader.graph.leaf_nodes()
-        self.addCleanup(self.migrate, self.original_targets)
-        self.migrate(self.migrate_from)
-
-        CountryModel = self.apps.get_model('obywatele', 'Country')
-        PhysicalAsset = self.apps.get_model('bookkeeping', 'PhysicalAsset')
-        country, _ = CountryModel.objects.get_or_create(code='PL', defaults={'name': 'Poland'})
-        self.asset = PhysicalAsset.objects.create(name='Migration map hall', country_id=country.pk, city='Gdańsk', street='Długa', house_number='4', apartment_number='2')
-        self.old_pk = self.asset.pk
-        self.migrate(self.migrate_to)
-
-    def test_forward_migration_copies_location_and_tracks_the_old_identity(self):
-        EntityModel = self.apps.get_model('resources', 'Entity')
-        LegacyReferenceModel = self.apps.get_model('resources', 'LegacyEntityReference')
-        PhysicalAsset = self.apps.get_model('bookkeeping', 'PhysicalAsset')
-
-        entity = EntityModel.objects.get(entity_type='physical_asset')
-        reference = LegacyReferenceModel.objects.get(entity_id=entity.pk)
-
-        self.assertEqual((entity.name, entity.country_id, entity.city, entity.street, entity.house_number, entity.apartment_number), ('Migration map hall', self.asset.country_id, 'Gdańsk', 'Długa', '4', '2'))
-        self.assertIsNone(entity.author_id)
-        self.assertIsNone(entity.assigned_member_id)
-        self.assertFalse(entity.is_community_owned)
-        self.assertEqual((reference.source_model, reference.source_pk), ('bookkeeping.PhysicalAsset', self.old_pk))
-        self.assertTrue(PhysicalAsset.objects.filter(pk=self.old_pk).exists())
-
-    def test_reverse_migration_removes_only_the_copied_entity(self):
-        self.migrate(self.migrate_from)
-
-        EntityModel = self.apps.get_model('resources', 'Entity')
-        PhysicalAsset = self.apps.get_model('bookkeeping', 'PhysicalAsset')
-        self.assertFalse(EntityModel.objects.filter(entity_type='physical_asset').exists())
-        self.assertTrue(PhysicalAsset.objects.filter(pk=self.old_pk).exists())
-
-        self.migrate(self.migrate_to)
-
-
-class ResourceListingMigrationTests(ResourceMigrationExecutorMixin, TransactionTestCase):
-    migrate_from = [('resources', '0004_entity_entity_res_member_kind_uq_and_more')]
-    migrate_to = [('resources', '0005_copy_resource_listings')]
-
-    def setUp(self):
-        super().setUp()
-        self.assertTrue(connection.vendor == 'sqlite' and connection.creation.is_in_memory_db(connection.settings_dict['NAME']), 'Migration tests require an in-memory test database')
-        self.original_targets = MigrationExecutor(connection).loader.graph.leaf_nodes()
-        self.addCleanup(self.migrate, self.original_targets)
-        self.migrate(self.migrate_from)
-
-        UserModel = self.apps.get_model(settings.AUTH_USER_MODEL)
-        CountryModel = self.apps.get_model('obywatele', 'Country')
-        Uzytkownik = self.apps.get_model('obywatele', 'Uzytkownik')
-        ResourceListing = self.apps.get_model('bookkeeping', 'ResourceListing')
-        user = UserModel.objects.create(username='listing-legacy-owner')
-        country, _ = CountryModel.objects.get_or_create(code='PL', defaults={'name': 'Poland'})
-        profile = Uzytkownik.objects.create(uid_id=user.pk, country_id=country.pk)
-        listing = ResourceListing.objects.create(profile_id=profile.pk, name='Legacy community drill', description='Still available', kind='borrow', is_closed=True)
-        self.profile_id = profile.pk
-        self.old_pk = listing.pk
-        self.created_at = listing.created_at
-        self.updated_at = listing.updated_at
-        self.migrate(self.migrate_to)
-
-    def test_forward_migration_preserves_listing_fields_without_inventing_author(self):
-        EntityModel = self.apps.get_model('resources', 'Entity')
-        LegacyReferenceModel = self.apps.get_model('resources', 'LegacyEntityReference')
-        ResourceListing = self.apps.get_model('bookkeeping', 'ResourceListing')
-        entity = EntityModel.objects.get(entity_type='resource')
-        reference = LegacyReferenceModel.objects.get(entity_id=entity.pk)
-
-        self.assertEqual(
-            (entity.name, entity.description, entity.assigned_member_id, entity.resource_kind, entity.is_closed, entity.created_at, entity.updated_at),
-            ('Legacy community drill', 'Still available', self.profile_id, 'borrow', True, self.created_at, self.updated_at),
-        )
-        self.assertIsNone(entity.author_id)
-        self.assertEqual((reference.source_model, reference.source_pk), ('bookkeeping.ResourceListing', self.old_pk))
-        self.assertTrue(ResourceListing.objects.filter(pk=self.old_pk).exists())
-
-    def test_reverse_migration_removes_only_the_copied_entity(self):
-        self.migrate(self.migrate_from)
-
-        EntityModel = self.apps.get_model('resources', 'Entity')
-        ResourceListing = self.apps.get_model('bookkeeping', 'ResourceListing')
-        self.assertFalse(EntityModel.objects.filter(entity_type='resource').exists())
-        self.assertTrue(ResourceListing.objects.filter(pk=self.old_pk).exists())
-
-        self.migrate(self.migrate_to)
-
-
-class FinancialAssetMigrationTests(ResourceMigrationExecutorMixin, TransactionTestCase):
-    migrate_from = [('resources', '0005_copy_resource_listings')]
-    migrate_to = [('resources', '0006_copy_financial_assets')]
-
-    def setUp(self):
-        super().setUp()
-        self.assertTrue(connection.vendor == 'sqlite' and connection.creation.is_in_memory_db(connection.settings_dict['NAME']), 'Migration tests require an in-memory test database')
-        self.original_targets = MigrationExecutor(connection).loader.graph.leaf_nodes()
-        self.addCleanup(self.migrate, self.original_targets)
-        self.migrate(self.migrate_from)
-
-        Asset = self.apps.get_model('bookkeeping', 'Asset')
-        Category = self.apps.get_model('bookkeeping', 'Category')
-        Partner = self.apps.get_model('bookkeeping', 'Partner')
-        TransactionModel = self.apps.get_model('bookkeeping', 'Transaction')
-        Asset.objects.update(is_default=False)
-        self.asset = Asset.objects.create(code='MIG', name='Migration unit', symbol='M', decimal_places=4, is_currency=False, is_default=True)
-        category = Category.objects.create(name='Migration category')
-        partner = Partner.objects.create(name='Migration partner')
-        self.transaction = TransactionModel.objects.create(type='I', asset_id=self.asset.pk, category_id=category.pk, partner_id=partner.pk, amount=Decimal('12.50'))
-        self.asset_pk = self.asset.pk
-        self.transaction_pk = self.transaction.pk
-        self.migrate(self.migrate_to)
-
-    def test_forward_migration_copies_financial_fields_and_keeps_transaction_source(self):
-        EntityModel = self.apps.get_model('resources', 'Entity')
-        LegacyReferenceModel = self.apps.get_model('resources', 'LegacyEntityReference')
-        Asset = self.apps.get_model('bookkeeping', 'Asset')
-        TransactionModel = self.apps.get_model('bookkeeping', 'Transaction')
-        entity = EntityModel.objects.get(entity_type='financial_asset', code='MIG')
-        reference = LegacyReferenceModel.objects.get(entity_id=entity.pk)
-        transaction = TransactionModel.objects.get(pk=self.transaction_pk)
-
-        self.assertEqual((entity.name, entity.code, entity.symbol, entity.decimal_places, entity.is_currency, entity.is_default), ('Migration unit', 'MIG', 'M', 4, False, True))
-        self.assertIsNone(entity.author_id)
-        self.assertFalse(entity.is_community_owned)
-        self.assertIsNone(entity.assigned_member_id)
-        self.assertEqual((reference.source_model, reference.source_pk), ('bookkeeping.Asset', self.asset_pk))
-        self.assertEqual(transaction.asset_id, self.asset_pk)
-        self.assertEqual(transaction.amount, Decimal('12.50'))
-        self.assertTrue(Asset.objects.filter(pk=self.asset_pk).exists())
-
-    def test_reverse_migration_removes_only_the_copied_entity(self):
-        self.migrate(self.migrate_from)
-
-        EntityModel = self.apps.get_model('resources', 'Entity')
-        Asset = self.apps.get_model('bookkeeping', 'Asset')
-        TransactionModel = self.apps.get_model('bookkeeping', 'Transaction')
-        self.assertFalse(EntityModel.objects.filter(entity_type='financial_asset', code='MIG').exists())
-        self.assertTrue(Asset.objects.filter(pk=self.asset_pk).exists())
-        self.assertEqual(TransactionModel.objects.get(pk=self.transaction_pk).asset_id, self.asset_pk)
-
-        self.migrate(self.migrate_to)

@@ -63,6 +63,40 @@ def get_user_language(user):
     return language or settings.LANGUAGE_CODE
 
 
+def get_avatar_url(user):
+    """Get user's uploaded avatar URL, or None when user has no avatar.
+
+    Callers decide the fallback (placeholder image, initials, etc.).
+    """
+    try:
+        avatar = user.uzytkownik.avatar
+    except (AttributeError, ObjectDoesNotExist):
+        return None
+    if not avatar:
+        return None
+    try:
+        return avatar.url
+    except ValueError:
+        return None
+
+
+def serialize_user_brief(user, *, avatar_fallback=''):
+    """Shared compact user serialization for transport payloads (chat events, task popovers).
+
+    Callers add contract-specific keys (`user_id`/`id`, `profile_url`) and choose the avatar fallback.
+    """
+    from core.presence import presence_data
+
+    return {
+        'username': user.username,
+        'display_name': user_display_name(user),
+        'initials': user_initials(user),
+        'avatar_url': get_avatar_url(user) or avatar_fallback,
+        'citizen_color_class': citizen_color_class(user.username),
+        **presence_data(user),
+    }
+
+
 def get_site_domain():
     """
     Get the current site's domain from the django_site table.

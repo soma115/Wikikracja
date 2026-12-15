@@ -2,7 +2,7 @@
 # check=skip=SecretsUsedInArgOrEnv
 
 # 1. Builder stage - dependencies first (better cache utilization)
-FROM python:3.14.9-alpine AS builder
+FROM python:3.14.11-alpine3.25 AS builder
 WORKDIR /app
 
 # Build environment
@@ -36,7 +36,7 @@ RUN SECRET_KEY=build-time-insecure-secret-key python manage.py collectstatic --n
 RUN SECRET_KEY=build-time-insecure-secret-key python manage.py compilemessages --ignore=.git/* --ignore=static/* --ignore=.mypy_cache/* --ignore=.venv/*
 
 # 2. Runtime stage - minimal Alpine image
-FROM python:3.14.9-alpine AS runtime
+FROM python:3.14.11-alpine3.25 AS runtime
 WORKDIR /app
 
 # Runtime environment

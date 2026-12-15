@@ -7,6 +7,7 @@ from django.contrib.auth import get_user_model
 from core.notifications import NOTIF_LOG_TAG
 from core.presence import PRESENCE_GROUP, get_presence_status, record_presence
 from core.services.transcription import get_state as get_transcription_state
+from core.utils import get_avatar_url
 from obywatele.services import citizens_audio_room_state_group_name
 
 from .command_handlers import ChatCommandHandlers
@@ -14,7 +15,7 @@ from .exceptions import ClientError
 from .message_repository import ChatMessageRepository
 from .reaction_repository import ChatReactionRepository
 from .room_repository import ChatRoomRepository
-from .serializers import build_chat_message_payload, get_avatar_url
+from .serializers import build_chat_message_payload
 from .utils import OnlineUserRegistry, RoomRegistry
 
 log = logging.getLogger(__name__)

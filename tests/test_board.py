@@ -622,6 +622,89 @@ def test_unreferenced_upload_is_not_served(settings, tmp_path):
 
 
 @pytest.mark.django_db
+def test_direct_version_media_urls_are_not_served(settings, tmp_path):
+    from django.test import Client
+
+    settings.MEDIA_ROOT = tmp_path
+    author = UserFactory(username='version-media-author')
+    post = Post(title='Versioned media document', text='Original text', author=author, visibility=Post.Visibility.GROUP)
+    post.featured_image = SimpleUploadedFile('cover.png', b'image-bytes', content_type='image/png')
+    post.save()
+    post.attachments.create(file=SimpleUploadedFile('private.txt', b'private contents'), filename='private.txt')
+    post.text = 'Updated text'
+    post.updated_by = author
+    post.save()
+
+    version = post.versions.get()
+    attachment = version.attachments.get()
+    for field_file in (version.featured_image, attachment.file):
+        file_path = tmp_path / field_file.name
+        file_path.parent.mkdir(parents=True, exist_ok=True)
+        file_path.write_bytes(b'media-bytes')
+    anonymous_client = Client()
+
+    assert version.featured_image.name.startswith('board/versions/featured/')
+    assert attachment.file.name.startswith('board/versions/attachments/')
+    assert anonymous_client.get(version.featured_image.url).status_code == 404
+    assert anonymous_client.get(attachment.file.url).status_code == 404
+
+
+@pytest.mark.django_db
+def test_direct_transcription_media_urls_are_not_served(settings, tmp_path):
+    from django.test import Client
+
+    settings.MEDIA_ROOT = tmp_path
+    segment = tmp_path / 'transkrypcje' / '2026-12-15' / '1' / 'session-0001.wav'
+    segment.parent.mkdir(parents=True)
+    segment.write_bytes(b'RIFF-audio')
+
+    assert Client().get('/media/transkrypcje/2026-12-15/1/session-0001.wav').status_code == 404
+
+
+@pytest.mark.django_db
+def test_avatar_media_requires_an_authenticated_user(settings, tmp_path):
+    from django.test import Client
+
+    settings.MEDIA_ROOT = tmp_path
+    owner = UserFactory(username='avatar-media-owner')
+    owner.uzytkownik.avatar = SimpleUploadedFile('avatar.png', b'avatar-bytes', content_type='image/png')
+    owner.uzytkownik.save(update_fields=['avatar'])
+    avatar_url = owner.uzytkownik.avatar.url
+
+    assert Client().get(avatar_url).status_code == 404
+
+    member_client = Client()
+    member_client.force_login(UserFactory(username='avatar-media-reader'))
+    response = member_client.get(avatar_url)
+
+    assert response.status_code == 200
+    assert response['X-Content-Type-Options'] == 'nosniff'
+    assert b''.join(response.streaming_content) == b'avatar-bytes'
+    assert member_client.get('/media/avatars/../site_branding/logo.png').status_code == 404
+    assert member_client.get('/media/avatars/..%5C..%5Csite_branding%5Clogo.png').status_code == 404
+
+
+@pytest.mark.django_db
+def test_site_branding_media_is_public_except_proposed_logos(settings, tmp_path):
+    from django.test import Client
+
+    settings.MEDIA_ROOT = tmp_path
+    for relative_path in ('site_branding/logo.png', 'site_branding/derived/favicon.ico', 'site_branding/proposed/logo.png'):
+        file_path = tmp_path / relative_path
+        file_path.parent.mkdir(parents=True, exist_ok=True)
+        file_path.write_bytes(b'image-bytes')
+
+    anonymous_client = Client()
+    assert anonymous_client.get('/media/site_branding/logo.png').status_code == 200
+    assert anonymous_client.get('/media/site_branding/derived/favicon.ico').status_code == 200
+    assert anonymous_client.get('/media/site_branding/proposed/logo.png').status_code == 404
+
+    member_client = Client()
+    member_client.force_login(UserFactory(username='branding-media-reader'))
+    assert member_client.get('/media/site_branding/proposed/logo.png').status_code == 200
+
+
+@pytest.mark.django_db
 def test_view_post_detail_has_no_chat_link_next_to_title(authenticated_client):
     """Widok szczegółów dokumentu nie pokazuje guzika czatu obok tytułu."""
     client, _ = authenticated_client

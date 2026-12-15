@@ -78,7 +78,7 @@ platformowe AEC na Androidzie).
 Obok dźwięku użytkownicy połączeni z pokojem mogą udostępniać ekran
 (przez `getDisplayMedia`). Implementacja:
 
-- **Token:** `citizens_audio_token` w `obywatele/views.py` nadaje grant
+- **Token:** `citizens_audio_token` w `obywatele/views/audio.py` nadaje grant
   `canPublishSources` z `microphone`, `screen_share` i `screen_share_audio`
   oraz claim `name` (wyświetlana w podpisach kafelków). Bez rozszerzenia
   serwer LiveKit odrzuciłby publikację wideo.

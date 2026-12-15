@@ -4,8 +4,7 @@ from channels.db import database_sync_to_async
 from django.core.cache import cache
 from django.db.models import Count
 
-from core.presence import presence_data
-from core.utils import citizen_color_class, user_display_name, user_initials
+from core.utils import serialize_user_brief
 
 from .exceptions import ClientError
 from .models import Message, MessageReadBy, Room
@@ -201,23 +200,7 @@ class ChatRoomRepository:
     def get_read_by_data(self, message_id: int) -> list:
         message = self.get_accessible_message_sync(message_id)
         entries = MessageReadBy.objects.filter(message=message).select_related('user__uzytkownik').order_by('id')[:10]
-        from .serializers import get_avatar_url
-
-        result = []
-        for entry in entries:
-            user = entry.user
-            result.append(
-                {
-                    'user_id': user.id,
-                    'username': user.username,
-                    'display_name': user_display_name(user),
-                    'initials': user_initials(user),
-                    'avatar_url': get_avatar_url(user) or "/static/home/images/favicon.ico",
-                    'citizen_color_class': citizen_color_class(user.username),
-                    **presence_data(user),
-                }
-            )
-        return result
+        return [{'user_id': entry.user.id, **serialize_user_brief(entry.user, avatar_fallback='/static/home/images/favicon.ico')} for entry in entries]
 
     @database_sync_to_async
     def get_unread_count(self) -> int:

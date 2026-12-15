@@ -11,7 +11,7 @@ channels_redis==4.3.0
 msgpack==1.2.4
 cryptography==50.0.2
 daphne==4.2.2
-Django==6.0.9
+Django==6.0.11
 certifi==2026.10.19
 django-allauth~=65.16.1
 django-browser-reload==1.21.0
@@ -41,6 +41,6 @@ pytest-asyncio==1.4.0
 pytest-xdist==3.6.1
 factory-boy==3.3.1
 Pillow==13.0.0
-PyJWT==2.13.0
+PyJWT==2.15.1
 ruff==0.16.2
 pre-commit==4.6.2

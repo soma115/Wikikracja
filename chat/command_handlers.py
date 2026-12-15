@@ -9,12 +9,12 @@ from django.utils import timezone
 
 from core.presence import PRESENCE_GROUP
 from core.richtext import sanitize
-from core.utils import user_display_name
+from core.utils import get_avatar_url, user_display_name
 
 from .exceptions import ClientError
 from .notification_queue import clear_room_notification_state
 from .reactions import ChatReactionService
-from .serializers import build_chat_message_payloads, get_avatar_url
+from .serializers import build_chat_message_payloads
 from .services import send_message
 from .utils import get_upload_path
 

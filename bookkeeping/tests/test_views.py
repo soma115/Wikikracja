@@ -19,7 +19,7 @@ from django.utils.translation import gettext as _
 from bookkeeping.models import Category, Partner, Transaction
 from bookkeeping.views import AssetDeleteView
 from obywatele.models import Country, Region
-from resources.models import LEGACY_FINANCIAL_ASSET_SOURCE, LEGACY_RESOURCE_LISTING_SOURCE, Entity, LegacyEntityReference
+from resources.models import Entity
 
 User = get_user_model()
 
@@ -32,8 +32,6 @@ class BookkeepingViewTests(TestCase):
     def setUpTestData(cls):
         cls.user = User.objects.create_user(username='bk', email='bk@example.com', password='x')
         cls.asset = Entity.objects.create(entity_type=Entity.Type.FINANCIAL_ASSET, code='TST', name='Test Asset', symbol='T')
-        cls.asset.legacy_asset_pk = 900000
-        LegacyEntityReference.objects.create(entity=cls.asset, source_model=LEGACY_FINANCIAL_ASSET_SOURCE, source_pk=cls.asset.legacy_asset_pk)
         cls.entity = cls.asset
         cls.category = Category.objects.create(name='Test Cat')
         cls.partner = Partner.objects.create(name='Test Partner')
@@ -114,12 +112,7 @@ class BookkeepingViewTests(TestCase):
     def test_shared_edit_views_require_login(self):
         anonymous_client = Client()
         transaction = self._transaction()
-        cases = (
-            ('bookkeeping:asset_update', self.asset.legacy_asset_pk),
-            ('bookkeeping:category_update', self.category),
-            ('bookkeeping:partner_update', self.partner),
-            ('bookkeeping:transaction_update', transaction),
-        )
+        cases = (('bookkeeping:asset_entity_update', self.asset), ('bookkeeping:category_update', self.category), ('bookkeeping:partner_update', self.partner), ('bookkeeping:transaction_update', transaction))
 
         for url_name, instance in cases:
             pk = instance if isinstance(instance, int) else instance.pk
@@ -144,17 +137,7 @@ class BookkeepingViewTests(TestCase):
         self.assertEqual(entity.name, 'Polski złoty')
         self.assertTrue(entity.is_default)
 
-    def test_legacy_asset_url_updates_the_mapped_entity(self):
-        response = self.client.post(reverse('bookkeeping:asset_update', args=[self.asset.legacy_asset_pk]), {'code': 'TST', 'name': 'Legacy URL edit', 'symbol': 'T', 'decimal_places': 2, 'is_currency': 'on'})
-
-        self.assertRedirects(response, reverse('bookkeeping:asset_list'))
-        self.asset.refresh_from_db()
-        self.assertEqual(self.asset.name, 'Legacy URL edit')
-        self.assertTrue(LegacyEntityReference.objects.filter(entity=self.asset, source_model=LEGACY_FINANCIAL_ASSET_SOURCE, source_pk=self.asset.legacy_asset_pk).exists())
-
-    def test_canonical_asset_routes_resolve_entity_pk_when_legacy_pk_differs(self):
-        self.assertNotEqual(self.asset.pk, self.asset.legacy_asset_pk)
-
+    def test_asset_routes_resolve_entity_pk(self):
         detail_response = self.client.get(reverse('bookkeeping:asset_entity_detail', args=[self.asset.pk]))
         self.assertEqual(detail_response.status_code, 200)
         self.assertEqual(detail_response.context['asset'].pk, self.asset.pk)
@@ -169,7 +152,6 @@ class BookkeepingViewTests(TestCase):
         self.assertRedirects(response, reverse('bookkeeping:asset_list'))
         self.asset.refresh_from_db()
         self.assertEqual(self.asset.name, 'Canonical URL edit')
-        self.assertTrue(LegacyEntityReference.objects.filter(entity=self.asset, source_model=LEGACY_FINANCIAL_ASSET_SOURCE, source_pk=self.asset.legacy_asset_pk).exists())
 
     def test_deleting_unused_financial_entity(self):
         self.client.post(reverse('bookkeeping:asset_create'), {'code': 'DEL', 'name': 'Delete unit', 'symbol': 'D', 'decimal_places': 2})
@@ -183,7 +165,7 @@ class BookkeepingViewTests(TestCase):
     def test_edit_forms_render_prefilled_data(self):
         transaction = self._transaction()
         cases = (
-            ('bookkeeping:asset_update', self.asset.legacy_asset_pk, self.entity, 'form'),
+            ('bookkeeping:asset_entity_update', self.asset.pk, self.entity, 'form'),
             ('bookkeeping:category_update', self.category.pk, self.category, 'form'),
             ('bookkeeping:partner_update', self.partner.pk, self.partner, 'form'),
             ('bookkeeping:transaction_update', transaction.pk, transaction, 'transaction_form'),
@@ -236,7 +218,7 @@ class BookkeepingViewTests(TestCase):
     def test_edit_forms_rerender_errors_without_saving(self):
         transaction = self._transaction()
         cases = (
-            ('bookkeeping:asset_update', self.asset, {'code': '', 'name': 'Test Asset', 'symbol': 'T', 'decimal_places': 2}, 'form'),
+            ('bookkeeping:asset_entity_update', self.asset, {'code': '', 'name': 'Test Asset', 'symbol': 'T', 'decimal_places': 2}, 'form'),
             ('bookkeeping:category_update', self.category, {'name': ''}, 'form'),
             ('bookkeeping:partner_update', self.partner, {'name': ''}, 'form'),
             (
@@ -249,7 +231,7 @@ class BookkeepingViewTests(TestCase):
 
         for url_name, instance, data, context_name in cases:
             with self.subTest(url_name=url_name):
-                pk = getattr(instance, 'legacy_asset_pk', getattr(instance, 'legacy_physical_pk', instance.pk))
+                pk = instance.pk
                 response = self.client.post(reverse(url_name, args=[pk]), data)
                 self.assertEqual(response.status_code, 200)
                 self.assertTrue(response.context[context_name].errors)
@@ -284,7 +266,7 @@ class BookkeepingViewTests(TestCase):
     def test_protected_delete_blocks_object_with_transactions(self):
         self._transaction()
 
-        routes = (('bookkeeping:asset_delete', self.asset.legacy_asset_pk), ('bookkeeping:asset_entity_delete', self.asset.pk))
+        routes = (('bookkeeping:asset_entity_delete', self.asset.pk),)
         for route_name, pk in routes:
             url = reverse(route_name, args=[pk])
             with self.subTest(route=route_name):
@@ -323,7 +305,7 @@ class BookkeepingViewTests(TestCase):
         self.assertContains(response, f'href="{reverse("bookkeeping:asset_entity_detail", args=[self.asset.pk])}"')
 
     def test_asset_detail_does_not_repeat_code_as_badge(self):
-        response = self.client.get(reverse('bookkeeping:asset_detail', args=[self.asset.legacy_asset_pk]))
+        response = self.client.get(reverse('bookkeeping:asset_entity_detail', args=[self.asset.pk]))
 
         self.assertNotContains(response, 'tw-badge tw-badge-secondary')
 
@@ -526,10 +508,8 @@ class ResourceListingViewTests(TestCase):
         self.client.force_login(self.owner)
         self.list_url = reverse('bookkeeping:resource_list')
 
-    def _legacy_resource(self, profile, *, name, kind, description='', is_closed=False, source_pk=None):
-        entity = Entity.objects.create(entity_type=Entity.Type.RESOURCE, resource_kind=kind, name=name, description=description, is_closed=is_closed, assigned_member=profile)
-        LegacyEntityReference.objects.create(entity=entity, source_model=LEGACY_RESOURCE_LISTING_SOURCE, source_pk=entity.pk if source_pk is None else source_pk)
-        return entity
+    def _resource(self, profile, *, name, kind, description='', is_closed=False):
+        return Entity.objects.create(entity_type=Entity.Type.RESOURCE, resource_kind=kind, name=name, description=description, is_closed=is_closed, assigned_member=profile)
 
     def test_views_require_login(self):
         client = Client()
@@ -573,8 +553,8 @@ class ResourceListingViewTests(TestCase):
         self.other_user.save(update_fields=['first_name'])
         self.viewer.first_name = 'Private creator'
         self.viewer.save(update_fields=['first_name'])
-        need = self._legacy_resource(self.owner.uzytkownik, name='Rower miejski', kind=Entity.ResourceKind.NEED)
-        offer = self._legacy_resource(self.other_user.uzytkownik, name='rower miejski', kind=Entity.ResourceKind.GIVE)
+        need = self._resource(self.owner.uzytkownik, name='Rower miejski', kind=Entity.ResourceKind.NEED)
+        offer = self._resource(self.other_user.uzytkownik, name='rower miejski', kind=Entity.ResourceKind.GIVE)
         offer.author = self.viewer
         offer.save(update_fields=['author'])
 
@@ -591,8 +571,8 @@ class ResourceListingViewTests(TestCase):
         self.assertNotIn('Private creator', match_section)
 
     def test_resource_list_shows_management_actions_only_to_listing_owners(self):
-        owned = self._legacy_resource(self.owner.uzytkownik, name='My resource', kind=Entity.ResourceKind.GIVE)
-        other = self._legacy_resource(self.other_user.uzytkownik, name='Other resource', kind=Entity.ResourceKind.GIVE)
+        owned = self._resource(self.owner.uzytkownik, name='My resource', kind=Entity.ResourceKind.GIVE)
+        other = self._resource(self.other_user.uzytkownik, name='Other resource', kind=Entity.ResourceKind.GIVE)
 
         response = self.client.get(self.list_url)
 
@@ -604,17 +584,13 @@ class ResourceListingViewTests(TestCase):
         self.assertNotContains(response, reverse('bookkeeping:resource_entity_toggle_closed', args=[other.pk]))
         self.assertNotContains(response, reverse('bookkeeping:resource_entity_delete', args=[other.pk]))
 
-    def test_legacy_listing_uses_entity_management_urls(self):
-        legacy_pk = 900001
-        entity = self._legacy_resource(self.owner.uzytkownik, name='Mapped resource', kind=Entity.ResourceKind.BORROW, source_pk=legacy_pk)
+    def test_listing_uses_entity_management_urls(self):
+        entity = self._resource(self.owner.uzytkownik, name='Mapped resource', kind=Entity.ResourceKind.BORROW)
         response = self.client.get(self.list_url)
 
         entity_urls = (('bookkeeping:resource_entity_update', entity.pk), ('bookkeeping:resource_entity_delete', entity.pk), ('bookkeeping:resource_entity_toggle_closed', entity.pk))
-        legacy_urls = (('bookkeeping:resource_update', legacy_pk), ('bookkeeping:resource_delete', legacy_pk), ('bookkeeping:resource_toggle_closed', legacy_pk))
         for route_name, pk in entity_urls:
             self.assertContains(response, reverse(route_name, args=[pk]))
-        for route_name, pk in legacy_urls:
-            self.assertNotContains(response, reverse(route_name, args=[pk]))
 
         edit_url = reverse('bookkeeping:resource_entity_update', args=[entity.pk])
         self.assertEqual(self.client.get(edit_url).status_code, 200)
@@ -623,10 +599,9 @@ class ResourceListingViewTests(TestCase):
         entity.refresh_from_db()
         self.assertTrue(entity.is_closed)
 
-    def test_legacy_and_entity_update_routes_keep_their_form_actions(self):
-        legacy_pk = 900005
-        entity = self._legacy_resource(self.owner.uzytkownik, name='Shared update handler', kind=Entity.ResourceKind.BORROW, source_pk=legacy_pk)
-        routes = (('bookkeeping:resource_update', legacy_pk), ('bookkeeping:resource_entity_update', entity.pk))
+    def test_entity_update_route_keeps_its_form_action(self):
+        entity = self._resource(self.owner.uzytkownik, name='Shared update handler', kind=Entity.ResourceKind.BORROW)
+        routes = (('bookkeeping:resource_entity_update', entity.pk),)
 
         for route_name, pk in routes:
             url = reverse(route_name, args=[pk])
@@ -641,14 +616,8 @@ class ResourceListingViewTests(TestCase):
                 self.assertNotContains(response, 'data-tw-dismiss="modal"')
 
     def test_delete_and_close_routes_remain_post_only(self):
-        legacy_pk = 900006
-        entity = self._legacy_resource(self.owner.uzytkownik, name='Post-only listing', kind=Entity.ResourceKind.GIVE, source_pk=legacy_pk)
-        routes = (
-            ('bookkeeping:resource_delete', legacy_pk),
-            ('bookkeeping:resource_entity_delete', entity.pk),
-            ('bookkeeping:resource_toggle_closed', legacy_pk),
-            ('bookkeeping:resource_entity_toggle_closed', entity.pk),
-        )
+        entity = self._resource(self.owner.uzytkownik, name='Post-only listing', kind=Entity.ResourceKind.GIVE)
+        routes = (('bookkeeping:resource_entity_delete', entity.pk), ('bookkeeping:resource_entity_toggle_closed', entity.pk))
 
         for route_name, pk in routes:
             with self.subTest(route=route_name):
@@ -699,7 +668,6 @@ class ResourceListingViewTests(TestCase):
         self.assertRedirects(response, self.list_url)
         entity = Entity.objects.get(entity_type=Entity.Type.RESOURCE, name='Rower')
         self.assertEqual((entity.author, entity.assigned_member, entity.resource_kind, entity.name, entity.description), (self.owner, self.owner.uzytkownik, 'give', 'Rower', 'Do oddania'))
-        self.assertFalse(LegacyEntityReference.objects.filter(entity=entity, source_model=LEGACY_RESOURCE_LISTING_SOURCE).exists())
 
         other_entity = Entity.objects.create(entity_type=Entity.Type.RESOURCE, author=self.other_user, assigned_member=self.other_user.uzytkownik, name='Other bike', resource_kind=Entity.ResourceKind.GIVE)
         response = self.client.post(reverse('bookkeeping:resource_entity_update', args=[entity.pk]), {'kind': 'sale', 'name': 'Rower miejski', 'description': 'Sprawny', **member_assignment})
@@ -708,29 +676,6 @@ class ResourceListingViewTests(TestCase):
         entity.refresh_from_db()
         self.assertEqual((entity.author, entity.assigned_member, entity.resource_kind, entity.name, entity.description), (self.owner, self.owner.uzytkownik, 'sale', 'Rower miejski', 'Sprawny'))
         self.assertTrue(Entity.objects.filter(pk=other_entity.pk).exists())
-
-    def test_legacy_resource_url_updates_the_mapped_entity(self):
-        legacy_pk = 900002
-        entity = self._legacy_resource(self.owner.uzytkownik, name='Legacy drill', kind=Entity.ResourceKind.BORROW, source_pk=legacy_pk)
-
-        response = self.client.post(
-            reverse('bookkeeping:resource_update', args=[legacy_pk]),
-            {'kind': 'sale', 'name': 'Legacy drill', 'description': 'Available', 'assignment_scope': Entity.AssignmentScope.MEMBER, 'assigned_member': self.owner.uzytkownik.pk},
-        )
-
-        self.assertRedirects(response, self.list_url)
-        entity.refresh_from_db()
-        self.assertEqual((entity.resource_kind, entity.description), ('sale', 'Available'))
-        self.assertIsNone(entity.author_id)
-
-    def test_legacy_resource_delete_url_remains_usable(self):
-        legacy_pk = 900003
-        entity = self._legacy_resource(self.owner.uzytkownik, name='Legacy listing', kind=Entity.ResourceKind.GIVE, source_pk=legacy_pk)
-
-        response = self.client.post(reverse('bookkeeping:resource_delete', args=[legacy_pk]))
-
-        self.assertRedirects(response, self.list_url)
-        self.assertFalse(Entity.objects.filter(pk=entity.pk).exists())
 
     def test_resource_author_can_assign_to_another_member(self):
         response = self.client.post(
@@ -741,8 +686,6 @@ class ResourceListingViewTests(TestCase):
         self.assertRedirects(response, self.list_url)
         entity = Entity.objects.get(entity_type=Entity.Type.RESOURCE, name='Shared bicycle')
         self.assertEqual((entity.author, entity.assigned_member), (self.owner, self.other_user.uzytkownik))
-        self.assertFalse(LegacyEntityReference.objects.filter(entity=entity, source_model=LEGACY_RESOURCE_LISTING_SOURCE).exists())
-
         self.client.force_login(self.other_user)
         response = self.client.post(
             reverse('bookkeeping:resource_entity_update', args=[entity.pk]),
@@ -769,24 +712,21 @@ class ResourceListingViewTests(TestCase):
         self.assertTrue(entity.is_community_owned)
         self.assertContains(self.client.get(self.list_url, {'q': 'Community drill'}), str(Entity.AssignmentScope.COMMUNITY.label))
 
-    def test_legacy_resource_transferred_to_community_survives_profile_deletion(self):
-        entity = self._legacy_resource(self.owner.uzytkownik, name='Shared legacy drill', kind=Entity.ResourceKind.BORROW)
-        reference = LegacyEntityReference.objects.get(source_model=LEGACY_RESOURCE_LISTING_SOURCE, source_pk=entity.pk)
+    def test_resource_transferred_to_community_survives_profile_deletion(self):
+        entity = self._resource(self.owner.uzytkownik, name='Shared drill', kind=Entity.ResourceKind.BORROW)
 
         response = self.client.post(
-            reverse('bookkeeping:resource_update', args=[entity.pk]),
-            {'kind': 'borrow', 'name': 'Shared legacy drill', 'description': 'Community property', 'assignment_scope': Entity.AssignmentScope.COMMUNITY, 'assigned_member': ''},
+            reverse('bookkeeping:resource_entity_update', args=[entity.pk]),
+            {'kind': 'borrow', 'name': 'Shared drill', 'description': 'Community property', 'assignment_scope': Entity.AssignmentScope.COMMUNITY, 'assigned_member': ''},
         )
 
         self.assertRedirects(response, self.list_url)
-        self.assertTrue(LegacyEntityReference.objects.filter(pk=reference.pk).exists())
         entity.refresh_from_db()
         self.assertTrue(entity.is_community_owned)
         self.assertIsNone(entity.author_id)
 
         self.owner.delete()
         entity.refresh_from_db()
-        self.assertTrue(LegacyEntityReference.objects.filter(pk=reference.pk).exists())
         self.assertTrue(entity.is_community_owned)
         self.assertIsNone(entity.author_id)
 
@@ -794,8 +734,8 @@ class ResourceListingViewTests(TestCase):
         response = self.client.get(self.list_url)
         self.assertEqual([item.pk for item in response.context['resource_listings']], [entity.pk])
         response = self.client.post(
-            reverse('bookkeeping:resource_update', args=[entity.pk]),
-            {'kind': 'borrow', 'name': 'Shared legacy drill', 'description': 'Assigned to a member', 'assignment_scope': Entity.AssignmentScope.MEMBER, 'assigned_member': self.other_user.uzytkownik.pk},
+            reverse('bookkeeping:resource_entity_update', args=[entity.pk]),
+            {'kind': 'borrow', 'name': 'Shared drill', 'description': 'Assigned to a member', 'assignment_scope': Entity.AssignmentScope.MEMBER, 'assigned_member': self.other_user.uzytkownik.pk},
         )
         self.assertRedirects(response, self.list_url)
         entity.refresh_from_db()
@@ -804,12 +744,12 @@ class ResourceListingViewTests(TestCase):
         self.assertIsNone(entity.author_id)
 
     def test_listing_names_remain_unique_per_owner_and_kind(self):
-        listing = self._legacy_resource(self.owner.uzytkownik, name='Rower', kind=Entity.ResourceKind.GIVE)
-        self._legacy_resource(self.owner.uzytkownik, name='Wiertarka', kind=Entity.ResourceKind.GIVE)
-        self._legacy_resource(self.owner.uzytkownik, name='Rower', kind=Entity.ResourceKind.SALE)
+        listing = self._resource(self.owner.uzytkownik, name='Rower', kind=Entity.ResourceKind.GIVE)
+        self._resource(self.owner.uzytkownik, name='Wiertarka', kind=Entity.ResourceKind.GIVE)
+        self._resource(self.owner.uzytkownik, name='Rower', kind=Entity.ResourceKind.SALE)
 
         response = self.client.post(
-            reverse('bookkeeping:resource_update', args=[listing.pk]),
+            reverse('bookkeeping:resource_entity_update', args=[listing.pk]),
             {'kind': 'give', 'name': ' WIERTARKA ', 'description': '', 'assignment_scope': Entity.AssignmentScope.MEMBER, 'assigned_member': self.owner.uzytkownik.pk},
         )
 
@@ -819,16 +759,8 @@ class ResourceListingViewTests(TestCase):
         self.assertEqual(listing.name, 'Rower')
 
     def test_only_owner_can_edit_or_delete_listing(self):
-        legacy_pk = 900007
-        listing = self._legacy_resource(self.other_user.uzytkownik, name='Wiertarka', kind=Entity.ResourceKind.BORROW, source_pk=legacy_pk)
-        routes = (
-            ('bookkeeping:resource_update', legacy_pk, 'get'),
-            ('bookkeeping:resource_entity_update', listing.pk, 'get'),
-            ('bookkeeping:resource_delete', legacy_pk, 'post'),
-            ('bookkeeping:resource_entity_delete', listing.pk, 'post'),
-            ('bookkeeping:resource_toggle_closed', legacy_pk, 'post'),
-            ('bookkeeping:resource_entity_toggle_closed', listing.pk, 'post'),
-        )
+        listing = self._resource(self.other_user.uzytkownik, name='Wiertarka', kind=Entity.ResourceKind.BORROW)
+        routes = (('bookkeeping:resource_entity_update', listing.pk, 'get'), ('bookkeeping:resource_entity_delete', listing.pk, 'post'), ('bookkeeping:resource_entity_toggle_closed', listing.pk, 'post'))
 
         for route_name, pk, method in routes:
             with self.subTest(route=route_name):
@@ -849,26 +781,24 @@ class ResourceListingViewTests(TestCase):
         self.assertRedirects(response, self.list_url)
         self.assertFalse(Entity.objects.filter(pk=entity.pk).exists())
 
-    def test_deleting_profile_removes_its_legacy_entity_mirror(self):
-        entity = self._legacy_resource(self.owner.uzytkownik, name='Profile drill', kind=Entity.ResourceKind.GIVE)
+    def test_deleting_profile_unassigns_its_entities(self):
+        entity = self._resource(self.owner.uzytkownik, name='Profile drill', kind=Entity.ResourceKind.GIVE)
 
         self.owner.uzytkownik.delete()
 
-        self.assertFalse(Entity.objects.filter(pk=entity.pk).exists())
-        self.assertFalse(LegacyEntityReference.objects.filter(source_model=LEGACY_RESOURCE_LISTING_SOURCE, source_pk=entity.pk).exists())
+        entity.refresh_from_db()
+        self.assertIsNone(entity.assigned_member_id)
 
     def test_owner_can_close_and_restore_listing(self):
-        legacy_pk = 900004
-        listing = self._legacy_resource(self.owner.uzytkownik, name='Rower', kind=Entity.ResourceKind.GIVE, source_pk=legacy_pk)
-        toggle_url = reverse('bookkeeping:resource_toggle_closed', args=[legacy_pk])
+        listing = self._resource(self.owner.uzytkownik, name='Rower', kind=Entity.ResourceKind.GIVE)
+        toggle_url = reverse('bookkeeping:resource_entity_toggle_closed', args=[listing.pk])
 
         response = self.client.post(toggle_url, {'closed': '1'})
 
         self.assertRedirects(response, self.list_url)
         listing.refresh_from_db()
         self.assertTrue(listing.is_closed)
-        reference = LegacyEntityReference.objects.get(source_model=LEGACY_RESOURCE_LISTING_SOURCE, source_pk=legacy_pk)
-        entity = reference.entity
+        entity = listing
         self.assertTrue(entity.is_closed)
         self.assertIsNone(entity.author_id)
         response = self.client.get(self.list_url, {'q': 'Rower'})
@@ -883,18 +813,18 @@ class ResourceListingViewTests(TestCase):
         self.assertFalse(listing.is_closed)
 
     def test_only_owner_can_close_listing(self):
-        listing = self._legacy_resource(self.other_user.uzytkownik, name='Rower', kind=Entity.ResourceKind.GIVE)
+        listing = self._resource(self.other_user.uzytkownik, name='Rower', kind=Entity.ResourceKind.GIVE)
 
-        response = self.client.post(reverse('bookkeeping:resource_toggle_closed', args=[listing.pk]), {'closed': '1'})
+        response = self.client.post(reverse('bookkeeping:resource_entity_toggle_closed', args=[listing.pk]), {'closed': '1'})
 
         self.assertEqual(response.status_code, 404)
         listing.refresh_from_db()
         self.assertFalse(listing.is_closed)
 
     def test_resource_catalog_filters_and_splits_offers_and_needs(self):
-        self._legacy_resource(self.owner.uzytkownik, name='Rower', description='Do odebrania', kind=Entity.ResourceKind.GIVE)
-        self._legacy_resource(self.other_user.uzytkownik, name='Rower', description='Szukam roweru', kind=Entity.ResourceKind.NEED)
-        self._legacy_resource(self.owner.uzytkownik, name='Wiertarka', kind=Entity.ResourceKind.BORROW)
+        self._resource(self.owner.uzytkownik, name='Rower', description='Do odebrania', kind=Entity.ResourceKind.GIVE)
+        self._resource(self.other_user.uzytkownik, name='Rower', description='Szukam roweru', kind=Entity.ResourceKind.NEED)
+        self._resource(self.owner.uzytkownik, name='Wiertarka', kind=Entity.ResourceKind.BORROW)
         self.client.force_login(self.viewer)
 
         response = self.client.get(self.list_url, {'q': 'Rower'})
@@ -992,8 +922,8 @@ class ResourceListingViewTests(TestCase):
         self.assertNotContains(viewer_response, 'Other archived resource')
 
     def test_profile_link_can_filter_resource_catalog_to_that_owner(self):
-        self._legacy_resource(self.owner.uzytkownik, name='Rower', kind=Entity.ResourceKind.GIVE)
-        self._legacy_resource(self.other_user.uzytkownik, name='Wiertarka', kind=Entity.ResourceKind.GIVE)
+        self._resource(self.owner.uzytkownik, name='Rower', kind=Entity.ResourceKind.GIVE)
+        self._resource(self.other_user.uzytkownik, name='Wiertarka', kind=Entity.ResourceKind.GIVE)
 
         response = self.client.get(self.list_url, {'profile': self.owner.uzytkownik.pk})
 
@@ -1001,7 +931,7 @@ class ResourceListingViewTests(TestCase):
         self.assertContains(response, f'name="profile" value="{self.owner.uzytkownik.pk}"')
 
     def test_invalid_profile_filters_return_empty_results_without_error(self):
-        self._legacy_resource(self.owner.uzytkownik, name='Rower', kind=Entity.ResourceKind.GIVE)
+        self._resource(self.owner.uzytkownik, name='Rower', kind=Entity.ResourceKind.GIVE)
 
         for profile_id in (chr(178), '9' * 20, '9' * 5000):
             with self.subTest(profile_id=profile_id[:20]):
@@ -1011,8 +941,8 @@ class ResourceListingViewTests(TestCase):
 
     def test_pagination_does_not_report_items_on_other_pages_as_missing(self):
         for index in range(24):
-            self._legacy_resource(self.owner.uzytkownik, name=f'Offer {index:02d}', kind=Entity.ResourceKind.BORROW)
-        self._legacy_resource(self.other_user.uzytkownik, name='Need one', kind=Entity.ResourceKind.NEED)
+            self._resource(self.owner.uzytkownik, name=f'Offer {index:02d}', kind=Entity.ResourceKind.BORROW)
+        self._resource(self.other_user.uzytkownik, name='Need one', kind=Entity.ResourceKind.NEED)
 
         first_page = self.client.get(self.list_url)
         self.assertEqual((first_page.context['offer_count'], first_page.context['need_count']), (24, 1))
@@ -1034,32 +964,32 @@ class ResourceListingViewTests(TestCase):
         self.assertFalse(response.context['resource_listings'])
 
     def test_bookkeeping_stepper_counts_listings_of_active_profiles(self):
-        self._legacy_resource(self.owner.uzytkownik, name='Rower', kind=Entity.ResourceKind.GIVE)
-        self._legacy_resource(self.other_user.uzytkownik, name='Wiertarka', kind=Entity.ResourceKind.BORROW)
-        self._legacy_resource(self.owner.uzytkownik, name='Closed listing', kind=Entity.ResourceKind.GIVE, is_closed=True)
+        self._resource(self.owner.uzytkownik, name='Rower', kind=Entity.ResourceKind.GIVE)
+        self._resource(self.other_user.uzytkownik, name='Wiertarka', kind=Entity.ResourceKind.BORROW)
+        self._resource(self.owner.uzytkownik, name='Closed listing', kind=Entity.ResourceKind.GIVE, is_closed=True)
         inactive_user = User.objects.create_user(username='resource-inactive', password='secret', is_active=False)
-        self._legacy_resource(inactive_user.uzytkownik, name='Inactive listing', kind=Entity.ResourceKind.GIVE)
+        self._resource(inactive_user.uzytkownik, name='Inactive listing', kind=Entity.ResourceKind.GIVE)
 
         response = self.client.get(self.list_url)
 
         self.assertContains(response, 'class="tw-stepper-step-count">2</span>')
 
     def test_resource_search_respects_selected_kind(self):
-        self._legacy_resource(self.owner.uzytkownik, name='Wiertarka', kind=Entity.ResourceKind.GIVE)
+        self._resource(self.owner.uzytkownik, name='Wiertarka', kind=Entity.ResourceKind.GIVE)
 
         response = self.client.get(reverse('bookkeeping:resource_search'), {'q': 'Wiert', 'kind': 'need'})
 
         self.assertEqual(response.json()['items'], [])
 
     def test_resource_search_does_not_suggest_resources_for_other_entity_types(self):
-        self._legacy_resource(self.owner.uzytkownik, name='Wiertarka', kind=Entity.ResourceKind.GIVE)
+        self._resource(self.owner.uzytkownik, name='Wiertarka', kind=Entity.ResourceKind.GIVE)
 
         response = self.client.get(reverse('bookkeeping:resource_search'), {'q': 'Wiert', 'entity_type': 'financial_asset'})
 
         self.assertEqual(response.json()['items'], [])
 
     def test_resource_descriptions_are_escaped_and_urls_clickable(self):
-        self._legacy_resource(self.owner.uzytkownik, name='Rower', description='<script>alert(1)</script> https://example.com', kind=Entity.ResourceKind.GIVE)
+        self._resource(self.owner.uzytkownik, name='Rower', description='<script>alert(1)</script> https://example.com', kind=Entity.ResourceKind.GIVE)
 
         response = self.client.get(self.list_url, {'q': 'Rower'})
 

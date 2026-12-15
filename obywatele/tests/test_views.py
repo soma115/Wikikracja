@@ -654,7 +654,7 @@ class CommunityMapViewTests(TestCase):
         self.assertEqual(parse_qs(urlsplit(response.url).query)['next'], [self.map_url])
 
     def test_guest_is_redirected_from_map_data_endpoint(self):
-        with patch('obywatele.views.get_map_location_records') as get_records:
+        with patch('obywatele.views.citizens.get_map_location_records') as get_records:
             response = self.client.get(self.data_url)
 
         self.assertEqual(response.status_code, 302)
@@ -689,7 +689,7 @@ class CommunityMapViewTests(TestCase):
         )
         self.client.force_login(member)
 
-        with patch('obywatele.views.geocode_location', return_value=(42.36, -71.06)) as geocode_location:
+        with patch('obywatele.views.citizens.geocode_location', return_value=(42.36, -71.06)) as geocode_location:
             member_data = self.client.get(self.data_url).json()
 
         geocode_location.assert_called_once_with({'country_code': 'US', 'city': 'Boston', 'street': 'Private Road', 'house_number': '12'})
@@ -704,7 +704,7 @@ class CommunityMapViewTests(TestCase):
         Entity.objects.create(entity_type=Entity.Type.RESOURCE, resource_kind=Entity.ResourceKind.GIVE, name='Water container', author=member, is_community_owned=True, country=country, city='Łódź')
         self.client.force_login(member)
 
-        with patch('obywatele.views.geocode_location', return_value=(51.77, 19.46)) as geocode_location:
+        with patch('obywatele.views.citizens.geocode_location', return_value=(51.77, 19.46)) as geocode_location:
             member_data = self.client.get(self.data_url).json()
 
         geocode_location.assert_called_once_with({'country_code': 'PL', 'city': 'Łódź', 'street': '', 'house_number': ''})
@@ -718,7 +718,7 @@ class CommunityMapViewTests(TestCase):
         self.client.force_login(member)
 
         page = self.client.get(self.map_url)
-        with patch('obywatele.views.get_map_location_records', return_value=self.records), patch('obywatele.views.geocode_location', return_value=(52.2, 21.0)):
+        with patch('obywatele.views.citizens.get_map_location_records', return_value=self.records), patch('obywatele.views.citizens.geocode_location', return_value=(52.2, 21.0)):
             response = self.client.get(self.data_url)
 
         self.assertEqual(page.status_code, 200)
@@ -754,7 +754,7 @@ class CommunityMapViewTests(TestCase):
             },
         ]
 
-        with patch('obywatele.views.get_map_location_records', return_value=records), patch('obywatele.views.geocode_location', side_effect=[(52.0, 20.0), (52.1, 20.1)]):
+        with patch('obywatele.views.citizens.get_map_location_records', return_value=records), patch('obywatele.views.citizens.geocode_location', side_effect=[(52.0, 20.0), (52.1, 20.1)]):
             response = self.client.get(self.data_url)
 
         self.assertEqual(response.status_code, 200)
@@ -766,9 +766,9 @@ class CommunityMapViewTests(TestCase):
         self.client.force_login(member)
 
         with (
-            patch('obywatele.views.get_map_location_records', return_value=self.records),
-            patch('obywatele.views.get_cached_coordinates', return_value=None),
-            patch('obywatele.views.geocode_location', side_effect=AssertionError('external geocoding must be disabled')),
+            patch('obywatele.views.citizens.get_map_location_records', return_value=self.records),
+            patch('obywatele.views.citizens.get_cached_coordinates', return_value=None),
+            patch('obywatele.views.citizens.geocode_location', side_effect=AssertionError('external geocoding must be disabled')),
         ):
             response = self.client.get(self.data_url)
 
@@ -1006,7 +1006,7 @@ class CitizenAudioTokenViewTest(TestCase):
         self.assertTrue(response.json()['preference_configured'])
 
     def test_audio_preference_can_be_initialized_once_and_updated(self):
-        with patch('obywatele.views._broadcast_citizens_audio_mute') as broadcast:
+        with patch('obywatele.views.audio._broadcast_citizens_audio_mute') as broadcast:
             first = self.client.post(self.preference_url, json.dumps({'muted': False, 'initialize': True}), content_type='application/json')
             second = self.client.post(self.preference_url, json.dumps({'muted': True, 'initialize': True}), content_type='application/json')
             updated = self.client.post(self.preference_url, json.dumps({'muted': True}), content_type='application/json')
@@ -1019,7 +1019,7 @@ class CitizenAudioTokenViewTest(TestCase):
         self.assertEqual(broadcast.call_args_list, [call(self.user.pk, False), call(self.user.pk, True)])
 
     def test_audio_joined_preference_is_persisted(self):
-        with patch('obywatele.views._broadcast_citizens_audio_mute'):
+        with patch('obywatele.views.audio._broadcast_citizens_audio_mute'):
             response = self.client.post(self.preference_url, json.dumps({'muted': False, 'joined': True, 'disconnect_generation': 0}), content_type='application/json')
 
         self.assertEqual(response.status_code, 200)
@@ -1057,7 +1057,7 @@ class CitizenAudioTokenViewTest(TestCase):
         profile.citizens_audio_joined = True
         profile.save(update_fields=['citizens_audio_joined'])
         update_citizens_audio_session('citizens-audio-1', 'a' * 32, self.user.pk, citizens_audio_presence_key(self.user.pk), True, True)
-        with patch('obywatele.views._broadcast_citizens_audio_disconnect') as broadcast, patch('obywatele.views._remove_citizens_audio_user_participants') as remove_sessions:
+        with patch('obywatele.views.audio._broadcast_citizens_audio_disconnect') as broadcast, patch('obywatele.views.audio._remove_citizens_audio_user_participants') as remove_sessions:
             response = self.client.post(self.leave_url)
 
         self.assertEqual(response.status_code, 200)
@@ -1081,8 +1081,8 @@ class CitizenAudioTokenViewTest(TestCase):
         removal_response = MagicMock()
 
         with (
-            patch('obywatele.views._get_citizens_audio_room_service_credentials', return_value=('citizens-audio-1', 'https://voice.example.test', {'Authorization': 'Bearer test'})),
-            patch('obywatele.views.httpx.post', side_effect=[participant_response, removal_response, removal_response]) as api_post,
+            patch('obywatele.views.audio._get_citizens_audio_room_service_credentials', return_value=('citizens-audio-1', 'https://voice.example.test', {'Authorization': 'Bearer test'})),
+            patch('httpx.post', side_effect=[participant_response, removal_response, removal_response]) as api_post,
         ):
             _remove_citizens_audio_user_participants(self.user.pk)
 
@@ -1237,7 +1237,7 @@ class CitizenAudioTokenViewTest(TestCase):
 
     @override_settings(LIVEKIT_URL='', LIVEKIT_API_KEY='', LIVEKIT_API_SECRET='')
     def test_presence_is_false_when_livekit_is_not_configured(self):
-        with patch('obywatele.views.httpx.post') as api_post:
+        with patch('httpx.post') as api_post:
             response = self.client.get(self.presence_url)
 
         self.assertEqual(response.status_code, 200)
@@ -1478,7 +1478,7 @@ class CitizenListViewTest(TestCase):
         Rate.objects.create(kandydat=citizen.uzytkownik, obywatel=viewer.uzytkownik, rate=2)
         self.client.force_login(viewer)
 
-        with patch('obywatele.views.required_reputation', return_value=0):
+        with patch('obywatele.views.citizens.required_reputation', return_value=0):
             response = self.client.get(reverse('obywatele:obywatele'))
 
         self.assertEqual(response.status_code, 200)
@@ -1870,53 +1870,6 @@ class ProfileFormErrorViewTest(TestCase):
         self.assertFalse(self.user.uzytkownik.avatar)
 
 
-class MyAssetsViewTest(TestCase):
-    """Legacy resource URLs redirect into Bookkeeping."""
-
-    def setUp(self):
-        self.user = User.objects.create_user(username='assets', password='secret', is_active=True)
-        self.profile = self.user.uzytkownik
-        self.profile.city = 'Stare miasto'
-        self.profile.save()
-        self.client.force_login(self.user)
-        self.url = reverse('obywatele:my_assets')
-
-    def test_anonymous_user_cannot_access_my_assets(self):
-        client = Client()
-
-        self.assertEqual(client.get(self.url).status_code, 302)
-        self.assertEqual(client.post(self.url, PROFILE_POST_DATA).status_code, 302)
-        self.profile.refresh_from_db()
-        self.assertEqual(self.profile.city, 'Stare miasto')
-
-    def test_get_redirects_to_bookkeeping_resource_list(self):
-        response = self.client.get(self.url)
-
-        self.assertRedirects(response, reverse('bookkeeping:resource_list'))
-
-    def test_legacy_resource_catalog_redirects_with_search_parameters(self):
-        response = self.client.get(reverse('obywatele:assets'), {'q': 'Rower'})
-
-        self.assertRedirects(response, f"{reverse('bookkeeping:resource_list')}?q=Rower")
-
-    def test_legacy_create_endpoint_preserves_post_method(self):
-        response = self.client.post(reverse('obywatele:save_resource_assignment'), {'kind': 'give', 'name': 'Rower'})
-
-        self.assertEqual(response.status_code, 307)
-        self.assertEqual(response['Location'], reverse('bookkeeping:resource_create'))
-
-    def test_post_to_resource_page_does_not_update_profile_details(self):
-        response = self.client.post(self.url, PROFILE_POST_DATA)
-
-        self.assertEqual(response.status_code, 405)
-        self.profile.refresh_from_db()
-        self.user.refresh_from_db()
-        self.assertEqual(self.profile.city, 'Stare miasto')
-        self.assertEqual(self.user.first_name, '')
-        self.assertEqual(self.user.last_name, '')
-        self.assertEqual(Uzytkownik.objects.filter(uid=self.user).count(), 1)
-
-
 class MyProfileDetailsViewTest(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='profile-details', password='secret', is_active=True)
@@ -2144,7 +2097,7 @@ class DodajViewTest(TestCase):
     def test_post_creates_inactive_candidate_with_profile(self):
         data = {**PROFILE_POST_DATA, 'country': 'US', 'street': 'Main Street', 'house_number': '8', 'apartment_number': '2', 'username': 'kandydat', 'email': 'kandydat@example.com'}
 
-        with patch('obywatele.views.citizen_proposed'):
+        with patch('obywatele.views.citizens.citizen_proposed'):
             response = self.client.post(self.url, data)
 
         self.assertEqual(response.status_code, 302)
@@ -2268,7 +2221,7 @@ class AccountDeletionFeedbackTest(TestCase):
         self.client.force_login(self.user)
         self.url = reverse('obywatele:request_deletion')
 
-    @patch('obywatele.views.publish_deletion_feedback')
+    @patch('obywatele.views.profile.publish_deletion_feedback')
     def test_immediate_feedback_is_published_and_not_kept_on_request(self, publish):
         response = self.client.post(self.url, {'reason': 'Brakuje mi spokojniejszej dyskusji.', 'publication_timing': 'now', 'publication_identity': 'named'})
 
@@ -2284,7 +2237,7 @@ class AccountDeletionFeedbackTest(TestCase):
         self.assertContains(feed_response, activity.get_activity_type_display())
         self.assertNotContains(feed_response, 'Brakuje mi spokojniejszej dyskusji.')
 
-    @patch('obywatele.views.publish_deletion_feedback')
+    @patch('obywatele.views.profile.publish_deletion_feedback')
     def test_delayed_feedback_is_kept_until_deletion(self, publish):
         self.client.post(self.url, {'reason': 'Potrzebuję innego trybu współpracy.', 'publication_timing': 'after_deletion', 'publication_identity': 'anonymous'})
 

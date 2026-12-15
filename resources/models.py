@@ -5,9 +5,6 @@ from django.db.models import Q
 from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
 
-LEGACY_RESOURCE_LISTING_SOURCE = 'bookkeeping.ResourceListing'
-LEGACY_FINANCIAL_ASSET_SOURCE = 'bookkeeping.Asset'
-
 
 class Entity(models.Model):
     class Type(models.TextChoices):
@@ -164,17 +161,3 @@ class Entity(models.Model):
         if self.entity_type == self.Type.FINANCIAL_ASSET:
             return f'{self.code} ({self.symbol})'
         return self.name
-
-
-class LegacyEntityReference(models.Model):
-    entity = models.ForeignKey(Entity, on_delete=models.CASCADE, related_name='legacy_references')
-    source_model = models.CharField(max_length=100)
-    source_pk = models.PositiveBigIntegerField()
-    # Preserve an old resource-listing profile for shadow-row restoration, not as current ownership.
-    source_profile_id = models.PositiveBigIntegerField(null=True, blank=True)
-
-    class Meta:
-        constraints = [models.UniqueConstraint(fields=('source_model', 'source_pk'), name='entity_legacy_source_unique')]
-
-    def __str__(self):
-        return f'{self.source_model}#{self.source_pk} -> {self.entity_id}'

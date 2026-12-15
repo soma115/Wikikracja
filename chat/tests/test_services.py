@@ -24,12 +24,13 @@ from chat.notifications import ChatNotificationService
 from chat.permissions import _room_permission_checkers, get_room_permission_checker, register_room_permission_checker
 from chat.reaction_repository import ChatReactionRepository
 from chat.room_repository import CHAT_UNREAD_CACHE_KEY, ChatRoomRepository
-from chat.serializers import build_chat_message_event, build_chat_message_payload, get_avatar_url
+from chat.serializers import build_chat_message_event, build_chat_message_payload
 from chat.services import _get_reply_to_data_sync, can_user_post_in_room, extract_mentions, send_message
 from chat.signals import cleanup_user_chat_rooms
 from chat.tests.utils import make_user
 from core import signals
 from core.notifications import build_notification, send_fcm_to_user_sync
+from core.utils import get_avatar_url
 from tasks.tests.utils import make_task
 
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 18:48+0100\n"
+"POT-Creation-Date: 2026-12-15 19:38+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -93,7 +93,7 @@ msgstr "Tytuł"
 #: .\bookkeeping\templates\bookkeeping\payment_plan_detail.html:29
 #: .\categories\templates\categories\_category_manager_init.html:25
 #: .\events\models.py:20 .\events\templates\events\_event_card.html:72
-#: .\resources\models.py:30 .\tasks\templates\tasks\_task_card.html:91
+#: .\resources\models.py:27 .\tasks\templates\tasks\_task_card.html:91
 #: .\tasks\templates\tasks\task_detail.html:15 .\zzz\scheduler.py:207
 msgid "Description"
 msgstr "Opis"
@@ -121,7 +121,7 @@ msgstr "Po tym czasie ankieta zostanie zamknięta."
 #: .\glosowania\models.py:147
 #: .\glosowania\templates\glosowania\_detail_meta.html:6
 #: .\glosowania\templates\glosowania\_detail_meta.html:8
-#: .\obywatele\models.py:233 .\resources\models.py:31
+#: .\obywatele\models.py:233 .\resources\models.py:28
 #: .\tasks\templates\tasks\_task_detail_meta.html:4
 #: .\tasks\templates\tasks\_task_detail_meta.html:6
 msgid "Author"
@@ -511,7 +511,7 @@ msgstr "Publiczne"
 #: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:8
 #: .\bookkeeping\templates\bookkeeping\resource_list.html:73
 #: .\bookkeeping\templates\bookkeeping\resource_list.html:107
-#: .\home\templates\home\site_admin.html:111 .\resources\models.py:36
+#: .\home\templates\home\site_admin.html:111 .\resources\models.py:33
 msgid "Archive"
 msgstr "Archiwum"
 
@@ -598,7 +598,7 @@ msgstr "Kategoria"
 #: .\board\templates\board\_post_detail_meta.html:55
 #: .\board\templates\board\board.html:75 .\board\templates\board\board.html:99
 #: .\board\views.py:224 .\tasks\templates\tasks\_task_card.html:65
-#: .\tasks\views.py:82
+#: .\tasks\views.py:81
 msgid "Important"
 msgstr "Ważne"
 
@@ -913,14 +913,14 @@ msgstr "A-Z"
 #: .\bookkeeping\templates\bookkeeping\confirm_delete.html:24
 #: .\bookkeeping\templates\bookkeeping\transaction_confirm_delete.html:17
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:35
-#: .\bookkeeping\views.py:980 .\chat\i18n.py:50 .\home\views.py:173
-#: .\tasks\views.py:165
+#: .\bookkeeping\views.py:912 .\chat\i18n.py:50 .\home\views.py:173
+#: .\tasks\views.py:164
 msgid "Date"
 msgstr "Data"
 
-#: .\board\views.py:358 .\bookkeeping\views.py:126 .\bookkeeping\views.py:1279
+#: .\board\views.py:358 .\bookkeeping\views.py:126 .\bookkeeping\views.py:1211
 #: .\events\views.py:192 .\glosowania\views.py:153 .\glosowania\views.py:758
-#: .\obywatele\views.py:950 .\tasks\views.py:754
+#: .\obywatele\views.py:950 .\tasks\views.py:741
 msgid "Saved."
 msgstr "Zapisane."
 
@@ -950,7 +950,7 @@ msgstr "Wychodzący"
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:35
 #: .\obywatele\forms.py:157 .\obywatele\models.py:25 .\obywatele\models.py:38
 #: .\obywatele\models.py:92 .\obywatele\templates\obywatele\szczegoly.html:147
-#: .\resources\models.py:44
+#: .\resources\models.py:41
 msgid "Country"
 msgstr "Kraj"
 
@@ -971,7 +971,7 @@ msgstr "Wybierz typ"
 #: .\bookkeeping\templates\bookkeeping\confirm_delete.html:25
 #: .\bookkeeping\templates\bookkeeping\transaction_confirm_delete.html:7
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:26
-#: .\resources\models.py:28
+#: .\resources\models.py:25
 msgid "Type"
 msgstr "Rodzaj"
 
@@ -984,35 +984,35 @@ msgstr "Rodzaj"
 #: .\bookkeeping\templates\bookkeeping\partner_confirm_delete.html:30
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:10
 #: .\bookkeeping\templates\bookkeeping\payment_plan_confirm_delete.html:8
-#: .\bookkeeping\views.py:745 .\resources\models.py:29
+#: .\bookkeeping\views.py:677 .\resources\models.py:26
 msgid "Name"
 msgstr "Nazwa"
 
 #: .\bookkeeping\forms.py:83 .\bookkeeping\models.py:33
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:32
-#: .\bookkeeping\views.py:745 .\obywatele\models.py:93 .\resources\models.py:45
+#: .\bookkeeping\views.py:677 .\obywatele\models.py:93 .\resources\models.py:42
 msgid "City"
 msgstr "Miejscowość"
 
 #: .\bookkeeping\forms.py:84 .\bookkeeping\models.py:35
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:38
 #: .\obywatele\models.py:94 .\obywatele\templates\obywatele\szczegoly.html:148
-#: .\resources\models.py:46
+#: .\resources\models.py:43
 msgid "Street"
 msgstr "Ulica"
 
 #: .\bookkeeping\forms.py:85 .\bookkeeping\models.py:36
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:41
-#: .\obywatele\models.py:95 .\resources\models.py:47
+#: .\obywatele\models.py:95 .\resources\models.py:44
 msgid "House number"
 msgstr "Numer domu"
 
 #: .\bookkeeping\forms.py:86 .\bookkeeping\models.py:37
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:44
-#: .\bookkeeping\tests\test_views.py:335 .\obywatele\models.py:96
+#: .\bookkeeping\tests\test_views.py:322 .\obywatele\models.py:96
 #: .\obywatele\templates\obywatele\szczegoly.html:149
 #: .\obywatele\tests\test_views.py:1456 .\obywatele\tests\test_views.py:1472
-#: .\resources\models.py:48
+#: .\resources\models.py:45
 msgid "Apartment number"
 msgstr "Numer mieszkania"
 
@@ -1026,7 +1026,7 @@ msgstr "Właściciel"
 
 #: .\bookkeeping\forms.py:101
 #: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:15
-#: .\resources\models.py:33
+#: .\resources\models.py:30
 msgid "Assigned member"
 msgstr "Osoba przypisana"
 
@@ -1054,8 +1054,8 @@ msgstr "Zasób będący współwłasnością społeczności nie może być jedno
 msgid "Select assignment."
 msgstr "Wybierz przypisanie."
 
-#: .\bookkeeping\forms.py:168 .\bookkeeping\views.py:436
-#: .\bookkeeping\views.py:457
+#: .\bookkeeping\forms.py:168 .\bookkeeping\views.py:398
+#: .\bookkeeping\views.py:419
 msgid "This item is already assigned with this type."
 msgstr "Ten zasób jest już przypisany z tym typem."
 
@@ -1064,7 +1064,7 @@ msgstr "Ten zasób jest już przypisany z tym typem."
 #: .\bookkeeping\templates\bookkeeping\_asset_card.html:28
 #: .\bookkeeping\templates\bookkeeping\transaction_confirm_delete.html:15
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:55
-#: .\resources\models.py:14
+#: .\resources\models.py:11
 msgid "Asset"
 msgstr "Aktywo"
 
@@ -1173,7 +1173,7 @@ msgstr "Strona www"
 #: .\bookkeeping\models.py:38
 #: .\bookkeeping\templates\bookkeeping\_partner_card.html:32
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:47
-#: .\bookkeeping\views.py:745 .\tasks\forms.py:17 .\tasks\models.py:67
+#: .\bookkeeping\views.py:677 .\tasks\forms.py:17 .\tasks\models.py:67
 #: .\tasks\templates\tasks\task_detail.html:45
 #: .\tasks\templates\tasks\task_form.html:106
 msgid "Notes"
@@ -1198,7 +1198,7 @@ msgid "Direction"
 msgstr "Kierunek"
 
 #: .\bookkeeping\models.py:58 .\bookkeeping\models.py:97
-#: .\bookkeeping\views.py:324
+#: .\bookkeeping\views.py:290
 msgid "Financial asset"
 msgstr "Zasób finansowy"
 
@@ -1230,7 +1230,7 @@ msgstr "Ostatnio wygenerowany okres"
 #: .\bookkeeping\models.py:68
 #: .\bookkeeping\templates\bookkeeping\_payment_plan_card.html:21
 #: .\bookkeeping\templates\bookkeeping\payment_plan_detail.html:13
-#: .\bookkeeping\views.py:327 .\events\models.py:30
+#: .\bookkeeping\views.py:293 .\events\models.py:30
 #: .\events\templates\events\_event_detail_badges.html:8
 #: .\events\templates\events\_event_detail_badges.html:11
 #: .\home\templates\home\home.html:205 .\tasks\models.py:56
@@ -1248,7 +1248,7 @@ msgstr "Wybierz aktywo finansowe."
 
 #: .\bookkeeping\models.py:93
 #: .\bookkeeping\templates\bookkeeping\payment_due_detail.html:45
-#: .\bookkeeping\views.py:632
+#: .\bookkeeping\views.py:564
 msgid "Payment plan"
 msgstr "Plan opłat"
 
@@ -1317,7 +1317,7 @@ msgid "Posted"
 msgstr "Zaksięgowana"
 
 #: .\bookkeeping\models.py:213 .\bookkeeping\services.py:401
-#: .\bookkeeping\views.py:634
+#: .\bookkeeping\views.py:566
 msgid "Payment due"
 msgstr "Należność"
 
@@ -1338,7 +1338,7 @@ msgstr "Data planowanej transakcji musi być zgodna z terminem płatności."
 #: .\bookkeeping\templates\bookkeeping\_transaction_card.html:12
 #: .\bookkeeping\templates\bookkeeping\payment_due_detail.html:49
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:11
-#: .\bookkeeping\views.py:630
+#: .\bookkeeping\views.py:562
 msgid "Transaction"
 msgstr "Transakcja"
 
@@ -1353,7 +1353,7 @@ msgstr "Opłaconej należności nie można anulować."
 #: .\bookkeeping\templates\bookkeeping\_asset_card.html:17
 #: .\bookkeeping\templates\bookkeeping\_asset_card.html:29
 #: .\bookkeeping\templates\bookkeeping\asset_detail.html:12
-#: .\resources\models.py:40
+#: .\resources\models.py:37
 msgid "Decimal places"
 msgstr "Miejsca dziesiętne"
 
@@ -1521,7 +1521,7 @@ msgstr "Województwo"
 #: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:13
 #: .\bookkeeping\templates\bookkeeping\resource_list.html:82
 #: .\bookkeeping\templates\bookkeeping\resource_list.html:116
-#: .\bookkeeping\views.py:331 .\resources\models.py:26
+#: .\bookkeeping\views.py:297 .\resources\models.py:23
 msgid "Shared community ownership"
 msgstr "Wspólna własność społeczności"
 
@@ -1533,7 +1533,7 @@ msgid "Close"
 msgstr "Zamknij"
 
 #: .\bookkeeping\templates\bookkeeping\_resource_owner_actions.html:10
-#: .\bookkeeping\tests\test_views.py:602
+#: .\bookkeeping\tests\test_views.py:587
 msgid "Archive listing"
 msgstr "Archiwizuj wpis"
 
@@ -1595,7 +1595,7 @@ msgstr "Czy na pewno chcesz usunąć ten zasób?"
 
 #: .\bookkeeping\templates\bookkeeping\asset_confirm_delete.html:12
 #: .\bookkeeping\templates\bookkeeping\asset_detail.html:10
-#: .\resources\models.py:38
+#: .\resources\models.py:35
 msgid "Code"
 msgstr "Kod"
 
@@ -1604,12 +1604,12 @@ msgid "Yes, Delete Asset"
 msgstr "Tak, usuń aktywo"
 
 #: .\bookkeeping\templates\bookkeeping\asset_detail.html:11
-#: .\resources\models.py:39
+#: .\resources\models.py:36
 msgid "Symbol"
 msgstr "Symbol"
 
 #: .\bookkeeping\templates\bookkeeping\asset_detail.html:13
-#: .\resources\models.py:41
+#: .\resources\models.py:38
 msgid "Is currency"
 msgstr "Jest walutą"
 
@@ -1745,7 +1745,7 @@ msgid "Phone number"
 msgstr "Numer telefonu"
 
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:19
-#: .\bookkeeping\views.py:745
+#: .\bookkeeping\views.py:677
 msgid "Web Page"
 msgstr "www"
 
@@ -1788,7 +1788,7 @@ msgid "Payer"
 msgstr "Płatnik"
 
 #: .\bookkeeping\templates\bookkeeping\payment_due_detail.html:52
-#: .\bookkeeping\views.py:630 .\glosowania\search.py:50
+#: .\bookkeeping\views.py:562 .\glosowania\search.py:50
 #: .\tasks\templates\tasks\_task_detail_meta.html:8
 msgid "Unknown"
 msgstr "Nieznane"
@@ -1936,7 +1936,7 @@ msgid "No needs match your search."
 msgstr "Żadna potrzeba nie pasuje do wyszukiwania."
 
 #: .\bookkeeping\templates\bookkeeping\resource_list.html:132
-#: .\bookkeeping\views.py:260
+#: .\bookkeeping\views.py:226
 #: .\obywatele\templates\obywatele\my_profile.html:248
 msgid "Add resource"
 msgstr "Dodaj zasób"
@@ -2015,7 +2015,7 @@ msgid "Partners"
 msgstr "Partnerzy"
 
 #: .\bookkeeping\templatetags\bookkeeping_extras.py:84
-#: .\bookkeeping\tests\test_views.py:62
+#: .\bookkeeping\tests\test_views.py:60
 msgid "Currencies"
 msgstr "Waluty"
 
@@ -2024,17 +2024,17 @@ msgid "Reports"
 msgstr "Raporty"
 
 #: .\bookkeeping\templatetags\bookkeeping_extras.py:96
-#: .\bookkeeping\views.py:1167
+#: .\bookkeeping\views.py:1099
 msgid "Add transaction"
 msgstr "Dodaj Transakcję"
 
 #: .\bookkeeping\templatetags\bookkeeping_extras.py:97
-#: .\bookkeeping\views.py:1001
+#: .\bookkeeping\views.py:933
 msgid "Add recurring payment"
 msgstr "Dodaj płatność cykliczną"
 
 #: .\bookkeeping\templatetags\bookkeeping_extras.py:98
-#: .\bookkeeping\views.py:714
+#: .\bookkeeping\views.py:646
 msgid "Add partner"
 msgstr "Dodaj Partnera"
 
@@ -2054,101 +2054,101 @@ msgstr "Dodaj aktywo"
 msgid "Add"
 msgstr "Dodaj"
 
-#: .\bookkeeping\views.py:237
+#: .\bookkeeping\views.py:208
 msgid "Cannot delete asset because it is in use. Remove all transactions that use it first."
 msgstr "Nie można usunąć zasobu, ponieważ jest w użyciu. Usuń najpierw wszystkie transakcje, które go wykorzystują."
 
-#: .\bookkeeping\views.py:324
+#: .\bookkeeping\views.py:290
 msgid "All entity types"
 msgstr "Wszystkie typy encji"
 
-#: .\bookkeeping\views.py:324
-#: .\obywatele\templates\obywatele\map_canvas.html:32 .\resources\models.py:15
+#: .\bookkeeping\views.py:290
+#: .\obywatele\templates\obywatele\map_canvas.html:32 .\resources\models.py:12
 msgid "Resource"
 msgstr "Zasób"
 
-#: .\bookkeeping\views.py:327
+#: .\bookkeeping\views.py:293
 msgid "Closed"
 msgstr "Zamknięte"
 
-#: .\bookkeeping\views.py:327
+#: .\bookkeeping\views.py:293
 msgid "All statuses"
 msgstr "Wszystkie stany"
 
-#: .\bookkeeping\views.py:329
+#: .\bookkeeping\views.py:295
 msgid "All assignments"
 msgstr "Wszystkie przypisania"
 
-#: .\bookkeeping\views.py:330 .\resources\models.py:25
+#: .\bookkeeping\views.py:296 .\resources\models.py:22
 msgid "Assigned to a member"
 msgstr "Przypisane członkowi"
 
-#: .\bookkeeping\views.py:332 .\resources\models.py:24
+#: .\bookkeeping\views.py:298 .\resources\models.py:21
 msgid "Unassigned"
 msgstr "Nieprzypisane"
 
-#: .\bookkeeping\views.py:553
+#: .\bookkeeping\views.py:485
 #: .\categories\templates\categories\_category_manager_init.html:29
 msgid "Category name is required."
 msgstr "Nazwa kategorii jest wymagana."
 
-#: .\bookkeeping\views.py:555
+#: .\bookkeeping\views.py:487
 msgid "Category name is too long."
 msgstr "Nazwa kategorii jest za długa."
 
-#: .\bookkeeping\views.py:560 .\bookkeeping\views.py:585
-#: .\bookkeeping\views.py:602
+#: .\bookkeeping\views.py:492 .\bookkeeping\views.py:517
+#: .\bookkeeping\views.py:534
 msgid "A category with this name already exists."
 msgstr "Kategoria o tej nazwie już istnieje."
 
-#: .\bookkeeping\views.py:594
+#: .\bookkeeping\views.py:526
 msgid "This category is protected and cannot be edited."
 msgstr "Ta kategoria jest chroniona i nie można jej edytować."
 
-#: .\bookkeeping\views.py:611
+#: .\bookkeeping\views.py:543
 msgid "This category is protected and cannot be deleted."
 msgstr "Ta kategoria jest chroniona i nie można jej usunąć."
 
-#: .\bookkeeping\views.py:647
+#: .\bookkeeping\views.py:579
 #: .\categories\templates\categories\_category_modal.html:14
 msgid "Add category"
 msgstr "Dodaj kategorię"
 
-#: .\bookkeeping\views.py:658
+#: .\bookkeeping\views.py:590
 #: .\categories\templates\categories\_category_filter.html:23
 #: .\categories\templates\categories\_category_modal.html:5
 msgid "Manage categories"
 msgstr "Zarządzaj kategoriami"
 
-#: .\bookkeeping\views.py:690
+#: .\bookkeeping\views.py:622
 msgid "Cannot delete category because it is used by transactions or payment plans. Reassign or remove those items first."
 msgstr "Nie można usunąć kategorii, ponieważ używają jej transakcje lub plany opłat. Najpierw zmień kategorię tych pozycji albo je usuń."
 
-#: .\bookkeeping\views.py:809
+#: .\bookkeeping\views.py:741
 msgid "Cannot delete partner while it is referenced by transactions, payment plans, or payment dues. Reassign or remove those references first."
 msgstr "Nie można usunąć partnera, ponieważ jest używany przez transakcje, plany płatności lub należności. Najpierw zmień albo usuń te powiązania."
 
-#: .\bookkeeping\views.py:1053
+#: .\bookkeeping\views.py:985
 msgid "Payment plan created."
 msgstr "Utworzono plan opłat."
 
-#: .\bookkeeping\views.py:1074
+#: .\bookkeeping\views.py:1006
 msgid "Payment plan saved."
 msgstr "Zapisano plan opłat."
 
-#: .\bookkeeping\views.py:1082
+#: .\bookkeeping\views.py:1014
 msgid "Payment plan ended. Existing payment dues were preserved."
 msgstr "Zakończono plan opłat. Istniejące należności pozostawiono."
 
-#: .\bookkeeping\views.py:1108
+#: .\bookkeeping\views.py:1040
 msgid "Payment plan deleted. Paid transactions were preserved without the plan."
 msgstr "Usunięto plan opłat. Opłacone transakcje zachowano bez powiązania z planem."
 
-#: .\bookkeeping\views.py:1146
+#: .\bookkeeping\views.py:1078
 msgid "Payment confirmed and transaction recorded."
 msgstr "Potwierdzono płatność i zaksięgowano transakcję."
 
-#: .\bookkeeping\views.py:1158
+#: .\bookkeeping\views.py:1090
 msgid "Payment due cancelled."
 msgstr "Anulowano należność."
 
@@ -3334,7 +3334,7 @@ msgstr "Zatwierdzone"
 #: .\glosowania\templates\glosowania\_detail_meta.html:48 .\tasks\models.py:59
 #: .\tasks\templates\tasks\_task_card.html:69
 #: .\tasks\templates\tasks\_task_list_partial.html:44
-#: .\tasks\templates\tasks\task_stats.html:73 .\tasks\views.py:82
+#: .\tasks\templates\tasks\task_stats.html:73 .\tasks\views.py:81
 msgid "Rejected"
 msgstr "Odrzucone"
 
@@ -5693,7 +5693,7 @@ msgstr "Profil"
 
 #: .\obywatele\templates\obywatele\my_profile.html:53
 #: .\obywatele\templates\obywatele\onboarding_details.html:21
-#: .\obywatele\tests\test_views.py:1965
+#: .\obywatele\tests\test_views.py:1918
 msgid "The form could not be saved. Please correct the following errors:"
 msgstr "Nie udało się zapisać formularza. Popraw następujące błędy:"
 
@@ -6046,7 +6046,7 @@ msgstr "Nowy użytkownik został zapisany."
 msgid "New citizen has been proposed"
 msgstr "Został zaproponowany nowy użytkownik"
 
-#: .\obywatele\views.py:854 .\obywatele\views.py:952 .\obywatele\views.py:1266
+#: .\obywatele\views.py:854 .\obywatele\views.py:952 .\obywatele\views.py:1222
 msgid "Please correct the highlighted errors."
 msgstr "Popraw podświetlone błędy."
 
@@ -6110,28 +6110,28 @@ msgstr "Komputer"
 msgid "Desktop browsers and PWAs"
 msgstr "Przeglądarki i aplikacje PWA na komputerze"
 
-#: .\obywatele\views.py:1087
+#: .\obywatele\views.py:1043
 msgid "You cannot create a note about yourself."
 msgstr "Nie możesz utworzyć notatki o sobie."
 
-#: .\obywatele\views.py:1092
+#: .\obywatele\views.py:1048
 msgid "The note cannot exceed 500 characters."
 msgstr "Notatka nie może przekraczać 500 znaków."
 
-#: .\obywatele\views.py:1263
+#: .\obywatele\views.py:1219
 msgid "Candidate profile has been updated."
 msgstr "Profil kandydata został zaktualizowany."
 
-#: .\obywatele\views.py:1290
+#: .\obywatele\views.py:1246
 #, python-format
 msgid "You have confirmed %(email)s."
 msgstr "Potwierdziłeś adres e-mail %(email)s."
 
-#: .\obywatele\views.py:1302
+#: .\obywatele\views.py:1258
 msgid "Fill out your onboarding form"
 msgstr "Wypełnij formularz rejestracyjny"
 
-#: .\obywatele\views.py:1303
+#: .\obywatele\views.py:1259
 #, python-format
 msgid ""
 "Your email has been confirmed.\n"
@@ -6142,95 +6142,95 @@ msgstr ""
 "\n"
 "Wypełnij proszę swój formularz rejestracyjny tutaj: %(link)s"
 
-#: .\obywatele\views.py:1360
+#: .\obywatele\views.py:1316
 msgid "A deletion request already exists for your account."
 msgstr "Żądanie usunięcia konta już istnieje."
 
-#: .\obywatele\views.py:1373
+#: .\obywatele\views.py:1329
 msgid "Your account deletion has been scheduled. Your data will be permanently removed in 30 days. You can cancel this request at any time before then."
 msgstr "Usunięcie Twojego konta zostało zaplanowane. Twoje dane zostaną trwale usunięte za 30 dni. Możesz anulować to żądanie w dowolnym momencie przed tym czasem."
 
-#: .\obywatele\views.py:1385
+#: .\obywatele\views.py:1341
 msgid "Your account deletion request has been cancelled."
 msgstr "Twoje żądanie usunięcia konta zostało anulowane."
 
-#: .\obywatele\views.py:1387
+#: .\obywatele\views.py:1343
 msgid "No active deletion request found."
 msgstr "Brak aktywnego żądania usunięcia."
 
-#: .\resources\models.py:18
+#: .\resources\models.py:15
 msgid "Give away"
 msgstr "Do oddania"
 
-#: .\resources\models.py:19
+#: .\resources\models.py:16
 msgid "Lend"
 msgstr "Do pożyczenia"
 
-#: .\resources\models.py:20
+#: .\resources\models.py:17
 msgid "For sale"
 msgstr "Do sprzedania"
 
-#: .\resources\models.py:21
+#: .\resources\models.py:18
 msgid "I need"
 msgstr "Potrzeby"
 
-#: .\resources\models.py:32
+#: .\resources\models.py:29
 msgid "Owned by the community"
 msgstr "Należy do całej społeczności"
 
-#: .\resources\models.py:35
+#: .\resources\models.py:32
 msgid "Resource type"
 msgstr "Typ zasobu"
 
-#: .\resources\models.py:42
+#: .\resources\models.py:39
 msgid "Default asset"
 msgstr "Domyślne aktywo"
 
-#: .\resources\models.py:52
+#: .\resources\models.py:49
 msgid "Created at"
 msgstr "Utworzono"
 
-#: .\resources\models.py:53
+#: .\resources\models.py:50
 msgid "Updated at"
 msgstr "Zaktualizowano"
 
-#: .\resources\models.py:84
+#: .\resources\models.py:81
 msgid "An entity cannot be assigned to a member and the community at the same time."
 msgstr "Encji nie można jednocześnie przypisać członkowi i całej społeczności."
 
-#: .\resources\models.py:88
+#: .\resources\models.py:85
 msgid "Select an active member."
 msgstr "Wybierz aktywnego członka."
 
-#: .\resources\models.py:92
+#: .\resources\models.py:89
 msgid "Enter a code for the financial asset."
 msgstr "Wpisz kod jednostki finansowej."
 
-#: .\resources\models.py:94
+#: .\resources\models.py:91
 msgid "Enter a symbol for the financial asset."
 msgstr "Wpisz symbol jednostki finansowej."
 
-#: .\resources\models.py:96
+#: .\resources\models.py:93
 msgid "Financial assets cannot be assigned to a member or the community."
 msgstr "Jednostek finansowych nie przypisuje się członkom ani całej społeczności."
 
-#: .\resources\models.py:98
+#: .\resources\models.py:95
 msgid "Financial assets cannot have a physical location."
 msgstr "Jednostki finansowe nie mogą mieć lokalizacji fizycznej."
 
-#: .\resources\models.py:100
+#: .\resources\models.py:97
 msgid "Select a resource type."
 msgstr "Wybierz typ zasobu."
 
-#: .\resources\models.py:103
+#: .\resources\models.py:100
 msgid "Only financial assets can be the default asset."
 msgstr "Tylko jednostka finansowa może być ustawiona jako domyślna."
 
-#: .\resources\models.py:107
+#: .\resources\models.py:104
 msgid "Select the author of this entity."
 msgstr "Wybierz autora tej encji."
 
-#: .\resources\models.py:109
+#: .\resources\models.py:106
 msgid "Assign this entity to a member or the community."
 msgstr "Przypisz encję członkowi albo całej społeczności."
 
@@ -6513,11 +6513,11 @@ msgstr "Brak koordynatora"
 msgid "no coordinator"
 msgstr "brak koordynatora"
 
-#: .\tasks\templates\tasks\_task_card.html:63 .\tasks\views.py:82
+#: .\tasks\templates\tasks\_task_card.html:63 .\tasks\views.py:81
 msgid "Critical"
 msgstr "Krytyczne"
 
-#: .\tasks\templates\tasks\_task_card.html:67 .\tasks\views.py:82
+#: .\tasks\templates\tasks\_task_card.html:67 .\tasks\views.py:81
 msgid "Beneficial"
 msgstr "Korzystne"
 
@@ -6941,15 +6941,15 @@ msgstr "Statystyki"
 msgid "Add activity"
 msgstr "Dodaj działanie"
 
-#: .\tasks\views.py:436 .\tasks\views.py:454
+#: .\tasks\views.py:423 .\tasks\views.py:441
 msgid "Enter a task title of at most 240 characters."
 msgstr "Wpisz tytuł zadania (maksymalnie 240 znaków)."
 
-#: .\tasks\views.py:504
+#: .\tasks\views.py:491
 msgid "Move or remove this task's nested tasks before deleting it."
 msgstr "Przed usunięciem zadania przenieś lub usuń jego zadania zagnieżdżone."
 
-#: .\tasks\views.py:548
+#: .\tasks\views.py:535
 msgid "Move this task's nested tasks before nesting it."
 msgstr "Zanim zagnieździsz to zadanie, przenieś jego zadania zagnieżdżone."
 

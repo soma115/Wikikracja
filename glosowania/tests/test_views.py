@@ -339,7 +339,7 @@ def test_edit_proposal_updates_fields_and_creates_version(sample_users):
     client = Client()
     client.force_login(author)
 
-    with patch('glosowania.views._safe_send_vote_state_changed'):
+    with patch('glosowania.views.proposals._safe_send_vote_state_changed'):
         response = client.post(f'/glosowania/edit/{decision.pk}/', {'title': 'Updated proposal', 'tresc': 'New text', 'uzasadnienie': 'Reason', 'kara': '', 'znosi': ''})
 
     assert response.status_code == 302
@@ -495,7 +495,7 @@ def test_new_parameters_proposal_can_abolish_existing_decision(sample_users):
     client = Client()
     client.force_login(author)
 
-    with patch('glosowania.views._safe_send_vote_state_changed') as send_notification:
+    with patch('glosowania.views.parameters._safe_send_vote_state_changed') as send_notification:
         response = client.post('/glosowania/parameters/propose/', data)
 
     assert response.status_code == 302
@@ -630,7 +630,7 @@ def test_parameters_propose_saves_uploaded_logo(sample_users, settings, tmp_path
     client = Client()
     client.force_login(author)
 
-    with patch('glosowania.views._safe_send_vote_state_changed'):
+    with patch('glosowania.views.parameters._safe_send_vote_state_changed'):
         response = client.post('/glosowania/parameters/propose/', data)
 
     assert response.status_code == 302
@@ -818,7 +818,7 @@ def test_add_argument_notifies_referendum_chat_once(sample_users):
     client = Client()
     client.force_login(author)
 
-    with patch('glosowania.views.chat_message_requested.send') as send_message, patch('glosowania.views.vote_argument_added.send') as send_vote_notification:
+    with patch('chat.signals.chat_message_requested.send') as send_message, patch('core.signals.vote_argument_added.send') as send_vote_notification:
         response = client.post(f'/glosowania/details/{decision.pk}/add-argument/', {'argument_type': 'FOR', 'content': 'Argument text'})
 
     assert response.status_code == 302
@@ -846,7 +846,7 @@ def test_add_argument_persists_system_message_in_referendum_chat(sample_users):
     client = Client()
     client.force_login(author)
 
-    with patch('chat.notifications.ChatNotificationService.dispatch_message', new_callable=AsyncMock) as dispatch_message, patch('glosowania.views.vote_argument_added.send'):
+    with patch('chat.notifications.ChatNotificationService.dispatch_message', new_callable=AsyncMock) as dispatch_message, patch('core.signals.vote_argument_added.send'):
         response = client.post(f'/glosowania/details/{decision.pk}/add-argument/', {'argument_type': 'FOR', 'content': 'Argument text'})
 
     assert response.status_code == 302
@@ -867,7 +867,7 @@ def test_add_argument_is_blocked_until_discussion(sample_users):
     client = Client()
     client.force_login(author)
 
-    with patch('glosowania.views.vote_argument_added.send') as send_notification:
+    with patch('core.signals.vote_argument_added.send') as send_notification:
         response = client.post(f'/glosowania/details/{decision.pk}/add-argument/', {'argument_type': 'FOR', 'content': 'Too early'})
 
     assert response.status_code == 302
@@ -907,7 +907,7 @@ def test_add_argument_is_allowed_for_non_proposition_statuses(sample_users, stat
     client = Client()
     client.force_login(author)
 
-    with patch('glosowania.views.vote_argument_added.send'):
+    with patch('core.signals.vote_argument_added.send'):
         response = client.post(f'/glosowania/details/{decision.pk}/add-argument/', {'argument_type': 'FOR', 'content': 'After voting'})
 
     assert response.status_code == 302
@@ -922,7 +922,7 @@ def test_edit_argument_does_not_notify_referendum_chat(sample_users):
     client = Client()
     client.force_login(author)
 
-    with patch('glosowania.views.chat_message_requested.send') as send_message:
+    with patch('chat.signals.chat_message_requested.send') as send_message:
         response = client.post(f'/glosowania/argument/{argument.pk}/edit/', {'argument_type': 'AGAINST', 'content': 'Updated argument'})
 
     assert response.status_code == 302
@@ -954,7 +954,7 @@ def test_edit_argument_invalid_post_redirects_with_error_message(sample_users):
     client = Client()
     client.force_login(author)
 
-    with patch('glosowania.views.ArgumentForm.is_valid', return_value=False), patch('glosowania.views.messages.error') as error_message:
+    with patch('glosowania.forms.ArgumentForm.is_valid', return_value=False), patch('django.contrib.messages.error') as error_message:
         response = client.post(f'/glosowania/argument/{argument.pk}/edit/', {'argument_type': 'FOR', 'content': 'Updated argument'})
 
     assert response.status_code == 302
@@ -1013,10 +1013,10 @@ def test_edit_argument_is_blocked_after_voting_ends(sample_users):
 @pytest.mark.django_db
 def test_details_view_retries_on_database_lock(sample_users):
     """Test that details view retries on database lock error."""
+    from django.shortcuts import get_object_or_404 as original_get_object_or_404
     from django.test import RequestFactory
 
     from glosowania.views import details
-    from glosowania.views import get_object_or_404 as original_get_object_or_404
 
     author = sample_users[0]
     decyzja = Decyzja.objects.create(title='Test Bill', tresc='Test law text', kara='Test penalty', author=author, status=Decyzja.Status.PROPOSITION)
@@ -1034,7 +1034,7 @@ def test_details_view_retries_on_database_lock(sample_users):
             raise OperationalError('database is locked')
         return original_get_object_or_404(*args, **kwargs)
 
-    with patch('glosowania.views.get_object_or_404', side_effect=mock_get_object_or_404):
+    with patch('glosowania.views.details.get_object_or_404', side_effect=mock_get_object_or_404):
         response = details(request, decyzja.pk)
 
     # Should have retried and succeeded
@@ -1060,7 +1060,7 @@ def test_voting_retries_when_database_is_locked(sample_users):
             raise OperationalError('database is locked')
         return original_save(instance, *args, **kwargs)
 
-    with patch.object(KtoJuzGlosowal, 'save', save_with_transient_lock), patch('glosowania.views.push_pending_vote') as mock_push:
+    with patch.object(KtoJuzGlosowal, 'save', save_with_transient_lock), patch('glosowania.views.voting.push_pending_vote') as mock_push:
         response = client.post(f'/glosowania/details/{decyzja.pk}/', {'tak': '1'})
 
     assert response.status_code == 302
@@ -1085,7 +1085,7 @@ def test_voting_retries_with_exponential_delays(sample_users):
             raise OperationalError('database is locked')
         return original_save(instance, *args, **kwargs)
 
-    with patch.object(KtoJuzGlosowal, 'save', save_with_two_locks), patch('glosowania.views.time.sleep') as sleep, patch('glosowania.views.push_pending_vote'):
+    with patch.object(KtoJuzGlosowal, 'save', save_with_two_locks), patch('time.sleep') as sleep, patch('glosowania.views.voting.push_pending_vote'):
         response = client.post(f'/glosowania/details/{decyzja.pk}/', {'tak': '1'})
 
     assert response.status_code == 302
@@ -1101,7 +1101,7 @@ def test_voting_lock_timeout_redirects_without_marking_user(sample_users):
     client = Client()
     client.force_login(voter)
 
-    with patch.object(KtoJuzGlosowal, 'save', side_effect=OperationalError('database is locked')), patch('glosowania.views.time.sleep'), patch('glosowania.views.push_pending_vote') as mock_push:
+    with patch.object(KtoJuzGlosowal, 'save', side_effect=OperationalError('database is locked')), patch('time.sleep'), patch('glosowania.views.voting.push_pending_vote') as mock_push:
         response = client.post(f'/glosowania/details/{decyzja.pk}/', {'nie': '1'})
 
     assert response.status_code == 302
@@ -1126,7 +1126,7 @@ def test_voting_is_rejected_after_referendum_deadline(sample_users):
     client = Client()
     client.force_login(voter)
 
-    with patch('glosowania.views.push_pending_vote') as push_vote:
+    with patch('glosowania.views.voting.push_pending_vote') as push_vote:
         response = client.post(f'/glosowania/details/{decyzja.pk}/', {'tak': '1'})
 
     assert response.status_code == 302
@@ -1170,7 +1170,7 @@ def test_voting_does_not_write_vote_code_directly(sample_users):
     client = Client()
     client.force_login(voter)
 
-    with patch('glosowania.views.push_pending_vote') as mock_push:
+    with patch('glosowania.views.voting.push_pending_vote') as mock_push:
         response = client.post(f'/glosowania/details/{decyzja.pk}/', {'tak': '1'})
 
     assert response.status_code == 302
@@ -1202,7 +1202,7 @@ def test_voting_when_vote_storage_is_down_does_not_mark_user_as_voted(sample_use
     client = Client()
     client.force_login(voter)
 
-    with patch('glosowania.views.push_pending_vote', side_effect=redis.RedisError('boom')):
+    with patch('glosowania.views.voting.push_pending_vote', side_effect=redis.RedisError('boom')):
         response = client.post(f'/glosowania/details/{decyzja.pk}/', {'tak': '1'})
 
     assert response.status_code == 302
@@ -1220,7 +1220,7 @@ def test_double_voting_is_still_blocked_without_writing_a_second_pending_vote(sa
     client = Client()
     client.force_login(voter)
 
-    with patch('glosowania.views.push_pending_vote') as mock_push:
+    with patch('glosowania.views.voting.push_pending_vote') as mock_push:
         response = client.post(f'/glosowania/details/{decyzja.pk}/', {'nie': '1'}, follow=True)
 
     mock_push.assert_not_called()
@@ -1256,7 +1256,7 @@ def test_signature_collection_date_tracks_the_required_threshold(sample_users):
     client = Client()
     collected_on = date(2026, 2, 10)
 
-    with patch('glosowania.views.timezone.localdate', return_value=collected_on):
+    with patch('django.utils.timezone.localdate', return_value=collected_on):
         client.force_login(author)
         client.post(f'/glosowania/details/{decision.pk}/', {'sign': '1'})
         decision.refresh_from_db()
@@ -1357,7 +1357,7 @@ def test_voting_yes_rejected_when_not_referendum(sample_users):
     client = Client()
     client.force_login(voter)
 
-    with patch('glosowania.views.push_pending_vote') as mock_push:
+    with patch('glosowania.views.voting.push_pending_vote') as mock_push:
         response = client.post(f'/glosowania/details/{decyzja.pk}/', {'tak': '1'})
 
     assert response.status_code == 302
@@ -1376,7 +1376,7 @@ def test_voting_no_rejected_when_not_referendum(sample_users):
     client = Client()
     client.force_login(voter)
 
-    with patch('glosowania.views.push_pending_vote') as mock_push:
+    with patch('glosowania.views.voting.push_pending_vote') as mock_push:
         response = client.post(f'/glosowania/details/{decyzja.pk}/', {'nie': '1'})
 
     assert response.status_code == 302
@@ -1392,7 +1392,7 @@ def test_add_proposal_creates_decyzja(sample_users):
     client = Client()
     client.force_login(author)
 
-    with patch('glosowania.views._safe_send_vote_state_changed') as send_notification:
+    with patch('glosowania.views.proposals._safe_send_vote_state_changed') as send_notification:
         response = client.post('/glosowania/nowy/', {'title': 'New proposal', 'tresc': 'Proposal law text', 'uzasadnienie': 'It is needed', 'kara': '', 'znosi': ''})
 
     assert response.status_code == 302
@@ -1432,7 +1432,7 @@ def test_add_proposal_saves_even_when_notification_handler_fails(sample_users):
     client = Client()
     client.force_login(author)
 
-    with patch('glosowania.views.vote_state_changed.send', side_effect=RuntimeError('notification handler failed')):
+    with patch('core.signals.vote_state_changed.send', side_effect=RuntimeError('notification handler failed')):
         response = client.post('/glosowania/nowy/', {'title': 'Resilient proposal', 'tresc': 'Proposal law text', 'uzasadnienie': 'It is needed'})
 
     assert response.status_code == 302

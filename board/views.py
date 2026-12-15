@@ -1,4 +1,5 @@
 import mimetypes
+from pathlib import Path
 from urllib.parse import quote_plus, urlencode
 
 from django.conf import settings
@@ -411,6 +412,57 @@ def _private_media_response(file_object, content_type, *, filename=None):
     else:
         response['Content-Disposition'] = 'inline'
     return response
+
+
+def _media_file_path(directory, path):
+    """Return a safe file path confined to one media subdirectory."""
+    if not path or path.endswith('/') or '\x00' in path or '\\' in path:
+        return None
+    try:
+        directory_path = (Path(settings.MEDIA_ROOT) / directory).resolve()
+        file_path = (directory_path / path).resolve()
+    except (OSError, RuntimeError, ValueError):
+        return None
+    if not file_path.is_relative_to(directory_path) or not file_path.is_file():
+        return None
+    return file_path
+
+
+def _serve_image_file(file_path):
+    content_type = mimetypes.guess_type(file_path.name)[0]
+    if not content_type or not content_type.startswith('image/') or content_type == 'image/svg+xml':
+        raise Http404
+    try:
+        file_object = file_path.open('rb')
+    except OSError as error:
+        raise Http404 from error
+    return _private_media_response(file_object, content_type)
+
+
+def _serve_image_under(directory, path):
+    file_path = _media_file_path(directory, path)
+    if file_path is None:
+        raise Http404
+    return _serve_image_file(file_path)
+
+
+@require_safe
+def serve_avatar_media(request: HttpRequest, path: str):
+    if not request.user.is_authenticated or not request.user.is_active:
+        raise Http404
+    return _serve_image_under('avatars', path)
+
+
+@require_safe
+def serve_site_branding_media(request: HttpRequest, path: str):
+    is_proposed_logo = path.startswith('proposed/')
+    is_derived_file = path.startswith('derived/')
+    is_root_brand_file = '/' not in path
+    if not (is_proposed_logo or is_derived_file or is_root_brand_file):
+        raise Http404
+    if is_proposed_logo and (not request.user.is_authenticated or not request.user.is_active):
+        raise Http404
+    return _serve_image_under('site_branding', path)
 
 
 @require_safe

@@ -1,5 +1,42 @@
 > **Status prototypu (2026-12-13):** wpisy o integracji AI z tej daty opisują prototyp osadzony w Wikikracji, który został następnie wycofany z bieżącego kodu i nie trafił na produkcję. Są zapisem historycznym, nie opisem aktywnych funkcji. Aktualny kierunek przyszłych prac znajduje się w `docs/ongoing/PLAN_LOKALNEGO_AI_JAKO_CZLONKA.md`.
 
+## 2026-12-15: Posprzątaj — podział dużych views.py na pakiety domenowe (C3)
+
+- **Zmienione obszary:** `glosowania/views.py` (864 linie) → `glosowania/views/` (7 modułów), `tasks/views.py` (974) → `tasks/views/` (7), `obywatele/views.py` (1344) → `obywatele/views/` (5), `bookkeeping/views.py` (1287) → `bookkeeping/views/` (7); testy glosowania/obywatele (przepięcie targetów patchy), `docs/AUDIO.md` (aktualizacja ścieżki).
+- **Co się zmieniło:** cztery monolityczne pliki widoków podzielone mechanicznie (ekstrakcja AST) na pakiety z modułami domenowymi — czysta reorganizacja bez zmian zachowania:
+  - **Struktura:** glosowania: `common/proposals/voting/details/history/parameters/lists`; tasks: `common/lists/crud/actions/subtasks/categories/stats`; obywatele: `common/audio/onboarding/citizens/profile`; bookkeeping: `base/assets/resources/categories/partners/transactions/payments` (topologia gwiazdy — wszystko zależy tylko od `base`). Grafy zależności zweryfikowane jako acykliczne przed wykonaniem.
+  - **Kontrakt importów zachowany w 100%:** `__init__.py` re-eksportuje wszystkie publiczne i prywatne nazwy, więc `from x import views`, `from x.views import Y` i `v.foo` działają bez zmian w urls/testach/komendach — kompletność ekstrakcji udowodniona maszynowo (porównanie zbiorów nazw top-level: identyczne, zero strat, zero dodatków).
+  - **Testy przepięte na właściwe przestrzenie nazw** zgodnie z zasadą „patch where it's used": pomocnicze lokalne (np. `_safe_send_vote_state_changed`) patchowane w module konsumującym (`glosowania.views.proposals/...`), singletony obce (sygnały, `httpx.post`, `time.sleep`) patchowane kanonicznie u źródła — obiekt ten sam, semantyka identyczna.
+  - **Napotkane pułapki ekstrakcji, obie wykryte i naprawione:** ast w Pythonie 3.14 raportuje `lineno` funkcji na linii `def` — pierwsza iteracja ucięła wszystkie dekoratory (wykrył test `test_status_lists_require_login`: brak 302 dla anonima); importy relatywne `from .models` wymagały pogłębienia do `from ..models` w gnieździe pakietu (wykrył `ModuleNotFoundError: tasks.views.models` przy budowie bazy testowej).
+  - **Przywrócone komentarze merytoryczne** wypadające między definicjami (semantyka `score` zadań, klucze wtórne sortowania, kolejność statusów głosowań); świadomie nie przeniesiono czysto ozdobnych banerów sekcji bookkeeping (`# ##### Asset #####`), których funkcję nawigacyjną przejęły nazwy modułów.
+  - **Kosmetyka:** label `sender='obywatele.views.dodaj'` zaktualizowany do faktycznej ścieżki (wartość czysto diagnostyczna — receiver nie filtruje po senderze).
+- **Uzasadnienie:** punkt C3 audytu — nawigowalność i granice domenowe; monolit 800-1300 linii utrudniał orientację i recenzje.
+- **Weryfikacja:** pełny `scripts/run_tests.py --no-playwright` zielony — ruff check+format, regression_scan, ui_guard, check_generated_css, django check, compilemessages, collectstatic, pytest 1666/1666, Jest 402/402; kompletność ekstrakcji zweryfikowana AST; spójność importów potwierdzona przejściem pełnego zestawu (import-chainy innych aplikacji konsumujących widoki).
+- **Spodziewany efekt:** największy moduł widoków ma teraz 413 linii zamiast 1344; granice domenowe jawne w strukturze plików; koszt: importy zduplikowane w nagłówkach modułów (+~600 linii netto w 30 plikach zamiast 4).
+
+
+## 2026-12-15: Posprzątaj — usunięcie warstwy kompatybilności legacy resources (C2)
+
+- **Zmienione obszary:** `resources/models.py` + `resources/migrations/0009_remove_legacyentityreference.py` (usunięcie modelu `LegacyEntityReference`), `bookkeeping/views.py` + `urls.py` (usunięcie ścieżek i gałęzi legacy), `obywatele/views.py` + `urls.py` (usunięcie widoków-przekierowań legacy), `bookkeeping/apps.py` (usunięcie sygnału legacy), `bookkeeping/templates/bookkeeping/_asset_card.html` (uproszczenie), testy bookkeeping/obywatele/resources, `bookkeeping/tests/test_migrations.py` + klasy migracyjne w `resources/tests.py` (usunięte).
+- **Co się zmieniło:** migracja resources zakończona dwa miesiące temu, więc zdjęta cała warstwa kompatybilności:
+  - **`LegacyEntityReference` i stałe `LEGACY_*_SOURCE` usunięte** — nowa migracja `resources.0009` (RemoveConstraint + DeleteModel). Tabela mapowała stare klucze `Asset`/`ResourceListing` na `Entity`; po cutoverze była martwa.
+  - **Legacy ścieżki URL usunięte** (`asset/<pk>/`, `resource/<pk>/...` bez `entity/` oraz redirecty w obywatele) — zostają kanoniczne `asset/entity/<pk>/` i `resource/entity/<pk>/...`. Stare zakładki/linki zwrócą 404 — celowe: ścieżka legacy cicho rozwiązywała by obiekt w kontekście finansowym, co przy kolizji kluczy było niebezpieczne.
+  - **Widoki bookkeeping odchudzone** — zniknęły `_financial_entity_for_legacy_asset_pk`, gałęzie `legacy=True`, adnotacja `legacy_asset_pk` i wrappery legacy; logika zarządza wyłącznie encjami.
+  - **Sygnał usuwania zasobów przy kasowaniu profilu zunifikowany** — dotąd kasował encje tylko gdy miały powiązanie legacy (zachowanie `on_delete=CASCADE` sprzed migracji); teraz wszystkie encje jednolicie podpadają pod projektowe `SET_NULL` — zasób po usunięciu profilu zostaje nieprzypisany. Potwierdza to istniejący test `test_deleting_assigned_member_leaves_entity_unassigned` w resources.
+  - **Jednorazowe testy migracyjne usunięte** (18 testów bookkeeping + klasy w resources, ~630 linii) — weryfikowały jednorazowe przenosiny danych z października, dawno zaaplikowane na produkcji; na świeżych instalacjach przenosiny są puste. Padły nie przez błąd w zmianach, lecz przez kruchość rollbacków: ich poprawna kolejność trzymała się na przypadkowym tie-breaku sortowania topologicznego, zaburzonym przez 0009 (próba naprawy zależnościami pogorszyła wynik 1→6 faili, co potwierdziło diagnozę). Pliki migracji pozostają nienaruszone — historia i świeże instalacje nietknięte. Decyzja użytkownika.
+- **Uzasadnienie:** warstwa kompatybilności po zakończonej migracji to czysty dług — podwójne ścieżki, podwójna logika, pułapki kolizji kluczy.
+- **Weryfikacja:** pełny `scripts/run_tests.py --no-playwright` zielony — ruff check+format, regression_scan, ui_guard, check_generated_css, django check, compilemessages, collectstatic, pytest, Jest 402/402; smoke rozwiązywania wszystkich kanonicznych nazw URL; sweep referencji legacy w kodzie/szablonach/JS czysty; test profilu potwierdza unifikację na `SET_NULL`.
+- **Spodziewany efekt:** jeden sposób adresowania zasobów i aktywów; brak podwójnej logiki zarządzania; spójna semantyka usuwania profilu. Uwaga operacyjna: produkcyjna migracja `resources.0009` usuwa tabelę `resources_legacyentityreference` (dane już nieużywane); stare linki bez `/entity/` zwrócą 404.
+
+
+## 2026-12-15: Posprzątaj — deduplikacja serializacji użytkownika (C1)
+
+- **Zmienione obszary:** `core/utils.py` (wspólne `serialize_user_brief` + `get_avatar_url`), `chat/serializers.py`, `chat/room_repository.py`, `chat/consumers.py`, `chat/command_handlers.py`, `tasks/views.py` (podpięcie pod wspólny helper), `chat/tests/test_services.py`, `locale/pl` (kosmetyka).
+- **Co się zmieniło:** trzy rozjeżdżone kopie serializacji użytkownika (blok read_by w `chat/serializers.py` i `chat/room_repository.py` — kopie 1:1, oraz `tasks/views.py::_serialize_user`) zastąpione jednym helperem `serialize_user_brief` w `core/utils.py` — zgodnie z kontraktem „usługi współdzielone w core". Zachowania rozjechane zunifikowane: `get_avatar_url` łapał `Exception` w czacie, a tylko `ValueError` w tasks — teraz jedna semantyka. `tasks/views.py::_serialize_user` pozostał jako cienki wrapper dokładający `profile_url` (specyfika modułu).
+- **Uzasadnienie:** deduplikacja — jedna definicja zamiast trzech dryfujących kopii.
+- **Weryfikacja:** testy chat/tasks/obywatele zielone; pełny pipeline zielony łącznie z C2.
+- **Spodziewany efekt:** zmiany serializacji (np. nowe pola) w jednym miejscu; brak dryfu semantyki awatarów.
+
 ## 2026-12-15: Posprzątaj — CORS no-op, deduplikacja resetu hasła, deduplikacja legacy CSS, skrypty ops, piny
 
 - **Zmienione obszary:** `zzz/settings.py` + `requirements.txt` (usunięty `django-cors-headers`), `home/urls.py` + `home/templates/home/home.html` + `obywatele/management/commands/count_citizens.py` (jedno flow resetu hasła), `obywatele/tests/test_reputation.py` (test aktywacji na formacie allauth + żywe kliknięcie w link), `home/static/home/css/tailwind.css` + `tailwind.build.css` (deduplikacja legacy/canonical), `scripts/` (dwa jednorazowe skrypty ops usunięte), szablony `home/password_reset_*` i `templates/registration/` (usunięte).
@@ -2404,3 +2441,11 @@
 - **Uzasadnienie:** UI guard zgłaszał style i lokalną klasę prezentacyjną w mockupie, mimo że takie mockupy są już objęte wyjątkiem.
 - **Weryfikacja:** Ruff, regression scan, UI guard, kontrola Django, kompilacja tłumaczeń, collectstatic, 1561 testów pytest i 336 testów Jest przeszły w `scripts/run_tests.py`. Playwright nie wystartował, bo nie ustawiono `E2E_BASE_URL`.
 - **Spodziewany efekt:** Mockup przechodzi kontrolę UI bez przenoszenia izolowanych styli e-maila do produkcyjnego arkusza Tailwind.
+
+## 2026-12-15: Domyślne ograniczenie mediów i aktualizacja zależności bezpieczeństwa
+
+- **Zmienione obszary:** routing `/media/`, serwowanie awatarów i zasobów brandingowych, testy mediów, `requirements.txt` i bazowy obraz Docker.
+- **Co się zmieniło:** Usunięto publiczny catch-all `/media/`; bezpośrednie pliki wersji dokumentów, transkrypcji i nieznane prefiksy nie są już serwowane. Awatary są dostępne dla zalogowanych aktywnych użytkowników, publiczne pozostają wyłącznie aktualne i pochodne zasoby brandingowe, a proponowane logo wymaga zalogowania. Zaktualizowano Django do 6.0.11, PyJWT do 2.15.1 i bazę do `python:3.14.11-alpine3.25`.
+- **Uzasadnienie:** Bezpośrednie ścieżki pod `board/versions/` i `transkrypcje/` omijały obiektowe kontrole dostępu, a zależności oraz poprzedni obraz bazowy zawierały znane podatności.
+- **Weryfikacja:** 6 ukierunkowanych testów mediów i 2 testy tokenów LiveKit przechodzą; Ruff przechodzi; obraz Docker buduje się, zawiera Python 3.14.11/Django 6.0.11/PyJWT 2.15.1, `manage.py check` nie zgłasza problemów, a Trivy nie znajduje podatności HIGH/CRITICAL. Pełny pytest w czystej kopii HEAD z tą zmianą dał 1679 zaliczonych i 20 niezaliczonych; te same 20 testów nie przechodzą w nienaruszonym HEAD oraz na Django 6.0.9, więc nie są regresją tej aktualizacji.
+- **Spodziewany efekt:** Prywatne kopie wersji i pliki robocze transkrypcji nie są dostępne przez bezpośrednie URL-e, legalne zasoby publiczne nadal działają, a produkcyjny obraz nie zawiera znanych podatności HIGH/CRITICAL w zakresie skanu Trivy.
