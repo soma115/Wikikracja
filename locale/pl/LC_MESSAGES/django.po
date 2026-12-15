@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 15:47+0100\n"
+"POT-Creation-Date: 2026-12-15 18:15+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -476,7 +476,7 @@ msgid "Maximum file size: %(max_size)s MB."
 msgstr "Maksymalny rozmiar pliku: %(max_size)s MB."
 
 #: .\board\forms.py:51 .\obywatele\forms.py:284
-#: .\obywatele\tests\test_views.py:1866
+#: .\obywatele\tests\test_views.py:1867
 #, python-format
 msgid "Image is too large (max %(max_size)s MB)."
 msgstr "Obraz jest za duży (maks. %(max_size)s MB)."
@@ -1011,7 +1011,7 @@ msgstr "Numer domu"
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:44
 #: .\bookkeeping\tests\test_views.py:335 .\obywatele\models.py:96
 #: .\obywatele\templates\obywatele\szczegoly.html:149
-#: .\obywatele\tests\test_views.py:1455 .\obywatele\tests\test_views.py:1471
+#: .\obywatele\tests\test_views.py:1456 .\obywatele\tests\test_views.py:1472
 #: .\resources\models.py:48
 msgid "Apartment number"
 msgstr "Numer mieszkania"
@@ -4457,11 +4457,11 @@ msgstr "Dołącz"
 msgid "Contact"
 msgstr "Kontakt"
 
-#: .\home\templates\home\base.html:426 .\zzz\settings.py:168
+#: .\home\templates\home\base.html:426 .\zzz\settings.py:169
 msgid "English"
 msgstr "Angielski"
 
-#: .\home\templates\home\base.html:426 .\zzz\settings.py:168
+#: .\home\templates\home\base.html:426 .\zzz\settings.py:169
 msgid "Polish"
 msgstr "Polski"
 
@@ -5303,7 +5303,7 @@ msgstr "Wykonywany zawód"
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:72
 #: .\obywatele\templates\obywatele\my_profile.html:233
 #: .\obywatele\templates\obywatele\szczegoly.html:145
-#: .\obywatele\tests\test_views.py:1431
+#: .\obywatele\tests\test_views.py:1432
 msgid "Job"
 msgstr "Zawód"
 
@@ -5591,25 +5591,25 @@ msgstr "Gotowość do rozmowy grupowej"
 
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:14
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:60
-#: .\obywatele\tests\test_views.py:1484
+#: .\obywatele\tests\test_views.py:1485
 msgid "This person has low reputation points"
 msgstr "Ta osoba ma mało punktów reputacji"
 
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:15
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:51
-#: .\obywatele\tests\test_views.py:1503
+#: .\obywatele\tests\test_views.py:1504
 msgid "You support this person"
 msgstr "Popierasz tę osobę"
 
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:15
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:51
-#: .\obywatele\tests\test_views.py:1504
+#: .\obywatele\tests\test_views.py:1505
 msgid "You do not support this person"
 msgstr "Nie popierasz tej osoby"
 
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:15
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:51
-#: .\obywatele\tests\test_views.py:1505
+#: .\obywatele\tests\test_views.py:1506
 msgid "You are neutral about this person"
 msgstr "Masz neutralny stosunek do tej osoby"
 
@@ -5618,14 +5618,14 @@ msgstr "Masz neutralny stosunek do tej osoby"
 #: .\obywatele\templates\obywatele\poczekalnia.html:33
 #: .\obywatele\templates\obywatele\poczekalnia.html:69
 #: .\obywatele\templates\obywatele\szczegoly.html:104
-#: .\obywatele\tests\test_views.py:1507
+#: .\obywatele\tests\test_views.py:1508
 msgid "What is your attitude towards this person?"
 msgstr "Jaki jest twój stosunek do tej osoby?"
 
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:16
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:61
 #: .\obywatele\templates\obywatele\szczegoly.html:34
-#: .\obywatele\tests\test_views.py:1525
+#: .\obywatele\tests\test_views.py:1526
 msgid "This person has requested account deletion"
 msgstr "Ta osoba zażądała usunięcia swojego konta"
 
@@ -5653,12 +5653,12 @@ msgid "This is you"
 msgstr "To jesteś Ty"
 
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:70
-#: .\obywatele\tests\test_views.py:1430
+#: .\obywatele\tests\test_views.py:1431
 msgid "Business"
 msgstr "Biznes"
 
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:73
-#: .\obywatele\tests\test_views.py:1432
+#: .\obywatele\tests\test_views.py:1433
 msgid "Hobby"
 msgstr "Hobby"
 
@@ -5734,7 +5734,7 @@ msgstr "Profil"
 
 #: .\obywatele\templates\obywatele\my_profile.html:53
 #: .\obywatele\templates\obywatele\onboarding_details.html:21
-#: .\obywatele\tests\test_views.py:1964
+#: .\obywatele\tests\test_views.py:1965
 msgid "The form could not be saved. Please correct the following errors:"
 msgstr "Nie udało się zapisać formularza. Popraw następujące błędy:"
 

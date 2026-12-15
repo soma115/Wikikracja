@@ -44,7 +44,8 @@ STATIC_URL = '/static/'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = path.join(BASE_DIR, 'media')
 _leaflet_static_dir = BASE_DIR / 'node_modules' / 'leaflet' / 'dist'
-STATICFILES_DIRS = [str(_leaflet_static_dir)] if _leaflet_static_dir.is_dir() else []
+_htmx_static_dir = BASE_DIR / 'node_modules' / 'htmx.org' / 'dist'
+STATICFILES_DIRS = [str(d) for d in (_leaflet_static_dir, _htmx_static_dir) if d.is_dir()]
 
 load_dotenv(path.join(BASE_DIR, '.env'))
 

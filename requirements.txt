@@ -17,7 +17,6 @@ django-crispy-forms==2.7
 django-cors-headers==4.9.0
 django-debug-toolbar==6.3.0
 django-extensions==4.1
-django-phonenumber-field==8.4.0
 phonenumbers==9.0.39
 pycountry==24.6.1
 django-push-notifications==3.3.0
