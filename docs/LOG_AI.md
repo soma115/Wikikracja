@@ -1,5 +1,7 @@
 > **Status prototypu (2026-12-13):** wpisy o integracji AI z tej daty opisują prototyp osadzony w Wikikracji, który został następnie wycofany z bieżącego kodu i nie trafił na produkcję. Są zapisem historycznym, nie opisem aktywnych funkcji. Aktualny kierunek przyszłych prac znajduje się w `docs/ongoing/PLAN_LOKALNEGO_AI_JAKO_CZLONKA.md`.
 
+{% raw %}
+
 ## 2026-12-15: Posprzątaj — podział dużych views.py na pakiety domenowe (C3)
 
 - **Zmienione obszary:** `glosowania/views.py` (864 linie) → `glosowania/views/` (7 modułów), `tasks/views.py` (974) → `tasks/views/` (7), `obywatele/views.py` (1344) → `obywatele/views/` (5), `bookkeeping/views.py` (1287) → `bookkeeping/views/` (7); testy glosowania/obywatele (przepięcie targetów patchy), `docs/AUDIO.md` (aktualizacja ścieżki).
@@ -2449,3 +2451,5 @@
 - **Uzasadnienie:** Bezpośrednie ścieżki pod `board/versions/` i `transkrypcje/` omijały obiektowe kontrole dostępu, a zależności oraz poprzedni obraz bazowy zawierały znane podatności.
 - **Weryfikacja:** 6 ukierunkowanych testów mediów i 2 testy tokenów LiveKit przechodzą; Ruff przechodzi; obraz Docker buduje się, zawiera Python 3.14.11/Django 6.0.11/PyJWT 2.15.1, `manage.py check` nie zgłasza problemów, a Trivy nie znajduje podatności HIGH/CRITICAL. Pełny pytest w czystej kopii HEAD z tą zmianą dał 1679 zaliczonych i 20 niezaliczonych; te same 20 testów nie przechodzą w nienaruszonym HEAD oraz na Django 6.0.9, więc nie są regresją tej aktualizacji.
 - **Spodziewany efekt:** Prywatne kopie wersji i pliki robocze transkrypcji nie są dostępne przez bezpośrednie URL-e, legalne zasoby publiczne nadal działają, a produkcyjny obraz nie zawiera znanych podatności HIGH/CRITICAL w zakresie skanu Trivy.
+
+{% endraw %}
