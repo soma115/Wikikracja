@@ -205,7 +205,6 @@ MIDDLEWARE = [
     'django.middleware.locale.LocaleMiddleware',
     'obywatele.middleware.UserLanguageMiddleware',
     'obywatele.middleware.UpdateLastSeenMiddleware',
-    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.sites.middleware.CurrentSiteMiddleware',
@@ -264,7 +263,6 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'crispy_forms',
     'tinymce',
-    'corsheaders',  # https://stackoverflow.com/questions/22355540/access-control-allow-origin-in-django-app
     'obywatele',
     'glosowania',
     'bookkeeping',

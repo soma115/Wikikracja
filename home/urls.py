@@ -1,4 +1,3 @@
-from django.contrib.auth import views as auth_views
 from django.urls import path
 from django.views.generic import RedirectView
 
@@ -19,12 +18,6 @@ urlpatterns = [
     path('site-settings/', RedirectView.as_view(pattern_name='group_settings', permanent=True), name='legacy_site_settings'),
     path('search/', views.global_search, name='search'),
     path('link-titles/', views.link_titles, name='link_titles'),
-    # reset password
-    # https://simpleisbetterthancomplex.com/tutorial/2016/09/19/how-to-create-password-reset-view.html
-    path('password_reset/', auth_views.PasswordResetView.as_view(template_name='home/password_reset_form.html'), name='password_reset'),
-    path('password_reset/done/', auth_views.PasswordResetDoneView.as_view(template_name='home/password_reset_done.html'), name='password_reset_done'),
-    path('reset/<uidb64>/<token>/', auth_views.PasswordResetConfirmView.as_view(template_name='home/password_reset_confirm.html'), name='password_reset_confirm'),
-    path('reset/done/', auth_views.PasswordResetCompleteView.as_view(template_name='home/password_reset_complete.html'), name='password_reset_complete'),
     # for generating dynamic manifest content
     path('manifest.json', views.manifest, name='manifest'),
     # Service Worker - serve with correct MIME type

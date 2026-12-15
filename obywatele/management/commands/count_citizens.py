@@ -2,17 +2,16 @@ import logging
 from collections import defaultdict
 from datetime import timedelta as td
 
+from allauth.account.forms import default_token_generator as allauth_token_generator
+from allauth.account.utils import user_pk_to_url_str
 from django.conf import settings as s
 from django.contrib.auth.models import User
-from django.contrib.auth.tokens import default_token_generator
 from django.core.management.base import BaseCommand
 from django.db import IntegrityError
 from django.db import connection as db_connection
 from django.db import transaction as db_transaction
 from django.db.models import Sum
 from django.urls import reverse
-from django.utils.encoding import force_bytes
-from django.utils.http import urlsafe_base64_encode
 from django.utils.timezone import now
 from django.utils.translation import gettext as _
 from django.utils.translation import override
@@ -196,7 +195,7 @@ class Command(BaseCommand):
 
                 # Get the domain from django_site table
                 host = get_site_domain()
-                password_url = build_site_url(reverse('password_reset_confirm', kwargs={'uidb64': urlsafe_base64_encode(force_bytes(i.uid.pk)), 'token': default_token_generator.make_token(i.uid)}))
+                password_url = build_site_url(reverse('account_reset_password_from_key', kwargs={'uidb36': user_pk_to_url_str(i.uid), 'key': allauth_token_generator.make_token(i.uid)}))
 
                 with override(get_user_language(i.uid)):
                     # Get welcome email content from system post

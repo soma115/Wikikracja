@@ -10,13 +10,13 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from urllib.parse import urlsplit
 
+from allauth.account.forms import default_token_generator as allauth_token_generator
+from allauth.account.utils import url_str_to_user_pk
 from django.contrib.auth import get_user_model
-from django.contrib.auth.tokens import default_token_generator
 from django.db import IntegrityError, connection
 from django.test import TestCase
 from django.urls import resolve, reverse
 from django.utils import timezone
-from django.utils.http import urlsafe_base64_decode
 
 from board.models import Post
 from bookkeeping.models import Category, Partner, PaymentDue, PaymentPlan, Transaction
@@ -107,13 +107,17 @@ class ActivationPasswordTest(TestCase):
         self.assertNotIn('Password:', email_body)
         self.assertNotIn('hidden-random-secret', email_body)
         self.assertNotIn('/login/', email_body)
-        self.assertEqual(email_body.count('https://example.test/reset/'), 1)
-        reset_url = next(word for word in email_body.split() if word.startswith('https://example.test/reset/'))
+        self.assertEqual(email_body.count('https://example.test/accounts/password/reset/key/'), 1)
+        reset_url = next(word for word in email_body.split() if word.startswith('https://example.test/accounts/password/reset/key/'))
         reset_match = resolve(urlsplit(reset_url).path)
-        self.assertEqual(urlsafe_base64_decode(reset_match.kwargs['uidb64']).decode(), str(user.pk))
-        self.assertTrue(default_token_generator.check_token(user, reset_match.kwargs['token']))
+        self.assertEqual(url_str_to_user_pk(reset_match.kwargs['uidb36']), user.pk)
+        self.assertTrue(allauth_token_generator.check_token(user, reset_match.kwargs['key']))
+        response = self.client.get(urlsplit(reset_url).path, follow=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'Bad Token')
+        self.assertContains(response, 'name="password1"')
         user.set_password('new-user-password')
-        self.assertFalse(default_token_generator.check_token(user, reset_match.kwargs['token']))
+        self.assertFalse(allauth_token_generator.check_token(user, reset_match.kwargs['key']))
         self.assertIn('Set your password now using the one-time link below:', email_body)
         self.assertIn('used only once and expires automatically', email_body)
 

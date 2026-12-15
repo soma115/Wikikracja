@@ -301,37 +301,9 @@
 
   /* ══ scalone z modules.css (etap 5.5) ══ */
 
-  .tw-sort-btn {display: inline-flex;
-    align-items: center;
-    gap: .3rem;
-    padding: .28rem .65rem;
-    border-radius: .4rem;
-    border: 1px solid var(--border);
-    background: transparent;
-    color: var(--text-muted);
-    font-size: .78rem;
-    text-decoration: none;
-    transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
-    white-space: nowrap;
-  }
-  .tw-sort-btn:hover {color: var(--text-primary);
-    border-color: rgba(255, 255, 255, .2);
-  }
-  .tw-sort-btn.tw-active {color: var(--accent);
-    border-color: var(--accent-border);
-    background: var(--accent-muted);
-    font-weight: 500;
-  }
-  .tw-sort-btn.tw-sort-btn--off {color: var(--text-muted);
-    border-color: var(--border);
-    background: transparent;
-    opacity: 1;
-  }
   .tw-sort-btn--off .tw-sort-arrow {opacity: .8;
   }
-  .tw-sort-arrow {font-size: .65rem;
-    opacity: .8;
-    margin-left: 1px;
+  .tw-sort-arrow {margin-left: 1px;
   }
   .tw-cat-mgr-actions {display: flex;
     gap: .3rem;
@@ -2721,21 +2693,6 @@
     color: var(--text-primary);
     margin: 0;
   }
-  .tw-sidebar {width: max-content;
-    background: var(--bg-sidebar);
-    display: flex;
-    flex-direction: column;
-    position: sticky;
-    top: 0;
-    left: 0;
-    height: 100vh;
-    align-self: flex-start;
-    z-index: 100;
-    border-right: 1px solid var(--border);
-    overflow: hidden;
-    flex-shrink: 0;
-    transition: width .2s ease;
-  }
   .tw-sidebar-logo .tw-brand-mark {width: 36px;
     height: 36px;
     flex-shrink: 0;
@@ -2753,63 +2710,7 @@
     height: 28px;
     flex-shrink: 0;
   }
-  .tw-sidebar-nav .tw-nav-item {list-style: none;
-  }
-  .tw-sidebar-nav .tw-nav-item a {display: flex;
-    align-items: center;
-    gap: .75rem;
-    padding: .6rem 1.1rem;
-    color: var(--text-muted);
-    text-decoration: none;
-    border-radius: .4rem;
-    margin: .1rem .65rem;
-    transition: background .15s, color .15s;
-    font-size: .875rem;
-  }
-  .tw-sidebar-nav .tw-nav-item a:hover,
-  .tw-sidebar-bottom .tw-nav-item a:hover {background: var(--accent-muted);
-    color: var(--text-primary);
-  }
-  .tw-sidebar-nav .tw-nav-item a.tw-active {background: var(--accent-muted);
-    color: var(--accent);
-  }
-  .tw-sidebar-nav .tw-nav-item a .tw-nav-icon {width: 1.1rem;
-    text-align: center;
-    flex-shrink: 0;
-    font-size: .9rem;
-  }
-  .tw-sidebar-bottom .tw-nav-item {list-style: none;
-  }
-  .tw-sidebar-bottom .tw-nav-item a {display: flex;
-    align-items: center;
-    gap: .75rem;
-    padding: .55rem 1.1rem;
-    color: var(--text-muted);
-    text-decoration: none;
-    border-radius: .4rem;
-    margin: .1rem .65rem;
-    transition: background .15s, color .15s;
-    font-size: .875rem;
-  }
-  .tw-main-area {margin-left: 0;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    min-width: 0;
-    transition: none;
-  }
-  .tw-topbar {height: var(--topbar-height);
-    background: var(--bg-sidebar);
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    padding: 0 1.5rem;
-    gap: 1rem;
-    position: sticky;
-    top: 0;
-    z-index: 90;
-    flex-shrink: 0;
+  .tw-main-area {transition: none;
   }
   .tw-topbar .tw-topbar-breadcrumb {flex: 1;
     display: flex;
@@ -2925,9 +2826,6 @@
     background: var(--btn-glass-bg);
   }
   @media (max-width: 699.98px) {
-  .tw-topbar {padding: 0 .75rem;
-      gap: .35rem;
-  }
   .tw-anon-nav-text {display: inline;
   }
   .tw-anon-nav-link {padding: .25rem .35rem;
@@ -2947,15 +2845,6 @@
   a:hover {opacity: .85;
   }
   @media (max-width: 699.98px) {
-  .tw-sidebar {position: fixed;
-      width: var(--sidebar-width);
-      height: 100dvh;
-      max-height: 100dvh;
-      transform: translateX(-100%);
-      transition: transform .25s ease;
-  }
-  .tw-sidebar.tw-sidebar-open {transform: translateX(0);
-  }
   .tw-main-area {margin-left: 0;
   }
   .tw-topbar .tw-btn-cta-label {display: none;
@@ -2996,20 +2885,13 @@
   }
   .tw-topbar .tw-topbar-logo:hover {color: var(--accent);
   }
-  .tw-sidebar-bottom .tw-nav-item {flex: 0 0 auto;
-  }
   .tw-sidebar-bottom .tw-nav-item a,
   .tw-sidebar-bottom .tw-nav-item button {display: flex;
-      justify-content: center;
       align-items: center;
-      min-width: 48px;
-      padding: .6rem .75rem;
-      margin: 0;
       border-radius: .4rem;
       border: none;
       background: transparent;
       color: var(--text-muted);
-      font-size: 1.1rem;
       text-decoration: none;
       cursor: pointer;
       transition: background .15s, color .15s;
@@ -3113,8 +2995,6 @@
   }
   #citizens-list-view .tw-citizens-table {--table-hover-bg: var(--accent-muted);
     --table-hover-color: var(--text-primary);
-  }
-  .tw-view-grid #citizens-list-view {display: none;
   }
   [data-detail-url] {cursor: pointer;
   }

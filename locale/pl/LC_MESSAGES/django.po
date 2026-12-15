@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 18:15+0100\n"
+"POT-Creation-Date: 2026-12-15 18:48+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -176,7 +176,7 @@ msgstr "Opcje ankiety"
 msgid "Survey options"
 msgstr "Opcje ankiety"
 
-#: .\ankiety\models.py:61 .\obywatele\management\commands\count_citizens.py:263
+#: .\ankiety\models.py:61 .\obywatele\management\commands\count_citizens.py:262
 #: .\obywatele\models.py:266
 msgid "User"
 msgstr "Użytkownik"
@@ -4490,8 +4490,6 @@ msgid "Password"
 msgstr "Hasło"
 
 #: .\home\templates\home\haslo.html:7
-#: .\home\templates\home\password_reset_confirm.html:7
-#: .\home\templates\home\password_reset_confirm.html:16
 #: .\obywatele\templates\obywatele\my_profile.html:143
 #: .\obywatele\templates\obywatele\my_profile.html:159
 #: .\templates\allauth\account\password_change.html:6
@@ -4506,7 +4504,6 @@ msgid "Change password"
 msgstr "Zmień hasło"
 
 #: .\home\templates\home\home.html:20
-#: .\home\templates\home\password_reset_form.html:6
 msgid "Reset password"
 msgstr "Odzyskaj hasło"
 
@@ -4726,44 +4723,6 @@ msgstr "Widok siatki"
 #: .\home\templates\home\includes\toolbar.html:58
 msgid "List view"
 msgstr "Widok listy"
-
-#: .\home\templates\home\password_reset_complete.html:7
-msgid "A new password has been set. You can log in"
-msgstr "Nowe hasło zostało utworzone. Możesz już się zalogować"
-
-#: .\home\templates\home\password_reset_complete.html:7
-#: .\home\templates\home\password_reset_confirm.html:21
-msgid "here"
-msgstr "tutaj"
-
-#: .\home\templates\home\password_reset_confirm.html:20
-msgid "The link you used is invalid, possibly because it has already been used."
-msgstr "Użyty link jest nieprawidłowy, prawdopodobnie dlatego, że został już użyty."
-
-#: .\home\templates\home\password_reset_confirm.html:21
-msgid "You must restart the password change process"
-msgstr "Musisz ponownie uruchomić proces zmiany hasła"
-
-#: .\home\templates\home\password_reset_done.html:7
-msgid "We've emailed you instructions for setting your password, if an account exists with the email you entered. You should receive them shortly."
-msgstr "Wysłaliśmy Ci e-mailem instrukcje dotyczące ustawiania hasła, jeśli istnieje konto z podanym adresem e-mail. Wkrótce powinieneś je otrzymać."
-
-#: .\home\templates\home\password_reset_done.html:11
-msgid "If you don't receive an email, please make sure you've entered the address you registered with, and check your spam folder."
-msgstr "Jeśli nie otrzymasz wiadomości e-mail, upewnij się, że podałeś adres, na który się zarejestrowałeś i sprawdź folder ze spamem."
-
-#: .\home\templates\home\password_reset_done.html:15
-#: .\templates\allauth\account\password_reset_done.html:23
-msgid "Back to login page"
-msgstr "Powrót do strony logowania"
-
-#: .\home\templates\home\password_reset_form.html:8
-msgid "To reset your password, enter your e-mail address and click \"Send\""
-msgstr "Aby zresetować hasło, wprowadź swój adres e-mail i kliknij \"Wyślij\""
-
-#: .\home\templates\home\password_reset_form.html:13
-msgid "Send"
-msgstr "Wyślij"
 
 #: .\home\templates\home\search.html:13
 #, python-format
@@ -5120,11 +5079,11 @@ msgstr "Użyj bezpiecznego linku do profilu z wybranego serwisu."
 msgid "Your candidacy is still in the queue. Please wait for verification."
 msgstr "Twoja kandydatura nadal czeka na zatwierdzenie. Poprosimy jeszcze o trochę cierpliwości."
 
-#: .\obywatele\management\commands\count_citizens.py:188
+#: .\obywatele\management\commands\count_citizens.py:187
 msgid "Candidate has been accepted as a citizen"
 msgstr "Kandydat został zaakceptowany"
 
-#: .\obywatele\management\commands\count_citizens.py:212
+#: .\obywatele\management\commands\count_citizens.py:211
 #, python-format
 msgid ""
 "Set your password now using the one-time link below:\n"
@@ -5137,24 +5096,24 @@ msgstr ""
 "\n"
 "Link można wykorzystać tylko raz i wygasa automatycznie."
 
-#: .\obywatele\management\commands\count_citizens.py:250
+#: .\obywatele\management\commands\count_citizens.py:249
 msgid "Your account has been blocked"
 msgstr "Twoje konto zostało zablokowane"
 
-#: .\obywatele\management\commands\count_citizens.py:252
+#: .\obywatele\management\commands\count_citizens.py:251
 msgid "Welcome"
 msgstr "Witaj"
 
-#: .\obywatele\management\commands\count_citizens.py:253
+#: .\obywatele\management\commands\count_citizens.py:252
 msgid "Your account on"
 msgstr "Twoje konto na"
 
-#: .\obywatele\management\commands\count_citizens.py:253
-#: .\obywatele\management\commands\count_citizens.py:263
+#: .\obywatele\management\commands\count_citizens.py:252
+#: .\obywatele\management\commands\count_citizens.py:262
 msgid "has been blocked"
 msgstr "został zablokowany"
 
-#: .\obywatele\management\commands\count_citizens.py:262
+#: .\obywatele\management\commands\count_citizens.py:261
 msgid "Citizen has been banned"
 msgstr "Ta osoba została zbanowana"
 
@@ -7234,6 +7193,10 @@ msgstr "Jeśli masz problem ze zresetowaniem hasła, <a href=\"%(contact_url)s\"
 msgid "We have sent you an e-mail. Please <a href=\"%(contact_url)s\">contact us</a> if you do not receive it within a few minutes."
 msgstr "Wysłaliśmy Ci e-mail. <a href=\"%(contact_url)s\">Skontaktuj się z nami</a>, jeśli nie otrzymasz go w ciągu kilku minut."
 
+#: .\templates\allauth\account\password_reset_done.html:23
+msgid "Back to login page"
+msgstr "Powrót do strony logowania"
+
 #: .\templates\allauth\account\password_reset_from_key.html:8
 msgid "Bad Token"
 msgstr "Nieprawidłowy token"
@@ -7331,28 +7294,6 @@ msgstr ""
 #, python-format
 msgid "<strong>Note:</strong> you can still <a href=\"%(email_url)s\">change your e-mail address</a>."
 msgstr "<strong>Uwaga:</strong> nadal możesz <a href=\"%(email_url)s\">zmienić adres e-mail</a>."
-
-#: .\templates\registration\password_reset_email.html:2
-#, python-format
-msgid "You're receiving this email because you requested a password reset for your user account at %(site_name)s."
-msgstr "Otrzymujesz tę wiadomość e-mail, ponieważ poprosiłeś(aś) o zresetowanie hasła na stronie %(site_name)s."
-
-#: .\templates\registration\password_reset_email.html:4
-msgid "Please go to the following page and choose a new password:"
-msgstr "Przejdź do następującej strony i wybierz nowe hasło:"
-
-#: .\templates\registration\password_reset_email.html:8
-msgid "Your username, in case you've forgotten:"
-msgstr "Twoja nazwa użytkownika, na wypadek gdybyś zapomniał(a):"
-
-#: .\templates\registration\password_reset_email.html:10
-msgid "Thanks for using our site!"
-msgstr "Dziękujemy za używanie naszej strony!"
-
-#: .\templates\registration\password_reset_email.html:12
-#, python-format
-msgid "The %(site_name)s team"
-msgstr "Zespół %(site_name)s"
 
 #: .\zzz\context_processors.py:51
 #, python-format
