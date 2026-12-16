@@ -2,6 +2,14 @@
 
 {% raw %}
 
+## 2026-12-16: Redis w CI bez kontenera Docker Hub
+
+- **Zmienione obszary:** `.github/workflows/status-checks.yml` (job `playwright`) i ten log.
+- **Co się zmieniło:** usunięto serwisowy kontener `redis:7` pobierany anonimowo z Docker Hub; zamiast tego job instaluje `redis-server` z repozytorium apt runnera Ubuntu 24.04 (Redis 7.0.x), uruchamia go przez `systemctl` i weryfikuje `redis-cli ping`. Zmienne `REDIS_HOST` wskazujące `127.0.0.1:6379` pozostają bez zmian.
+- **Uzasadnienie:** anonimowe pobrania obrazów z Docker Hub ze współdzielonych adresów IP runnerów GitHub Actions są losowo odcinane rate limitem (`toomanyrequests`), co powodowało niestabilność CI niezależną od zmian w kodzie. Instalacja z apt usuwa zależność od Docker Hub całkowicie, bez nowych sekretów ani zewnętrznych mirrorów; Redis nadal jest prawdziwą instancją wersji 7 na localhost, więc wierność testów Channels/cache się nie zmienia.
+- **Weryfikacja:** lokalna walidacja składni YAML i struktury joba (brak `services`, obecność kroku instalacji); pełna weryfikacja nastąpi przy najbliższym przebiegu CI po wypchnięciu zmiany.
+- **Spodziewany efekt:** job `playwright` przestaje losowo padać na starcie z powodu limitów Docker Hub; czas instalacji Redisa z apt jest porównywalny z czasem pobierania obrazu.
+
 ## 2026-12-16: Plan opcji „Wstrzymuję się” odłożony do decyzji
 
 - **Zmienione obszary:** nowy dokument `docs/postponed/PLAN_WSTRZYMUJE_SIE.md` i ten log; kod aplikacji niezmieniony.

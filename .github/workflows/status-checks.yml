@@ -138,19 +138,19 @@ jobs:
   playwright:
     name: Playwright e2e
     runs-on: ubuntu-24.04
-    services:
-      redis:
-        image: redis:7
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Install and start Redis
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y redis-server
+          sudo systemctl start redis-server
+          for i in $(seq 1 10); do
+            if redis-cli ping 2>/dev/null | grep -q PONG; then break; fi
+            sleep 1
+          done
+          redis-cli ping
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
