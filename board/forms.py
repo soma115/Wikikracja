@@ -6,6 +6,8 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 from tinymce.widgets import TinyMCE
 
+from core.richtext import plain_text_to_tinymce_html
+
 from .models import Post
 
 
@@ -25,6 +27,8 @@ class PostForm(forms.ModelForm):
     def __init__(self, *args, user=None, **kwargs):
         self.user = user
         super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk:
+            self.initial['text'] = plain_text_to_tinymce_html(self.instance.text)
         self.helper = FormHelper()
         self.helper.form_method = 'post'
         self.helper.form_enctype = 'multipart/form-data'

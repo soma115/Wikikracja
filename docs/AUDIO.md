@@ -224,8 +224,11 @@ transkrypcja jest aktywna.
   `ASR_LANGUAGE` to kod BCP-47 (np. `pl-PL`) albo `multi` (auto-wykrywanie).
   Bez żadnego z nich funkcja jest wyłączona.
 - **Wynik:** tekst dopisywany jest do dokumentu board z jednego dnia
-  (`visibility=group`, kategoria System, slug `transkrypcje-YYYY-MM-DD`),
-  format `[HH:MM] Mówca: tekst`. Autorami segmentów są znani
+  (`visibility=group`, kategoria System, slug `transkrypcje-YYYY-MM-DD`).
+  Każda wypowiedź jest osobnym akapitem HTML `[HH:MM] Mówca: tekst`,
+  więc podział linii zachowuje się też podczas edycji w TinyMCE. Starsze
+  dokumenty czysto tekstowe są konwertowane do takiego formatu HTML
+  przy pierwszym dopisaniu albo otwarciu w edytorze. Autorami segmentów są znani
   uczestnicy, więc etykiety mówców są dokładne.
 - **Auto-wyłączanie po ciszy:** serwer zapamiętuje czas ostatniej rozpoznanej
   mowy (dowolnego uczestnika, baseline to moment włączenia). Gdy przy
@@ -242,6 +245,56 @@ transkrypcja jest aktywna.
   osobne fragmenty scalane po czasie segmentu; brak joba domykającego
   osierocone segmenty (scheduler to osobna decyzja); audio z
   nieaktywnego taba może być niekompletne.
+
+### Nocne wygładzanie i analiza transkrypcji
+
+Scheduler uruchamia codziennie o 04:00 komendę `analyze_transcription`.
+Komenda wybiera najnowszy dokument `transkrypcje-YYYY-MM-DD`. Najpierw
+rozbija transkrypcję na wpisy z zachowaniem godzin `[HH:MM]` i mówców,
+a następnie wysyła je partiami do NVIDIA Chat Completions. Prompt modelu
+ma usuwać wypełniacze (np. „yy", „mm", „eee"), zająknięcia, powtórzenia
+oraz adnotacje hałasu i reakcji w nawiasach kwadratowych,
+np. `[trzaśnięcie]`, `[brzęk naczyń]` i `[śmiech]`. Nawiasy z treścią
+merytoryczną mają pozostać zachowane. Model nie ma streszczać
+ani zmieniać treści merytorycznej. Godziny i nazwiska mówców aplikacja
+zachowuje poza odpowiedzią modelu, a liczbę oraz kolejność wpisów weryfikuje przed
+zapisem; wpisy, w których po oczyszczeniu nie zostaje żadna treść,
+znikają z dokumentu.
+
+Po zebraniu wszystkich partii wygładzona treść zastępuje surową
+transkrypcję w dokumencie. Standardowy mechanizm wersji board zapisuje
+stan sprzed nadpisania w historii dokumentu, o ile dzienna wersja nie
+została już utworzona wcześniej. Dopiero ten wygładzony tekst jest
+analizowany pod kątem wiedzy merytorycznej oraz zadań do wykonania.
+Wynik trafia na koniec tego samego dokumentu jako sekcja
+„Analiza transkrypcji" z zadaniami pogrupowanymi po osobach oraz z widoczną
+informacją, że tekst został automatycznie wygładzony przez AI. Sama sekcja ma
+znacznik `data-transcription-analysis="1"`, więc kolejne uruchomienie nie przetwarza
+tego samego dokumentu ponownie; ewentualne późniejsze wpisy transkrypcji
+są wstawiane przed sekcją analizy. Jeżeli model zwróci niepoprawny kształt
+odpowiedzi, zmieni kolejność wpisów, zgubi je albo usunie całą treść,
+dokument nie jest zapisywany.
+
+Konfiguracja jest wyłączna bez klucza: przy pustym `NVIDIA_API_KEY`
+komenda kończy się bez wywołania API. Zmienne środowiskowe:
+`NVIDIA_API_KEY`, `NVIDIA_LLM_URL` (domyślnie
+`https://integrate.api.nvidia.com/v1/chat/completions`), `NVIDIA_LLM_MODEL`
+(domyślnie `nvidia/nemotron-3.5-lightning-30b-a3b`), `NVIDIA_LLM_TIMEOUT_SECONDS`,
+`NVIDIA_LLM_POLL_INTERVAL_SECONDS` i `NVIDIA_LLM_MAX_TOKENS`. Wywołanie wymusza
+strict JSON schema i wyłącza reasoning przez `chat_template_kwargs`, żeby model nie
+zużywał limitu odpowiedzi na ukryte rozumowanie. Gdy NVIDIA
+zakolejkuje żądanie (HTTP 202), backend odpytuje wynik w ramach tego samego
+limitu czasu. Przetwarzanie wysyła treść transkrypcji do zewnętrznej
+usługi NVIDIA (raz partiami do wygładzenia i raz całość do analizy), więc
+klucz należy włączyć świadomie na danym środowisku. Przed produkcyjnym
+użyciem trzeba zweryfikować warunki retencji i użycia danych dla posiadanego
+klucza/konta NVIDIA, bo transkrypcje mogą zawierać informacje poufne.
+
+Ręczne uruchomienie: `.venv\Scripts\python.exe manage.py analyze_transcription`;
+opcjonalnie `--date YYYY-MM-DD` wybiera konkretny dokument, a `--force`
+ponownie przetwarza aktualną treść transkrypcji i zastępuje istniejącą sekcję
+analizy nowym wynikiem. `--force` nie przywraca automatycznie surowej wersji
+z historii dokumentu.
 
 ### Decyzje architektoniczne i uwagi
 

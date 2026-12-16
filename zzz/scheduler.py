@@ -104,6 +104,7 @@ def _start_scheduler():
     - count_citizens -> every 10 minutes, staggered by instance
     - 2 * * * * -> update_site (every hour)
     - 15 8 * * * -> process_payment_reminders
+    - 0 4 * * * -> analyze_transcription
     """
     global _scheduler_lock_fd
 
@@ -121,6 +122,9 @@ def _start_scheduler():
     # Spread the database-heavy jobs across instances while preserving their cadence.
     scheduler.add_job(run_chat_rooms, trigger=CronTrigger(minute=minute_fields['chat_rooms']), id='chat_rooms', name='Create/Delete/Archive chat rooms', replace_existing=True)
     log.info('Scheduled job: chat_rooms every 10 minutes at minutes %s', minute_fields['chat_rooms'])
+
+    scheduler.add_job(run_analyze_transcription, trigger=CronTrigger(hour=4, minute=0), id='analyze_transcription', name='Analyze latest meeting transcript', replace_existing=True)
+    log.info('Scheduled job: analyze_transcription at 04:00 daily')
 
     # Vote - runs daily at 08:05
     scheduler.add_job(run_vote, trigger=CronTrigger(hour=8, minute=5), id='vote', name='Process voting and create 1-to-1 rooms', replace_existing=True)
@@ -257,6 +261,10 @@ def run_delete_archived_posts():
 def run_process_payment_reminders():
     with _db_lock:
         _run_command('process_payment_reminders')
+
+
+def run_analyze_transcription():
+    _run_command('analyze_transcription')
 
 
 def run_update_site():

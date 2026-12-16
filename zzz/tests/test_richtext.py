@@ -11,7 +11,7 @@ from unittest.mock import patch
 from django.test import TestCase
 from django.utils.translation import gettext_lazy
 
-from core.richtext import linkify_plain_text, one_line_snippet, plain_text, sanitize, sanitize_tinymce, strip_tags
+from core.richtext import linkify_plain_text, one_line_snippet, plain_text, plain_text_to_tinymce_html, sanitize, sanitize_tinymce, strip_tags
 
 
 class SanitizeNormalizesNewlinesTests(TestCase):
@@ -159,6 +159,19 @@ class TinyMCEContentTests(TestCase):
         content = '<p><img src="media/uploads/image.webp" alt="Image"></p>'
         result = sanitize_tinymce(content)
         self.assertIn('<img src="/media/uploads/image.webp" alt="Image">', result)
+
+
+class PlainTextToTinyMCEHTMLTests(TestCase):
+    def test_plain_text_is_escaped_and_newlines_become_br(self):
+        self.assertEqual(plain_text_to_tinymce_html('A & 1 < 2\r\nB'), 'A &amp; 1 &lt; 2<br>B')
+
+    def test_existing_html_is_returned_unchanged(self):
+        html = '<p>A\nB</p>'
+        self.assertEqual(plain_text_to_tinymce_html(html), html)
+
+    def test_empty_input_returns_empty(self):
+        self.assertEqual(plain_text_to_tinymce_html(''), '')
+        self.assertEqual(plain_text_to_tinymce_html(None), '')
 
 
 class StripTagsTests(TestCase):

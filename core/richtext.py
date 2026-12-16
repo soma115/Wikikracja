@@ -144,6 +144,23 @@ def sanitize_tinymce(text: str) -> str:
     return TINYMCE_RELATIVE_MEDIA_RE.sub(r'\1/media/', cleaned)
 
 
+def plain_text_to_tinymce_html(text: str) -> str:
+    """Convert legacy plain text to equivalent HTML for TinyMCE.
+
+    TinyMCE interprets textarea content as HTML, where raw newlines are only
+    insignificant whitespace. Text already containing markup is returned
+    unchanged; plain text is escaped and its line breaks become real `<br>`
+    elements so loading and saving the editor cannot collapse them.
+    """
+    if not text:
+        return ''
+    text = str(text)
+    if re.search(r'<[A-Za-z][^>]*>', text):
+        return text
+    normalized = text.replace('\r\n', '\n').replace('\r', '\n')
+    return _html.escape(normalized).replace('\n', '<br>')
+
+
 _TAG_RE = re.compile(r'<[^>]+>')
 
 

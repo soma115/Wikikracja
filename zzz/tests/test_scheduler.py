@@ -9,7 +9,16 @@ from django.test import TestCase as DjangoTestCase
 from django.utils import timezone
 
 from events.models import Event
-from zzz.scheduler import _acquire_scheduler_lock, _get_staggered_minute_fields, _run_command, _start_scheduler, run_delete_archived_posts, run_meeting_notification, should_start_scheduler
+from zzz.scheduler import (
+    _acquire_scheduler_lock,
+    _get_staggered_minute_fields,
+    _run_command,
+    _start_scheduler,
+    run_analyze_transcription,
+    run_delete_archived_posts,
+    run_meeting_notification,
+    should_start_scheduler,
+)
 
 
 class MeetingNotificationTest(DjangoTestCase):
@@ -81,6 +90,18 @@ class SchedulerStartGuardTest(TestCase):
         self.assertEqual(len(cleanup_jobs), 1)
         self.assertIs(cleanup_jobs[0].args[0], run_delete_archived_posts)
 
+    def test_schedules_transcription_analysis_at_four_in_the_morning(self):
+        scheduler = MagicMock()
+        with patch('zzz.scheduler._acquire_scheduler_lock', return_value=object()), patch('zzz.scheduler.BackgroundScheduler', return_value=scheduler), patch('zzz.scheduler._scheduler_lock_fd', None):
+            _start_scheduler()
+
+        analysis_jobs = [job for job in scheduler.add_job.call_args_list if job.kwargs.get('id') == 'analyze_transcription']
+        self.assertEqual(len(analysis_jobs), 1)
+        self.assertIs(analysis_jobs[0].args[0], run_analyze_transcription)
+        now = timezone.make_aware(datetime(2026, 1, 8, 3, 59))
+        run_time = analysis_jobs[0].kwargs['trigger'].get_next_fire_time(None, now)
+        self.assertEqual((run_time.hour, run_time.minute), (4, 0))
+
     def test_schedules_digest_after_daily_processing(self):
         scheduler = MagicMock()
         with patch('zzz.scheduler._acquire_scheduler_lock', return_value=object()), patch('zzz.scheduler.BackgroundScheduler', return_value=scheduler), patch('zzz.scheduler._scheduler_lock_fd', None):
@@ -116,6 +137,13 @@ class SchedulerStartGuardTest(TestCase):
 
 
 class SchedulerCommandMonitoringTest(TestCase):
+    def test_runs_transcription_analysis_command_without_blocking_database_lock(self):
+        with patch('zzz.scheduler._db_lock') as db_lock, patch('zzz.scheduler._run_command') as run_command:
+            run_analyze_transcription()
+
+        run_command.assert_called_once_with('analyze_transcription')
+        db_lock.__enter__.assert_not_called()
+
     def test_runs_archived_document_cleanup_command_under_database_lock(self):
         with patch('zzz.scheduler._db_lock'), patch('zzz.scheduler._run_command') as run_command:
             run_delete_archived_posts()

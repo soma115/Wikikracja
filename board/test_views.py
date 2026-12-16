@@ -69,6 +69,16 @@ class BoardDetailNavigationTests(TestCase):
         self.assertContains(response, 'tw-card')
         self.assertContains(response, 'data-autosave-ignore="1"')
 
+    def test_post_edit_converts_legacy_plaintext_line_breaks_for_tinymce(self):
+        post = self._post('Editable')
+        post.text = 'A & 1 < 2\nB'
+        post.save(update_fields=['text'])
+
+        response = self.client.get(reverse('board:edit_post', args=[post.pk]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['form'].initial['text'], 'A &amp; 1 &lt; 2<br>B')
+
     def test_post_edit_updates_document(self):
         post = self._post('Editable')
         response = self.client.post(

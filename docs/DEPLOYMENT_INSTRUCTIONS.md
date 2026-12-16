@@ -575,6 +575,7 @@ Key configuration options in `.env`:
 - **Sessions**: `SESSION_EXPIRE_AT_BROWSER_CLOSE`, `SESSION_COOKIE_AGE`, `REMEMBER_ME_DAYS`
 - **Voting, chat, group and membership rules**: referendum-managed values are stored in `SiteParameters` and changed through the referendum workflow; they are not environment variables. The current votable fields are listed in [the technical parameter guide](Glosowanie_nad_parametrami_systemu-dla_developerow.md).
 - **Uploads**: `UPLOAD_IMAGE_MAX_SIZE_MB`, `UPLOAD_ATTACHMENT_MAX_SIZE_MB`, `DATA_UPLOAD_MAX_MEMORY_SIZE`
+- **Transcription analysis**: optional `NVIDIA_API_KEY` and `NVIDIA_LLM_*` tuning variables; empty key disables the nightly job. See [AUDIO.md](AUDIO.md) for privacy and behavior details.
 
 ## Management Commands
 
@@ -590,6 +591,9 @@ python manage.py count_citizens     # Count registered citizens
 
 # Voting system
 python manage.py vote               # Voting-related operations
+
+# Transcription processing
+python manage.py analyze_transcription  # Smooth and analyze the latest meeting transcript
 
 # Site configuration
 python manage.py update_site        # Update site domain and name from environment variables

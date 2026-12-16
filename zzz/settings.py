@@ -78,6 +78,15 @@ ELEVENLABS_STT_MODEL = getenv('ELEVENLABS_STT_MODEL', 'scribe_v1').strip() or 's
 # transcription (files land in MEDIA_ROOT/transkrypcje/).
 ASR_KEEP_SEGMENTS = env_bool('ASR_KEEP_SEGMENTS', False)
 
+# NVIDIA Chat Completions used by nightly transcript smoothing and analysis. Optional:
+# without NVIDIA_API_KEY the analysis command exits without calling the API.
+NVIDIA_API_KEY = getenv('NVIDIA_API_KEY', '').strip()
+NVIDIA_LLM_URL = getenv('NVIDIA_LLM_URL', 'https://integrate.api.nvidia.com/v1/chat/completions').strip()
+NVIDIA_LLM_MODEL = getenv('NVIDIA_LLM_MODEL', 'nvidia/nemotron-3.5-lightning-30b-a3b').strip()
+NVIDIA_LLM_TIMEOUT_SECONDS = env_int('NVIDIA_LLM_TIMEOUT_SECONDS', 180)
+NVIDIA_LLM_POLL_INTERVAL_SECONDS = env_int('NVIDIA_LLM_POLL_INTERVAL_SECONDS', 2)
+NVIDIA_LLM_MAX_TOKENS = env_int('NVIDIA_LLM_MAX_TOKENS', 8192)
+
 # Microphone capture defaults for the citizens voice room, sent to the browser
 # with the LiveKit token (see docs/AUDIO.md for what each switch does).
 CITIZENS_AUDIO_CAPTURE_OPTIONS = {
