@@ -224,6 +224,12 @@ class TaskListFilteringTest(TestCase):
         response = self.get_list("?tab=awaiting&sort=date&order=asc")
         self.assertEqual(response.context["awaiting_tasks"][0].title, "Starsze")
 
+    def test_invalid_sort_params_fall_back_to_date_descending(self):
+        response = self.get_list("?tab=awaiting&sort=invalid&order=invalid")
+
+        self.assertEqual(response.context["current_sort"], "date")
+        self.assertEqual(response.context["current_order"], "desc")
+
     def test_mine_tab_shows_own_and_supported(self):
         make_task(title="Moje", assigned_to=self.user)
         supported = make_task(title="Wspierane")

@@ -2,6 +2,14 @@
 
 {% raw %}
 
+## 2026-12-16: Korekta deduplikacji normalizacji sortowania list
+
+- **Zmienione obszary:** `core/utils.py`, widoki list `board`, `glosowania`, `home` i `tasks`, testy `board/test_views.py` oraz `tasks/tests/test_views.py`, `locale/pl/LC_MESSAGES/django.po` (regeneracja referencji).
+- **Co się zmieniło:** Normalizację parametrów sortowania zebrano w publicznym `normalize_sort_order`; przywrócono inicjalizację `active_categories`; zachowano dotychczasowe fallbacki (`title/asc` na boardzie, `date/desc` w pozostałych listach); poprawiono wcięcia, kolejność importów i zakończenia linii LF w `board/views.py`; dodano testy regresji dla nieprawidłowych parametrów sortowania. Plik tłumaczeń zaktualizowano generatorem — zmieniły się wyłącznie referencje linii i data POT, bez utraty lub zmiany tłumaczeń.
+- **Uzasadnienie:** Niezatwierdzona deduplikacja powodowała `NameError` na boardzie i zmieniała domyślne zachowanie fallbacków; pomocnicze funkcje prywatne importowane między modułami były też podatne na błędne użycie.
+- **Weryfikacja:** pełny `scripts/run_tests.py --no-playwright` zielony — Ruff check/format, regression scan, UI guard, kontrola Tailwind, Django check, compilemessages, collectstatic, 1668 testów pytest i 402 testy Jest. Dodatkowo matryca parametrów potwierdziła zgodność helpera z poprzednią semantyką, a porównanie katalogu `.po` wykazało 0 brakujących, dodanych lub zmienionych tłumaczeń.
+- **Spodziewany efekt:** Listy zachowują poprzednie sortowanie i wartości domyślne, board nie pada przy filtrach kategorii, a wspólny helper jest mniej podatny na nieprawidłowe użycie.
+
 ## 2026-12-15: Posprzątaj — podział dużych views.py na pakiety domenowe (C3)
 
 - **Zmienione obszary:** `glosowania/views.py` (864 linie) → `glosowania/views/` (7 modułów), `tasks/views.py` (974) → `tasks/views/` (7), `obywatele/views.py` (1344) → `obywatele/views/` (5), `bookkeeping/views.py` (1287) → `bookkeeping/views/` (7); testy glosowania/obywatele (przepięcie targetów patchy), `docs/AUDIO.md` (aktualizacja ścieżki).

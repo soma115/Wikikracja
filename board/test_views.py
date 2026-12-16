@@ -264,6 +264,12 @@ class BoardDetailNavigationTests(TestCase):
         self.assertNotIn('Public', internal_titles)
         self.assertNotIn('Deleted', internal_titles)
 
+    def test_invalid_sort_params_fall_back_to_title_ascending(self):
+        response = self.client.get(reverse('board:start'), {'sort': 'invalid', 'order': 'invalid'})
+
+        self.assertEqual(response.context['sort'], 'title')
+        self.assertEqual(response.context['order'], 'asc')
+
     def test_sort_links_preserve_active_stepper_tab(self):
         response = self.client.get(reverse('board:start'), {'tab': 'important'})
         sort_urls = [item['url'] for item in response.context['toolbar_sort_items']]

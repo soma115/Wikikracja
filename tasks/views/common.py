@@ -3,6 +3,8 @@ from django.http import JsonResponse
 from django.shortcuts import redirect
 from django.utils.http import url_has_allowed_host_and_scheme
 
+from core.utils import normalize_sort_order
+
 from ..models import Category
 
 User = get_user_model()
@@ -22,12 +24,7 @@ def _task_action_denied(request, task, error="action not allowed"):
 
 
 def _task_sort_context(request):
-    sort = request.GET.get('sort', 'date')
-    if sort not in ('date', 'score', 'buzz', 'none'):
-        sort = 'date'
-    order = request.GET.get('order', 'desc') if sort != 'none' else None
-    if order not in ('asc', 'desc', None):
-        order = 'desc'
+    sort, order = normalize_sort_order(request.GET, ('date', 'score', 'buzz', 'none'))
     tab = request.GET.get('tab', 'mine')
     if tab not in ('mine', 'awaiting', 'active', 'finished'):
         tab = 'mine'

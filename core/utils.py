@@ -127,6 +127,19 @@ def build_site_url(path: str) -> str:
     return f"{scheme}://{host}{path}"
 
 
+def normalize_sort_order(params, valid_sorts, *, default_sort='date', default_order='desc'):
+    """Normalize shared toolbar sort parameters for list views."""
+    sort = params.get('sort', default_sort)
+    if sort not in valid_sorts:
+        sort = default_sort
+    if sort == 'none':
+        return sort, None
+    order = params.get('order', default_order)
+    if order not in ('asc', 'desc'):
+        order = default_order
+    return sort, order
+
+
 def build_detail_navigation(request, items, current_key, url_name, *, item_key=None, url_kwargs=None, query_string_for_item=None):
     """Build Previous/Next URLs for an ordered detail-page sequence."""
     items = list(items)

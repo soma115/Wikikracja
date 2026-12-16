@@ -23,7 +23,7 @@ from chat.federation import deactivate_federated_room, discover_instance, ensure
 from chat.room_repository import ChatRoomRepository
 from core.search_registry import collect_search_results
 from core.services import feed as feed_service
-from core.utils import default_toolbar_views
+from core.utils import default_toolbar_views, normalize_sort_order
 from site_settings.models import QuickLink, SiteParameters
 from site_settings.services import get_branding_version
 
@@ -156,12 +156,7 @@ def activity_page(request):
     all_types_selected = set(selected_types) == all_type_values
 
     # Sort
-    sort = request.GET.get('sort', 'date')
-    if sort not in ('date', 'none'):
-        sort = 'date'
-    order = request.GET.get('order', 'desc') if sort != 'none' else None
-    if order not in ('asc', 'desc', None):
-        order = 'desc'
+    sort, order = normalize_sort_order(request.GET, ('date', 'none'))
     if sort == 'date':
         feed_items.sort(key=lambda item: (item['timestamp'] is not None, item['timestamp']), reverse=(order == 'desc'))
 

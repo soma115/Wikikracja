@@ -9,7 +9,7 @@ from django.shortcuts import render
 from django.utils import timezone
 
 from chat.room_repository import ChatRoomRepository
-from core.utils import default_toolbar_views
+from core.utils import default_toolbar_views, normalize_sort_order
 from glosowania.models import Decyzja, author_signed_exists
 from site_settings.models import SiteParameters
 
@@ -25,13 +25,7 @@ def _glosowania_toolbar_data():
 
 
 def _sort_context(request):
-    sort = request.GET.get('sort', 'date')
-    if sort not in ('date', 'none'):
-        sort = 'date'
-    order = request.GET.get('order', 'desc') if sort != 'none' else None
-    if order not in ('asc', 'desc', None):
-        order = 'desc'
-    return sort, order
+    return normalize_sort_order(request.GET, ('date', 'none'))
 
 
 def _countdown_end(value):
