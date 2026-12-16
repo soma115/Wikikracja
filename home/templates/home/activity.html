@@ -50,7 +50,7 @@
 
         <div class="tw-min-w-0 tw-flex-1">
           <div class="tw-feed-title {% if not item.is_read %}tw-font-semibold{% endif %}">
-            <a href="{{ item.url }}" class="tw-feed-title-text tw-text-primary-link">{{ item.title }}</a>
+            <a href="{{ item.url }}" hx-boost="false" class="tw-feed-title-text tw-text-primary-link">{{ item.title }}</a>
             <time class="tw-feed-timestamp tw-text-xs tw-text-muted tw-whitespace-nowrap tw-hidden sm:tw-inline"
                   datetime="{{ item.timestamp|date:'c' }}"
                   title="{{ item.timestamp|date:'d.m.Y H:i' }}"

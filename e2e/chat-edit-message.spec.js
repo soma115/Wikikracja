@@ -22,6 +22,7 @@ async function enterFirstRoom(page) {
     await roomLink.click();
     await expect(roomLink).toHaveClass(/tw-room-link--joined/, { timeout: 10000 });
     await page.waitForSelector('.tw-chat-messages', { timeout: 10000 });
+    return roomLink.getAttribute('data-room-id');
 }
 
 async function sendMessage(page, text) {
@@ -154,5 +155,40 @@ test.describe('chat — edycja wiadomości zachowuje treść i załączniki', ()
 
         await bookmark.click();
         await expect(bookmark).toHaveAttribute('aria-pressed', 'false');
+    });
+});
+
+test.describe('chat — nawigacja z aktywności', () => {
+    test.use({ viewport: { width: 1280, height: 800 } });
+
+    test('desktop: fragment wiadomości otwiera pokój również po powrocie wstecz', async ({ page }, testInfo) => {
+        test.skip(testInfo.project.name !== 'desktop-chromium', 'Desktop-only test');
+        const roomId = await enterFirstRoom(page);
+
+        const text = `E2E Playwright: nawigacja z aktywności ${Date.now()}`;
+        await sendMessage(page, text);
+
+        await page.goto('/aktywnosc/');
+        const row = page.locator('.tw-feed-row[data-content-type="room_messages"]')
+            .filter({ has: page.locator('.tw-feed-desc', { hasText: text }) })
+            .first();
+        await expect(row).toBeVisible({ timeout: 10000 });
+
+        async function clickDescriptionAndExpectChat() {
+            await page.evaluate(() => { window.__e2eChatNavigationContext = 'activity'; });
+            await row.locator('.tw-feed-desc').click();
+            await expect(page).toHaveURL(new RegExp(`/chat/#room_id=${roomId}&message_id=\\d+`), { timeout: 10000 });
+            await expect(page.locator('.tw-chat-rooms.tw-room-active')).toBeVisible({ timeout: 10000 });
+            await expect(page.locator(`.tw-room-link[data-room-id="${roomId}"]`)).toHaveAttribute('aria-current', 'true', { timeout: 10000 });
+            expect(await page.evaluate(() => window.__e2eChatNavigationContext ?? null)).toBeNull();
+        }
+
+        await clickDescriptionAndExpectChat();
+
+        await page.goBack();
+        await expect(page).toHaveURL(/\/aktywnosc\//, { timeout: 10000 });
+        await expect(row).toBeVisible({ timeout: 10000 });
+
+        await clickDescriptionAndExpectChat();
     });
 });

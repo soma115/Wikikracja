@@ -98,6 +98,7 @@
             {{ item.content_type|content_type_label }}
           </span>
           <a href="{{ item.url }}"
+             hx-boost="false"
              class="tw-task-dash-link tw-text-primary-link {% if not item.is_read %}tw-font-semibold{% endif %}"
              data-content-type="{{ item.content_type }}"
              data-object-id="{{ item.object_id }}"

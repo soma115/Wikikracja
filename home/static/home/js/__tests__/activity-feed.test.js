@@ -5,10 +5,38 @@ const fs = require('fs');
 const path = require('path');
 
 const APP_JS_PATH = path.join(__dirname, '..', 'app.js');
+const realLocationDescriptor = Object.getOwnPropertyDescriptor(window, 'location');
 
 function loadAppScript() {
     const src = fs.readFileSync(APP_JS_PATH, 'utf8');
     new Function(src)();
+}
+
+function mockWindowLocation(url) {
+    const parsed = new URL(url);
+    const locationMock = {
+        href: parsed.href,
+        origin: parsed.origin,
+        protocol: parsed.protocol,
+        host: parsed.host,
+        hostname: parsed.hostname,
+        pathname: parsed.pathname,
+        search: parsed.search,
+        hash: parsed.hash,
+        assign: jest.fn(),
+        replace: jest.fn(),
+        reload: jest.fn(),
+        toString() { return this.href; },
+    };
+    Object.defineProperty(window, 'location', {
+        configurable: true,
+        value: locationMock,
+    });
+    return locationMock;
+}
+
+function restoreWindowLocation() {
+    Object.defineProperty(window, 'location', realLocationDescriptor);
 }
 
 function createActivityRow(isRead, isBookmarked) {
@@ -82,7 +110,9 @@ describe('activity feed interactions', () => {
     });
 
     afterEach(() => {
+        restoreWindowLocation();
         delete window.apiFetch;
+        delete window.htmx;
     });
 
     test('mark read on row click and navigate', () => {
@@ -99,6 +129,30 @@ describe('activity feed interactions', () => {
             method: 'POST',
             body: expect.any(URLSearchParams),
         }));
+    });
+
+    test('wkNavigate performs a full navigation for chat deep links', () => {
+        const locationMock = mockWindowLocation('http://localhost/aktywnosc/');
+        window.htmx = { ajax: jest.fn() };
+
+        window.wkNavigate('/chat/#room_id=169&message_id=835');
+
+        expect(locationMock.assign).toHaveBeenCalledWith('http://localhost/chat/#room_id=169&message_id=835');
+        expect(window.htmx.ajax).not.toHaveBeenCalled();
+    });
+
+    test('wkNavigate uses htmx for non-chat internal links', () => {
+        const locationMock = mockWindowLocation('http://localhost/aktywnosc/');
+        window.htmx = { ajax: jest.fn() };
+
+        window.wkNavigate('/post/42/');
+
+        expect(window.htmx.ajax).toHaveBeenCalledWith('GET', 'http://localhost/post/42/', {
+            target: 'body',
+            swap: 'innerHTML',
+            push: 'http://localhost/post/42/',
+        });
+        expect(locationMock.assign).not.toHaveBeenCalled();
     });
 
     test('row click does not mark read when a toggle is clicked', () => {

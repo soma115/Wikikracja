@@ -74,6 +74,7 @@ Korzystaj ze wspólnych wzorców z `docs/UI_STANDARDS.html`, `home/templates/hom
 - Głosowania pokazywane w profilu obywatela nie mogą ujawniać wyboru ani kodu; wiadomości z profilu muszą być publiczne i nieanonimowe.
 - Dostęp do pisania na czacie sprawdza wspólna polityka `chat.services.can_user_post_in_room`; wyjątek callbacku nie oznacza zgody. Nie łącz wskaźnika pokoi nieprzeczytanych z API liczącym nieprzeczytane wiadomości — mają inne semantyki dostępu.
 - `/chat/stream/` jest współdzielonym singletonem. Konsumenci korzystają z `websocket-manager.js` i jego subskrypcji, samodzielnie ponawiają join po reconnect; reconnect nie zmienia nawigacji. Zachowuj buforowanie wiadomości embedded chat do potwierdzenia joinu.
+- `/chat/` jest granicą pełnej nawigacji: linki i `wkNavigate` prowadzące do czatu nie używają `hx-boost` ani podmiany `<body>` przez HTMX, ponieważ moduły czatu i WebSocket inicjalizują się przy pełnym załadowaniu dokumentu.
 - Push i WebSocket są niezależnymi kanałami. Brak certyfikatu Firebase wyłącza push bez awarii aplikacji; preferencje urządzeń respektuj per urządzenie.
 - Nicki głosujących w reakcjach wiadomości są widoczne wyłącznie w pokojach zadań; pozostałe reakcje i pokoje zachowują anonimowość.
 - Nie zmieniaj schematu, migracji, konfiguracji bezpieczeństwa ani schedulerów bez konsultacji (zob. sekcja 2).

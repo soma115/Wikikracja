@@ -2,6 +2,14 @@
 
 {% raw %}
 
+## 2026-12-16: Twarda granica nawigacji czatu z aktywności
+
+- **Zmienione obszary:** konfiguracja `hx-boost` w `base.html`, `wkNavigate` w `app.js`, linki tytułów feedu na stronie aktywności i dashboardzie, kontrakt architektoniczny w `AGENTS.md`, testy Jest oraz regresja Playwright.
+- **Co się zmieniło:** Wejście do `/chat/` z linków i z `wkNavigate` wykonuje pełne załadowanie dokumentu zamiast podmiany `<body>` przez HTMX. Linki czatu są wykluczone z boostowania, a tytuły elementów feedu mają `hx-boost="false"`, więc kliknięcie obsługuje wyłącznie logika wiersza po zapisaniu przeczytania. Test E2E sprawdza wejście przez fragment wiadomości, powrót Wstecz i ponowne wejście do pokoju.
+- **Uzasadnienie:** HTMX traktował fragment `#room_id=...&message_id=...` jak nieprawidłowy selektor, a ponownie wstawiony moduł ES czatu nie inicjalizował się po podmianie `<body>`. Czat jest osobną warstwą realtime z własnym WebSocketem, więc wejście do niego powinno być granicą pełnej nawigacji, analogicznie do wyjścia z czatu.
+- **Weryfikacja:** pełny `scripts/run_tests.py` z Playwright przechodzi: Ruff check/format, regression scan, UI guard, kontrola Tailwind, Django check, compilemessages, collectstatic, 1668 testów pytest, 404 testy Jest oraz 51 testów Playwright zaliczonych i 18 pominiętych.
+- **Spodziewany efekt:** Kliknięcie fragmentu wiadomości w aktywności otwiera właściwy pokój również po powrocie Wstecz, bez błędów JS, utraty inicjalizacji czatu i podwójnych żądań przy kliknięciu tytułu.
+
 ## 2026-12-16: Korekta deduplikacji normalizacji sortowania list
 
 - **Zmienione obszary:** `core/utils.py`, widoki list `board`, `glosowania`, `home` i `tasks`, testy `board/test_views.py` oraz `tasks/tests/test_views.py`, `locale/pl/LC_MESSAGES/django.po` (regeneracja referencji).
