@@ -180,7 +180,7 @@ class TranscriptionAnalysisTests(TestCase):
         original_text = post.text
         invalid_smoothing = completion_response({'entries': [{'index': 1, 'text': 'Sprawdzę oferty.'}, {'index': 0, 'text': 'Wiemy, że ceny rosną.'}]})
 
-        with patch('core.services.transcription_analysis.httpx.post', return_value=invalid_smoothing):
+        with patch('core.services.transcription_analysis.httpx.post', return_value=invalid_smoothing), patch('core.services.transcription_analysis.time.sleep'):
             with self.assertRaisesMessage(ValueError, 'changed entry order'):
                 analyze_transcription()
 
@@ -195,12 +195,44 @@ class TranscriptionAnalysisTests(TestCase):
         injected = first_input + ' ' + ('dodana treść ' * 10)
         response = smoothing_completion([injected, 'Sprawdzę oferty.'])
 
-        with patch('core.services.transcription_analysis.httpx.post', return_value=response):
+        with patch('core.services.transcription_analysis.httpx.post', return_value=response), patch('core.services.transcription_analysis.time.sleep'):
             with self.assertRaisesMessage(ValueError, 'smoothing entry is too long'):
                 analyze_transcription()
 
         post.refresh_from_db()
         self.assertEqual(post.text, original_text)
+
+    @override_settings(NVIDIA_API_KEY='test-key')
+    def test_smoothing_retries_after_invalid_response_and_succeeds(self):
+        self.create_transcript()
+        invalid_smoothing = completion_response({'entries': [{'index': 0, 'text': 'Tylko jeden wpis.'}]})
+        valid_smoothing = smoothing_completion(['Wiemy, że ceny rosną.', 'Sprawdzę oferty.'])
+        analysis = completion_response(self.analysis_payload())
+
+        with (
+            patch('core.services.transcription_analysis.httpx.post', side_effect=[invalid_smoothing, valid_smoothing, analysis]) as post_mock,
+            patch('core.services.transcription_analysis.time.sleep') as sleep_mock,
+        ):
+            result = analyze_transcription()
+
+        self.assertEqual(result.status, 'analyzed')
+        self.assertEqual(post_mock.call_count, 3)
+        sleep_mock.assert_called_once_with(2)
+
+    @override_settings(NVIDIA_API_KEY='test-key')
+    def test_smoothing_gives_up_after_max_attempts(self):
+        self.create_transcript()
+        invalid_smoothing = completion_response({'entries': [{'index': 0, 'text': 'Tylko jeden wpis.'}]})
+
+        with (
+            patch('core.services.transcription_analysis.httpx.post', return_value=invalid_smoothing) as post_mock,
+            patch('core.services.transcription_analysis.time.sleep'),
+            patch('core.services.transcription_analysis.SMOOTHING_MAX_ATTEMPTS', 3),
+        ):
+            with self.assertRaisesMessage(ValueError, 'invalid entries'):
+                analyze_transcription()
+
+        self.assertEqual(post_mock.call_count, 3)
 
     @override_settings(NVIDIA_API_KEY='test-key')
     def test_empty_smoothing_result_is_rejected_without_erasing_transcript(self):
@@ -237,7 +269,7 @@ class TranscriptionAnalysisTests(TestCase):
         self.create_transcript()
         pending_response = Mock(status_code=202, headers={})
 
-        with patch('core.services.transcription_analysis.httpx.post', return_value=pending_response):
+        with patch('core.services.transcription_analysis.httpx.post', return_value=pending_response), patch('core.services.transcription_analysis.time.sleep'):
             with self.assertRaisesMessage(ValueError, 'without NVCF-REQID'):
                 analyze_transcription()
 

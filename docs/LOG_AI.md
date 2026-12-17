@@ -2,6 +2,14 @@
 
 {% raw %}
 
+## 2026-12-17: Odporność wygładzania transkrypcji na błędy NVIDIA
+
+- **Zmienione obszary:** `core/services/transcription_analysis.py`, testy `core/test_transcription_analysis.py` i ten log.
+- **Co się zmieniło:** `SMOOTHING_CHUNK_CHARS` zmniejszono z 12 000 do 6 000, więc każdy request do modelu zawiera mniej wpisów transkrypcji. Wywołanie wygładzania jednego chunka jest ponawiane do `SMOOTHING_MAX_ATTEMPTS` (3) razy z rosnącym opóźnieniem `SMOOTHING_RETRY_BACKOFF_SECONDS` (2 s × numer próby) przy błędach walidacji odpowiedzi, błędach JSON, błędach HTTP i timeoucie; po wyczerpaniu prób wyjątek jest rzucany dalej bez zapisu. Prompt i kontrakt odpowiedzi nie zmieniły się.
+- **Uzasadnienie:** na produkcji `analyze_transcription --date 2026-12-16` dla instancji 12 raz zakończył się `ValueError: NVIDIA transcript smoothing response has invalid entries`, bo model zwrócił inną liczbę elementów `entries` niż chunk wejściowy — strict JSON schema nie gwarantuje liczby elementów. Mniejszy chunk zmniejsza szansę zgubienia wpisu, a retry z backoffiem pokrywa błędy przejściowe bez ręcznego powtarzania komendy; sama analiza (osobne wywołanie) nie została objęta retry.
+- **Weryfikacja:** `pytest core/test_transcription_analysis.py -n 0` — 18 testów zielonych, w tym nowe: retry po nieprawidłowej liczbie wpisów kończy się sukcesem (3 wywołania HTTP, jeden `sleep(2)`) i rezygnacja po `SMOOTHING_MAX_ATTEMPTS` bez nadpisania dokumentu. Istniejące testy odrzucania nieprawidłowych odpowiedzi wygładzania patchują `time.sleep`, żeby nie czekać na backoff.
+- **Spodziewany efekt:** sporadyczne błędy modelu przy wygładzaniu nie przerywają nocnej analizy; przy trwałej awarii chunku komenda nadal kończy się kontrolowanym błędem bez nadpisania transkrypcji.
+
 ## 2026-12-16: Redis w CI bez kontenera Docker Hub
 
 - **Zmienione obszary:** `.github/workflows/status-checks.yml` (job `playwright`) i ten log.
