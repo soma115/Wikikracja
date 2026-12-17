@@ -1954,7 +1954,7 @@ describe('citizens list presence refresh', () => {
         handlers.trackUnsubscribed({kind: 'video', source: 'screen_share'}, {source: 'screen_share'}, sharer);
     });
 
-    test('keeps the shared screen aspect ratio while resizing a single tile', async () => {
+    test('resizes freely without coupling to the shared screen aspect ratio', async () => {
         window.matchMedia = jest.fn().mockReturnValue({
             matches: true,
             media: '(pointer: fine) and (min-width: 700px)',
@@ -1999,7 +1999,8 @@ describe('citizens list presence refresh', () => {
             {source: 'screen_share'},
             sharer,
         );
-        expect(videoEl.style.getPropertyValue('--tw-video-ar')).toBe('1600 / 900');
+        expect(videoEl.className).toBe('tw-screen-share-video');
+        expect(videoEl.style.getPropertyValue('--tw-video-ar')).toBe('');
 
         const overlay = document.getElementById('citizens-screen-share-overlay');
         const grip = document.getElementById('citizens-screen-share-resize');
@@ -2020,16 +2021,16 @@ describe('citizens list presence refresh', () => {
         firePointer(grip, 'pointerdown', 450, 350, 1);
         firePointer(overlay, 'pointermove', 490, 390, 1);
         firePointer(overlay, 'pointerup', 490, 390, 1);
-        expect(overlay.style.getPropertyValue('--tw-ss-width')).toBe('511px');
-        expect(overlay.style.getPropertyValue('--tw-ss-height')).toBe('327px');
+        expect(overlay.style.getPropertyValue('--tw-ss-width')).toBe('440px');
+        expect(overlay.style.getPropertyValue('--tw-ss-height')).toBe('340px');
 
         overlay.getBoundingClientRect = jest.fn(() => ({
-            left: 150, top: 100, width: 511, height: 327,
-            right: 661, bottom: 427, x: 150, y: 100, toJSON: () => ({}),
+            left: 150, top: 100, width: 440, height: 340,
+            right: 590, bottom: 440, x: 150, y: 100, toJSON: () => ({}),
         }));
         grip.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true}));
-        expect(overlay.style.getPropertyValue('--tw-ss-width')).toBe('527px');
-        expect(overlay.style.getPropertyValue('--tw-ss-height')).toBe('336px');
+        expect(overlay.style.getPropertyValue('--tw-ss-width')).toBe('456px');
+        expect(overlay.style.getPropertyValue('--tw-ss-height')).toBe('340px');
 
         const secondSharer = {identity: 'citizens-audio-ccc-ddd', name: 'Bob'};
         const secondVideoEl = document.createElement('video');
@@ -2041,14 +2042,14 @@ describe('citizens list presence refresh', () => {
             secondSharer,
         );
         overlay.getBoundingClientRect = jest.fn(() => ({
-            left: 150, top: 100, width: 511, height: 327,
-            right: 661, bottom: 427, x: 150, y: 100, toJSON: () => ({}),
+            left: 150, top: 100, width: 456, height: 340,
+            right: 606, bottom: 440, x: 150, y: 100, toJSON: () => ({}),
         }));
-        firePointer(grip, 'pointerdown', 661, 427, 2);
-        firePointer(overlay, 'pointermove', 691, 437, 2);
-        firePointer(overlay, 'pointerup', 691, 437, 2);
-        expect(overlay.style.getPropertyValue('--tw-ss-width')).toBe('541px');
-        expect(overlay.style.getPropertyValue('--tw-ss-height')).toBe('337px');
+        firePointer(grip, 'pointerdown', 600, 430, 2);
+        firePointer(overlay, 'pointermove', 630, 450, 2);
+        firePointer(overlay, 'pointerup', 630, 450, 2);
+        expect(overlay.style.getPropertyValue('--tw-ss-width')).toBe('486px');
+        expect(overlay.style.getPropertyValue('--tw-ss-height')).toBe('360px');
 
         handlers.trackUnsubscribed({kind: 'video', source: 'screen_share'}, {source: 'screen_share'}, sharer);
         handlers.trackUnsubscribed({kind: 'video', source: 'screen_share'}, {source: 'screen_share'}, secondSharer);

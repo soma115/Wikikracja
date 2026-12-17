@@ -912,7 +912,6 @@ window.wkOnReady(function () {
         const screenShareEdge = 8;
         const screenShareMinWidth = 260;
         const screenShareMinHeight = 180;
-        const screenShareGridPadding = 16;
         let screenShareGesture = null;
 
         const clampScreenSharePosition = (left, top, width, height) => ({
@@ -920,36 +919,13 @@ window.wkOnReady(function () {
             top: Math.min(Math.max(top, screenShareEdge), Math.max(screenShareEdge, window.innerHeight - height - screenShareEdge)),
         });
 
-        const screenShareChromeHeight = () => {
-            const header = shareOverlay?.querySelector('.tw-screen-share-header');
-            return (header?.offsetHeight || 33) + screenShareGridPadding;
-        };
-
-        const screenShareVideoAspect = () => {
-            if (!screenShareViewing || screenShareTiles.size !== 1) return null;
-            const video = screenShareTiles.values().next().value?.video;
-            if (!video || video.videoWidth <= 0 || video.videoHeight <= 0) return null;
-            return video.videoWidth / video.videoHeight;
-        };
-
-        const clampScreenShareSize = (width, height, aspect = null) => {
+        const clampScreenShareSize = (width, height) => {
             const maxWidth = Math.max(screenShareMinWidth, window.innerWidth - screenShareEdge * 2);
             const maxHeight = Math.max(screenShareMinHeight, window.innerHeight - screenShareEdge * 2);
-            if (!aspect) {
-                return {
-                    width: Math.min(Math.max(width, screenShareMinWidth), maxWidth),
-                    height: Math.min(Math.max(height, screenShareMinHeight), maxHeight),
-                };
-            }
-            const chrome = screenShareChromeHeight();
-            let w = Math.round(Math.min(Math.max(width, screenShareMinWidth), maxWidth));
-            let h = Math.round((w - screenShareGridPadding) / aspect + chrome);
-            if (h > maxHeight || h < screenShareMinHeight) {
-                h = Math.min(Math.max(h, screenShareMinHeight), maxHeight);
-                w = Math.round((h - chrome) * aspect + screenShareGridPadding);
-                w = Math.min(Math.max(w, screenShareMinWidth), maxWidth);
-            }
-            return {width: w, height: h};
+            return {
+                width: Math.round(Math.min(Math.max(width, screenShareMinWidth), maxWidth)),
+                height: Math.round(Math.min(Math.max(height, screenShareMinHeight), maxHeight)),
+            };
         };
 
         const applyScreenShareBox = ({left, top, width, height}, {size = false} = {}) => {
@@ -999,10 +975,7 @@ window.wkOnReady(function () {
                 ));
                 return;
             }
-            const aspect = screenShareVideoAspect();
-            const size = aspect
-                ? clampScreenShareSize(gesture.origin.width + dx + dy * aspect, 0, aspect)
-                : clampScreenShareSize(gesture.origin.width + dx, gesture.origin.height + dy);
+            const size = clampScreenShareSize(gesture.origin.width + dx, gesture.origin.height + dy);
             applyScreenShareBox({
                 ...clampScreenSharePosition(gesture.origin.left, gesture.origin.top, size.width, size.height),
                 width: size.width,
@@ -1023,10 +996,7 @@ window.wkOnReady(function () {
 
         const resizeScreenShareBy = (deltaWidth, deltaHeight) => {
             const origin = anchorScreenShareBox();
-            const aspect = screenShareVideoAspect();
-            const size = aspect
-                ? clampScreenShareSize(origin.width + deltaWidth + deltaHeight * aspect, 0, aspect)
-                : clampScreenShareSize(origin.width + deltaWidth, origin.height + deltaHeight);
+            const size = clampScreenShareSize(origin.width + deltaWidth, origin.height + deltaHeight);
             applyScreenShareBox({
                 ...clampScreenSharePosition(origin.left, origin.top, size.width, size.height),
                 width: size.width,
@@ -1051,7 +1021,7 @@ window.wkOnReady(function () {
                 applyScreenShareBox(clampScreenSharePosition(rect.left, rect.top, rect.width, rect.height));
                 return;
             }
-            const size = clampScreenShareSize(rect.width, rect.height, screenShareVideoAspect());
+            const size = clampScreenShareSize(rect.width, rect.height);
             applyScreenShareBox({
                 ...clampScreenSharePosition(rect.left, rect.top, size.width, size.height),
                 width: size.width,
@@ -1131,13 +1101,6 @@ window.wkOnReady(function () {
             video.autoplay = true;
             video.playsInline = true;
             video.muted = true;
-            const applyVideoAspect = () => {
-                if (video.videoWidth > 0 && video.videoHeight > 0) {
-                    video.style.setProperty('--tw-video-ar', `${video.videoWidth} / ${video.videoHeight}`);
-                }
-            };
-            video.addEventListener?.('loadedmetadata', applyVideoAspect);
-            applyVideoAspect();
             tile.root.insertBefore(video, tile.root.firstChild);
             tile.video = video;
         };

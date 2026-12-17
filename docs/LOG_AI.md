@@ -2,6 +2,14 @@
 
 {% raw %}
 
+## 2026-12-17: Swobodny resize overlayu udostępniania i obraz zawsze dopasowany contain
+
+- **Zmienione obszary:** `home/static/home/css/tailwind.css` + wygenerowany `tailwind.build.css` (model rozmiarów overlayu i wideo), `obywatele/static/obywatele/js/citizens_list.js` (uproszczenie geometrii), test `citizens_list.test.js`, `docs/UI_STANDARDS.html`, `docs/UI_DEVELOPMENT_GUIDE.md`, plan i ten log.
+- **Co się zmieniło:** odwrócono kierunek rozmiarowania okienka udostępnianego ekranu — zamiast „wideo narzuca rozmiar kontenera" jest „kontener narzuca rozmiar wideo". Wideo `.tw-screen-share-video` nie ma już `aspect-ratio` z `--tw-video-ar`; wypełnia kafelek (`flex: 1 1 auto; min-height: 0`), kafelek wypełnia wiersz siatki, a wiersze siatki dzielą wysokość panelu (`grid-auto-rows: minmax(0, 1fr)`), więc `object-fit: contain` zawsze mieści cały przychodzący obraz w okienku (letterbox zamiast ucięcia). Resize uchwytem i klawiaturą jest zawsze swobodny — usunięto `screenShareVideoAspect`, `screenShareChromeHeight`, `screenShareGridPadding` i blokadę proporcji przy pojedynczym kafelku; `clampScreenShareSize` to proste klamrowanie min/max. Przed pierwszym ręcznym resize domyślna wysokość overlayu wynika z szerokości (`aspect-ratio: 8 / 5` — niemal idealne dopasowanie dla poziomych transmisji wraz z nagłówkiem, na desktopie i mobile), a `max-height` z jednostek `dvh` bez zmian.
+- **Uzasadnienie:** zgłoszenia użytkownika — przy normalnym widoku okienkowym dolna część przychodzącego obrazu wystawała poza okienko (wysokość wideo liczona wyłącznie z szerokości nigdy nie adaptowała się do wysokości okna), a przy zmianie rozmiaru okna przeglądarki overlay zachowywał się nieprzewidywalnie (`reclampScreenShareOverlay` wymuszał proporcje). Decyzja użytkownika: użytkownik kontroluje rozmiar okienka swobodnie, a obraz ma zawsze mieścić się w całości. We fullscreen obraz był i jest poprawny.
+- **Weryfikacja:** pełny `scripts/run_tests.py --no-playwright` zielony — Ruff, regression scan, UI guard, świeżość Tailwind, Django check, compilemessages, collectstatic, 1704 testy pytest i 417 testów Jest (w tym przepisany scenariusz swobodnego resize: niezależne delty width/height, brak `--tw-video-ar`, drugi nadawca bez wpływu na geometrię); `node --check` bez błędów. Geometria wymaga potwierdzenia ręcznego na żywym udostępnieniu (`getDisplayMedia` poza zasięgiem automatów).
+- **Spodziewany efekt:** żaden fragment obrazu nigdy nie wystaje poza okienko ani nie jest ucięty, niezależnie od rozmiaru okna przeglądarki i proporcji nadawanej treści (pionowe ekrany mieszczą się z pasami bocznymi); znika martwa pusta przestrzeń pod wideo; zmiana rozmiaru okna jedynie klamruje pozycję/rozmiar overlayu do viewportu bez przeskoków. Koszt świadomy: czarne pasy letterbox przy niezgodności proporcji.
+
 ## 2026-12-17: Zmniejszenie hałasu logów deweloperskich
 
 - **Zmienione obszary:** `zzz/settings.py`, `zzz/apps.py`, `zzz/scheduler.py` oraz ten log.
