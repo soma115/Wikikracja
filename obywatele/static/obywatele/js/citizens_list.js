@@ -50,15 +50,27 @@ window.wkOnReady(function () {
         });
         const configButton = document.getElementById('global-citizens-audio-mute');
         const joinConfigButton = document.getElementById('global-citizens-audio-join');
-        const tracksContainer = document.getElementById('citizens-audio-tracks');
         const shareButton = document.getElementById('global-citizens-screen-share');
         const shareIndicatorButton = document.getElementById('citizens-screen-share-indicator');
         const shareOverlay = document.getElementById('citizens-screen-share-overlay');
         const shareGrid = document.getElementById('citizens-screen-share-grid');
         const shareCloseButton = document.getElementById('citizens-screen-share-close');
         const shareResizeHandle = document.getElementById('citizens-screen-share-resize');
-        if (!configButton || !joinConfigButton || !tracksContainer || window.wkCitizensAudioRoomInitialized) return;
+        if (!configButton || !joinConfigButton || window.wkCitizensAudioRoomInitialized) return;
         window.wkCitizensAudioRoomInitialized = true;
+
+        // hx-boost swaps only the contents of <body>, so the audio elements of
+        // remote participants live outside it and navigation never detaches them.
+        let tracksContainer = document.getElementById('citizens-audio-tracks');
+        if (!tracksContainer) {
+            tracksContainer = document.createElement('div');
+            tracksContainer.id = 'citizens-audio-tracks';
+            tracksContainer.className = 'tw-hidden';
+            tracksContainer.setAttribute('aria-hidden', 'true');
+        }
+        if (tracksContainer.parentNode !== document.documentElement) {
+            document.documentElement.appendChild(tracksContainer);
+        }
 
         const screenShareViewing = Boolean(shareOverlay && shareGrid && shareCloseButton);
         const screenSharePublishing = Boolean(
@@ -1842,6 +1854,7 @@ window.wkOnReady(function () {
             setControlsDisabled(connecting);
             updatePresence();
             updateVoiceQualityMarkers();
+            retryAudioPlayback();
         });
         ['click', 'input', 'keydown', 'pointerdown', 'scroll'].forEach((eventName) => {
             window.addEventListener(eventName, markAudioActivity, {capture: true, passive: true});

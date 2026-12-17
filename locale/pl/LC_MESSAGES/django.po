@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 20:15+0100\n"
+"POT-Creation-Date: 2026-12-17 13:07+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -2152,7 +2152,7 @@ msgid "Assigned to a member"
 msgstr "Przypisane członkowi"
 
 #: .\bookkeeping\views\resources.py:98
-#: .\core\services\transcription_analysis.py:387 .\resources\models.py:21
+#: .\core\services\transcription_analysis.py:397 .\resources\models.py:21
 msgid "Unassigned"
 msgstr "Nieprzypisane"
 
@@ -2907,27 +2907,27 @@ msgstr "Utworzono nową ankietę"
 msgid "Survey updated"
 msgstr "Zaktualizowano ankietę"
 
-#: .\core\services\transcription_analysis.py:369
+#: .\core\services\transcription_analysis.py:379
 msgid "Transcript analysis"
 msgstr "Analiza transkrypcji"
 
-#: .\core\services\transcription_analysis.py:370
+#: .\core\services\transcription_analysis.py:380
 msgid "The transcript text was automatically smoothed by AI."
 msgstr "Tekst transkrypcji został automatycznie wygładzony przez AI."
 
-#: .\core\services\transcription_analysis.py:371
+#: .\core\services\transcription_analysis.py:381
 msgid "Substantive knowledge"
 msgstr "Wiedza merytoryczna"
 
-#: .\core\services\transcription_analysis.py:379
+#: .\core\services\transcription_analysis.py:389
 msgid "No substantive knowledge was detected."
 msgstr "Nie wykryto wiedzy merytorycznej."
 
-#: .\core\services\transcription_analysis.py:381
+#: .\core\services\transcription_analysis.py:391
 msgid "Action points"
 msgstr "Zadania do wykonania"
 
-#: .\core\services\transcription_analysis.py:394
+#: .\core\services\transcription_analysis.py:404
 msgid "No action points were detected."
 msgstr "Nie wykryto zadań do wykonania."
 

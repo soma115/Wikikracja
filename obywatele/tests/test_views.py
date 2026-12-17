@@ -1272,7 +1272,7 @@ class CitizenAudioTokenViewTest(TestCase):
         self.assertContains(response, 'id="global-citizens-audio-mute" type="button"')
         self.assertContains(response, 'data-quality-label-excellent="Bardzo dobra jakość połączenia"')
         self.assertNotContains(response, 'id="global-citizens-audio-quality"')
-        self.assertContains(response, 'id="citizens-audio-tracks" class="tw-hidden" aria-hidden="true" hx-preserve')
+        self.assertNotContains(response, 'id="citizens-audio-tracks"')
         self.assertContains(response, 'id="citizens-audio-controller-script"')
         self.assertContains(response, 'obywatele/js/citizens_list.js', count=1)
         self.assertNotContains(response, 'id="citizens-audio-chat"')

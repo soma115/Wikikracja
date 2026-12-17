@@ -264,4 +264,46 @@
       window.wkNavigate(window.location.href);
     });
   };
+
+  function initFromConfigElement(element) {
+    if (element.dataset.categoryManagerInitialized === 'true') return;
+    element.dataset.categoryManagerInitialized = 'true';
+    var data = element.dataset;
+    var baseUrl = data.listUrl.replace(/\/+$/, '');
+    window.initCategoryManager('manageCategoriesModal', {
+      list: data.listUrl,
+      edit: baseUrl + '/{pk}/edit/',
+      del: baseUrl + '/{pk}/delete/',
+      items: data.withItems === 'true' ? baseUrl + '/{pk}/items/' : null,
+      reorder: data.reorderUrl,
+    }, {
+      edit: data.edit,
+      cancel: data.cancel,
+      save: data.save,
+      delete: data.delete,
+      category: data.category,
+      description: data.description,
+      irreversible: data.irreversible,
+      items_suffix: data.itemsSuffix,
+      protected: data.protected,
+      confirm_del: data.confirmDel,
+      and_more: data.andMore,
+      name_req: data.nameReq,
+      load_error: data.loadError,
+      error: data.error,
+    });
+  }
+
+  function scanCategoryManagerConfigs() {
+    document.querySelectorAll('[data-category-manager-config]').forEach(initFromConfigElement);
+  }
+
+  // hx-boost inserts external scripts asynchronously, so initialization scans for
+  // config elements instead of depending on the execution order of inline scripts.
+  scanCategoryManagerConfigs();
+  if (!window.wkCategoryManagerScanHooks) {
+    window.wkCategoryManagerScanHooks = true;
+    if (typeof window.wkOnReady === 'function') window.wkOnReady(scanCategoryManagerConfigs);
+    document.addEventListener('wk:page-content-loaded', scanCategoryManagerConfigs);
+  }
 }());

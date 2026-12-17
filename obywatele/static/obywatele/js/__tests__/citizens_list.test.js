@@ -48,6 +48,7 @@ describe('citizens list presence refresh', () => {
         delete window.wkCitizensAudioQualities;
         delete window.performance.getEntriesByType;
         delete window.navigator.mediaDevices;
+        document.getElementById('citizens-audio-tracks')?.remove();
     });
 
     test('refreshes both views after a presence update without reloading the page', async () => {
@@ -2205,5 +2206,98 @@ describe('citizens list presence refresh', () => {
         expect(room.options.audioCaptureDefaults.deviceId).toBeUndefined();
         expect(room.localParticipant.unpublishTrack).toHaveBeenCalledWith(micTrack);
         expect(window.localStorage.getItem('wikikracja:citizens-audio:device:devpick3')).toBeNull();
+    });
+
+    test('keeps the audio tracks container outside the body across boosted navigations', () => {
+        document.body.innerHTML = `
+            <button id="global-citizens-audio-join"
+                data-citizens-audio-join
+                data-preference-url="/obywatele/audio/preference/"
+                data-session-url="/obywatele/audio/session/"
+                data-leave-url="/obywatele/audio/leave/"
+                aria-pressed="false">
+                <i data-audio-room-on class="tw-d-none"></i>
+                <i data-audio-room-off></i>
+            </button>
+            <button id="global-citizens-audio-mute"
+                data-citizens-audio-mute
+                data-token-url="/obywatele/audio/token/"
+                data-preference-url="/obywatele/audio/preference/"
+                data-sdk-url="https://cdn.example.test/livekit.js"
+                aria-pressed="false">
+                <i data-microphone-on class="tw-d-none"></i>
+                <i data-microphone-off></i>
+            </button>
+`;
+        loadCitizensList();
+
+        const container = document.getElementById('citizens-audio-tracks');
+        expect(container).not.toBeNull();
+        expect(container.parentNode).toBe(document.documentElement);
+
+        document.body.innerHTML = '<main>swapped page content</main>';
+        expect(document.getElementById('citizens-audio-tracks')).toBe(container);
+        expect(container.parentNode).toBe(document.documentElement);
+    });
+
+    test('creates the audio tracks container when the page does not render one', () => {
+        document.body.innerHTML = `
+            <button id="global-citizens-audio-join"
+                data-citizens-audio-join
+                data-preference-url="/obywatele/audio/preference/"
+                data-session-url="/obywatele/audio/session/"
+                data-leave-url="/obywatele/audio/leave/"
+                aria-pressed="false">
+                <i data-audio-room-on class="tw-d-none"></i>
+                <i data-audio-room-off></i>
+            </button>
+            <button id="global-citizens-audio-mute"
+                data-citizens-audio-mute
+                data-token-url="/obywatele/audio/token/"
+                data-preference-url="/obywatele/audio/preference/"
+                data-sdk-url="https://cdn.example.test/livekit.js"
+                aria-pressed="false">
+                <i data-microphone-on class="tw-d-none"></i>
+                <i data-microphone-off></i>
+            </button>
+`;
+        loadCitizensList();
+
+        const container = document.getElementById('citizens-audio-tracks');
+        expect(container).not.toBeNull();
+        expect(container.classList.contains('tw-hidden')).toBe(true);
+        expect(container.parentNode).toBe(document.documentElement);
+    });
+
+    test('resumes paused audio playback when page content finishes loading', () => {
+        document.body.innerHTML = `
+            <button id="global-citizens-audio-join"
+                data-citizens-audio-join
+                data-preference-url="/obywatele/audio/preference/"
+                data-session-url="/obywatele/audio/session/"
+                data-leave-url="/obywatele/audio/leave/"
+                aria-pressed="false">
+                <i data-audio-room-on class="tw-d-none"></i>
+                <i data-audio-room-off></i>
+            </button>
+            <button id="global-citizens-audio-mute"
+                data-citizens-audio-mute
+                data-token-url="/obywatele/audio/token/"
+                data-preference-url="/obywatele/audio/preference/"
+                data-sdk-url="https://cdn.example.test/livekit.js"
+                aria-pressed="false">
+                <i data-microphone-on class="tw-d-none"></i>
+                <i data-microphone-off></i>
+            </button>
+`;
+        loadCitizensList();
+
+        const container = document.getElementById('citizens-audio-tracks');
+        const audio = document.createElement('audio');
+        audio.play = jest.fn().mockResolvedValue(undefined);
+        container.appendChild(audio);
+
+        document.dispatchEvent(new CustomEvent('wk:page-content-loaded'));
+        expect(audio.play).toHaveBeenCalledTimes(1);
     });
 });

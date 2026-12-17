@@ -439,6 +439,8 @@ describe('Category manager', () => {
 
   afterEach(() => {
     document.getElementById('category-modal')?.remove();
+    document.getElementById('manageCategoriesModal')?.remove();
+    document.querySelector('[data-category-manager-config]')?.remove();
     delete window.apiFetch;
   });
 
@@ -474,5 +476,35 @@ describe('Category manager', () => {
     const error = document.getElementById('catMgrError');
     expect(error.textContent).toBe('Request failed');
     expect(error.classList.contains('tw-d-none')).toBe(false);
+  });
+
+  test('initializes the modal from a config element on page content load', () => {
+    document.body.insertAdjacentHTML('beforeend', `
+      <div id="manageCategoriesModal">
+        <ul id="catMgrList"></ul>
+        <div id="catMgrError" class="tw-d-none"></div>
+        <input id="catMgrNewName">
+        <input id="catMgrNewDesc">
+        <button id="catMgrAddBtn" type="button">Add</button>
+      </div>
+      <div class="tw-d-none" data-category-manager-config
+        data-list-url="/api/categories/"
+        data-reorder-url="/api/categories/reorder/"
+        data-with-items="false"
+        data-confirm-del="Delete {n}?"
+        data-edit="Edit" data-cancel="Cancel" data-save="Save" data-delete="Delete"
+        data-category="Category" data-description="Description"
+        data-irreversible="Irreversible" data-protected="Protected"
+        data-and-more="and {n} more" data-name-req="Name required"
+        data-load-error="Load failed" data-error="Error"></div>
+    `);
+    window.apiFetch = jest.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({ categories: [] }) }));
+
+    document.dispatchEvent(new CustomEvent('wk:page-content-loaded'));
+
+    const config = document.querySelector('[data-category-manager-config]');
+    expect(config.dataset.categoryManagerInitialized).toBe('true');
+    document.getElementById('manageCategoriesModal').dispatchEvent(new CustomEvent('show.tw.modal'));
+    expect(window.apiFetch).toHaveBeenCalledWith('/api/categories/', expect.objectContaining({ method: 'GET' }));
   });
 });

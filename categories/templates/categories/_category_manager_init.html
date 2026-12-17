@@ -1,7 +1,10 @@
 {% load i18n %}
 {% load static %}
 {% comment %}
-Shared initCategoryManager() call — pairs with categories/_category_modal.html.
+Shared category-manager bootstrap — pairs with categories/_category_modal.html.
+category-manager.js scans [data-category-manager-config] and initializes the
+modal itself, so the execution order of this markup and the external script
+does not matter (hx-boost inserts external scripts asynchronously).
 Params:
   list_url     - base API url for the category collection (required)
   reorder_url  - API url for reorder (required)
@@ -11,7 +14,9 @@ Params:
 {% endcomment %}
 {% include 'home/includes/sortable_scripts.html' %}
 <script src="{% static 'home/js/category-manager.js' %}"></script>
-<script
+<div
+  class="tw-d-none"
+  data-category-manager-config
   data-list-url="{{ list_url }}"
   data-reorder-url="{{ reorder_url }}"
   data-with-items="{% if with_items %}true{% else %}false{% endif %}"
@@ -28,32 +33,4 @@ Params:
   data-and-more="{% trans '…and {n} more' %}"
   data-name-req="{% trans 'Category name is required.' %}"
   data-load-error="{% trans 'Failed to load categories.' %}"
-  data-error="{% trans 'An error occurred.' %}">
-(function (script) {
-  var data = script.dataset;
-  var baseUrl = data.listUrl.replace(/\/+$/, '');
-
-  window.initCategoryManager('manageCategoriesModal', {
-    list: data.listUrl,
-    edit: baseUrl + '/{pk}/edit/',
-    del: baseUrl + '/{pk}/delete/',
-    items: data.withItems === 'true' ? baseUrl + '/{pk}/items/' : null,
-    reorder: data.reorderUrl,
-  }, {
-    edit: data.edit,
-    cancel: data.cancel,
-    save: data.save,
-    delete: data.delete,
-    category: data.category,
-    description: data.description,
-    irreversible: data.irreversible,
-    items_suffix: data.itemsSuffix,
-    protected: data.protected,
-    confirm_del: data.confirmDel,
-    and_more: data.andMore,
-    name_req: data.nameReq,
-    load_error: data.loadError,
-    error: data.error,
-  });
-}(document.currentScript));
-</script>
+  data-error="{% trans 'An error occurred.' %}"></div>
