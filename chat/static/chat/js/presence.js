@@ -160,7 +160,7 @@ function initializeCitizensAudioPresence() {
         window.wkCitizensAudioPresenceKeys = keys;
         window.wkCitizensAudioMicrophoneStates = microphoneStates;
         window.wkCitizensAudioQualities = qualities;
-        document.dispatchEvent(new CustomEvent('wk:citizens-audio-presence', {detail: {presenceKeys: keys, microphoneStates, qualities, roomActive, readyAccountCount}}));
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-presence', {detail: {presenceKeys: keys, microphoneStates, qualities, room_active: roomActive, ready_account_count: readyAccountCount}}));
     };
     const refresh = async () => {
         if (document.hidden || inFlight) return;

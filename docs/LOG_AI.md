@@ -2,6 +2,14 @@
 
 {% raw %}
 
+## 2026-12-17: Trójstan kontrolek transkrypcji i udostępniania ekranu
+
+- **Zmienione obszary:** `obywatele/services.py` i `obywatele/views/audio.py` (bezpieczny odczyt stanu pokoju i wspólna nazwa pokoju), `chat/views.py`, `chat/static/chat/js/presence.js`, `chat/static/chat/js/transcription.js`, `obywatele/static/obywatele/js/citizens_list.js`, `home/templates/home/base.html`, testy Django/Jest, `locale/pl/LC_MESSAGES/django.po` oraz dokumentacja UI/audio.
+- **Co się zmieniło:** transkrypcja może się włączyć tylko przy skonfigurowanym ASR i aktywnym kworum dwóch unikalnych kont; jej stan REST udostępnia `room_active`, `ready_account_count` i `can_activate`, a aktywna transkrypcja pozostaje możliwa do wyłączenia po utracie kworum. Stan pokoju jest przekazywany w spójnym snake_case i dostępny klientom przez WebSocket oraz polling. Przyciski transkrypcji i udostępniania ekranu przechodzą między szarym/niedostępnym, niebieskim/dostępnym i zielonym/aktywnym; aktywna transkrypcja miga, a aktywne udostępnianie można zatrzymać. Udostępnianie jest ukryte bez `getDisplayMedia`; przy potencjalnym kworum kliknięcie dołącza do rozmowy i czeka na połączenie LiveKit przed startem publikacji. Czerwone stany wyciszonego mikrofonu i głośnika pozostają bez zmian.
+- **Uzasadnienie:** same warunki serwerowe nie wystarczały do czytelnego przedstawienia dostępności funkcji, a rozbieżność camelCase/snake_case w zdarzeniu obecności uniemożliwiała spójne odświeżanie stanu pokoju. Rozdzielony odczyt readiness nie konsumuje flagi wykrywania zmian, więc endpoint transkrypcji nie zabiera innym klientom broadcastu stanu.
+- **Weryfikacja:** `.venv/Scripts/python.exe --version` — Python 3.14.3; ukierunkowane testy: 156 testów Django i 42 testy Jest. Pełny `scripts/run_tests.py` przeszedł: Ruff check/format, regression scan, UI guard, świeżość Tailwind, Django check, compilemessages, collectstatic, 1699 testów pytest, 414 testów Jest oraz Playwright (51 zaliczonych, 18 pominiętych). `git diff --check` bez błędów. Testy jednostkowe mockują LiveKit; rzeczywisty systemowy picker `getDisplayMedia` nadal wymaga ręcznej próby w dwóch profilach/przeglądarkach.
+- **Spodziewany efekt:** użytkownik od razu widzi, czy może uruchomić transkrypcję lub udostępnianie, aktywna transkrypcja jest widoczna także bez mówienia, a rozpoczęcie udostępniania z potencjalnego kworum faktycznie następuje po dołączeniu do pokoju.
+
 ## 2026-12-17: Tor audio poza podmienianym body i bootstrap menedżera kategorii bez inline
 
 - **Zmienione obszary:** `home/templates/home/base.html`, `obywatele/static/obywatele/js/citizens_list.js`, `obywatele/tests/test_views.py`, `categories/templates/categories/_category_manager_init.html`, `home/static/home/js/category-manager.js` oraz testy Jest w `obywatele` i `home`.

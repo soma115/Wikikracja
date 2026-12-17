@@ -29,12 +29,15 @@ describe('meeting transcription toggle', () => {
         document.cookie = 'csrftoken=test-token';
         document.body.innerHTML = `
             <button id="global-transcription-toggle" data-transcription-toggle
+                    class="tw-btn tw-btn-secondary tw-disabled"
                     data-state-url="/chat/api/transcription/"
                     data-toggle-url="/chat/api/transcription/toggle/"
                     data-segment-url="/chat/api/transcription/segment/"
                     data-label-on="Transcription on"
                     data-label-off="Transcription off"
-                    aria-pressed="false">
+                    data-label-unavailable-meeting="Needs two people"
+                    data-label-unavailable-configuration="Transcription unavailable"
+                    aria-pressed="false" disabled>
                 <i data-transcription-icon></i>
             </button>
         `;
@@ -47,9 +50,9 @@ describe('meeting transcription toggle', () => {
         };
         window.fetch = jest.fn((url) => {
             if (String(url).includes('/toggle/')) {
-                return jsonResponse({active: true, asr_configured: true});
+                return jsonResponse({active: true, asr_configured: true, room_active: true, ready_account_count: 2, can_activate: true});
             }
-            return jsonResponse({active: false, asr_configured: true});
+            return jsonResponse({active: false, asr_configured: true, room_active: true, ready_account_count: 2, can_activate: true});
         });
     });
 
@@ -64,6 +67,10 @@ describe('meeting transcription toggle', () => {
         await Promise.resolve();
         const button = document.getElementById('global-transcription-toggle');
         expect(button.getAttribute('aria-pressed')).toBe('false');
+        expect(button.disabled).toBe(false);
+        expect(button.classList.contains('tw-btn-primary')).toBe(true);
+        expect(button.classList.contains('tw-btn-secondary')).toBe(false);
+        expect(button.classList.contains('tw-disabled')).toBe(false);
         expect(button.classList.contains('tw-transcription-active')).toBe(false);
         expect(button.querySelector('[data-transcription-icon]').classList.contains('tw-transcription-blink')).toBe(false);
     });
@@ -75,6 +82,10 @@ describe('meeting transcription toggle', () => {
         messageHandler({transcription_state: {active: true, enabled_at: '2026-01-01T00:00:00'}});
         const button = document.getElementById('global-transcription-toggle');
         expect(button.getAttribute('aria-pressed')).toBe('true');
+        expect(button.disabled).toBe(false);
+        expect(button.classList.contains('tw-btn-success')).toBe(true);
+        expect(button.classList.contains('tw-btn-primary')).toBe(false);
+        expect(button.classList.contains('tw-btn-secondary')).toBe(false);
         expect(button.classList.contains('tw-transcription-active')).toBe(true);
         expect(button.querySelector('[data-transcription-icon]').classList.contains('tw-transcription-blink')).toBe(true);
         expect(button.getAttribute('title')).toBe('Transcription on');
@@ -93,6 +104,51 @@ describe('meeting transcription toggle', () => {
         expect(JSON.parse(toggleCall[1].body)).toEqual({active: true});
         const button = document.getElementById('global-transcription-toggle');
         expect(button.getAttribute('aria-pressed')).toBe('true');
+    });
+
+    test('inactive transcription is unavailable without room quorum', async () => {
+        window.fetch = jest.fn(() => jsonResponse({active: false, asr_configured: true, room_active: false, ready_account_count: 1, can_activate: false}));
+        loadTranscription(() => ws);
+        await Promise.resolve();
+        await Promise.resolve();
+        const button = document.getElementById('global-transcription-toggle');
+        expect(button.disabled).toBe(true);
+        expect(button.classList.contains('tw-btn-secondary')).toBe(true);
+        expect(button.classList.contains('tw-disabled')).toBe(true);
+        expect(button.classList.contains('tw-btn-primary')).toBe(false);
+        expect(button.getAttribute('title')).toBe('Needs two people');
+    });
+
+    test('room state websocket message updates availability', async () => {
+        loadTranscription(() => ws);
+        await Promise.resolve();
+        await Promise.resolve();
+        const button = document.getElementById('global-transcription-toggle');
+        expect(button.disabled).toBe(false);
+
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-presence', {
+            detail: {presenceKeys: [], microphoneStates: {}, qualities: {}, room_active: false, ready_account_count: 1},
+        }));
+        expect(button.disabled).toBe(true);
+        expect(button.classList.contains('tw-btn-secondary')).toBe(true);
+        expect(button.classList.contains('tw-disabled')).toBe(true);
+
+        messageHandler({citizens_audio_room_state: {room_active: true, ready_account_count: 2}});
+        expect(button.disabled).toBe(false);
+        expect(button.classList.contains('tw-btn-primary')).toBe(true);
+        expect(button.classList.contains('tw-disabled')).toBe(false);
+    });
+
+    test('active transcription remains enabled after quorum is lost', async () => {
+        loadTranscription(() => ws);
+        await Promise.resolve();
+        await Promise.resolve();
+        messageHandler({transcription_state: {active: true, enabled_at: '2026-01-01T00:00:00'}});
+        messageHandler({citizens_audio_room_state: {room_active: false, ready_account_count: 1}});
+        const button = document.getElementById('global-transcription-toggle');
+        expect(button.disabled).toBe(false);
+        expect(button.classList.contains('tw-btn-success')).toBe(true);
+        expect(button.querySelector('[data-transcription-icon]').classList.contains('tw-transcription-blink')).toBe(true);
     });
 
     test('mic event without audio context does not start recording', async () => {

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 13:07+0100\n"
+"POT-Creation-Date: 2026-12-17 13:57+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -91,7 +91,7 @@ msgstr "Tytuł"
 #: .\bookkeeping\models.py:17 .\bookkeeping\models.py:55
 #: .\bookkeeping\templates\bookkeeping\category_detail.html:18
 #: .\bookkeeping\templates\bookkeeping\payment_plan_detail.html:29
-#: .\categories\templates\categories\_category_manager_init.html:25
+#: .\categories\templates\categories\_category_manager_init.html:30
 #: .\events\models.py:20 .\events\templates\events\_event_card.html:72
 #: .\resources\models.py:27 .\tasks\templates\tasks\_task_card.html:91
 #: .\tasks\templates\tasks\task_detail.html:15 .\zzz\scheduler.py:211
@@ -206,7 +206,7 @@ msgstr "Ankiety"
 #: .\bookkeeping\templates\bookkeeping\_detail_actions.html:23
 #: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:33
 #: .\bookkeeping\templates\bookkeeping\_resource_owner_actions.html:16
-#: .\categories\templates\categories\_category_manager_init.html:23
+#: .\categories\templates\categories\_category_manager_init.html:28
 #: .\events\templates\events\_event_detail_actions.html:4
 #: .\glosowania\templates\glosowania\_argument_actions.html:18
 #: .\glosowania\templates\glosowania\_detail_actions.html:5
@@ -224,7 +224,7 @@ msgstr "Usuń"
 #: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:23
 #: .\bookkeeping\templates\bookkeeping\_resource_owner_actions.html:4
 #: .\bookkeeping\templates\bookkeeping\confirm_delete.html:48
-#: .\categories\templates\categories\_category_manager_init.html:20
+#: .\categories\templates\categories\_category_manager_init.html:25
 #: .\events\templates\events\_event_detail_actions.html:7
 #: .\glosowania\templates\glosowania\_argument_actions.html:21
 #: .\glosowania\templates\glosowania\_detail_actions.html:8
@@ -301,8 +301,8 @@ msgstr "Brak opcji."
 #: .\bookkeeping\templates\bookkeeping\_list_search.html:3
 #: .\bookkeeping\templates\bookkeeping\_resource_search.html:58
 #: .\glosowania\templates\glosowania\_search.html:5
-#: .\home\templates\home\base.html:333 .\home\templates\home\base.html:335
-#: .\home\templates\home\base.html:345 .\home\templates\home\search.html:15
+#: .\home\templates\home\base.html:337 .\home\templates\home\base.html:339
+#: .\home\templates\home\base.html:349 .\home\templates\home\search.html:15
 #: .\home\templates\home\search.html:37
 #: .\tasks\templates\tasks\_task_search.html:7
 msgid "Search"
@@ -349,7 +349,7 @@ msgstr "Dodaj ankietę"
 #: .\ankiety\templates\ankiety\survey_form.html:20 .\board\forms.py:35
 #: .\board\templates\board\post_form.html:18 .\bookkeeping\forms.py:51
 #: .\bookkeeping\forms.py:199
-#: .\categories\templates\categories\_category_manager_init.html:22
+#: .\categories\templates\categories\_category_manager_init.html:27
 #: .\chat\templates\chat\add.html:15 .\chat\templates\chat\chat.html:326
 #: .\glosowania\templates\glosowania\_argument_actions.html:12
 #: .\glosowania\templates\glosowania\dodaj.html:27
@@ -585,7 +585,7 @@ msgstr "Zaktualizowane"
 #: .\bookkeeping\templates\bookkeeping\payment_plan_detail.html:18
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:46
 #: .\categories\templates\categories\_category_filter.html:5
-#: .\categories\templates\categories\_category_manager_init.html:24
+#: .\categories\templates\categories\_category_manager_init.html:29
 #: .\tasks\templates\tasks\_task_card.html:57
 #: .\tasks\templates\tasks\_task_detail_meta.html:31
 #: .\tasks\templates\tasks\_task_detail_meta.html:33
@@ -800,7 +800,7 @@ msgstr "Utwórz ogłoszenie"
 #: .\bookkeeping\templates\bookkeeping\resource_list.html:139
 #: .\bookkeeping\templates\bookkeeping\transaction_form.html:14
 #: .\bookkeeping\templates\bookkeeping\transaction_form.html:16
-#: .\categories\templates\categories\_category_manager_init.html:21
+#: .\categories\templates\categories\_category_manager_init.html:26
 #: .\chat\templates\chat\chat.html:290 .\chat\templates\chat\chat.html:325
 #: .\glosowania\templates\glosowania\_argument_actions.html:11
 #: .\glosowania\templates\glosowania\szczegoly.html:64
@@ -1529,7 +1529,7 @@ msgstr "Wspólna własność społeczności"
 
 #: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:28
 #: .\chat\i18n.py:18 .\chat\templates\chat\chat.html:307
-#: .\chat\templates\chat\chat.html:391 .\home\templates\home\base.html:381
+#: .\chat\templates\chat\chat.html:391 .\home\templates\home\base.html:385
 #: .\home\templates\home\includes\modal_header.html:14
 msgid "Close"
 msgstr "Zamknij"
@@ -1696,7 +1696,7 @@ msgid "Actions"
 msgstr "Działania"
 
 #: .\bookkeeping\templates\bookkeeping\confirm_delete.html:68
-#: .\categories\templates\categories\_category_manager_init.html:26
+#: .\categories\templates\categories\_category_manager_init.html:31
 #: .\home\templates\home\includes\delete_modal.html:11
 #: .\tasks\templates\tasks\task_detail.html:319
 msgid "This action cannot be undone."
@@ -2062,7 +2062,7 @@ msgid "Add"
 msgstr "Dodaj"
 
 #: .\bookkeeping\views\categories.py:16
-#: .\categories\templates\categories\_category_manager_init.html:29
+#: .\categories\templates\categories\_category_manager_init.html:34
 msgid "Category name is required."
 msgstr "Nazwa kategorii jest wymagana."
 
@@ -2156,20 +2156,20 @@ msgstr "Przypisane członkowi"
 msgid "Unassigned"
 msgstr "Nieprzypisane"
 
-#: .\categories\templates\categories\_category_manager_init.html:27
+#: .\categories\templates\categories\_category_manager_init.html:32
 msgid "Protected — cannot be deleted"
 msgstr "Chroniona — nie można usunąć"
 
-#: .\categories\templates\categories\_category_manager_init.html:28
+#: .\categories\templates\categories\_category_manager_init.html:33
 #, python-brace-format
 msgid "…and {n} more"
 msgstr "…i jeszcze {n}"
 
-#: .\categories\templates\categories\_category_manager_init.html:30
+#: .\categories\templates\categories\_category_manager_init.html:35
 msgid "Failed to load categories."
 msgstr "Nie udało się wczytać kategorii."
 
-#: .\categories\templates\categories\_category_manager_init.html:31
+#: .\categories\templates\categories\_category_manager_init.html:36
 msgid "An error occurred."
 msgstr "Wystąpił błąd."
 
@@ -2236,7 +2236,7 @@ msgstr "Jutro"
 msgid "Anonymous"
 msgstr "Anonim"
 
-#: .\chat\i18n.py:13 .\home\templates\home\base.html:441
+#: .\chat\i18n.py:13 .\home\templates\home\base.html:445
 msgid "Enable Notifications"
 msgstr "Włącz powiadomienia"
 
@@ -2810,15 +2810,15 @@ msgstr "Działania"
 msgid "Mark as unread"
 msgstr "Oznacz jako nieprzeczytane"
 
-#: .\chat\views.py:90
+#: .\chat\views.py:91
 msgid "Invalid room name."
 msgstr "Nieprawidłowa nazwa pokoju."
 
-#: .\chat\views.py:326
+#: .\chat\views.py:327
 msgid "Too many messages. Please try again later."
 msgstr "Zbyt wiele wiadomości. Spróbuj ponownie później."
 
-#: .\chat\views.py:330
+#: .\chat\views.py:331
 msgid "The public inbox is not available at the moment."
 msgstr "Publiczna skrzynka nie jest obecnie dostępna."
 
@@ -3090,7 +3090,7 @@ msgid "Add to Google Calendar"
 msgstr "Dodaj do swojego Kalendarza Google"
 
 #: .\events\templates\events\_event_card.html:59 .\events\views.py:29
-#: .\home\navigation.py:13 .\home\templates\home\base.html:408
+#: .\home\navigation.py:13 .\home\templates\home\base.html:412
 #: .\home\templates\home\home.html:480 .\home\views.py:42
 #: .\obywatele\views\profile.py:98
 msgid "Calendar"
@@ -3904,7 +3904,7 @@ msgid "Against"
 msgstr "Przeciw"
 
 #: .\glosowania\templates\glosowania\szczegoly.html:90
-#: .\obywatele\services.py:177
+#: .\obywatele\services.py:190
 msgid "Former group member"
 msgstr "Były członek grupy"
 
@@ -4196,7 +4196,7 @@ msgstr "Głosowania"
 msgid "…"
 msgstr "…"
 
-#: .\home\navigation.py:41 .\home\templates\home\base.html:361
+#: .\home\navigation.py:41 .\home\templates\home\base.html:365
 #: .\home\templates\home\home.html:87 .\home\templates\home\home.html:117
 #: .\home\templates\home\home.html:469
 #: .\tasks\templates\tasks\task_detail.html:362
@@ -4331,187 +4331,195 @@ msgstr "Zwiń menu"
 msgid "Collapse/expand menu"
 msgstr "Zwiń/rozwiń menu"
 
-#: .\home\templates\home\base.html:221
+#: .\home\templates\home\base.html:220
 msgid "Open navigation"
 msgstr "Otwórz nawigację"
 
-#: .\home\templates\home\base.html:224 .\home\templates\home\base.html:397
+#: .\home\templates\home\base.html:223 .\home\templates\home\base.html:401
 msgid "Home"
 msgstr "Strona główna"
 
-#: .\home\templates\home\base.html:247 .\home\templates\home\base.html:256
-#: .\home\templates\home\base.html:257
+#: .\home\templates\home\base.html:246 .\home\templates\home\base.html:255
+#: .\home\templates\home\base.html:256
 msgid "Join group conversation"
 msgstr "Dołącz do rozmowy"
 
-#: .\home\templates\home\base.html:248
+#: .\home\templates\home\base.html:247
 msgid "Leave group conversation on all devices"
 msgstr "Opuść rozmowę na wszystkich urządzeniach"
 
-#: .\home\templates\home\base.html:249
+#: .\home\templates\home\base.html:248
 msgid "Very good connection"
 msgstr "Bardzo dobra jakość połączenia"
 
-#: .\home\templates\home\base.html:250
+#: .\home\templates\home\base.html:249
 msgid "Good connection"
 msgstr "Dobra jakość połączenia"
 
-#: .\home\templates\home\base.html:251
+#: .\home\templates\home\base.html:250
 msgid "Connection quality degraded"
 msgstr "Pogorszona jakość połączenia"
 
-#: .\home\templates\home\base.html:252
+#: .\home\templates\home\base.html:251
 msgid "Poor connection"
 msgstr "Słaba jakość połączenia"
 
-#: .\home\templates\home\base.html:253
+#: .\home\templates\home\base.html:252
 msgid "Connection lost"
 msgstr "Połączenie utracone"
 
-#: .\home\templates\home\base.html:254
+#: .\home\templates\home\base.html:253
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:13
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:50
 msgid "Connection quality unknown"
 msgstr "Nieznana jakość połączenia"
 
-#: .\home\templates\home\base.html:255
+#: .\home\templates\home\base.html:254
 msgid "Incoming audio packet loss"
 msgstr "Utrata pakietów przy odbiorze audio"
 
-#: .\home\templates\home\base.html:268
+#: .\home\templates\home\base.html:267
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:13
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:49
 msgid "Microphone on"
 msgstr "Mikrofon włączony"
 
-#: .\home\templates\home\base.html:269 .\home\templates\home\base.html:270
-#: .\home\templates\home\base.html:271
+#: .\home\templates\home\base.html:268 .\home\templates\home\base.html:269
+#: .\home\templates\home\base.html:270
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:13
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:49
 msgid "Microphone off"
 msgstr "Mikrofon wyłączony"
 
-#: .\home\templates\home\base.html:282
+#: .\home\templates\home\base.html:281
 msgid "System default microphone"
 msgstr "Domyślny mikrofon systemowy"
 
-#: .\home\templates\home\base.html:283
+#: .\home\templates\home\base.html:282
 msgid "Microphone"
 msgstr "Mikrofon"
 
-#: .\home\templates\home\base.html:284 .\home\templates\home\base.html:285
+#: .\home\templates\home\base.html:283 .\home\templates\home\base.html:284
 msgid "Choose microphone"
 msgstr "Wybierz mikrofon"
 
-#: .\home\templates\home\base.html:298
-#, fuzzy
-#| msgid "Main description"
+#: .\home\templates\home\base.html:297
 msgid "Meeting transcription on"
-msgstr "Opis zasadniczy"
+msgstr "Transkrypcja spotkania włączona"
 
-#: .\home\templates\home\base.html:299 .\home\templates\home\base.html:300
-#: .\home\templates\home\base.html:301
-#, fuzzy
-#| msgid "Main description"
+#: .\home\templates\home\base.html:298 .\home\templates\home\base.html:301
+#: .\home\templates\home\base.html:302
 msgid "Meeting transcription off"
-msgstr "Opis zasadniczy"
+msgstr "Transkrypcja spotkania wyłączona"
 
-#: .\home\templates\home\base.html:308 .\home\templates\home\base.html:310
-#: .\home\templates\home\base.html:311
+#: .\home\templates\home\base.html:299
+msgid "Transcription is available when at least two people are in the group conversation"
+msgstr "Transkrypcja jest dostępna, gdy w rozmowie grupowej są co najmniej dwie osoby"
+
+#: .\home\templates\home\base.html:300
+msgid "Meeting transcription is not configured"
+msgstr "Transkrypcja spotkania nie jest skonfigurowana"
+
+#: .\home\templates\home\base.html:310 .\home\templates\home\base.html:313
+#: .\home\templates\home\base.html:314
 msgid "Share screen"
 msgstr "Udostępnij ekran"
 
-#: .\home\templates\home\base.html:309
+#: .\home\templates\home\base.html:311
 msgid "Stop sharing screen"
 msgstr "Zatrzymaj udostępnianie ekranu"
 
-#: .\home\templates\home\base.html:320 .\home\templates\home\base.html:322
-#: .\home\templates\home\base.html:323
+#: .\home\templates\home\base.html:312
+msgid "Screen sharing is available when another person is in the group conversation"
+msgstr "Udostępnianie ekranu jest dostępne, gdy w rozmowie grupowej jest jeszcze jedna osoba"
+
+#: .\home\templates\home\base.html:324 .\home\templates\home\base.html:326
+#: .\home\templates\home\base.html:327
 msgid "Watch shared screen"
 msgstr "Obejrzyj udostępniony ekran"
 
-#: .\home\templates\home\base.html:321
+#: .\home\templates\home\base.html:325
 msgid "Hide shared screen"
 msgstr "Ukryj udostępniony ekran"
 
-#: .\home\templates\home\base.html:352
+#: .\home\templates\home\base.html:356
 msgid "Toggle light / dark mode"
 msgstr "Przełącz tryb jasny/ciemny"
 
-#: .\home\templates\home\base.html:372
+#: .\home\templates\home\base.html:376
 msgid "You"
 msgstr "Ty"
 
-#: .\home\templates\home\base.html:373
+#: .\home\templates\home\base.html:377
 msgid "Participant"
 msgstr "Uczestnik"
 
-#: .\home\templates\home\base.html:374
+#: .\home\templates\home\base.html:378
 msgid "Fullscreen"
 msgstr "Pełny ekran"
 
-#: .\home\templates\home\base.html:375
+#: .\home\templates\home\base.html:379
 msgid "Exit fullscreen"
 msgstr "Wyjdź z pełnego ekranu"
 
-#: .\home\templates\home\base.html:376
+#: .\home\templates\home\base.html:380
 msgid "is now sharing their screen — your share was stopped"
 msgstr "udostępnia teraz ekran — Twoje udostępnianie zostało zatrzymane"
 
-#: .\home\templates\home\base.html:379
+#: .\home\templates\home\base.html:383
 msgid "Shared screen"
 msgstr "Udostępniony ekran"
 
-#: .\home\templates\home\base.html:388
+#: .\home\templates\home\base.html:392
 msgid "Resize shared screen"
 msgstr "Zmień rozmiar udostępnionego ekranu"
 
-#: .\home\templates\home\base.html:404
+#: .\home\templates\home\base.html:408
 msgid "Announcements"
 msgstr "Ogłoszenia"
 
-#: .\home\templates\home\base.html:414
+#: .\home\templates\home\base.html:418
 msgid "Open menu"
 msgstr "Otwórz menu"
 
-#: .\home\templates\home\base.html:417 .\home\templates\home\home.html:16
+#: .\home\templates\home\base.html:421 .\home\templates\home\home.html:16
 msgid "Login"
 msgstr "Zaloguj"
 
-#: .\home\templates\home\base.html:418 .\home\templates\home\home.html:18
+#: .\home\templates\home\base.html:422 .\home\templates\home\home.html:18
 msgid "Join"
 msgstr "Dołącz"
 
-#: .\home\templates\home\base.html:419 .\home\templates\home\home.html:21
+#: .\home\templates\home\base.html:423 .\home\templates\home\home.html:21
 #: .\obywatele\models.py:217
 msgid "Contact"
 msgstr "Kontakt"
 
-#: .\home\templates\home\base.html:426 .\zzz\settings.py:178
+#: .\home\templates\home\base.html:430 .\zzz\settings.py:178
 msgid "English"
 msgstr "Angielski"
 
-#: .\home\templates\home\base.html:426 .\zzz\settings.py:178
+#: .\home\templates\home\base.html:430 .\zzz\settings.py:178
 msgid "Polish"
 msgstr "Polski"
 
-#: .\home\templates\home\base.html:429 .\obywatele\models.py:124
+#: .\home\templates\home\base.html:433 .\obywatele\models.py:124
 msgid "Theme"
 msgstr "Motyw"
 
-#: .\home\templates\home\base.html:439
+#: .\home\templates\home\base.html:443
 msgid "Enable notifications to stay updated with new messages and activities"
 msgstr "Włącz powiadomienia, aby być na bieżąco z nowymi wiadomościami i aktywnościami"
 
-#: .\home\templates\home\base.html:444
+#: .\home\templates\home\base.html:448
 msgid "Not now"
 msgstr "Nie teraz"
 
-#: .\home\templates\home\base.html:451
+#: .\home\templates\home\base.html:455
 msgid "Notifications are blocked. Please enable them in your browser settings"
 msgstr "Powiadomienia są zablokowane. Włącz je w ustawieniach przeglądarki"
 
-#: .\home\templates\home\base.html:453
+#: .\home\templates\home\base.html:457
 msgid "Dismiss"
 msgstr "Odrzuć"
 
@@ -5494,7 +5502,7 @@ msgstr "Żądanie usunięcia"
 msgid "Deletion requests"
 msgstr "Żądanie usunięcia"
 
-#: .\obywatele\services.py:178
+#: .\obywatele\services.py:191
 #, python-format
 msgid ""
 "Account-deletion feedback from a former group member. This message was published because its author chose to share it.\n"

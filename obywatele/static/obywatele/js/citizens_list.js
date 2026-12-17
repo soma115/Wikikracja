@@ -106,12 +106,14 @@ window.wkOnReady(function () {
         let room;
         let muted = true;
         let connecting = false;
+        let connectPromise = null;
         let joining = false;
         let joined = false;
         let restorePending = joinConfigButton.dataset.initialJoined === 'true';
         let restoreRetryTimer;
         let restoreRetryDelayMs = 1000;
         let roomActive = false;
+        let readyAccountCount = null;
         let audioSessionId = '';
         let roomActivationGeneration = 0;
         let joinedGeneration = null;
@@ -1043,15 +1045,31 @@ window.wkOnReady(function () {
             }, {size: true});
         };
 
+        const canStartScreenShare = () => {
+            if (roomActive) return true;
+            if (readyAccountCount !== null) {
+                if (joined && readyAccountCount <= 1) return false;
+                if (!joined && readyAccountCount === 0) return false;
+            }
+            return externalPresenceKeys.size > 0;
+        };
+
         const syncScreenShareButton = () => {
             if (!shareButton || !screenSharePublishing) return;
-            const label = sharingScreen ? shareButton.dataset.labelStop : shareButton.dataset.labelShare;
-            shareButton.disabled = sharingScreenPending || connecting || joining;
+            const unavailable = !sharingScreen && !canStartScreenShare();
+            const label = sharingScreen
+                ? shareButton.dataset.labelStop
+                : unavailable
+                    ? shareButton.dataset.labelUnavailable || shareButton.dataset.labelShare
+                    : shareButton.dataset.labelShare;
+            shareButton.disabled = sharingScreenPending || connecting || joining || unavailable;
             shareButton.setAttribute('aria-label', label);
             shareButton.setAttribute('title', label);
             shareButton.setAttribute('aria-pressed', String(sharingScreen));
             shareButton.classList.toggle('tw-btn-success', sharingScreen);
-            shareButton.classList.toggle('tw-btn-primary', !sharingScreen);
+            shareButton.classList.toggle('tw-btn-primary', !sharingScreen && !unavailable);
+            shareButton.classList.toggle('tw-btn-secondary', unavailable);
+            shareButton.classList.toggle('tw-disabled', unavailable);
             shareButton.querySelector('[data-screen-share-off]')?.classList.toggle('tw-d-none', sharingScreen || sharingScreenPending);
             shareButton.querySelector('[data-screen-share-on]')?.classList.toggle('tw-d-none', !sharingScreen);
             shareButton.querySelector('[data-screen-share-busy]')?.classList.toggle('tw-d-none', !sharingScreenPending);
@@ -1228,8 +1246,12 @@ window.wkOnReady(function () {
                 await joinLocalSession();
                 if (!joined) return;
             }
-            if (sharingScreen) await stopScreenShare();
-            else await startScreenShare();
+            if (sharingScreen) {
+                await stopScreenShare();
+                return;
+            }
+            await connect();
+            await startScreenShare();
         };
 
         const leaveLocalSession = () => {
@@ -1417,6 +1439,7 @@ window.wkOnReady(function () {
 
         const applyRoomState = (state) => {
             if (typeof state?.room_active !== 'boolean') return;
+            if (Number.isInteger(state.ready_account_count)) readyAccountCount = state.ready_account_count;
             const changed = roomActive !== state.room_active;
             roomActive = state.room_active;
             if (changed && roomActive) roomActivationGeneration += 1;
@@ -1425,6 +1448,7 @@ window.wkOnReady(function () {
             } else if (joined && room?.state !== 'connected') {
                 void connect();
             }
+            syncScreenShareButton();
         };
 
         const scheduleReconnect = () => {
@@ -1484,7 +1508,7 @@ window.wkOnReady(function () {
             return liveKitSdkPromise;
         };
 
-        const connect = async () => {
+        const connectToRoom = async () => {
             if (!joined || !roomActive || leavingPage || connecting || room?.state === 'connected') return;
             if (!voiceActivity && Date.now() - lastActivityAt >= audioInactivityTimeoutMs) {
                 leaveLocalSession();
@@ -1723,6 +1747,15 @@ window.wkOnReady(function () {
             }
         };
 
+        const connect = () => {
+            if (connectPromise) return connectPromise;
+            if (!joined || !roomActive || leavingPage || room?.state === 'connected') return Promise.resolve();
+            connectPromise = connectToRoom().finally(() => {
+                connectPromise = null;
+            });
+            return connectPromise;
+        };
+
         document.addEventListener('click', async (event) => {
             const deviceOption = event.target.closest('[data-citizens-audio-device-option]');
             if (deviceOption) {
@@ -1801,8 +1834,15 @@ window.wkOnReady(function () {
             externalQualities = new Map(
                 Object.entries(reportedQualities).filter(([key, quality]) => externalPresenceKeys.has(key) && reportedQualityValues.includes(quality)),
             );
-            applyRoomState(detail);
+            const roomState = !Array.isArray(detail) && detail && typeof detail === 'object'
+                ? {
+                    room_active: typeof detail.room_active === 'boolean' ? detail.room_active : detail.roomActive,
+                    ready_account_count: Number.isInteger(detail.ready_account_count) ? detail.ready_account_count : detail.readyAccountCount,
+                }
+                : {};
+            applyRoomState(roomState);
             updatePresence();
+            syncScreenShareButton();
         });
         document.addEventListener('wk:citizens-audio-mic-sync', notifyTranscriptionMic);
         document.addEventListener('wk:citizens-audio-room-state', (event) => {

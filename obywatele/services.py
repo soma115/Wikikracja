@@ -16,12 +16,20 @@ from chat.services import ensure_system_rooms, send_message
 AUDIO_READY_SESSION_TTL_SECONDS = 120
 AUDIO_READY_HANDOFF_TTL_SECONDS = 10
 AUDIO_CONNECTION_QUALITY_VALUES = frozenset({'excellent', 'good', 'poor', 'lost'})
+CITIZENS_AUDIO_ROOM_PREFIX = 'citizens-audio-'
 _AUDIO_CONNECTION_QUALITY_SEVERITY = {'excellent': 1, 'good': 2, 'poor': 3, 'lost': 4}
 
 
 def citizens_audio_instance_number():
     instance_number = str(getattr(settings, 'LIVEKIT_INSTANCE_NUMBER', '')).strip()
     return instance_number if re.fullmatch(r'\d{1,10}', instance_number) else ''
+
+
+def citizens_audio_room_name():
+    instance_number = citizens_audio_instance_number()
+    if not instance_number:
+        return ''
+    return f'{CITIZENS_AUDIO_ROOM_PREFIX}{instance_number}'
 
 
 def citizens_audio_room_state_group_name():
@@ -109,11 +117,16 @@ def update_citizens_audio_session(room_name, session_id, user_id, presence_key, 
     return _mutate_citizens_audio_sessions(room_name, mutate)
 
 
-def get_citizens_audio_state(room_name):
+def peek_citizens_audio_state(room_name):
+    """Read the current readiness state without consuming aggregate change detection."""
     now = time.time()
+    sessions = cache.get(f'{room_name}:ready-sessions', {})
+    return _audio_ready_state(sessions if isinstance(sessions, dict) else {}, now)
+
+
+def get_citizens_audio_state(room_name):
+    state = peek_citizens_audio_state(room_name)
     cache_key = f'{room_name}:ready-sessions'
-    sessions = cache.get(cache_key, {})
-    state = _audio_ready_state(sessions if isinstance(sessions, dict) else {}, now)
     aggregate_key = f'{cache_key}:aggregate'
     previous_state = cache.get(aggregate_key)
     if isinstance(previous_state, dict) and state != previous_state:

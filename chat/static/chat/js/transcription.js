@@ -78,26 +78,38 @@ function initializeTranscription() {
     const icon = button.querySelector('[data-transcription-icon]');
 
     let active = false;
-    let configured = true;
+    let configured = false;
+    let roomActive = false;
     let micTrack = null;
     let micWanted = false;
     let recorder = null;
 
     const applyButtonState = () => {
-        const label = active ? button.dataset.labelOn : button.dataset.labelOff;
+        const canActivate = configured && roomActive;
+        const unavailable = !active && !canActivate;
+        const label = active
+            ? button.dataset.labelOn
+            : !configured
+                ? button.dataset.labelUnavailableConfiguration || button.dataset.labelOff
+                : !roomActive
+                    ? button.dataset.labelUnavailableMeeting || button.dataset.labelOff
+                    : button.dataset.labelOff;
         button.setAttribute('aria-label', label);
         button.setAttribute('title', label);
         button.setAttribute('aria-pressed', String(active));
-        button.classList.toggle('tw-btn-primary', !active);
+        button.classList.toggle('tw-btn-primary', !active && !unavailable);
+        button.classList.toggle('tw-btn-secondary', unavailable);
         button.classList.toggle('tw-btn-success', active);
+        button.classList.toggle('tw-disabled', unavailable);
         button.classList.toggle('tw-transcription-active', active);
         icon?.classList.toggle('tw-transcription-blink', active);
-        button.disabled = !configured;
+        button.disabled = unavailable;
     };
 
     const applyState = (data) => {
         if (!data || typeof data !== 'object') return;
         if (typeof data.asr_configured === 'boolean') configured = data.asr_configured;
+        if (typeof data.room_active === 'boolean') roomActive = data.room_active;
         if (typeof data.active === 'boolean') {
             active = data.active;
             if (active) {
@@ -255,9 +267,13 @@ function initializeTranscription() {
         micWanted = Boolean(detail.active);
         syncRecorder();
     });
+    document.addEventListener('wk:citizens-audio-presence', (event) => {
+        applyState(event.detail);
+    });
 
     getSharedWebSocket().subscribeMessages((data) => {
         if (data && data.transcription_state) applyState(data.transcription_state);
+        if (data && data.citizens_audio_room_state) applyState(data.citizens_audio_room_state);
     });
     document.addEventListener('visibilitychange', () => {
         if (!document.hidden && recorder) void recorder.context.resume().catch(() => {});

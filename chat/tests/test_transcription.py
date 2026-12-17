@@ -12,21 +12,41 @@ from django.utils import timezone
 from board.models import Post
 from core.services import transcription as transcription_service
 from core.utils import user_display_name
+from obywatele.services import citizens_audio_room_name, update_citizens_audio_session
 
 User = get_user_model()
 
 
+@override_settings(LIVEKIT_INSTANCE_NUMBER='23')
 class TranscriptionStateTests(TestCase):
     def setUp(self):
         cache.clear()
         self.user = User.objects.create_user(username='member')
+
+    def _seed_ready_room(self):
+        other = User.objects.create_user(username='other-member')
+        room_name = citizens_audio_room_name()
+        update_citizens_audio_session(room_name, 'a' * 32, self.user.pk, '1' * 32, True, False)
+        update_citizens_audio_session(room_name, 'b' * 32, other.pk, '2' * 32, True, False)
+        return other
 
     def test_state_endpoint_requires_login(self):
         response = self.client.get(reverse('chat:transcription_state'))
         self.assertEqual(response.status_code, 302)
 
     @override_settings(ASR_NIM_URL='http://nim:9000', ASR_NIM_API_KEY='', ASR_LANGUAGE='multi')
+    def test_state_endpoint_includes_meeting_availability(self):
+        self._seed_ready_room()
+        self.client.force_login(self.user)
+        response = self.client.get(reverse('chat:transcription_state'))
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()['room_active'])
+        self.assertEqual(response.json()['ready_account_count'], 2)
+        self.assertTrue(response.json()['can_activate'])
+
+    @override_settings(ASR_NIM_URL='http://nim:9000', ASR_NIM_API_KEY='', ASR_LANGUAGE='multi')
     def test_toggle_switches_state_and_is_broadcast_ready(self):
+        self._seed_ready_room()
         self.client.force_login(self.user)
         response = self.client.post(reverse('chat:transcription_toggle'), data='{"active": true}', content_type='application/json')
         self.assertEqual(response.status_code, 200)
@@ -40,6 +60,41 @@ class TranscriptionStateTests(TestCase):
         response = self.client.post(reverse('chat:transcription_toggle'), data='{"active": false}', content_type='application/json')
         self.assertFalse(response.json()['active'])
         self.assertIsNone(transcription_service.get_state()['enabled_by'])
+
+    @override_settings(ASR_NIM_URL='http://nim:9000', ASR_NIM_API_KEY='', ASR_LANGUAGE='multi')
+    def test_toggle_off_remains_allowed_after_quorum_is_lost(self):
+        other = self._seed_ready_room()
+        self.client.force_login(self.user)
+        response = self.client.post(reverse('chat:transcription_toggle'), data='{"active": true}', content_type='application/json')
+        self.assertTrue(response.json()['active'])
+        room_name = citizens_audio_room_name()
+        update_citizens_audio_session(room_name, 'a' * 32, self.user.pk, '1' * 32, False, False)
+        update_citizens_audio_session(room_name, 'b' * 32, other.pk, '2' * 32, False, False)
+
+        response = self.client.post(reverse('chat:transcription_toggle'), data='{"active": false}', content_type='application/json')
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()['active'])
+        self.assertFalse(response.json()['can_activate'])
+
+    @override_settings(ASR_NIM_URL='http://nim:9000', ASR_NIM_API_KEY='', ASR_LANGUAGE='multi')
+    def test_toggle_stays_off_without_room_quorum(self):
+        self.client.force_login(self.user)
+        response = self.client.post(reverse('chat:transcription_toggle'), data='{"active": true}', content_type='application/json')
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()['active'])
+        self.assertFalse(response.json()['room_active'])
+        self.assertFalse(response.json()['can_activate'])
+        self.assertFalse(transcription_service.get_state()['active'])
+
+    @override_settings(ASR_NIM_URL='http://nim:9000', ASR_NIM_API_KEY='', ASR_LANGUAGE='multi')
+    def test_toggle_stays_off_with_one_ready_participant(self):
+        update_citizens_audio_session(citizens_audio_room_name(), 'a' * 32, self.user.pk, '1' * 32, True, False)
+        self.client.force_login(self.user)
+        response = self.client.post(reverse('chat:transcription_toggle'), data='{"active": true}', content_type='application/json')
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()['active'])
+        self.assertEqual(response.json()['ready_account_count'], 1)
+        self.assertFalse(response.json()['can_activate'])
 
     @override_settings(ASR_NIM_URL='', ASR_NIM_GRPC_TARGET='', ASR_NIM_API_KEY='', ASR_LANGUAGE='multi', ELEVENLABS_API_KEY='')
     def test_toggle_stays_off_without_asr_configuration(self):

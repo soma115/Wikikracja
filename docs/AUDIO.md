@@ -85,13 +85,21 @@ Obok dźwięku użytkownicy połączeni z pokojem mogą udostępniać ekran
 - **Publikacja:** przycisk `[data-citizens-screen-share]` w topbarze
   (`base.html`) jest widoczny tylko gdy przeglądarka ma
   `navigator.mediaDevices.getDisplayMedia` (brak np. na iOS Safari).
-  `setScreenShareEnabled(true, {audio: true, systemAudio: 'include',
-  contentHint: 'detail'})` pozwala wybrać dźwięk systemowy tam, gdzie
-  przeglądarka go oferuje; `contentHint: 'detail'` prosi system o
-  maksymalną jakość tekstu. Zatrzymanie: ponowny klik, przycisk stop
-  w chooserze przeglądarki albo zakończenie ścieżki — `ended` na
-  `MediaStreamTrack` jest nasłuchiwane i wyłącza publikację.
-  Udostępnianie **nigdy** nie wznawia się automatycznie po reloadzie.
+  Widoczny przycisk ma trzy stany: szary/niedostępny, gdy nikt inny
+  nie czeka i pokój jest nieaktywny; niebieski, gdy można rozpocząć;
+  zielony podczas transmisji. Dostępność używa potencjalnego kworum —
+  wystarczy jedna **inna** gotowa osoba, bo kliknięcie może najpierw
+  dołączyć użytkownika do rozmowy; w tej ścieżce klient czeka na
+  połączenie LiveKit przed rozpoczęciem publikacji. Gotowość tego
+  samego konta na innym urządzeniu nie liczy się jako druga osoba.
+  `setScreenShareEnabled(true, {audio: {restrictOwnAudio: true},
+  systemAudio: 'include', contentHint: 'detail'})` pozwala wybrać
+  dźwięk systemowy tam, gdzie przeglądarka go oferuje;
+  `contentHint: 'detail'` prosi system o maksymalną jakość tekstu.
+  Zatrzymanie: ponowny klik, przycisk stop w chooserze przeglądarki
+  albo zakończenie ścieżki — `ended` na `MediaStreamTrack` jest
+  nasłuchiwane i wyłącza publikację. Udostępnianie **nigdy** nie
+  wznawia się automatycznie po reloadzie.
 - **Pokój:** `new Room({adaptiveStream: true, dynacast: true})` —
   subskrypcja wideo jest zarządzana dynamicznie (niższa jakość
   dla nieaktywnego kafelka, pause dla całkowicie niewidocznego).
@@ -193,11 +201,23 @@ Globalny przełącznik transkrypcji głosu rozmowy grupowej znajduje się w
 topbarze (`#global-transcription-toggle`, ikona `fa-closed-captioning`).
 Każdy zalogowany użytkownik może go włączyć i wyłączyć — stan jest
 wspólny dla wszystkich i miga przyciskiem każdemu zalogowanemu, póki
-transkrypcja jest aktywna.
+transkrypcja jest aktywna. Włączenie wymaga jednak skonfigurowanego ASR
+i aktywnego pokoju (`room_active`, czyli co najmniej dwóch unikalnych
+gotowych kont); wyłączenie jest zawsze możliwe. Miganie oznacza
+„transkrypcja jest włączona", nie „w tej chwili ktoś mówi". Jeżeli
+kworum zniknie po włączeniu, transkrypcja pozostaje włączona do ręcznego
+wyłączenia albo auto-wyłączenia po ciszy. W topbarze szary przycisk
+oznacza brak możliwości włączenia, niebieski — dostępny start, zielony —
+aktywną transkrypcję.
 
 - **Stan:** Redis (cache `meeting_transcription:state`), broadcast przez
   `/chat/stream/` jako `transcription_state`; pełny stan (w tym
-  `asr_configured`) pobierany też przez `GET /chat/api/transcription/`.
+  `asr_configured`, `room_active`, `ready_account_count` i
+  `can_activate`) pobierany też przez `GET /chat/api/transcription/`.
+  Klient aktualizuje `room_active` z websocketowych komunikatów
+  `citizens_audio_room_state` oraz z pollingowego zdarzenia DOM
+  `wk:citizens-audio-presence`, żeby przycisk nie utknął w nieaktualnym
+  stanie po przerwanym połączeniu websocket.
 - **Przechwytywanie:** gdy transkrypcja jest włączona, każdy uczestnik
   z aktywnym (niewyciszonym) mikrofonem nagrywa własny tor LiveKit
   jako segmenty ~30 s WAV (16 kHz, mono 16-bit PCM, `AudioContext` +

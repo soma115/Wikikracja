@@ -32,6 +32,7 @@ from chat.models import Message, Room
 from chat.room_repository import ChatRoomRepository
 from chat.services import send_message
 from core.services import transcription as transcription_service
+from obywatele.services import citizens_audio_room_name, peek_citizens_audio_state
 from site_settings.params import get_param
 
 from .federation import FEDERATION_MAX_BODY, FEDERATION_SOURCE, get_configured_room, get_federation_inbound_secret, make_federation_message_id, validate_incoming_payload, verify_federation_request
@@ -339,11 +340,26 @@ def guest_message(request: HttpRequest):
     return render(request, 'chat/guest_message.html', {'form': form, 'sent': False})
 
 
+def _transcription_availability():
+    room_name = citizens_audio_room_name()
+    try:
+        room_state = peek_citizens_audio_state(room_name) if room_name else {}
+    except Exception:
+        log.warning('Could not retrieve citizens audio readiness for transcription.', exc_info=True)
+        room_state = {}
+    room_active = bool(room_state.get('room_active'))
+    return {'room_active': room_active, 'ready_account_count': int(room_state.get('ready_account_count', 0) or 0), 'can_activate': transcription_service.asr_configured() and room_active}
+
+
+def _transcription_response_state(state=None):
+    return {**(state or transcription_service.get_state()), **_transcription_availability()}
+
+
 @login_required
 @require_http_methods(['GET'])
 def transcription_state(request: HttpRequest):
     """Current meeting-transcription state for the topbar toggle."""
-    return JsonResponse(transcription_service.get_state())
+    return JsonResponse(_transcription_response_state())
 
 
 @login_required
@@ -357,8 +373,12 @@ def transcription_toggle(request: HttpRequest):
     active = payload.get('active')
     if not isinstance(active, bool):
         return JsonResponse({'error': 'missing_active'}, status=400)
+    if active:
+        availability = _transcription_availability()
+        if not availability['can_activate']:
+            return JsonResponse({**transcription_service.get_state(), **availability})
     state = transcription_service.set_active(active, request.user)
-    return JsonResponse(state)
+    return JsonResponse(_transcription_response_state(state))
 
 
 @login_required

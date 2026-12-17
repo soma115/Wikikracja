@@ -19,7 +19,8 @@ from core.utils import user_display_name
 from obywatele.models import Uzytkownik
 from obywatele.services import (
     AUDIO_CONNECTION_QUALITY_VALUES,
-    citizens_audio_instance_number,
+    CITIZENS_AUDIO_ROOM_PREFIX,
+    citizens_audio_room_name,
     citizens_audio_room_state_group_name,
     citizens_audio_session_can_connect,
     get_citizens_audio_state,
@@ -29,17 +30,7 @@ from obywatele.services import (
 
 from .common import log
 
-CITIZENS_AUDIO_ROOM_PREFIX = 'citizens-audio-'
-
-
-CITIZENS_AUDIO_IDENTITY_PATTERN = re.compile(r'^citizens-audio-([a-f0-9]{32})-[A-Za-z0-9]+$')
-
-
-def citizens_audio_room_name():
-    instance_number = citizens_audio_instance_number()
-    if not instance_number:
-        return ''
-    return f'{CITIZENS_AUDIO_ROOM_PREFIX}{instance_number}'
+CITIZENS_AUDIO_IDENTITY_PATTERN = re.compile(rf'^{re.escape(CITIZENS_AUDIO_ROOM_PREFIX)}([a-f0-9]{{32}})-[A-Za-z0-9]+$')
 
 
 def citizens_audio_presence_key(user_id):

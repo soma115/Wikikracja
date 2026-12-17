@@ -576,8 +576,8 @@
           <tr><td><i class="fas fa-microphone-slash"></i></td><td><code>fa-microphone-slash</code></td><td>Mikrofon wyłączony</td><td>stan wyciszonego mikrofonu</td></tr>
           <tr><td><i class="fas fa-volume-high"></i></td><td><code>fa-volume-high</code></td><td>Gotowość do rozmowy grupowej</td><td>nasłuch/głośnik jest włączony; mikrofon ma niezależny stan, a ikona nie potwierdza słyszalnego odtwarzania</td></tr>
           <tr><td><i class="fas fa-volume-xmark"></i></td><td><code>fa-volume-xmark</code></td><td>Brak gotowości do rozmowy głosowej</td><td>czerwony stan przycisku dołączania do pokoju, gdy nasłuch/głośnik użytkownika jest wyłączony</td></tr>
-          <tr><td><i class="fas fa-display"></i></td><td><code>fa-display</code></td><td>Udostępnianie ekranu</td><td>przycisk udostępniania ekranu w topbarze (oba stany — spoczynek i trwająca transmisja na zielonym tle) oraz wskaźnik aktywnej transmisji</td></tr>
-          <tr><td><i class="fas fa-closed-captioning"></i></td><td><code>fa-closed-captioning</code></td><td>Transkrypcja spotkania</td><td>przycisk globalnej transkrypcji głosu w topbarze; aktywny stan miga klasą <code>tw-transcription-blink</code></td></tr>
+          <tr><td><i class="fas fa-display"></i></td><td><code>fa-display</code></td><td>Udostępnianie ekranu</td><td>przycisk udostępniania ekranu w topbarze (szary = niedostępne, niebieski = można rozpocząć, zielony = trwa transmisja) oraz wskaźnik aktywnej transmisji</td></tr>
+          <tr><td><i class="fas fa-closed-captioning"></i></td><td><code>fa-closed-captioning</code></td><td>Transkrypcja spotkania</td><td>przycisk globalnej transkrypcji głosu w topbarze; szary = niedostępna, niebieski = można włączyć, zielony = włączona, a aktywny stan miga klasą <code>tw-transcription-blink</code></td></tr>
           <tr><td><i class="fas fa-circle-notch"></i></td><td><code>fa-circle-notch</code></td><td>Oczekiwanie na odpowiedź systemu</td><td>stan pośredni przycisku udostępniania ekranu (z klasą <code>fa-spin</code>)</td></tr>
           <tr><td><i class="fas fa-expand"></i></td><td><code>fa-expand</code></td><td>Pełny ekran</td><td>przycisk powiększenia kafelka udostępnianego ekranu</td></tr>
           <tr><td><i class="fas fa-compress"></i></td><td><code>fa-compress</code></td><td>Wyjdź z pełnego ekranu</td><td>stan przycisku pełnego ekranu kafelka, gdy ten jest w trybie fullscreen (klik = wyjście)</td></tr>
@@ -824,7 +824,7 @@
     <h2>21. Udostępnianie ekranu w rozmowie głosowej</h2>
     <div class="section">
       <ul class="rules">
-        <li>Przycisk <code>[data-citizens-screen-share]</code> w topbarze ma trzy ikony: <code>fa-display</code> (gotowy do udostępniania), <code>fa-display</code> na wariancie <code>tw-btn-success</code> (trwa transmisja — ten sam glif monitora, różni je kolor tła) i <code>fa-circle-notch fa-spin</code> (oczekiwanie na zgodę przeglądarki). Etykiety i stany steruje <code>aria-pressed</code>, <code>aria-label</code>, <code>title</code> oraz klasy <code>tw-d-none</code> na ikonach.</li>
+        <li>Przycisk <code>[data-citizens-screen-share]</code> w topbarze ma trzy ikony: <code>fa-display</code> (gotowy do udostępniania), <code>fa-display</code> na wariancie <code>tw-btn-success</code> (trwa transmisja — ten sam glif monitora, różni je kolor tła) i <code>fa-circle-notch fa-spin</code> (oczekiwanie na zgodę przeglądarki). Kolory przycisku i dostępność są częścią wspólnego trójstanu opisanego w sekcji 22. Etykiety i stany steruje <code>aria-pressed</code>, <code>aria-label</code>, <code>title</code> oraz klasy <code>tw-d-none</code> na ikonach.</li>
         <li>Gdy ktoś udostępnia ekran, w topbarze pojawia się wskaźnik <code>[data-citizens-screen-share-indicator]</code> z ikoną <code>fa-display</code> — to przycisk przełączający overlay (otwiera i zamyka), z <code>aria-pressed</code> i etykietą zmienianą między <code>data-label</code> a <code>data-label-hide</code>.</li>
         <li>Overlay <code>#citizens-screen-share-overlay</code> to kontener <code>hx-preserve</code> z panelem <code>.tw-screen-share-panel</code>, nagłówkiem <code>.tw-screen-share-header</code> (tytuł + przycisk <code>.tw-screen-share-close</code> z <code>fa-xmark</code>) i siatką <code>.tw-screen-share-grid</code>. Jest to overlay aplikacyjny, nie modal <code>.tw-modal</code> — nie blokuje strony i nie przechwytuje fokusu.</li>
         <li>Overlay otwiera się automatycznie przy pojawieniu się pierwszej zdalnej transmisji, ale świadome zamknięcie (przycisk albo <code>Escape</code>) tłumi auto-otwarcie do końca „epizodu", czyli dopóki istnieje co najmniej jedna zdalna transmisja. Nowy epizod (zero → jedna lub więcej transmisji) znowu otwiera overlay automatycznie.</li>
@@ -835,6 +835,17 @@
         <li>Wideo w kafelku nosi klasę <code>.tw-screen-share-video</code> z <code>autoplay</code>, <code>playsinline</code> i <code>muted</code> (dźwięk idzie osobno jak zwykłe tory audio, żeby zachować routing i statystyki).</li>
         <li>Dźwięk udostępnianego ekranu (<code>screen_share_audio</code>) jest miksowany do <code>#citizens-audio-tracks</code> jak mikrofon, ale jest wykluczony z detekcji „mówienia” (<code>.tw-voice-speaking</code>) i statystyk VAD — scena nie może fałszywie zapalać ikony mówcy.</li>
         <li>Sam fakt udostępniania lub oglądania ekranu jest aktywnością audio i odnawia timer bezczynności sesji głosowej.</li>
+      </ul>
+    </div>
+
+    <h2>22. Trójstan przełączników rozmowy w topbarze</h2>
+    <div class="section">
+      <ul class="rules">
+        <li>Przełączniki transkrypcji i udostępniania ekranu mają zawsze dokładnie jeden wariant semantyczny: <code>tw-btn-secondary</code> z <code>tw-disabled</code> i atrybutem <code>disabled</code> (nie da się rozpocząć), <code>tw-btn-primary</code> (można rozpocząć, ale funkcja nie działa) albo <code>tw-btn-success</code> (funkcja działa). Nie wolno zostawiać kilku tych klas naraz — późniejsza kolejność CSS zmieniłaby znaczenie koloru.</li>
+        <li>Stan niedostępny dotyczy tylko rozpoczęcia funkcji. Gdy transkrypcja albo udostępnianie już działa, przycisk musi pozostać klikalny, żeby użytkownik zawsze mógł je wyłączyć.</li>
+        <li>Transkrypcja może zostać włączona tylko przy skonfigurowanym ASR i aktywnym pokoju (<code>room_active</code>, czyli co najmniej dwa unikalne gotowe konta). Jej miganie oznacza „transkrypcja jest włączona", nie „w tej chwili ktoś mówi"; po późniejszej utracie kworum transkrypcja pozostaje włączona do ręcznego wyłączenia albo auto-wyłączenia po ciszy.</li>
+        <li>Przycisk udostępniania ekranu jest ukryty, gdy przeglądarka nie ma <code>getDisplayMedia</code>. Gdy jest widoczny, start jest dostępny przy aktywnym pokoju albo przy potencjalnym kworum: co najmniej jedna <em>inna</em> osoba czeka w rozmowie, więc kliknięcie może dołączyć użytkownika i spełnić kworum. Gotowość tego samego konta na innym urządzeniu nie liczy się jako druga osoba. Po takim kliknięciu klient czeka na połączenie LiveKit przed rozpoczęciem publikacji.</li>
+        <li>Czerwone ikony wyłączonego głośnika i mikrofonu są osobnym, już ustalonym stanem kontrolek audio i nie należą do powyższego trójstanu.</li>
       </ul>
     </div>
 

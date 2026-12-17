@@ -831,11 +831,18 @@ describe('citizens list presence refresh', () => {
         window.fetch = fetchMock;
         global.fetch = fetchMock;
 
+        let publishedPresenceDetail = null;
+        document.addEventListener('wk:citizens-audio-presence', (event) => {
+            publishedPresenceDetail ||= event.detail;
+        });
         loadCitizensList();
         loadPresenceScript(getSharedWebSocket);
         for (let index = 0; index < 8; index++) await Promise.resolve();
 
         expect(fetchMock).toHaveBeenCalledWith('/obywatele/audio/presence/', expect.objectContaining({cache: 'no-store'}));
+        expect(publishedPresenceDetail).toEqual(expect.objectContaining({room_active: false, ready_account_count: 0}));
+        expect(publishedPresenceDetail).not.toHaveProperty('roomActive');
+        expect(publishedPresenceDetail).not.toHaveProperty('readyAccountCount');
         expect(intervalSpy).toHaveBeenCalledWith(expect.any(Function), 5000);
         expect(document.getElementById('citizens-audio-sidebar-indicator').classList.contains('tw-d-none')).toBe(false);
         expect(document.querySelector(`[data-voice-listener-key="${speakerKey}"]`).classList.contains('tw-d-none')).toBe(false);
@@ -1416,7 +1423,10 @@ describe('citizens list presence refresh', () => {
             data-token-url="/obywatele/audio/token/" data-preference-url="/obywatele/audio/preference/"
             data-label-on="Microphone on" data-label-off="Microphone off"></button>
         <button id="global-citizens-screen-share" data-citizens-screen-share
-            data-label-share="Share screen" data-label-stop="Stop sharing screen" class="tw-d-none"></button>
+            data-label-share="Share screen" data-label-stop="Stop sharing screen"
+            data-label-unavailable="Needs another participant" class="tw-d-none tw-btn-secondary tw-disabled" disabled>
+            <i data-screen-share-off></i><i data-screen-share-on class="tw-d-none"></i><i data-screen-share-busy class="tw-d-none"></i>
+        </button>
         <button id="citizens-screen-share-indicator" data-citizens-screen-share-indicator
             data-label="Watch shared screen" data-label-hide="Hide shared screen" class="tw-d-none"></button>
         <div id="citizens-screen-share-overlay" class="tw-screen-share-overlay tw-d-none"
@@ -1474,6 +1484,95 @@ describe('citizens list presence refresh', () => {
                 : {muted: body.muted, preference_configured: true, joined: body.joined === true},
         }));
     };
+
+    test('screen share availability follows potential quorum', async () => {
+        Object.defineProperty(window.navigator, 'mediaDevices', {
+            configurable: true,
+            value: {getDisplayMedia: jest.fn().mockResolvedValue({})},
+        });
+        document.body.innerHTML = screenShareDom;
+        loadCitizensList();
+        const shareButton = document.getElementById('global-citizens-screen-share');
+        const otherKey = 'a'.repeat(32);
+
+        expect(shareButton.classList.contains('tw-d-none')).toBe(false);
+        expect(shareButton.disabled).toBe(true);
+        expect(shareButton.classList.contains('tw-btn-secondary')).toBe(true);
+        expect(shareButton.classList.contains('tw-disabled')).toBe(true);
+        expect(shareButton.getAttribute('aria-label')).toBe('Needs another participant');
+
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-presence', {
+            detail: {presenceKeys: [otherKey], microphoneStates: {}, qualities: {}, room_active: false, ready_account_count: 1},
+        }));
+        expect(shareButton.disabled).toBe(false);
+        expect(shareButton.classList.contains('tw-btn-primary')).toBe(true);
+        expect(shareButton.classList.contains('tw-btn-secondary')).toBe(false);
+        expect(shareButton.classList.contains('tw-disabled')).toBe(false);
+        expect(shareButton.getAttribute('aria-label')).toBe('Share screen');
+
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-presence', {
+            detail: {presenceKeys: [], microphoneStates: {}, qualities: {}, room_active: false, ready_account_count: 0},
+        }));
+        expect(shareButton.disabled).toBe(true);
+        expect(shareButton.classList.contains('tw-btn-secondary')).toBe(true);
+        expect(shareButton.classList.contains('tw-disabled')).toBe(true);
+
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-room-state', {detail: {room_active: true, ready_account_count: 2}}));
+        expect(shareButton.disabled).toBe(false);
+        expect(shareButton.classList.contains('tw-btn-primary')).toBe(true);
+    });
+
+    test('screen share button stays hidden without display-media support', async () => {
+        Object.defineProperty(window.navigator, 'mediaDevices', {
+            configurable: true,
+            value: {},
+        });
+        document.body.innerHTML = screenShareDom;
+        loadCitizensList();
+        const shareButton = document.getElementById('global-citizens-screen-share');
+        expect(shareButton.classList.contains('tw-d-none')).toBe(true);
+    });
+
+    test('clicking an available share button joins, waits for connection and starts sharing', async () => {
+        Object.defineProperty(window.navigator, 'mediaDevices', {
+            configurable: true,
+            value: {getDisplayMedia: jest.fn().mockResolvedValue({})},
+        });
+        document.body.innerHTML = screenShareDom;
+        const handlers = {};
+        const roomRef = {};
+        window.LivekitClient = {
+            Room: mockScreenShareRoom(handlers, roomRef),
+            RoomEvent: {
+                TrackSubscribed: 'trackSubscribed',
+                TrackUnsubscribed: 'trackUnsubscribed',
+                ParticipantConnected: 'participantConnected',
+                ParticipantDisconnected: 'participantDisconnected',
+                ActiveSpeakersChanged: 'activeSpeakersChanged',
+                Disconnected: 'disconnected',
+                LocalTrackPublished: 'localTrackPublished',
+                LocalTrackUnpublished: 'localTrackUnpublished',
+            },
+        };
+        mockScreenShareNetwork();
+
+        loadCitizensList();
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-presence', {
+            detail: {presenceKeys: ['a'.repeat(32)], microphoneStates: {}, qualities: {}, room_active: false, ready_account_count: 1},
+        }));
+        const shareButton = document.getElementById('global-citizens-screen-share');
+        expect(shareButton.disabled).toBe(false);
+        shareButton.click();
+        for (let index = 0; index < 32; index++) await Promise.resolve();
+
+        expect(roomRef.room).toBeDefined();
+        expect(roomRef.room.connect).toHaveBeenCalled();
+        expect(roomRef.room.localParticipant.setScreenShareEnabled).toHaveBeenCalledWith(true, {
+            audio: {restrictOwnAudio: true},
+            systemAudio: 'include',
+            contentHint: 'detail',
+        });
+    });
 
     test('publishes and stops screen sharing from the topbar button', async () => {
         Object.defineProperty(window.navigator, 'mediaDevices', {
