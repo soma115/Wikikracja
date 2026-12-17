@@ -334,6 +334,8 @@ LOGGING = {
         '': {'handlers': [_active_handler], 'level': LOG_LEVEL},
         # Urls:
         'django.channels.server': {'handlers': [_active_handler], 'level': 'ERROR'},
+        'apscheduler.executors.default': {'handlers': [_active_handler], 'level': 'WARNING', 'propagate': False},
+        'watchfiles.main': {'handlers': [_active_handler], 'level': 'WARNING', 'propagate': False},
     },
 }
 

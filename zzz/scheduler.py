@@ -220,7 +220,6 @@ def _run_command(command_name):
     """Generic command runner with timing and error handling."""
     started_at = time.monotonic()
     try:
-        log.info('Running scheduler command=%s', command_name)
         call_command(command_name)
     except Exception as error:
         log.error('Scheduler command failed command=%s error=%s', command_name, error, exc_info=True)

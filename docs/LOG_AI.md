@@ -2,6 +2,14 @@
 
 {% raw %}
 
+## 2026-12-17: Zmniejszenie hałasu logów deweloperskich
+
+- **Zmienione obszary:** `zzz/settings.py`, `zzz/apps.py`, `zzz/scheduler.py` oraz ten log.
+- **Co się zmieniło:** logger `apscheduler.executors.default` i `watchfiles.main` są ustawione na poziom `WARNING`, więc cykliczne komunikaty uruchamiania jobów co minutę oraz „1 change detected” nie trafiają już do konsoli przy domyślnym `INFO`. Informacja o konfiguracji połączenia SQLite z trybu `INFO` została przeniesiona do `DEBUG`, a zbędny wpis `Running scheduler command=...` został usunięty jako duplikat komunikatu APScheduler. Zachowane zostały błędy schedulerów oraz zakończenie komendy z czasem trwania i rozmiarem WAL.
+- **Uzasadnienie:** zadanie powiadomień o starcie wydarzeń działa co minutę i APScheduler wypisywał dwa wpisy `INFO` nawet wtedy, gdy funkcja kończyła się po cichlu bez znalezionych wydarzeń. Podobnie konfiguracja SQLite i zmiany plików w trybie debugowania generowały powtarzalny szum bez nowej informacji operacyjnej.
+- **Weryfikacja:** `.venv/Scripts/python.exe --version` — Python 3.14.3; `pytest zzz/tests/test_scheduler.py -n 0` — 17 testów zielonych; `ruff check` i `ruff format --check` dla zmienionych plików; `manage.py check` bez problemów; `git diff --check` bez błędów.
+- **Spodziewany efekt:** konsola deweloperska pokazuje głównie realne zdarzenia i błędy zamiast rytmicznych wpisów schedulera, a problemy APScheduler/watchfiles nadal pojawiają się przy `WARNING` lub wyższych.
+
 ## 2026-12-17: Trójstan kontrolek transkrypcji i udostępniania ekranu
 
 - **Zmienione obszary:** `obywatele/services.py` i `obywatele/views/audio.py` (bezpieczny odczyt stanu pokoju i wspólna nazwa pokoju), `chat/views.py`, `chat/static/chat/js/presence.js`, `chat/static/chat/js/transcription.js`, `obywatele/static/obywatele/js/citizens_list.js`, `home/templates/home/base.html`, testy Django/Jest, `locale/pl/LC_MESSAGES/django.po` oraz dokumentacja UI/audio.

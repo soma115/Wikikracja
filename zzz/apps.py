@@ -43,7 +43,7 @@ class SchedulerConfig(AppConfig):
                 cursor.execute('PRAGMA journal_mode=WAL')
                 cursor.execute('PRAGMA foreign_keys=ON')
                 cursor.execute(f'PRAGMA busy_timeout={int(timeout * 1000)}')
-            log.info('SQLite connection configured with WAL, foreign_keys=ON, busy_timeout_ms=%s', int(timeout * 1000))
+            log.debug('SQLite connection configured with WAL, foreign_keys=ON, busy_timeout_ms=%s', int(timeout * 1000))
 
         connection_created.connect(configure_sqlite, dispatch_uid='zzz.sqlite.configure', weak=False)
 
