@@ -7,6 +7,39 @@ własny/self-hosted; konfiguracja połączenia to `LIVEKIT_URL`,
 `LIVEKIT_API_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` i
 `LIVEKIT_INSTANCE_NUMBER` (zob. `.env.example`).
 
+## Własność mediów dla konta (media ownership)
+
+Jedno konto może być otwarte w kilku zakładkach lub na kilku urządzeniach,
+ale **dokładnie jedna sesja na parę (pokój, użytkownik)** jest właścicielem
+mediów: publikuje mikrofon, odtwarza zdalne audio i zasila transkrypcję.
+Pozostałe sesje są pasywne — nie publikują mikrofonu i nie podpinają zdalnych
+torów audio do `<audio>`, dzięki czemu dwie zakładki nie powielają strumienia.
+Sesje pasywne nadal widzą stan pokoju i mogą publikować oraz oglądać
+udostępnianie ekranu.
+
+Implementacja to serwerowy lease w cache (`obywatele/services.py`,
+klucz `<room>:audio-ownership:<user_id>` przechowujący `session_id`):
+
+- **Przejęcie:** atomowe `cache.add` — wygrywa pierwsza żywa sesja
+  (first-owner-wins); samo otwarcie drugiej zakładki nie kradnie dźwięku.
+- **Odnawianie:** heartbeat readiness (`POST /obywatele/audio/session/`,
+  co 30 s z klienta) odnawia lease właściciela i zwraca `is_owner` w
+  odpowiedzi. TTL lease to `AUDIO_OWNERSHIP_TTL_SECONDS` (90 s) — z zapasem
+  ponad interwał heartbeatu także przy tłumieniu timerów zakładek w tle —
+  więc ani pominięty heartbeat, ani throttling nie odbierają własności.
+- **Transfer:** gdy właściciel zniknie (zamknięcie zakładki, crash, utrata
+  sieci), lease wygasa i najbliższy heartbeat pasywnej sesji przejmuje
+  własność. Klient wykrywa zmianę `is_owner` w odpowiedzi heartbeatu
+  (`reconcileAudioOwnership`), rozłącza pokój i łączy się ponownie —
+  reconnect pobiera świeży token i aplikuje nową rolę.
+- **Token:** `citizens_audio_token` zwraca `is_owner` w JSON. Dla sesji
+  pasywnej grant `canPublishSources` nie zawiera `microphone`, więc serwer
+  LiveKit odrzuciłby publikację mikrofonu nawet przy błędnym kliencie.
+- **Leave:** `citizens_audio_leave_all` zwalnia lease razem z resztą stanu.
+
+Brak pola `is_owner` w odpowiedzi (starszy backend) jest traktowany przez
+klienta jako własność — zachowanie sprzed wprowadzenia lease.
+
 ## Lokalny serwer LiveKit (dev)
 
 Do dewelopmentu można uruchomić self-hosted LiveKit w Dockerze zamiast

@@ -19,6 +19,13 @@ AUDIO_CONNECTION_QUALITY_VALUES = frozenset({'excellent', 'good', 'poor', 'lost'
 CITIZENS_AUDIO_ROOM_PREFIX = 'citizens-audio-'
 _AUDIO_CONNECTION_QUALITY_SEVERITY = {'excellent': 1, 'good': 2, 'poor': 3, 'lost': 4}
 
+# Server-side media ownership lease per (room, user): the cache key
+# f'{room_name}:audio-ownership:{user_id}' holds the owning session_id.
+# The TTL must comfortably exceed the 30 s client heartbeat, including the
+# ~60 s timer throttling of backgrounded tabs, so the owner does not lose the
+# lease while alive; expiry is what transfers ownership after the owner dies.
+AUDIO_OWNERSHIP_TTL_SECONDS = 90
+
 
 def citizens_audio_instance_number():
     instance_number = str(getattr(settings, 'LIVEKIT_INSTANCE_NUMBER', '')).strip()
@@ -158,6 +165,33 @@ def remove_citizens_audio_user_sessions(room_name, user_id):
                 sessions.pop(session_id, None)
 
     return _mutate_citizens_audio_sessions(room_name, mutate)
+
+
+def _audio_ownership_key(room_name, user_id):
+    return f'{room_name}:audio-ownership:{user_id}'
+
+
+def _claim_audio_ownership(room_name, user_id, session_id):
+    """Claim or renew the media ownership lease for this session.
+
+    The first live session wins; other sessions of the same user stay passive
+    until the owner stops heartbeating and the lease expires. Returns True when
+    this session is the owner. cache.add is the atomic claim primitive, so two
+    concurrent sessions cannot both become owner, and cache.touch renews the
+    lease without overwriting a concurrent claim.
+    """
+    ownership_key = _audio_ownership_key(room_name, user_id)
+    if cache.add(ownership_key, session_id, timeout=AUDIO_OWNERSHIP_TTL_SECONDS):
+        return True
+    if cache.get(ownership_key) == session_id:
+        cache.touch(ownership_key, timeout=AUDIO_OWNERSHIP_TTL_SECONDS)
+        return True
+    return False
+
+
+def _release_audio_ownership(room_name, user_id):
+    """Release the media ownership lease for a user."""
+    cache.delete(_audio_ownership_key(room_name, user_id))
 
 
 def invalidate_user_sessions(user):

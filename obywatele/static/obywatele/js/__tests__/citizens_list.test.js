@@ -787,6 +787,114 @@ describe('citizens list presence refresh', () => {
         expect(document.getElementById('global-citizens-audio-mute').classList.contains('tw-btn-primary')).toBe(true);
     });
 
+    const passiveAudioDom = `
+        <button id="global-citizens-audio-join" data-citizens-audio-join
+            data-preference-url="/obywatele/audio/preference/" data-session-url="/obywatele/audio/session/"
+            data-leave-url="/obywatele/audio/leave/" data-join-label="Join" data-leave-label="Leave"></button>
+        <button id="global-citizens-audio-mute" data-citizens-audio-mute
+            data-token-url="/obywatele/audio/token/" data-preference-url="/obywatele/audio/preference/"
+            data-label-on="Microphone on" data-label-off="Microphone off">
+            <i data-microphone-on></i><i data-microphone-off></i>
+        </button>
+        <div id="citizens-audio-tracks"></div>
+    `;
+
+    const mockPassiveAudioRoom = (handlers, roomRef) => {
+        class MockRoom {
+            constructor() {
+                this.state = 'connected';
+                this.remoteParticipants = new Map();
+                this.localParticipant = {setMicrophoneEnabled: jest.fn().mockResolvedValue(undefined)};
+                this.connect = jest.fn().mockResolvedValue(undefined);
+                this.disconnect = jest.fn();
+                roomRef.room = this;
+            }
+            on(event, callback) {
+                handlers[event] = callback;
+                return this;
+            }
+        }
+        return MockRoom;
+    };
+
+    const passiveAudioRoomEvent = {
+        TrackSubscribed: 'trackSubscribed',
+        TrackUnsubscribed: 'trackUnsubscribed',
+        ParticipantConnected: 'participantConnected',
+        ParticipantDisconnected: 'participantDisconnected',
+        Disconnected: 'disconnected',
+    };
+
+    const joinPassiveAudioRoom = async ({sessionOwner, tokenOwner}) => {
+        const handlers = {};
+        const roomRef = {};
+        const fetchMock = jest.fn()
+            .mockResolvedValueOnce({ok: true, json: async () => ({disconnect_generation: 0, muted: true, preference_configured: true})})
+            .mockResolvedValue({ok: true, json: async () => ({url: 'wss://voice.example.test', token: 'signed-token', presence_key: 'a'.repeat(32), muted: true, preference_configured: true, disconnect_generation: 0, is_owner: tokenOwner})});
+        window.fetch = fetchMock;
+        global.fetch = fetchMock;
+        window.apiFetch = jest.fn((url, {body}) => Promise.resolve({
+            ok: true,
+            json: async () => url.endsWith('/session/')
+                ? {room_active: true, ready_account_count: 2, is_owner: sessionOwner()}
+                : {muted: body.muted, preference_configured: true, joined: body.joined === true},
+        }));
+        window.LivekitClient = {Room: mockPassiveAudioRoom(handlers, roomRef), RoomEvent: passiveAudioRoomEvent};
+
+        loadCitizensList();
+        document.getElementById('global-citizens-audio-join').click();
+        for (let index = 0; index < 24; index++) await Promise.resolve();
+        await jest.advanceTimersByTimeAsync(1000);
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        return {handlers, roomRef};
+    };
+
+    test('passive session never publishes the microphone nor attaches remote audio', async () => {
+        document.body.innerHTML = passiveAudioDom;
+        const {handlers, roomRef} = await joinPassiveAudioRoom({sessionOwner: () => false, tokenOwner: false});
+        const room = roomRef.room;
+
+        expect(room.connect).toHaveBeenCalledWith('wss://voice.example.test', 'signed-token');
+
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-mute', {detail: false}));
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        expect(room.localParticipant.setMicrophoneEnabled).not.toHaveBeenCalledWith(true);
+
+        const audioElement = document.createElement('audio');
+        const track = {kind: 'audio', mediaStream: {getAudioTracks: () => [{}]}, attach: () => [audioElement], detach: () => [audioElement]};
+        handlers[passiveAudioRoomEvent.TrackSubscribed](track, null, {identity: `citizens-audio-${'b'.repeat(32)}-remote`});
+        expect(document.getElementById('citizens-audio-tracks').contains(audioElement)).toBe(false);
+    });
+
+    test('owner session attaches remote audio and publishes the microphone when unmuted', async () => {
+        document.body.innerHTML = passiveAudioDom;
+        const {handlers, roomRef} = await joinPassiveAudioRoom({sessionOwner: () => true, tokenOwner: true});
+        const room = roomRef.room;
+
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-mute', {detail: false}));
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(true);
+
+        const audioElement = document.createElement('audio');
+        const track = {kind: 'audio', mediaStream: {getAudioTracks: () => [{}]}, attach: () => [audioElement], detach: () => [audioElement]};
+        handlers[passiveAudioRoomEvent.TrackSubscribed](track, null, {identity: `citizens-audio-${'b'.repeat(32)}-remote`});
+        expect(document.getElementById('citizens-audio-tracks').contains(audioElement)).toBe(true);
+    });
+
+    test('losing ownership reported by the heartbeat disconnects the room for renegotiation', async () => {
+        document.body.innerHTML = passiveAudioDom;
+        let sessionOwner = true;
+        const {roomRef} = await joinPassiveAudioRoom({sessionOwner: () => sessionOwner, tokenOwner: true});
+        const room = roomRef.room;
+        expect(room.disconnect).not.toHaveBeenCalled();
+
+        sessionOwner = false;
+        document.dispatchEvent(new Event('visibilitychange'));
+        for (let index = 0; index < 12; index++) await Promise.resolve();
+
+        expect(room.disconnect).toHaveBeenCalled();
+    });
+
     test('shows room and microphone icons without joining LiveKit', async () => {
         const intervalSpy = jest.spyOn(window, 'setInterval');
         const speakerKey = 'c'.repeat(32);

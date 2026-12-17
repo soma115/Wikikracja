@@ -962,6 +962,7 @@ class CitizenAudioTokenViewTest(TestCase):
         cache.delete('citizens-audio-1:ready-sessions')
         cache.delete('citizens-audio-1:ready-sessions:aggregate')
         cache.delete('citizens-audio-1:ready-sessions:lock')
+        cache.delete(f'citizens-audio-1:audio-ownership:{self.user.pk}')
 
     @override_settings(LIVEKIT_URL='wss://voice.example.test', LIVEKIT_API_KEY='test-key', LIVEKIT_API_SECRET='test-secret-key-for-voice-chat-jwt-32-bytes')
     def test_active_member_gets_short_lived_audio_only_room_token(self):
@@ -972,6 +973,7 @@ class CitizenAudioTokenViewTest(TestCase):
         response = self.client.get(self.url, {'session_id': session_id})
 
         self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()['is_owner'])
         self.assertIn('no-store', response['Cache-Control'])
         self.assertEqual(response.json()['url'], 'wss://voice.example.test')
         self.assertTrue(response.json()['muted'])
@@ -1004,6 +1006,76 @@ class CitizenAudioTokenViewTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.json()['muted'])
         self.assertTrue(response.json()['preference_configured'])
+
+    @override_settings(LIVEKIT_URL='wss://voice.example.test', LIVEKIT_API_KEY='test-key', LIVEKIT_API_SECRET='test-secret-key-for-voice-chat-jwt-32-bytes')
+    def test_second_session_of_same_user_stays_passive_without_microphone_grant(self):
+        other_user = User.objects.create_user(username='voice-ready-other', password='secret', is_active=True)
+        first_session = 'a' * 32
+        second_session = 'c' * 32
+        own_key = citizens_audio_presence_key(self.user.pk)
+        update_citizens_audio_session('citizens-audio-1', first_session, self.user.pk, own_key, True, True)
+        update_citizens_audio_session('citizens-audio-1', second_session, self.user.pk, own_key, True, True)
+        update_citizens_audio_session('citizens-audio-1', 'b' * 32, other_user.pk, citizens_audio_presence_key(other_user.pk), True, False)
+
+        first = self.client.get(self.url, {'session_id': first_session})
+        second = self.client.get(self.url, {'session_id': second_session})
+
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(second.status_code, 200)
+        self.assertTrue(first.json()['is_owner'])
+        self.assertFalse(second.json()['is_owner'])
+        first_claims = jwt.decode(first.json()['token'], 'test-secret-key-for-voice-chat-jwt-32-bytes', algorithms=['HS256'])
+        second_claims = jwt.decode(second.json()['token'], 'test-secret-key-for-voice-chat-jwt-32-bytes', algorithms=['HS256'])
+        self.assertIn('microphone', first_claims['video']['canPublishSources'])
+        self.assertNotIn('microphone', second_claims['video']['canPublishSources'])
+        self.assertIn('screen_share', second_claims['video']['canPublishSources'])
+
+    def test_session_heartbeat_claims_renews_and_reports_ownership(self):
+        owner_payload = {'session_id': 'a' * 32, 'ready': True, 'microphone_enabled': True, 'disconnect_generation': 0}
+        passive_payload = {'session_id': 'c' * 32, 'ready': True, 'microphone_enabled': True, 'disconnect_generation': 0}
+
+        owner = self.client.post(self.session_url, json.dumps(owner_payload), content_type='application/json')
+        passive = self.client.post(self.session_url, json.dumps(passive_payload), content_type='application/json')
+        renewed = self.client.post(self.session_url, json.dumps(owner_payload), content_type='application/json')
+        still_passive = self.client.post(self.session_url, json.dumps(passive_payload), content_type='application/json')
+
+        self.assertTrue(owner.json()['is_owner'])
+        self.assertFalse(passive.json()['is_owner'])
+        self.assertTrue(renewed.json()['is_owner'])
+        self.assertFalse(still_passive.json()['is_owner'])
+
+    def test_passive_session_claims_ownership_after_the_owner_lease_expires(self):
+        owner_payload = {'session_id': 'a' * 32, 'ready': True, 'microphone_enabled': True, 'disconnect_generation': 0}
+        passive_payload = {'session_id': 'c' * 32, 'ready': True, 'microphone_enabled': True, 'disconnect_generation': 0}
+        self.client.post(self.session_url, json.dumps(owner_payload), content_type='application/json')
+        self.client.post(self.session_url, json.dumps(passive_payload), content_type='application/json')
+
+        cache.delete(f'citizens-audio-1:audio-ownership:{self.user.pk}')
+
+        takeover = self.client.post(self.session_url, json.dumps(passive_payload), content_type='application/json')
+        former_owner = self.client.post(self.session_url, json.dumps(owner_payload), content_type='application/json')
+        self.assertTrue(takeover.json()['is_owner'])
+        self.assertFalse(former_owner.json()['is_owner'])
+
+    def test_not_ready_session_heartbeat_does_not_claim_ownership(self):
+        payload = {'session_id': 'a' * 32, 'ready': False, 'microphone_enabled': False, 'disconnect_generation': 0}
+
+        response = self.client.post(self.session_url, json.dumps(payload), content_type='application/json')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()['is_owner'])
+        self.assertIsNone(cache.get(f'citizens-audio-1:audio-ownership:{self.user.pk}'))
+
+    def test_leave_all_releases_the_ownership_lease(self):
+        owner_payload = {'session_id': 'a' * 32, 'ready': True, 'microphone_enabled': True, 'disconnect_generation': 0}
+        response = self.client.post(self.session_url, json.dumps(owner_payload), content_type='application/json')
+        self.assertTrue(response.json()['is_owner'])
+
+        with patch('obywatele.views.audio._broadcast_citizens_audio_disconnect'), patch('obywatele.views.audio._remove_citizens_audio_user_participants'):
+            leave = self.client.post(self.leave_url)
+
+        self.assertEqual(leave.status_code, 200)
+        self.assertIsNone(cache.get(f'citizens-audio-1:audio-ownership:{self.user.pk}'))
 
     def test_audio_preference_can_be_initialized_once_and_updated(self):
         with patch('obywatele.views.audio._broadcast_citizens_audio_mute') as broadcast:

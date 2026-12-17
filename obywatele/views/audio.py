@@ -20,6 +20,8 @@ from obywatele.models import Uzytkownik
 from obywatele.services import (
     AUDIO_CONNECTION_QUALITY_VALUES,
     CITIZENS_AUDIO_ROOM_PREFIX,
+    _claim_audio_ownership,
+    _release_audio_ownership,
     citizens_audio_room_name,
     citizens_audio_room_state_group_name,
     citizens_audio_session_can_connect,
@@ -199,6 +201,13 @@ def citizens_audio_token(request: HttpRequest):
     issued_at = int(timezone.now().timestamp())
     presence_key = citizens_audio_presence_key(request.user.pk)
     room_name = citizens_audio_room_name()
+
+    # Exactly one live session per (room, user) owns the media lease. The owner
+    # publishes the microphone and plays remote audio; other sessions stay
+    # passive but may still publish screen share video.
+    is_owner = _claim_audio_ownership(room_name, request.user.pk, session_id)
+    publish_sources = ['microphone', 'screen_share', 'screen_share_audio'] if is_owner else ['screen_share', 'screen_share_audio']
+
     claims = {
         'iss': s.LIVEKIT_API_KEY,
         'sub': f'citizens-audio-{presence_key}-{get_random_string(32)}',
@@ -206,11 +215,11 @@ def citizens_audio_token(request: HttpRequest):
         'iat': issued_at,
         'nbf': issued_at - 5,
         'exp': issued_at + 10 * 60,
-        'video': {'roomJoin': True, 'room': room_name, 'canPublish': True, 'canPublishSources': ['microphone', 'screen_share', 'screen_share_audio'], 'canPublishData': False, 'canSubscribe': True},
+        'video': {'roomJoin': True, 'room': room_name, 'canPublish': True, 'canPublishSources': publish_sources, 'canPublishData': False, 'canSubscribe': True},
     }
     token = jwt.encode(claims, s.LIVEKIT_API_SECRET, algorithm='HS256')
     profile = _get_citizens_audio_profile(request.user)
-    return JsonResponse({'url': livekit_url, 'token': token, 'presence_key': presence_key, 'capture_options': s.CITIZENS_AUDIO_CAPTURE_OPTIONS, **_citizens_audio_state(profile)})
+    return JsonResponse({'url': livekit_url, 'token': token, 'presence_key': presence_key, 'capture_options': s.CITIZENS_AUDIO_CAPTURE_OPTIONS, **_citizens_audio_state(profile), 'is_owner': is_owner})
 
 
 @login_required
@@ -290,6 +299,8 @@ def citizens_audio_leave_all(request: HttpRequest):
             _broadcast_citizens_audio_room_state(state)
     except Exception:
         log.warning('Could not clear citizens audio readiness for user %s.', request.user.pk, exc_info=True)
+    # Release the audio ownership lease for this user so another session can take over.
+    _release_audio_ownership(citizens_audio_room_name(), request.user.pk)
     _broadcast_citizens_audio_disconnect(request.user.pk, generation)
     _remove_citizens_audio_user_participants(request.user.pk)
     return JsonResponse({'disconnect_generation': generation})
@@ -371,4 +382,7 @@ def citizens_audio_session(request: HttpRequest):
         return JsonResponse({'error': 'audio_state_unavailable'}, status=503)
     if state.pop('state_changed', False):
         _broadcast_citizens_audio_room_state(state)
-    return JsonResponse({'room_active': state['room_active'], 'ready_account_count': state['ready_account_count'], 'disconnect_generation': generation})
+    # The heartbeat renews the owner's lease and lets a passive session claim
+    # ownership once the previous owner's lease has expired.
+    is_owner = payload['ready'] and _claim_audio_ownership(room_name, request.user.pk, payload['session_id'])
+    return JsonResponse({'room_active': state['room_active'], 'ready_account_count': state['ready_account_count'], 'disconnect_generation': generation, 'is_owner': is_owner})

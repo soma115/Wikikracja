@@ -118,6 +118,8 @@ window.wkOnReady(function () {
         let roomActivationGeneration = 0;
         let joinedGeneration = null;
         let latestDisconnectGeneration = 0;
+        // True while this browser session owns the server-side media lease.
+        let isAudioOwner = false;
         let currentPresenceKey = '';
         let externalPresenceKeys = new Set(window.wkCitizensAudioPresenceKeys || []);
         let externalMicrophoneStates = new Map(
@@ -418,6 +420,16 @@ window.wkOnReady(function () {
             return reportedQualityValues.includes(quality) ? quality : getDownlinkAudioQuality();
         };
 
+        const reconcileAudioOwnership = (state) => {
+            if (!state || typeof state.is_owner !== 'boolean' || state.is_owner === isAudioOwner) return;
+            isAudioOwner = state.is_owner;
+            notifyTranscriptionMic();
+            // Reconnect so the microphone and remote audio are renegotiated with
+            // the correct role: a fresh token re-establishes ownership server-side
+            // and the subscribe handlers apply the new ownership state.
+            if (room) room.disconnect();
+        };
+
         const publishReadyState = async (isReady, handoff = false, generation = joinedGeneration) => {
             if (!audioSessionId) return null;
             lastReportedQuality = ownReportedQuality();
@@ -434,7 +446,9 @@ window.wkOnReady(function () {
                 fetchOptions: handoff ? {keepalive: true} : undefined,
             });
             if (!response.ok) throw new Error('Audio readiness could not be updated.');
-            return response.json();
+            const state = await response.json();
+            reconcileAudioOwnership(state);
+            return state;
         };
 
         const setMicrophoneState = (isMuted) => {
@@ -458,7 +472,7 @@ window.wkOnReady(function () {
         const notifyTranscriptionMic = () => {
             let track = null;
             let available = false;
-            if (joined && room && room.state === 'connected' && !muted) {
+            if (isAudioOwner && joined && room && room.state === 'connected' && !muted) {
                 const publication = room.localParticipant?.getTrackPublication?.('microphone');
                 track = publication?.track?.mediaStreamTrack || null;
                 available = Boolean(track);
@@ -596,7 +610,7 @@ window.wkOnReady(function () {
             if (!publication?.track) return;
             try {
                 await room.localParticipant.unpublishTrack(publication.track);
-                if (!muted) await room.localParticipant.setMicrophoneEnabled(true);
+                if (!muted && isAudioOwner) await room.localParticipant.setMicrophoneEnabled(true);
             } catch (error) {
                 console.warn('Could not switch the microphone device.', error);
             }
@@ -655,11 +669,11 @@ window.wkOnReady(function () {
             }
             try {
                 if (muted !== isMuted) {
-                    const update = room.localParticipant.setMicrophoneEnabled(!isMuted);
+                    const update = room.localParticipant.setMicrophoneEnabled(!isMuted && isAudioOwner);
                     update.then(() => {
                         if (requestedMuted === isMuted || room?.state !== 'connected') return;
                         setMicrophoneState(requestedMuted);
-                        void room.localParticipant.setMicrophoneEnabled(!requestedMuted).then(() => setMicrophoneState(requestedMuted)).catch(() => {});
+                        void room.localParticipant.setMicrophoneEnabled(!requestedMuted && isAudioOwner).then(() => setMicrophoneState(requestedMuted)).catch(() => {});
                     }, () => {});
                     await withTimeout(update, 'Timed out while updating the microphone.');
                 }
@@ -1538,6 +1552,10 @@ window.wkOnReady(function () {
 
                 const credentials = await response.json();
                 const tokenGeneration = Number(credentials.disconnect_generation);
+                // Ownership comes from the token endpoint response. When the
+                // server does not report it (older backend), fall back to the
+                // pre-ownership behavior of treating every session as owner.
+                isAudioOwner = credentials.is_owner !== false;
                 if (!joined || !roomActive || activationAtStart !== roomActivationGeneration || generationAtStart !== joinedGeneration) return;
                 if (!Number.isInteger(tokenGeneration) || tokenGeneration !== joinedGeneration) {
                     applyDisconnectGeneration(Number.isInteger(tokenGeneration) ? tokenGeneration : latestDisconnectGeneration + 1);
@@ -1566,6 +1584,12 @@ window.wkOnReady(function () {
                             });
                             addScreenShareTile(participant?.identity || track, track, label, false);
                             maybeYieldScreenShare();
+                            return;
+                        }
+                        // If this session is not the audio owner, do not play any audio tracks
+                        // (neither our own nor remote participants'). The owner session handles
+                        // microphone publication and remote audio playback.
+                        if (!isAudioOwner && track.kind === 'audio') {
                             return;
                         }
                         if (track.kind !== 'audio') return;
@@ -1716,11 +1740,11 @@ window.wkOnReady(function () {
                 scheduleIdleDisconnect();
                 const desiredMuted = requestedMuted;
                 try {
-                    const update = room.localParticipant.setMicrophoneEnabled(!desiredMuted);
+                    const update = room.localParticipant.setMicrophoneEnabled(!desiredMuted && isAudioOwner);
                     update.then(() => {
                         if (room?.state !== 'connected' || requestedMuted === desiredMuted) return;
                         setMicrophoneState(requestedMuted);
-                        void room.localParticipant.setMicrophoneEnabled(!requestedMuted).then(() => setMicrophoneState(requestedMuted)).catch(() => {});
+                        void room.localParticipant.setMicrophoneEnabled(!requestedMuted && isAudioOwner).then(() => setMicrophoneState(requestedMuted)).catch(() => {});
                     }, () => {});
                     await withTimeout(update, 'Timed out while setting the initial microphone state.');
                     setMicrophoneState(requestedMuted);
