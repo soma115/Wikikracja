@@ -1,10 +1,7 @@
 {% load i18n %}
 
 <div class="tw-content-card">
-  <div class="tw-content-card-header"
-       data-detail-url="{% url 'bookkeeping:category_detail' category.pk %}"
-       role="link"
-       tabindex="0">
+  <a href="{% url 'bookkeeping:category_detail' category.pk %}" class="tw-content-card-header">
     <div class="tw-content-card-title-row">
       <span class="tw-proposal-card-num">#{{ category.pk }}</span>
       <span class="tw-content-card-title">{{ category.name }}</span>
@@ -18,5 +15,5 @@
         <span class="tw-badge-status tw-badge-approved"><i class="fas fa-tag fa-fw"></i><span class="tw-view-label">{% trans 'Category' %}</span></span>
       </div>
     </div>
-  </div>
+  </a>
 </div>

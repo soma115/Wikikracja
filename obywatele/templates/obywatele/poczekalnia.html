@@ -26,11 +26,11 @@
     <div id="citizens-list-view" data-view-only="list" class="tw-proposals-list">
       {% for i in uid|dictsortreversed:"date_joined" %}
       <div class="tw-content-card tw-user-row" data-user-id="{{ i.pk }}" data-search="{{ i.username }} {{ i.first_name }} {{ i.last_name }} {{ i.email }}">
-        <div class="tw-content-card-header" data-detail-url="{% url 'obywatele:poczekalnia_szczegoly' pk=i.pk %}" role="link" tabindex="0">
+        <div class="tw-content-card-header">
           <div class="tw-content-card-title-row">
             {% include "home/_user_avatar.html" with user=i size="sm" %}
-            <span class="tw-content-card-title tw-citizen-name">{% if i.first_name or i.last_name %}{{ i.first_name|title }} {{ i.last_name|title }}{% else %}{{ i|display_name }}{% endif %}</span>
-            {% if i.rating == 1 %}<span class="tw-badge-status tw-badge-approved" title="{% trans 'You accepted this candidate' %}"><i class="fas fa-check"></i></span>{% elif i.rating == -1 %}<span class="tw-badge-status tw-badge-rejected" title="{% trans 'You rejected this candidate' %}"><i class="fas fa-times"></i></span>{% elif i.rated %}<span class="tw-badge-status tw-badge-secondary" title="{% trans 'You are neutral about this candidate' %}"><i class="fas fa-circle"></i></span>{% else %}<a href="{% url 'obywatele:poczekalnia_szczegoly' pk=i.pk %}#section-stosunek" class="tw-badge-status tw-badge-secondary tw-animate-pulse" data-tw-stop-propagation title="{% trans 'What is your attitude towards this person?' %}" aria-label="{% trans 'What is your attitude towards this person?' %}"><i class="fas fa-question" aria-hidden="true"></i></a>{% endif %}
+            <a href="{% url 'obywatele:poczekalnia_szczegoly' pk=i.pk %}" class="tw-content-card-title tw-citizen-name">{% if i.first_name or i.last_name %}{{ i.first_name|title }} {{ i.last_name|title }}{% else %}{{ i|display_name }}{% endif %}</a>
+            {% if i.rating == 1 %}<span class="tw-badge-status tw-badge-approved" title="{% trans 'You accepted this candidate' %}"><i class="fas fa-check"></i></span>{% elif i.rating == -1 %}<span class="tw-badge-status tw-badge-rejected" title="{% trans 'You rejected this candidate' %}"><i class="fas fa-times"></i></span>{% elif i.rated %}<span class="tw-badge-status tw-badge-secondary" title="{% trans 'You are neutral about this candidate' %}"><i class="fas fa-circle"></i></span>{% else %}<a href="{% url 'obywatele:poczekalnia_szczegoly' pk=i.pk %}#section-stosunek" class="tw-badge-status tw-badge-secondary tw-animate-pulse" title="{% trans 'What is your attitude towards this person?' %}" aria-label="{% trans 'What is your attitude towards this person?' %}"><i class="fas fa-question" aria-hidden="true"></i></a>{% endif %}
           </div>
           <div class="tw-content-card-meta">
             <span><i class="fas fa-star fa-fw"></i> {{ i.ratings_positive }}/{{ i.ratings_neutral }}/{{ i.ratings_negative }}</span>
@@ -39,8 +39,8 @@
             <span class="tw-proposal-meta-sep">·</span>
             <span data-tw-toggle="tooltip" title="{% if i.email_confirmed %}{% trans 'Email confirmed' %}{% else %}{% trans 'Email not confirmed' %}{% endif %}">{% if i.email_confirmed %}<i class="fas fa-envelope tw-text-success"></i>{% else %}<i class="fas fa-envelope tw-text-danger"></i>{% endif %}</span>
             <span data-tw-toggle="tooltip" title="{% if i.form_completion_percent == 100 %}{% trans 'Form completed' %}{% else %}{% trans 'Form not completed' %}{% endif %}">{% if i.form_completion_percent == 100 %}<i class="fas fa-file-alt tw-text-success"></i>{% else %}<i class="fas fa-file-alt tw-text-danger"></i>{% endif %}</span>
-            {% if i.email %}<a href="mailto:{{ i.email }}" class="tw-btn tw-btn-sm tw-btn-info tw-ms-auto" data-tw-stop-propagation data-tw-toggle="tooltip" title="{{ i.email }}"><i class="fas fa-envelope"></i></a>{% endif %}
-            {% if i.uzytkownik.phone %}<a href="tel:{{ i.uzytkownik.phone }}" class="tw-btn tw-btn-sm tw-btn-success" data-tw-stop-propagation title="{{ i.uzytkownik.phone }}"><i class="fas fa-phone"></i></a>{% endif %}
+            {% if i.email %}<a href="mailto:{{ i.email }}" class="tw-btn tw-btn-sm tw-btn-info tw-ms-auto" data-tw-toggle="tooltip" title="{{ i.email }}"><i class="fas fa-envelope"></i></a>{% endif %}
+            {% if i.uzytkownik.phone %}<a href="tel:{{ i.uzytkownik.phone }}" class="tw-btn tw-btn-sm tw-btn-success" title="{{ i.uzytkownik.phone }}"><i class="fas fa-phone"></i></a>{% endif %}
           </div>
         </div>
       </div>
@@ -52,8 +52,6 @@
       {% for i in uid|dictsortreversed:"date_joined" %}
       <div class="tw-citizen-card tw-text-start tw-items-start"
            data-user-id="{{ i.pk }}"
-           data-detail-url="{% url 'obywatele:poczekalnia_szczegoly' pk=i.pk %}"
-           role="link" tabindex="0"
            data-search="{{ i.username }} {{ i.first_name }} {{ i.last_name }} {{ i.email }}">
         <div class="tw-flex tw-gap-3 tw-w-full">
           <div class="tw-citizen-card-top tw-shrink-0">
@@ -66,18 +64,18 @@
               {% elif i.rated %}
               <i class="fas fa-circle tw-text-secondary" title="{% trans 'You are neutral about this candidate' %}"></i>
               {% else %}
-              <a href="{% url 'obywatele:poczekalnia_szczegoly' pk=i.pk %}#section-stosunek" class="tw-animate-pulse" data-tw-stop-propagation title="{% trans 'What is your attitude towards this person?' %}" aria-label="{% trans 'What is your attitude towards this person?' %}"><i class="fas fa-question tw-text-secondary" aria-hidden="true"></i></a>
+              <a href="{% url 'obywatele:poczekalnia_szczegoly' pk=i.pk %}#section-stosunek" class="tw-animate-pulse" title="{% trans 'What is your attitude towards this person?' %}" aria-label="{% trans 'What is your attitude towards this person?' %}"><i class="fas fa-question tw-text-secondary" aria-hidden="true"></i></a>
               {% endif %}
             </span>
           </div>
-          <div class="tw-flex tw-flex-col tw-justify-center tw-min-w-0 tw-flex-1">
+          <a href="{% url 'obywatele:poczekalnia_szczegoly' pk=i.pk %}" class="tw-flex tw-flex-col tw-justify-center tw-min-w-0 tw-flex-1">
             <span class="tw-font-semibold tw-text-primary tw-truncate tw-citizen-name">
               {% if i.first_name %}{{ i.first_name|title }}{% else %}{{ i|display_name }}{% endif %}
             </span>
             <span class="tw-font-semibold tw-text-primary tw-truncate tw-citizen-name">
               {% if i.last_name %}{{ i.last_name|title }}{% else %}-{% endif %}
             </span>
-          </div>
+          </a>
         </div>
         <hr class="tw-w-full tw-border-subtle">
         <div class="tw-flex tw-justify-between tw-w-full tw-text-sm tw-text-muted">
@@ -86,20 +84,20 @@
         </div>
         <div class="tw-flex tw-justify-end tw-gap-2 tw-w-full">
           {% if i.email %}
-          <a href="mailto:{{ i.email }}" class="tw-btn tw-btn-info tw-w-10 tw-h-10 tw-flex-none tw-aspect-square tw-p-1" data-tw-stop-propagation data-tw-toggle="tooltip" title="{{ i.email }}">
+          <a href="mailto:{{ i.email }}" class="tw-btn tw-btn-info tw-w-10 tw-h-10 tw-flex-none tw-aspect-square tw-p-1" data-tw-toggle="tooltip" title="{{ i.email }}">
             <i class="fas fa-envelope tw-text-lg"></i>
           </a>
           {% else %}
-          <span class="tw-btn tw-btn-outline-secondary tw-w-10 tw-h-10 tw-flex-none tw-aspect-square tw-p-1" data-tw-stop-propagation aria-disabled="true" title="{% trans 'No email' %}">
+          <span class="tw-btn tw-btn-outline-secondary tw-w-10 tw-h-10 tw-flex-none tw-aspect-square tw-p-1" aria-disabled="true" title="{% trans 'No email' %}">
             <i class="fas fa-envelope tw-text-lg"></i>
           </span>
           {% endif %}
           {% if i.uzytkownik.phone %}
-          <a href="tel:{{ i.uzytkownik.phone }}" class="tw-btn tw-btn-success tw-w-10 tw-h-10 tw-flex-none tw-aspect-square tw-p-1" data-tw-stop-propagation title="{{ i.uzytkownik.phone }}">
+          <a href="tel:{{ i.uzytkownik.phone }}" class="tw-btn tw-btn-success tw-w-10 tw-h-10 tw-flex-none tw-aspect-square tw-p-1" title="{{ i.uzytkownik.phone }}">
             <i class="fas fa-phone tw-text-lg"></i>
           </a>
           {% else %}
-          <span class="tw-btn tw-btn-outline-secondary tw-w-10 tw-h-10 tw-flex-none tw-aspect-square tw-p-1" data-tw-stop-propagation aria-disabled="true" title="{% trans 'No phone' %}">
+          <span class="tw-btn tw-btn-outline-secondary tw-w-10 tw-h-10 tw-flex-none tw-aspect-square tw-p-1" aria-disabled="true" title="{% trans 'No phone' %}">
             <i class="fas fa-phone tw-text-lg"></i>
           </span>
           {% endif %}

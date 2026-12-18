@@ -209,7 +209,7 @@ for (const [module, listPath, categoryApi] of [
     ['Activities', '/tasks/', '/tasks/api/categories/'],
     ['Transactions', '/bookkeeping/transaction/', '/bookkeeping/category/api/'],
 ]) {
-    test(`${module}: category filters apply together, clear, and restore on Back`, async ({ page }) => {
+    test(`${module}: category filters apply together, clear, and restore on Back`, async ({ page, isMobile }) => {
         const prefix = `E2E filter ${Date.now()}`;
         const taskList = module === 'Activities';
         const transactionList = module === 'Transactions';
@@ -279,9 +279,27 @@ for (const [module, listPath, categoryApi] of [
         if (taskList) {
             await expect(mineCount).toHaveText('1');
             await expect(page.getByText(excludedTitle, { exact: true })).toHaveCount(0);
-            await page.locator('.tw-content-card-title').filter({ hasText: includedTitle }).click();
-            await expect(page).toHaveURL(url => /^\/tasks\/\d+\/$/.test(url.pathname)
-                && keys.every(key => url.searchParams.getAll('category').includes(key)));
+            const detailLink = page.getByRole('link', { name: includedTitle, exact: true });
+            const isFilteredDetail = url => /^\/tasks\/\d+\/$/.test(url.pathname)
+                && keys.every(key => url.searchParams.getAll('category').includes(key));
+            await page.locator('.tw-view-toggle-btn[data-view="grid"]').click();
+            const taskCard = page.locator('.tw-content-card').filter({ has: detailLink });
+            await taskCard.locator('.tw-task-section-text').getByText(includedTitle, { exact: true }).click();
+            await expect(page).toHaveURL(hasBoth);
+
+            if (isMobile) {
+                await detailLink.click();
+            } else {
+                for (const options of [{ modifiers: ['ControlOrMeta'] }, { button: 'middle' }]) {
+                    const [tab] = await Promise.all([page.context().waitForEvent('page'), detailLink.click(options)]);
+                    await expect(tab).toHaveURL(isFilteredDetail);
+                    await tab.close();
+                    await expect(page).toHaveURL(hasBoth);
+                }
+                await detailLink.press('Enter');
+            }
+            await expect(page).toHaveURL(isFilteredDetail);
+            expect(await page.evaluate(() => window.categoryFilterTestLoaded)).toBe(true);
             await page.goBack();
             await expect(page).toHaveURL(hasBoth);
 

@@ -47,11 +47,11 @@
     {# lista #}
     <div class="tw-board-posts-list tw-proposals-list">
       {% for post in group.posts %}
-      <div class="tw-board-post-row tw-post-row-link" data-detail-url="{{ post.detail_url }}" role="link" tabindex="0">
+      <div class="tw-board-post-row">
         <div class="tw-flex tw-flex-1 tw-flex-col tw-justify-between tw-gap-2 tw-min-w-0">
           <div class="tw-flex tw-w-full tw-items-center tw-gap-2 tw-flex-nowrap tw-min-w-0">
             <span class="tw-proposal-card-num tw-flex-shrink-0">#{{ post.pk }}</span>
-            <span class="tw-font-semibold tw-text-title-clamp tw-min-w-0 tw-flex-1">{{ post.get_display_title }}</span>
+            <a href="{{ post.detail_url }}" class="tw-font-semibold tw-text-title-clamp tw-text-primary tw-min-w-0 tw-flex-1">{{ post.get_display_title }}</a>
             {% if post.subtitle %}
             <span class="tw-text-subtitle-clamp tw-text-end tw-ms-auto tw-min-w-0 tw-flex-1">{{ post.subtitle }}</span>
             {% endif %}
@@ -89,7 +89,7 @@
       <div class="tw-grid tw-grid-cols-1 sm:tw-grid-cols-2 lg:tw-grid-cols-4 tw-gap-2">
         {% for post in group.posts %}
         <div>
-          <div class="tw-post-card-link{% if post.featured_image %} tw-post-card-link--featured{% endif %}" data-detail-url="{{ post.detail_url }}" role="link" tabindex="0"{% if post.featured_image %} style="--featured-img: url('{{ post.featured_image.url }}')"{% endif %}>
+          <div class="tw-board-post-card{% if post.featured_image %} tw-board-post-card--featured{% endif %}"{% if post.featured_image %} style="--featured-img: url('{{ post.featured_image.url }}')"{% endif %}>
             <div class="tw-card-body tw-p-3 tw-flex tw-flex-col tw-gap-3 tw-flex-1">
               <div class="tw-flex tw-items-center tw-gap-1 tw-flex-nowrap tw-overflow-hidden">
                 {% if post.visibility == 'public' %}<span class="tw-badge-status tw-badge-primary tw-whitespace-nowrap tw-shrink-0">{% trans 'Public' %}</span>{% endif %}
@@ -99,7 +99,7 @@
                 {% if post.system_key %}<span class="tw-badge-status tw-badge-info tw-whitespace-nowrap tw-shrink-0">{% trans 'System' %}</span>{% endif %}
                 {% include "board/_post_chat_link.html" with post=post compact=True %}
               </div>
-              <div class="tw-font-semibold tw-text-title-clamp-2 tw-min-w-0">{{ post.get_display_title }}</div>
+              <a href="{{ post.detail_url }}" class="tw-font-semibold tw-text-title-clamp-2 tw-text-primary tw-min-w-0">{{ post.get_display_title }}</a>
               <div class="tw-text-subtitle-clamp-2">{% if post.subtitle %}{{ post.subtitle }}{% else %}&nbsp;{% endif %}</div>
               <div class="tw-flex tw-flex-col tw-gap-2 tw-text-meta">
                 <span class="tw-flex tw-items-center tw-gap-1 tw-truncate" title="{% trans 'Updated' %}: {{ post.updated|date:'d.m.Y' }}">

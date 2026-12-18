@@ -1,10 +1,7 @@
 {% load i18n %}
 
 <div class="tw-content-card">
-  <div class="tw-content-card-header"
-       data-detail-url="{{ asset.detail_url }}"
-       role="link"
-       tabindex="0">
+  <a href="{{ asset.detail_url }}" class="tw-content-card-header">
     <div class="tw-content-card-title-row">
       <span class="tw-proposal-card-num">#{{ asset.pk }}</span>
       <span class="tw-content-card-title">{{ asset.name }}</span>
@@ -21,7 +18,7 @@
         {% if asset.is_currency %}<span class="tw-badge tw-badge-secondary">{% trans 'Currency' %}</span>{% else %}<span class="tw-badge tw-badge-secondary">{% trans 'Asset' %}</span>{% endif %}
       </div>
     </div>
-  </div>
+  </a>
 
   <div class="tw-content-card-body" data-view-only="grid">
     <div class="tw-proposal-section--law">

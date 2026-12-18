@@ -2,10 +2,7 @@
 {% load bookkeeping_extras %}
 
 <article class="tw-content-card" data-status="{{ payment_due.status }}">
-  <div class="tw-content-card-header"
-       data-detail-url="{% url 'bookkeeping:payment_due_detail' payment_due.pk %}"
-       role="link"
-       tabindex="0">
+  <a href="{% url 'bookkeeping:payment_due_detail' payment_due.pk %}" class="tw-content-card-header">
     <div class="tw-content-card-title-row">
       <span class="tw-proposal-card-num">#{{ payment_due.pk }}</span>
       <span class="tw-content-card-title">{{ payment_due.name }}</span>
@@ -38,5 +35,5 @@
         <span class="tw-badge tw-badge-secondary">{{ payment_due.amount|normalize_decimal:payment_due.entity.decimal_places }} {{ payment_due.entity.symbol }}</span>
       </div>
     </div>
-  </div>
+  </a>
 </article>

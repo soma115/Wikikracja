@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 18:19+0100\n"
+"POT-Creation-Date: 2026-12-18 19:02+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -89,11 +89,11 @@ msgstr "Tytuł"
 #: .\ankiety\models.py:13 .\ankiety\templates\ankiety\survey_detail.html:18
 #: .\ankiety\templates\ankiety\survey_form.html:35 .\bookkeeping\forms.py:97
 #: .\bookkeeping\models.py:17 .\bookkeeping\models.py:72
-#: .\bookkeeping\templates\bookkeeping\category_detail.html:18
+#: .\bookkeeping\templates\bookkeeping\category_detail.html:20
 #: .\bookkeeping\templates\bookkeeping\payment_plan_detail.html:29
 #: .\categories\templates\categories\_category_manager_init.html:30
-#: .\events\models.py:20 .\events\templates\events\_event_card.html:72
-#: .\resources\models.py:27 .\tasks\templates\tasks\_task_card.html:91
+#: .\events\models.py:20 .\events\templates\events\_event_card.html:67
+#: .\resources\models.py:27 .\tasks\templates\tasks\_task_card.html:89
 #: .\tasks\templates\tasks\task_detail.html:15 .\zzz\scheduler.py:211
 msgid "Description"
 msgstr "Opis"
@@ -201,9 +201,8 @@ msgstr "Ankiety"
 #: .\ankiety\templates\ankiety\_survey_detail_actions.html:5
 #: .\board\templates\board\_post_detail_actions.html:15
 #: .\bookkeeping\templates\bookkeeping\_detail_actions.html:4
-#: .\bookkeeping\templates\bookkeeping\_detail_actions.html:8
-#: .\bookkeeping\templates\bookkeeping\_detail_actions.html:12
-#: .\bookkeeping\templates\bookkeeping\_detail_actions.html:23
+#: .\bookkeeping\templates\bookkeeping\_detail_actions.html:7
+#: .\bookkeeping\templates\bookkeeping\_detail_actions.html:18
 #: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:33
 #: .\bookkeeping\templates\bookkeeping\_resource_owner_actions.html:16
 #: .\categories\templates\categories\_category_manager_init.html:28
@@ -218,9 +217,8 @@ msgstr "Usuń"
 #: .\ankiety\templates\ankiety\_survey_detail_actions.html:9
 #: .\board\templates\board\_post_detail_actions.html:25
 #: .\bookkeeping\templates\bookkeeping\_detail_actions.html:5
-#: .\bookkeeping\templates\bookkeeping\_detail_actions.html:9
-#: .\bookkeeping\templates\bookkeeping\_detail_actions.html:13
-#: .\bookkeeping\templates\bookkeeping\_detail_actions.html:24
+#: .\bookkeeping\templates\bookkeeping\_detail_actions.html:8
+#: .\bookkeeping\templates\bookkeeping\_detail_actions.html:19
 #: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:23
 #: .\bookkeeping\templates\bookkeeping\_resource_owner_actions.html:4
 #: .\bookkeeping\templates\bookkeeping\confirm_delete.html:48
@@ -377,13 +375,13 @@ msgstr "Zapisz"
 #: .\board\templates\board\_post_chat_link.html:7 .\chat\notifications.py:67
 #: .\chat\notifications.py:103 .\chat\search.py:20
 #: .\chat\templates\chat\_embedded_chat.html:22
-#: .\glosowania\templates\glosowania\_proposal_card.html:62
-#: .\glosowania\templates\glosowania\_proposal_card.html:67
+#: .\glosowania\templates\glosowania\_proposal_card.html:61
+#: .\glosowania\templates\glosowania\_proposal_card.html:66
 #: .\home\navigation.py:17 .\home\templates\home\home.html:328
 #: .\home\templates\home\home.html:337 .\home\templates\home\home.html:360
 #: .\home\templatetags\feed_filters.py:41 .\home\views.py:45
 #: .\home\views.py:301 .\obywatele\views\profile.py:102
-#: .\tasks\templates\tasks\_task_card.html:75
+#: .\tasks\templates\tasks\_task_card.html:74
 msgid "Chat"
 msgstr "Czat"
 
@@ -476,7 +474,7 @@ msgid "Maximum file size: %(max_size)s MB."
 msgstr "Maksymalny rozmiar pliku: %(max_size)s MB."
 
 #: .\board\forms.py:55 .\obywatele\forms.py:373
-#: .\obywatele\tests\test_views.py:1955
+#: .\obywatele\tests\test_views.py:1958
 #, python-format
 msgid "Image is too large (max %(max_size)s MB)."
 msgstr "Obraz jest za duży (maks. %(max_size)s MB)."
@@ -558,7 +556,7 @@ msgstr "Zaktualizowane przez"
 #: .\glosowania\templates\glosowania\_detail_meta.html:14
 #: .\glosowania\templates\glosowania\_detail_meta.html:33
 #: .\glosowania\templates\glosowania\_detail_meta.html:40
-#: .\tasks\templates\tasks\_task_card.html:50
+#: .\tasks\templates\tasks\_task_card.html:49
 #: .\tasks\templates\tasks\_task_detail_meta.html:37
 #: .\tasks\templates\tasks\_task_detail_meta.html:39
 msgid "Created"
@@ -576,8 +574,8 @@ msgstr "Zaktualizowane"
 #: .\board\templates\board\_post_detail_meta.html:49 .\bookkeeping\forms.py:203
 #: .\bookkeeping\models.py:76 .\bookkeeping\models.py:115
 #: .\bookkeeping\models.py:224
+#: .\bookkeeping\templates\bookkeeping\_category_card.html:12
 #: .\bookkeeping\templates\bookkeeping\_category_card.html:15
-#: .\bookkeeping\templates\bookkeeping\_category_card.html:18
 #: .\bookkeeping\templates\bookkeeping\_report_pivot.html:23
 #: .\bookkeeping\templates\bookkeeping\_report_pivot.html:61
 #: .\bookkeeping\templates\bookkeeping\partner_confirm_delete.html:6
@@ -587,7 +585,7 @@ msgstr "Zaktualizowane"
 #: .\categories\templates\categories\_category_filter.html:6
 #: .\categories\templates\categories\_category_filter.html:15
 #: .\categories\templates\categories\_category_manager_init.html:29
-#: .\tasks\templates\tasks\_task_card.html:57
+#: .\tasks\templates\tasks\_task_card.html:56
 #: .\tasks\templates\tasks\_task_detail_meta.html:31
 #: .\tasks\templates\tasks\_task_detail_meta.html:33
 #: .\tasks\templates\tasks\task_form.html:88
@@ -598,7 +596,7 @@ msgstr "Kategoria"
 #: .\board\templates\board\_post_detail_meta.html:54
 #: .\board\templates\board\_post_detail_meta.html:55
 #: .\board\templates\board\board.html:74 .\board\templates\board\board.html:98
-#: .\board\views.py:208 .\tasks\templates\tasks\_task_card.html:65
+#: .\board\views.py:208 .\tasks\templates\tasks\_task_card.html:64
 #: .\tasks\views\lists.py:34
 msgid "Important"
 msgstr "Ważne"
@@ -932,8 +930,8 @@ msgstr "Zapisane."
 
 #: .\bookkeeping\feed.py:16 .\bookkeeping\forms.py:195
 #: .\bookkeeping\models.py:63 .\bookkeeping\models.py:215
-#: .\bookkeeping\templates\bookkeeping\_payment_due_card.html:34
-#: .\bookkeeping\templates\bookkeeping\_transaction_card.html:30
+#: .\bookkeeping\templates\bookkeeping\_payment_due_card.html:31
+#: .\bookkeeping\templates\bookkeeping\_transaction_card.html:27
 #: .\bookkeeping\templates\bookkeeping\confirm_delete.html:38
 #: .\bookkeeping\templates\bookkeeping\transaction_confirm_delete.html:9
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:29
@@ -942,8 +940,8 @@ msgstr "Przychodzący"
 
 #: .\bookkeeping\feed.py:16 .\bookkeeping\forms.py:195
 #: .\bookkeeping\models.py:64 .\bookkeeping\models.py:215
-#: .\bookkeeping\templates\bookkeeping\_payment_due_card.html:36
-#: .\bookkeeping\templates\bookkeeping\_transaction_card.html:32
+#: .\bookkeeping\templates\bookkeeping\_payment_due_card.html:33
+#: .\bookkeeping\templates\bookkeeping\_transaction_card.html:29
 #: .\bookkeeping\templates\bookkeeping\confirm_delete.html:40
 #: .\bookkeeping\templates\bookkeeping\transaction_confirm_delete.html:11
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:31
@@ -986,7 +984,7 @@ msgstr "Rodzaj"
 #: .\bookkeeping\models.py:111
 #: .\bookkeeping\templates\bookkeeping\asset_confirm_delete.html:13
 #: .\bookkeeping\templates\bookkeeping\category_confirm_delete.html:12
-#: .\bookkeeping\templates\bookkeeping\category_detail.html:11
+#: .\bookkeeping\templates\bookkeeping\category_detail.html:13
 #: .\bookkeeping\templates\bookkeeping\partner_confirm_delete.html:30
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:10
 #: .\bookkeeping\templates\bookkeeping\payment_plan_confirm_delete.html:8
@@ -1009,9 +1007,9 @@ msgstr "Numer domu"
 
 #: .\bookkeeping\forms.py:102 .\bookkeeping\models.py:40
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:44
-#: .\bookkeeping\tests\test_views.py:337 .\obywatele\models.py:149
+#: .\bookkeeping\tests\test_views.py:352 .\obywatele\models.py:149
 #: .\obywatele\templates\obywatele\szczegoly.html:149
-#: .\obywatele\tests\test_views.py:1544 .\obywatele\tests\test_views.py:1560
+#: .\obywatele\tests\test_views.py:1547 .\obywatele\tests\test_views.py:1563
 #: .\resources\models.py:47
 msgid "Apartment number"
 msgstr "Numer mieszkania"
@@ -1060,8 +1058,8 @@ msgid "This item is already assigned with this type."
 msgstr "Ten zasób jest już przypisany z tym typem."
 
 #: .\bookkeeping\forms.py:199 .\bookkeeping\models.py:223
-#: .\bookkeeping\templates\bookkeeping\_asset_card.html:21
-#: .\bookkeeping\templates\bookkeeping\_asset_card.html:28
+#: .\bookkeeping\templates\bookkeeping\_asset_card.html:18
+#: .\bookkeeping\templates\bookkeeping\_asset_card.html:25
 #: .\bookkeeping\templates\bookkeeping\transaction_confirm_delete.html:15
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:55
 #: .\resources\models.py:11
@@ -1069,7 +1067,7 @@ msgid "Asset"
 msgstr "Aktywo"
 
 #: .\bookkeeping\forms.py:201 .\bookkeeping\models.py:225
-#: .\bookkeeping\templates\bookkeeping\_partner_card.html:19
+#: .\bookkeeping\templates\bookkeeping\_partner_card.html:16
 #: .\bookkeeping\templates\bookkeeping\asset_confirm_delete.html:6
 #: .\bookkeeping\templates\bookkeeping\category_confirm_delete.html:6
 #: .\bookkeeping\templates\bookkeeping\transaction_confirm_delete.html:14
@@ -1097,7 +1095,7 @@ msgid "Payment received date"
 msgstr "Data otrzymania płatności"
 
 #: .\bookkeeping\forms.py:209 .\bookkeeping\models.py:227
-#: .\bookkeeping\templates\bookkeeping\_transaction_card.html:46
+#: .\bookkeeping\templates\bookkeeping\_transaction_card.html:40
 #: .\bookkeeping\templates\bookkeeping\confirm_delete.html:28
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:71
 #: .\templates\allauth\account\snippets\already_logged_in.html:5
@@ -1133,7 +1131,7 @@ msgid "This person receives reminders for payments made by the group. Member due
 msgstr "Ta osoba otrzymuje przypomnienia o płatnościach dokonywanych przez grupę. Składki członkowskie trafiają do dziennego podsumowania."
 
 #: .\bookkeeping\forms.py:266
-#: .\bookkeeping\templates\bookkeeping\_asset_card.html:21
+#: .\bookkeeping\templates\bookkeeping\_asset_card.html:18
 #: .\bookkeeping\templates\bookkeeping\resource_list.html:163
 msgid "Currency"
 msgstr "Waluta"
@@ -1188,7 +1186,7 @@ msgid "City"
 msgstr "Miejscowość"
 
 #: .\bookkeeping\models.py:41
-#: .\bookkeeping\templates\bookkeeping\_partner_card.html:32
+#: .\bookkeeping\templates\bookkeeping\_partner_card.html:26
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:47
 #: .\bookkeeping\views\partners.py:20 .\tasks\forms.py:17 .\tasks\models.py:67
 #: .\tasks\templates\tasks\task_detail.html:45
@@ -1245,7 +1243,7 @@ msgid "Last generated period"
 msgstr "Ostatnio wygenerowany okres"
 
 #: .\bookkeeping\models.py:85
-#: .\bookkeeping\templates\bookkeeping\_payment_plan_card.html:21
+#: .\bookkeeping\templates\bookkeeping\_payment_plan_card.html:18
 #: .\bookkeeping\templates\bookkeeping\payment_plan_detail.html:13
 #: .\bookkeeping\views\resources.py:93 .\events\models.py:30
 #: .\events\templates\events\_event_detail_badges.html:8
@@ -1325,7 +1323,7 @@ msgid "Skipped"
 msgstr "Pominięto"
 
 #: .\bookkeeping\models.py:210
-#: .\bookkeeping\templates\bookkeeping\_transaction_card.html:27
+#: .\bookkeeping\templates\bookkeeping\_transaction_card.html:24
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:20
 msgid "Planned"
 msgstr "Planowana"
@@ -1353,7 +1351,7 @@ msgid "A planned transaction date must match its payment due date."
 msgstr "Data planowanej transakcji musi być zgodna z terminem płatności."
 
 #: .\bookkeeping\models.py:265
-#: .\bookkeeping\templates\bookkeeping\_transaction_card.html:12
+#: .\bookkeeping\templates\bookkeeping\_transaction_card.html:9
 #: .\bookkeeping\templates\bookkeeping\payment_due_detail.html:49
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:11
 #: .\bookkeeping\views\categories.py:93
@@ -1368,14 +1366,14 @@ msgstr "Ta należność została anulowana."
 msgid "A paid payment due cannot be cancelled."
 msgstr "Opłaconej należności nie można anulować."
 
-#: .\bookkeeping\templates\bookkeeping\_asset_card.html:17
-#: .\bookkeeping\templates\bookkeeping\_asset_card.html:29
+#: .\bookkeeping\templates\bookkeeping\_asset_card.html:14
+#: .\bookkeeping\templates\bookkeeping\_asset_card.html:26
 #: .\bookkeeping\templates\bookkeeping\asset_detail.html:12
 #: .\resources\models.py:37
 msgid "Decimal places"
 msgstr "Miejsca dziesiętne"
 
-#: .\bookkeeping\templates\bookkeeping\_asset_card.html:20
+#: .\bookkeeping\templates\bookkeeping\_asset_card.html:17
 #: .\bookkeeping\templates\bookkeeping\asset_detail.html:14
 #: .\bookkeeping\templates\bookkeeping\resource_list.html:162
 msgid "Default"
@@ -1390,22 +1388,22 @@ msgstr "wpisy finansowe"
 msgid "This category is used by {n} financial record(s). Reassign or remove them before deleting."
 msgstr "Kategoria jest używana przez {n} wpisów finansowych. Przed usunięciem zmień im kategorię lub usuń te wpisy."
 
-#: .\bookkeeping\templates\bookkeeping\_detail_actions.html:15
+#: .\bookkeeping\templates\bookkeeping\_detail_actions.html:10
 #: .\bookkeeping\templates\bookkeeping\_payment_due_actions.html:5
 #: .\bookkeeping\templates\bookkeeping\payment_due_confirm.html:11
 msgid "Confirm payment"
 msgstr "Potwierdź płatność"
 
-#: .\bookkeeping\templates\bookkeeping\_detail_actions.html:16
+#: .\bookkeeping\templates\bookkeeping\_detail_actions.html:11
 msgid "Recurring payment details"
 msgstr "Szczegóły płatności cyklicznej"
 
-#: .\bookkeeping\templates\bookkeeping\_detail_actions.html:20
+#: .\bookkeeping\templates\bookkeeping\_detail_actions.html:15
 msgid "Take ownership"
 msgstr "Przejmij własność"
 
-#: .\bookkeeping\templates\bookkeeping\_partner_card.html:16
-#: .\bookkeeping\templates\bookkeeping\_partner_card.html:38
+#: .\bookkeeping\templates\bookkeeping\_partner_card.html:13
+#: .\bookkeeping\templates\bookkeeping\_partner_card.html:32
 msgid "Website"
 msgstr "Strona internetowa"
 
@@ -1447,43 +1445,43 @@ msgstr "Anuluj należność"
 msgid "View transaction"
 msgstr "Zobacz transakcję"
 
-#: .\bookkeeping\templates\bookkeeping\_payment_due_card.html:20
+#: .\bookkeeping\templates\bookkeeping\_payment_due_card.html:17
 msgid "Group payment"
 msgstr "Płatność grupowa"
 
-#: .\bookkeeping\templates\bookkeeping\_payment_due_card.html:25
+#: .\bookkeeping\templates\bookkeeping\_payment_due_card.html:22
 #: .\bookkeeping\templates\bookkeeping\payment_due_detail.html:14
 msgid "Paid"
 msgstr "Opłacono"
 
-#: .\bookkeeping\templates\bookkeeping\_payment_due_card.html:27
+#: .\bookkeeping\templates\bookkeeping\_payment_due_card.html:24
 #: .\bookkeeping\templates\bookkeeping\payment_due_detail.html:15
-#: .\tasks\models.py:58 .\tasks\templates\tasks\_task_card.html:72
+#: .\tasks\models.py:58 .\tasks\templates\tasks\_task_card.html:71
 #: .\tasks\templates\tasks\_task_list_partial.html:40
 #: .\tasks\templates\tasks\task_stats.html:72
 msgid "Cancelled"
 msgstr "Anulowane"
 
-#: .\bookkeeping\templates\bookkeeping\_payment_due_card.html:29
+#: .\bookkeeping\templates\bookkeeping\_payment_due_card.html:26
 #: .\bookkeeping\templates\bookkeeping\payment_due_detail.html:16
 #: .\home\management\commands\send_email_digest.py:337
 msgid "Overdue"
 msgstr "Po terminie"
 
-#: .\bookkeeping\templates\bookkeeping\_payment_due_card.html:31
+#: .\bookkeeping\templates\bookkeeping\_payment_due_card.html:28
 #: .\bookkeeping\templates\bookkeeping\payment_due_detail.html:17
 msgid "Unpaid"
 msgstr "Nieopłacone"
 
-#: .\bookkeeping\templates\bookkeeping\_payment_due_card.html:34
-#: .\bookkeeping\templates\bookkeeping\_payment_plan_card.html:23
+#: .\bookkeeping\templates\bookkeeping\_payment_due_card.html:31
+#: .\bookkeeping\templates\bookkeeping\_payment_plan_card.html:20
 #: .\bookkeeping\templates\bookkeeping\payment_due_detail.html:21
 #: .\bookkeeping\templates\bookkeeping\payment_plan_detail.html:15
 msgid "To receive"
 msgstr "Do otrzymania"
 
-#: .\bookkeeping\templates\bookkeeping\_payment_due_card.html:36
-#: .\bookkeeping\templates\bookkeeping\_payment_plan_card.html:25
+#: .\bookkeeping\templates\bookkeeping\_payment_due_card.html:33
+#: .\bookkeeping\templates\bookkeeping\_payment_plan_card.html:22
 #: .\bookkeeping\templates\bookkeeping\payment_due_detail.html:21
 #: .\bookkeeping\templates\bookkeeping\payment_plan_detail.html:15
 msgid "To pay"
@@ -1502,7 +1500,7 @@ msgstr "Zakończ plan opłat"
 msgid "Delete payment plan"
 msgstr "Usuń plan opłat"
 
-#: .\bookkeeping\templates\bookkeeping\_payment_plan_card.html:21
+#: .\bookkeeping\templates\bookkeeping\_payment_plan_card.html:18
 #: .\bookkeeping\templates\bookkeeping\payment_plan_detail.html:13
 msgid "Ended"
 msgstr "Zakończony"
@@ -1543,7 +1541,7 @@ msgid "Close"
 msgstr "Zamknij"
 
 #: .\bookkeeping\templates\bookkeeping\_resource_owner_actions.html:10
-#: .\bookkeeping\tests\test_views.py:608
+#: .\bookkeeping\tests\test_views.py:625
 msgid "Archive listing"
 msgstr "Archiwizuj wpis"
 
@@ -1673,6 +1671,7 @@ msgid "You must remove all dependencies before deleting this category."
 msgstr "Musisz usunąć wszystkie zależności przed usunięciem tej kategorii."
 
 #: .\bookkeeping\templates\bookkeeping\category_confirm_delete.html:9
+#: .\bookkeeping\templates\bookkeeping\category_detail.html:7
 msgid "Back to Categories"
 msgstr "Powrót do Kategorii"
 
@@ -1800,7 +1799,7 @@ msgid "Payer"
 msgstr "Płatnik"
 
 #: .\bookkeeping\templates\bookkeeping\payment_due_detail.html:52
-#: .\bookkeeping\views\categories.py:93 .\glosowania\search.py:50
+#: .\bookkeeping\views\categories.py:93 .\glosowania\search.py:51
 #: .\tasks\templates\tasks\_task_detail_meta.html:8
 msgid "Unknown"
 msgstr "Nieznane"
@@ -1910,7 +1909,7 @@ msgstr "Edytuj zasób"
 #: .\bookkeeping\templates\bookkeeping\resource_list.html:16
 #: .\bookkeeping\templatetags\bookkeeping_extras.py:88 .\home\navigation.py:15
 #: .\home\templatetags\feed_filters.py:45 .\home\views.py:43
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:71
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:67
 #: .\obywatele\templates\obywatele\my_profile.html:239
 #: .\obywatele\templates\obywatele\szczegoly.html:155
 #: .\obywatele\views\profile.py:101
@@ -2069,23 +2068,27 @@ msgstr "Nie można usunąć zasobu, ponieważ jest w użyciu. Usuń najpierw wsz
 msgid "Add"
 msgstr "Dodaj"
 
-#: .\bookkeeping\views\categories.py:16
+#: .\bookkeeping\views\categories.py:15
 #: .\categories\templates\categories\_category_manager_init.html:34
 msgid "Category name is required."
 msgstr "Nazwa kategorii jest wymagana."
 
-#: .\bookkeeping\views\categories.py:18
+#: .\bookkeeping\views\categories.py:17
 msgid "Category name is too long."
 msgstr "Nazwa kategorii jest za długa."
 
-#: .\bookkeeping\views\categories.py:23 .\bookkeeping\views\categories.py:48
-#: .\bookkeeping\views\categories.py:65
+#: .\bookkeeping\views\categories.py:22 .\bookkeeping\views\categories.py:47
+#: .\bookkeeping\views\categories.py:64
 msgid "A category with this name already exists."
 msgstr "Kategoria o tej nazwie już istnieje."
 
-#: .\bookkeeping\views\categories.py:57
+#: .\bookkeeping\views\categories.py:56
 msgid "This category is protected and cannot be edited."
 msgstr "Ta kategoria jest chroniona i nie można jej edytować."
+
+#: .\bookkeeping\views\categories.py:69
+msgid "Cannot delete category because it is used by transactions or payment plans. Reassign or remove those items first."
+msgstr "Nie można usunąć kategorii, ponieważ używają jej transakcje lub plany opłat. Najpierw zmień kategorię tych pozycji albo je usuń."
 
 #: .\bookkeeping\views\categories.py:74
 msgid "This category is protected and cannot be deleted."
@@ -2101,10 +2104,6 @@ msgstr "Dodaj kategorię"
 #: .\categories\templates\categories\_category_modal.html:5
 msgid "Manage categories"
 msgstr "Zarządzaj kategoriami"
-
-#: .\bookkeeping\views\categories.py:153
-msgid "Cannot delete category because it is used by transactions or payment plans. Reassign or remove those items first."
-msgstr "Nie można usunąć kategorii, ponieważ używają jej transakcje lub plany opłat. Najpierw zmień kategorię tych pozycji albo je usuń."
 
 #: .\bookkeeping\views\partners.py:88
 msgid "Cannot delete partner while it is referenced by transactions, payment plans, or payment dues. Reassign or remove those references first."
@@ -2680,7 +2679,7 @@ msgstr "Inne grupy Wikikracji"
 #: .\chat\templates\chat\chat.html:136 .\chat\templates\chat\chat.html:370
 #: .\home\management\commands\send_email_digest.py:276 .\home\navigation.py:10
 #: .\home\test_email_digest.py:747 .\home\views.py:39 .\home\views.py:301
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:74
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:70
 #: .\obywatele\views\profile.py:95
 msgid "Activities"
 msgstr "Działania"
@@ -2696,7 +2695,7 @@ msgid "Documents"
 msgstr "Dokumenty"
 
 #: .\chat\templates\chat\chat.html:244
-#: .\events\templates\events\_event_card.html:41
+#: .\events\templates\events\_event_card.html:38
 #: .\events\templates\events\_event_detail_badges.html:15
 msgid "Private"
 msgstr "Prywatne"
@@ -3082,26 +3081,26 @@ msgid "Events"
 msgstr "Wydarzenia"
 
 #: .\events\templates\events\_agenda_chunk.html:26
-#: .\events\templates\events\_event_card.html:40
+#: .\events\templates\events\_event_card.html:37
 #: .\events\templates\events\_event_detail_badges.html:13
 msgid "Visible only to logged-in users"
 msgstr "Widoczne tylko dla zalogowanych użytkowników"
 
-#: .\events\templates\events\_event_card.html:45
+#: .\events\templates\events\_event_card.html:42
 msgid "Past"
 msgstr "Przeszłe"
 
-#: .\events\templates\events\_event_card.html:53
+#: .\events\templates\events\_event_card.html:50
 msgid "Meeting"
 msgstr "Spotkanie"
 
-#: .\events\templates\events\_event_card.html:58
+#: .\events\templates\events\_event_card.html:55
 #: .\events\templates\events\event_detail.html:94
 #: .\events\templates\events\event_detail.html:95
 msgid "Add to Google Calendar"
 msgstr "Dodaj do swojego Kalendarza Google"
 
-#: .\events\templates\events\_event_card.html:59 .\events\views.py:29
+#: .\events\templates\events\_event_card.html:56 .\events\views.py:29
 #: .\home\navigation.py:13 .\home\templates\home\base.html:413
 #: .\home\templates\home\home.html:478 .\home\views.py:42
 #: .\obywatele\views\profile.py:98
@@ -3193,7 +3192,7 @@ msgid "signatures"
 msgstr "podpisy"
 
 #: .\glosowania\forms.py:38 .\glosowania\models.py:47 .\glosowania\search.py:30
-#: .\glosowania\templates\glosowania\_proposal_card.html:100
+#: .\glosowania\templates\glosowania\_proposal_card.html:98
 #: .\glosowania\templates\glosowania\szczegoly.html:124
 #: .\glosowania\views\history.py:45
 msgid "Reasoning"
@@ -3372,7 +3371,7 @@ msgstr "Zatwierdzone"
 #: .\glosowania\management\commands\vote.py:247 .\glosowania\models.py:32
 #: .\glosowania\templates\glosowania\_detail_meta.html:46
 #: .\glosowania\templates\glosowania\_detail_meta.html:48 .\tasks\models.py:59
-#: .\tasks\templates\tasks\_task_card.html:69
+#: .\tasks\templates\tasks\_task_card.html:68
 #: .\tasks\templates\tasks\_task_list_partial.html:44
 #: .\tasks\templates\tasks\task_stats.html:73 .\tasks\views\lists.py:34
 msgid "Rejected"
@@ -3392,7 +3391,7 @@ msgid "Enter short title describing new law."
 msgstr "Wpisz krótki tytuł opisujący nowe prawo."
 
 #: .\glosowania\models.py:37
-#: .\glosowania\templates\glosowania\_proposal_card.html:82
+#: .\glosowania\templates\glosowania\_proposal_card.html:80
 #: .\glosowania\templates\glosowania\szczegoly.html:101
 #: .\glosowania\views\history.py:45
 msgid "Law text"
@@ -3548,15 +3547,15 @@ msgstr "Wersja przepisu"
 msgid "Decision versions"
 msgstr "Wersje przepisów"
 
-#: .\glosowania\search.py:26 .\glosowania\search.py:48
+#: .\glosowania\search.py:26 .\glosowania\search.py:49
 msgid "argument for"
 msgstr "argumenty za"
 
-#: .\glosowania\search.py:28 .\glosowania\search.py:48
+#: .\glosowania\search.py:28 .\glosowania\search.py:49
 msgid "argument against"
 msgstr "argumenty przeciw"
 
-#: .\glosowania\search.py:36 .\glosowania\search.py:54
+#: .\glosowania\search.py:37 .\glosowania\search.py:55
 #: .\home\templates\home\home.html:301 .\obywatele\views\profile.py:99
 msgid "Voting"
 msgstr "Głosowania"
@@ -3636,11 +3635,11 @@ msgstr "Data zatwierdzenia"
 msgid "Rejection date"
 msgstr "Data odrzucenia"
 
-#: .\glosowania\templates\glosowania\_proposal_card.html:33
+#: .\glosowania\templates\glosowania\_proposal_card.html:32
 msgid "Stage date"
 msgstr "Data etapu"
 
-#: .\glosowania\templates\glosowania\_proposal_card.html:91
+#: .\glosowania\templates\glosowania\_proposal_card.html:89
 #: .\glosowania\templates\glosowania\szczegoly.html:118
 msgid "Consequences"
 msgstr "Konsekwencje"
@@ -3908,8 +3907,8 @@ msgid "For"
 msgstr "Za"
 
 #: .\glosowania\templates\glosowania\szczegoly.html:85 .\tasks\models.py:191
-#: .\tasks\templates\tasks\_task_card.html:142
-#: .\tasks\templates\tasks\_task_card.html:151
+#: .\tasks\templates\tasks\_task_card.html:138
+#: .\tasks\templates\tasks\_task_card.html:147
 #: .\tasks\templates\tasks\task_detail.html:151
 #: .\tasks\templates\tasks\task_detail.html:159
 msgid "Against"
@@ -4381,8 +4380,8 @@ msgid "Connection lost"
 msgstr "Połączenie utracone"
 
 #: .\home\templates\home\base.html:253
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:13
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:50
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:12
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:45
 msgid "Connection quality unknown"
 msgstr "Nieznana jakość połączenia"
 
@@ -4391,15 +4390,15 @@ msgid "Incoming audio packet loss"
 msgstr "Utrata pakietów przy odbiorze audio"
 
 #: .\home\templates\home\base.html:267
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:13
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:49
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:12
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:44
 msgid "Microphone on"
 msgstr "Mikrofon włączony"
 
 #: .\home\templates\home\base.html:268 .\home\templates\home\base.html:270
 #: .\home\templates\home\base.html:271
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:13
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:49
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:12
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:44
 msgid "Microphone off"
 msgstr "Mikrofon wyłączony"
 
@@ -5258,14 +5257,14 @@ msgstr "Email wprowadzony"
 
 #: .\obywatele\models.py:105
 #: .\obywatele\templates\obywatele\poczekalnia.html:40
-#: .\obywatele\templates\obywatele\poczekalnia.html:113
+#: .\obywatele\templates\obywatele\poczekalnia.html:111
 #: .\obywatele\templates\obywatele\szczegoly.html:72
 msgid "Email confirmed"
 msgstr "Email potwierdzony"
 
 #: .\obywatele\models.py:106
 #: .\obywatele\templates\obywatele\poczekalnia.html:41
-#: .\obywatele\templates\obywatele\poczekalnia.html:116
+#: .\obywatele\templates\obywatele\poczekalnia.html:114
 #: .\obywatele\templates\obywatele\szczegoly.html:76
 #: .\obywatele\templates\obywatele\szczegoly.html:82
 msgid "Form completed"
@@ -5359,10 +5358,10 @@ msgid "Profession"
 msgstr "Wykonywany zawód"
 
 #: .\obywatele\models.py:154
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:72
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:68
 #: .\obywatele\templates\obywatele\my_profile.html:229
 #: .\obywatele\templates\obywatele\szczegoly.html:145
-#: .\obywatele\tests\test_views.py:1521
+#: .\obywatele\tests\test_views.py:1524
 msgid "Job"
 msgstr "Zawód"
 
@@ -5633,80 +5632,80 @@ msgstr "Aktywni 7 dni"
 msgid "Inactive 7+ days"
 msgstr "Nieaktywni 7+ dni"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:13
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:48
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:12
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:43
 msgid "Ready for a group conversation"
 msgstr "Gotowość do rozmowy grupowej"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:14
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:60
-#: .\obywatele\tests\test_views.py:1573
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:13
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:56
+#: .\obywatele\tests\test_views.py:1576
 msgid "This person has low reputation points"
 msgstr "Ta osoba ma mało punktów reputacji"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:15
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:51
-#: .\obywatele\tests\test_views.py:1592
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:14
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:48
+#: .\obywatele\tests\test_views.py:1595
 msgid "You support this person"
 msgstr "Popierasz tę osobę"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:15
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:51
-#: .\obywatele\tests\test_views.py:1593
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:14
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:48
+#: .\obywatele\tests\test_views.py:1596
 msgid "You do not support this person"
 msgstr "Nie popierasz tej osoby"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:15
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:51
-#: .\obywatele\tests\test_views.py:1594
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:14
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:48
+#: .\obywatele\tests\test_views.py:1597
 msgid "You are neutral about this person"
 msgstr "Masz neutralny stosunek do tej osoby"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:15
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:51
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:14
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:48
 #: .\obywatele\templates\obywatele\poczekalnia.html:33
-#: .\obywatele\templates\obywatele\poczekalnia.html:69
+#: .\obywatele\templates\obywatele\poczekalnia.html:67
 #: .\obywatele\templates\obywatele\szczegoly.html:104
-#: .\obywatele\tests\test_views.py:1596
+#: .\obywatele\tests\test_views.py:1599
 msgid "What is your attitude towards this person?"
 msgstr "Jaki jest twój stosunek do tej osoby?"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:16
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:61
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:15
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:57
 #: .\obywatele\templates\obywatele\szczegoly.html:34
-#: .\obywatele\tests\test_views.py:1614
+#: .\obywatele\tests\test_views.py:1617
 msgid "This person has requested account deletion"
 msgstr "Ta osoba zażądała usunięcia swojego konta"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:18
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:94
-#: .\obywatele\templates\obywatele\poczekalnia.html:93
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:17
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:90
+#: .\obywatele\templates\obywatele\poczekalnia.html:91
 msgid "No email"
 msgstr "Brak e-maila"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:19
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:103
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:18
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:99
 msgid "No contact method"
 msgstr "Brak metody kontaktu"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:20
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:108
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:19
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:104
 msgid "Direct message"
 msgstr "Wiadomość bezpośrednia"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:20
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:113
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:19
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:109
 #: .\obywatele\templates\obywatele\szczegoly.html:51
 #: .\obywatele\templates\obywatele\szczegoly.html:98
 msgid "This is you"
 msgstr "To jesteś Ty"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:70
-#: .\obywatele\tests\test_views.py:1520
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:66
+#: .\obywatele\tests\test_views.py:1523
 msgid "Business"
 msgstr "Biznes"
 
-#: .\obywatele\templates\obywatele\_citizens_list_content.html:80
+#: .\obywatele\templates\obywatele\_citizens_list_content.html:76
 msgid "No activities"
 msgstr "Brak działań"
 
@@ -5778,7 +5777,7 @@ msgstr "Profil"
 
 #: .\obywatele\templates\obywatele\my_profile.html:54
 #: .\obywatele\templates\obywatele\onboarding_details.html:22
-#: .\obywatele\tests\test_views.py:2010
+#: .\obywatele\tests\test_views.py:2013
 msgid "The form could not be saved. Please correct the following errors:"
 msgstr "Nie udało się zapisać formularza. Popraw następujące błędy:"
 
@@ -5973,40 +5972,40 @@ msgid "Read explanation for this mechanism"
 msgstr "Przeczytaj wyjaśnienie tego mechanizmu"
 
 #: .\obywatele\templates\obywatele\poczekalnia.html:33
-#: .\obywatele\templates\obywatele\poczekalnia.html:63
+#: .\obywatele\templates\obywatele\poczekalnia.html:61
 msgid "You accepted this candidate"
 msgstr "Akceptujesz tego kandydata"
 
 #: .\obywatele\templates\obywatele\poczekalnia.html:33
-#: .\obywatele\templates\obywatele\poczekalnia.html:65
+#: .\obywatele\templates\obywatele\poczekalnia.html:63
 msgid "You rejected this candidate"
 msgstr "Nie akceptujesz tego kandydata"
 
 #: .\obywatele\templates\obywatele\poczekalnia.html:33
-#: .\obywatele\templates\obywatele\poczekalnia.html:67
+#: .\obywatele\templates\obywatele\poczekalnia.html:65
 msgid "You are neutral about this candidate"
 msgstr "Masz stosunek neutralny do tego kandydata"
 
 #: .\obywatele\templates\obywatele\poczekalnia.html:40
-#: .\obywatele\templates\obywatele\poczekalnia.html:113
+#: .\obywatele\templates\obywatele\poczekalnia.html:111
 msgid "Email not confirmed"
 msgstr "Email niepotwierdzony"
 
 #: .\obywatele\templates\obywatele\poczekalnia.html:41
-#: .\obywatele\templates\obywatele\poczekalnia.html:116
+#: .\obywatele\templates\obywatele\poczekalnia.html:114
 msgid "Form not completed"
 msgstr "Formularz niewypełniony"
 
-#: .\obywatele\templates\obywatele\poczekalnia.html:102
+#: .\obywatele\templates\obywatele\poczekalnia.html:100
 msgid "No phone"
 msgstr "Brak telefonu"
 
-#: .\obywatele\templates\obywatele\poczekalnia.html:108
+#: .\obywatele\templates\obywatele\poczekalnia.html:106
 #: .\obywatele\templates\obywatele\szczegoly.html:172
 msgid "Positive / Neutral / Negative ratings"
 msgstr "Oceny Pozytywne / Neutralne / Negatywne"
 
-#: .\obywatele\templates\obywatele\poczekalnia.html:129
+#: .\obywatele\templates\obywatele\poczekalnia.html:127
 msgid "No candidates"
 msgstr "Brak kandydatów"
 
@@ -6525,7 +6524,7 @@ msgstr "Opisz działanie. Ctrl+B / Ctrl+I / Ctrl+U formatuje tekst."
 msgid "Invalid closing status."
 msgstr "Nieprawidłowy status zamknięcia."
 
-#: .\tasks\models.py:57 .\tasks\templates\tasks\_task_card.html:72
+#: .\tasks\models.py:57 .\tasks\templates\tasks\_task_card.html:71
 #: .\tasks\templates\tasks\_task_list_partial.html:36
 #: .\tasks\templates\tasks\task_help.html:38
 #: .\tasks\templates\tasks\task_stats.html:71 .\tasks\tests\test_views.py:386
@@ -6599,8 +6598,8 @@ msgstr "Brak działań w tej sekcji."
 msgid "Try changing the filter settings to see activities if there are any."
 msgstr "Spróbuj zmienić ustawienia filtrów, żeby zobaczyć działania, jeśli są."
 
-#: .\tasks\templates\tasks\_task_card.html:25
-#: .\tasks\templates\tasks\_task_card.html:35
+#: .\tasks\templates\tasks\_task_card.html:24
+#: .\tasks\templates\tasks\_task_card.html:34
 #: .\tasks\templates\tasks\_task_detail_meta.html:11
 #: .\tasks\templates\tasks\_task_detail_meta.html:13
 #: .\tasks\templates\tasks\task_detail.html:177
@@ -6611,48 +6610,48 @@ msgstr "Spróbuj zmienić ustawienia filtrów, żeby zobaczyć działania, jeśl
 msgid "Coordinator"
 msgstr "Koordynator"
 
-#: .\tasks\templates\tasks\_task_card.html:42
+#: .\tasks\templates\tasks\_task_card.html:41
 msgid "No coordinator yet"
 msgstr "Brak koordynatora"
 
-#: .\tasks\templates\tasks\_task_card.html:44
+#: .\tasks\templates\tasks\_task_card.html:43
 msgid "no coordinator"
 msgstr "brak koordynatora"
 
-#: .\tasks\templates\tasks\_task_card.html:63 .\tasks\views\lists.py:34
+#: .\tasks\templates\tasks\_task_card.html:62 .\tasks\views\lists.py:34
 msgid "Critical"
 msgstr "Krytyczne"
 
-#: .\tasks\templates\tasks\_task_card.html:67 .\tasks\views\lists.py:34
+#: .\tasks\templates\tasks\_task_card.html:66 .\tasks\views\lists.py:34
 msgid "Beneficial"
 msgstr "Korzystne"
 
-#: .\tasks\templates\tasks\_task_card.html:99
+#: .\tasks\templates\tasks\_task_card.html:97
 msgid "Coordinator:"
 msgstr "Koordynator:"
 
-#: .\tasks\templates\tasks\_task_card.html:106
+#: .\tasks\templates\tasks\_task_card.html:104
 msgid "n/a"
 msgstr "brak"
 
-#: .\tasks\templates\tasks\_task_card.html:119
-#: .\tasks\templates\tasks\_task_card.html:128
+#: .\tasks\templates\tasks\_task_card.html:116
+#: .\tasks\templates\tasks\_task_card.html:125
 #: .\tasks\templates\tasks\task_detail.html:129
 #: .\tasks\templates\tasks\task_detail.html:137
 msgid "Helping"
 msgstr "Pomagam"
 
-#: .\tasks\templates\tasks\_task_card.html:120
-#: .\tasks\templates\tasks\_task_card.html:130
+#: .\tasks\templates\tasks\_task_card.html:117
+#: .\tasks\templates\tasks\_task_card.html:127
 #: .\tasks\templates\tasks\task_detail.html:130
 #: .\tasks\templates\tasks\task_detail.html:139
 msgid "I want to help"
 msgstr "Pomogę"
 
+#: .\tasks\templates\tasks\_task_card.html:120
 #: .\tasks\templates\tasks\_task_card.html:123
-#: .\tasks\templates\tasks\_task_card.html:126
-#: .\tasks\templates\tasks\_task_card.html:146
-#: .\tasks\templates\tasks\_task_card.html:149
+#: .\tasks\templates\tasks\_task_card.html:142
+#: .\tasks\templates\tasks\_task_card.html:145
 #: .\tasks\templates\tasks\task_detail.html:133
 #: .\tasks\templates\tasks\task_detail.html:135
 #: .\tasks\templates\tasks\task_detail.html:155
@@ -6660,42 +6659,42 @@ msgstr "Pomogę"
 msgid "Click to withdraw your vote"
 msgstr "Kliknij, aby cofnąć głos"
 
-#: .\tasks\templates\tasks\_task_card.html:124
-#: .\tasks\templates\tasks\_task_card.html:126
+#: .\tasks\templates\tasks\_task_card.html:121
+#: .\tasks\templates\tasks\_task_card.html:123
 #: .\tasks\templates\tasks\task_detail.html:134
 #: .\tasks\templates\tasks\task_detail.html:135
 msgid "Vote to help with this activity. Click again to withdraw."
 msgstr "Zgłoś chęć pomocy przy działaniu. Kliknij ponownie, aby cofnąć."
 
-#: .\tasks\templates\tasks\_task_card.html:143
-#: .\tasks\templates\tasks\_task_card.html:153
+#: .\tasks\templates\tasks\_task_card.html:139
+#: .\tasks\templates\tasks\_task_card.html:149
 #: .\tasks\templates\tasks\task_detail.html:152
 #: .\tasks\templates\tasks\task_detail.html:161
 msgid "Block"
 msgstr "Blokuj"
 
-#: .\tasks\templates\tasks\_task_card.html:147
-#: .\tasks\templates\tasks\_task_card.html:149
+#: .\tasks\templates\tasks\_task_card.html:143
+#: .\tasks\templates\tasks\_task_card.html:145
 #: .\tasks\templates\tasks\task_detail.html:156
 #: .\tasks\templates\tasks\task_detail.html:157
 msgid "Vote to block this activity. It is rejected when votes against outnumber votes for by at least one."
 msgstr "Zagłosuj, aby zablokować działanie. Zostanie odrzucone, gdy głosów przeciw będzie co najmniej o jeden więcej niż głosów za."
 
-#: .\tasks\templates\tasks\_task_card.html:165
+#: .\tasks\templates\tasks\_task_card.html:161
 msgid "Step down from coordinating this activity"
 msgstr "Zrezygnuj z koordynacji tego działania"
 
-#: .\tasks\templates\tasks\_task_card.html:166
+#: .\tasks\templates\tasks\_task_card.html:162
 #: .\tasks\templates\tasks\task_detail.html:198
 msgid "Resign as coordinator"
 msgstr "Zrezygnuj z koordynacji"
 
-#: .\tasks\templates\tasks\_task_card.html:174
+#: .\tasks\templates\tasks\_task_card.html:170
 #: .\tasks\templates\tasks\task_detail.html:186
 msgid "Take responsibility for coordinating this activity"
 msgstr "Przejmij koordynację tego działania"
 
-#: .\tasks\templates\tasks\_task_card.html:175
+#: .\tasks\templates\tasks\_task_card.html:171
 #: .\tasks\templates\tasks\task_detail.html:187
 msgid "Become coordinator"
 msgstr "Zostań koordynatorem"

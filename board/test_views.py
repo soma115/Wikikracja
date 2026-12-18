@@ -267,7 +267,7 @@ class BoardDetailNavigationTests(TestCase):
         self.assertContains(response, f'name="category" value="{self.other_category.pk}" class="tw-form-check-input" checked')
         self.assertContains(response, 'name="sort" value="title"')
         self.assertNotContains(response, 'name="action" value="unknown"')
-        self.assertContains(response, f'data-detail-url="{reverse("board:view_post", args=[first.pk])}?sort=title&amp;order=asc&amp;category={self.category.pk}&amp;category={self.other_category.pk}"')
+        self.assertContains(response, f'<a href="{reverse("board:view_post", args=[first.pk])}?sort=title&amp;order=asc&amp;category={self.category.pk}&amp;category={self.other_category.pk}"', count=2)
         self.assertNotContains(response, 'Charlie')
 
         empty_category = PostCategory.objects.create(name='Empty')

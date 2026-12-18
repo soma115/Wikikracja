@@ -156,7 +156,7 @@ class BookkeepingViewTests(TestCase):
         self.assertEqual(res.status_code, 302)
         entity = Entity.objects.get(entity_type=Entity.Type.FINANCIAL_ASSET, code='PLN2')
         list_response = self.client.get(reverse('bookkeeping:asset_list'))
-        self.assertContains(list_response, f'data-detail-url="{reverse("bookkeeping:asset_entity_detail", args=[entity.pk])}"')
+        self.assertContains(list_response, f'<a href="{reverse("bookkeeping:asset_entity_detail", args=[entity.pk])}" class="tw-content-card-header">')
 
         res = self.client.post(
             reverse('bookkeeping:asset_entity_update', args=[entity.pk]), {'code': 'PLN2', 'name': 'Polski złoty', 'symbol': 'zł', 'decimal_places': 2, 'is_currency': 'on', 'is_default': 'on'}
@@ -442,6 +442,8 @@ class BookkeepingViewTests(TestCase):
         self.assertContains(filtered, f'name="type" value="{Transaction.INCOMING}"')
         self.assertContains(filtered, 'name="date_from" value="2026-01-01"')
         self.assertContains(filtered, 'name="date_to" value="2026-01-31"')
+        detail_url = reverse('bookkeeping:transaction_detail', args=[older.pk])
+        self.assertContains(filtered, f'<a href="{detail_url}?category={self.category.pk}&amp;type=I&amp;date_from=2026-01-01&amp;date_to=2026-01-31" class="tw-content-card-header">', count=1)
 
         ascending = self.client.get(reverse('bookkeeping:transaction_list'), {'sort': 'date', 'order': 'asc'})
         descending = self.client.get(reverse('bookkeeping:transaction_list'), {'sort': 'date', 'order': 'desc'})

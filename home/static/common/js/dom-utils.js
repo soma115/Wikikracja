@@ -4,8 +4,6 @@
  * Loaded before app.js and ES modules — classic script, exposes window.* API.
  *
  * Attributes:
- *   data-tw-stop-propagation          - click does not bubble to delegated handlers
- *                                       (e.g. [data-detail-url] card navigation)
  *   data-tw-back                      - history.back(); combined with
  *     data-tw-back-skip-referrer="/edit/" it goes history.go(-2) when the
  *     referrer contains the given fragment
@@ -138,17 +136,8 @@
     };
 
     // ── Delegated data-tw-* actions ─────────────────────────────────────────
-    // Registered before app.js: stopImmediatePropagation keeps clicks on
-    // [data-tw-stop-propagation] away from later document-level delegates
-    // (e.g. [data-detail-url] card navigation) — same as the old inline
-    // onclick="event.stopPropagation()".
     document.addEventListener('click', function (e) {
         if (e.button !== 0) return;
-        const stopEl = e.target.closest && e.target.closest('[data-tw-stop-propagation]');
-        if (stopEl) {
-            e.stopImmediatePropagation();
-            return;
-        }
         const backEl = e.target.closest && e.target.closest('[data-tw-back]');
         if (backEl) {
             e.preventDefault();

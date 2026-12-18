@@ -1422,12 +1422,15 @@ class CitizenListViewTest(TestCase):
         self.assertContains(response, 'class="tw-stepper-step-count">2</span>')
         self.assertContains(response, 'class="tw-stepper-step-count">3</span>')
         rendered_html = response.content.decode()
-        list_name_position = rendered_html.index('<span class="tw-min-w-0 tw-truncate tw-citizen-name">Jan Kowalski</span>')
+        profile_url = reverse('obywatele:obywatele_szczegoly', args=[viewer.pk])
+        list_name_position = rendered_html.index(f'<a href="{profile_url}" class="tw-min-w-0 tw-truncate tw-citizen-name tw-text-primary">Jan Kowalski</a>')
         list_speaker_position = rendered_html.index('<span data-voice-listener-key=', list_name_position)
-        grid_name_position = rendered_html.rindex('Kowalski</span>')
+        grid_position = rendered_html.index('id="citizens-grid-view"')
+        grid_link_position = rendered_html.index(f'<a href="{profile_url}"', grid_position)
+        grid_name_position = rendered_html.index('>Kowalski</span>', grid_link_position)
         grid_speaker_position = rendered_html.index('<span data-voice-listener-key=', grid_name_position)
         self.assertLess(list_speaker_position, rendered_html.index('</span></span>', list_name_position))
-        self.assertLess(grid_speaker_position, rendered_html.index('</div>', grid_name_position))
+        self.assertLess(grid_speaker_position, rendered_html.index('</a>', grid_link_position))
 
     def test_name_hiding_toggle_and_marks_render_on_both_lists(self):
         viewer = User.objects.create_user(username='privacy-viewer', password='secret', first_name='Jan', last_name='Kowalski', is_active=True)

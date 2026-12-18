@@ -1999,13 +1999,24 @@ small,
 .tw-content-card-header {
   position: relative;
   padding: .9rem 1.1rem .75rem;
-  cursor: pointer;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-       user-select: none;
 }
 
-.tw-content-card-header:focus-visible {
+a.tw-content-card-header {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.tw-content-card-header:hover {
+  opacity: 1;
+}
+
+a.tw-content-card-header:hover .tw-content-card-title,
+  a.tw-content-card-title:hover {
+  text-decoration: underline;
+}
+
+a.tw-content-card-header:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
@@ -5557,10 +5568,6 @@ a:hover {
   --table-hover-color: var(--text-primary);
 }
 
-[data-detail-url] {
-  cursor: pointer;
-}
-
 .tw-btn-mark-all {
   color: var(--badge-proposition-color);
   border-color: var(--badge-proposition-border);
@@ -5623,10 +5630,6 @@ a:hover {
 
 [data-theme="light"] .tw-content-card-header:hover {
   background: rgba(0, 0, 0, .025);
-}
-
-[data-theme="light"] .tw-content-card-body:hover {
-  background: var(--accent-muted);
 }
 
 [data-theme="light"] .tw-proposal-author-link:hover {
@@ -8056,50 +8059,35 @@ body.tw-post-content {
 
 .tw-board-post-row {
   transition: background 0.15s;
-}
-
-.tw-board-post-row:hover {
-  background: var(--accent-muted);
-}
-
-.tw-post-row-link {
   display: flex;
   flex-direction: row;
   align-items: stretch;
   gap: 0.75rem;
   padding: 0.75rem;
   border-bottom: 1px solid var(--border);
-  cursor: pointer;
-  color: inherit;
-  text-decoration: none;
 }
 
-.tw-post-row-link:hover {
+.tw-board-post-row:hover {
   background: var(--accent-muted);
-  color: inherit;
 }
 
-.tw-post-card-link {
+.tw-board-post-card {
   display: flex;
   flex-direction: column;
-  text-decoration: none;
-  color: inherit;
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   padding: 0.75rem;
   height: 100%;
   min-height: 160px;
-  cursor: pointer;
   transition: border-color 0.15s;
   background: var(--bg-card);
 }
 
-.tw-post-card-link:hover {
+.tw-board-post-card:hover {
   border-color: var(--accent);
-  color: inherit;
 }
 
-.tw-post-card-link--featured {
+.tw-board-post-card--featured {
   background-color: var(--bg-card);
   background-image:
       linear-gradient(var(--featured-img-overlay), var(--featured-img-overlay)),
@@ -8111,8 +8099,8 @@ body.tw-post-content {
 /* Secondary captions sit on the veiled photo where --text-muted washes out
      in the light theme, so featured tiles use the full primary text color. */
 
-.tw-post-card-link--featured .tw-text-subtitle-clamp-2,
-  .tw-post-card-link--featured .tw-text-meta {
+.tw-board-post-card--featured .tw-text-subtitle-clamp-2,
+  .tw-board-post-card--featured .tw-text-meta {
   color: var(--text-primary);
 }
 
@@ -8134,7 +8122,7 @@ body.tw-post-content {
 }
 
 @media (max-width: 480px) {
-  .tw-post-row-link {
+  .tw-board-post-row {
     gap: .5rem;
     padding: .65rem;
   }
@@ -8394,7 +8382,6 @@ html[data-citizen-names-hidden="true"] [data-citizen-names-toggle] {
   border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1rem 0.85rem 0.85rem;
-  cursor: pointer;
   transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
   display: flex;
   flex-direction: column;

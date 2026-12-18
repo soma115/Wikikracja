@@ -3,15 +3,12 @@
 {% comment %}
   Partial: kafelek wystąpienia eventu (zawsze rozwinięty — analogicznie do tasks).
   Oczekiwane: occ ({event, date, is_past}) z outer loopa.
-  Klik w header lub body → przejście do szczegółów.
 {% endcomment %}
 
 {% with pk=occ.event.pk dt=occ.date|date:"YmdHis" %}
 <div class="tw-content-card{% if occ.is_past %} tw-event-card--past{% endif %}" data-card-type="event">
 
-  <div class="tw-content-card-header"
-       data-detail-url="{{ occ.detail_url }}"
-       role="link" tabindex="0">
+  <div class="tw-content-card-header">
 
     <div class="tw-event-card-inner">
       <div class="tw-event-card-date-pill{% if occ.is_past %} tw-event-card-date-pill--past{% endif %}">
@@ -22,7 +19,7 @@
 
       <div class="tw-event-card-content">
         <div class="tw-content-card-title-row">
-          <span class="tw-content-card-title">{{ occ.event.title }}</span>
+          <a href="{{ occ.detail_url }}" class="tw-content-card-title">{{ occ.event.title }}</a>
         </div>
 
         <div class="tw-content-card-meta">
@@ -49,12 +46,12 @@
 
           {% if occ.event.link %}
             <a href="{{ occ.event.link }}" target="_blank" rel="noopener"
-               class="tw-event-meta-link" data-tw-stop-propagation>
+               class="tw-event-meta-link">
               <i class="fas fa-link fa-fw"></i> {% trans 'Meeting' %}
             </a>
           {% endif %}
           <a href="{{ occ.event.google_calendar_url }}" target="_blank" rel="noopener"
-             class="tw-event-meta-link" data-tw-stop-propagation
+             class="tw-event-meta-link"
              title="{% trans 'Add to Google Calendar' %}">
             <i class="far fa-calendar-plus fa-fw"></i> {% trans 'Calendar' %}
           </a>
@@ -63,9 +60,7 @@
     </div>
   </div>{# /.tw-content-card-header #}
 
-  <div class="tw-content-card-body"
-       data-detail-url="{{ occ.detail_url }}"
-       role="link" tabindex="0">
+  <div class="tw-content-card-body">
 
     <div class="tw-event-card-description">
       <div class="tw-event-section-label">

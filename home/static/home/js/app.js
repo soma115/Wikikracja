@@ -646,30 +646,6 @@ window.wkOnReady(function() {
     }
 });
 
-window.wkOnReady(function() {
-    /* ── nawigacja kafelków do szczegółów ── */
-    document.addEventListener('click', function(e) {
-        if (e.button !== 0 || e.target.closest('a, button')) return;
-        var card = e.target.closest('[data-detail-url]');
-        if (!card) return;
-        window.wkNavigate(card.dataset.detailUrl);
-    });
-    document.addEventListener('auxclick', function(e) {
-        if (e.button !== 1 || e.target.closest('a, button')) return;
-        var card = e.target.closest('[data-detail-url]');
-        if (!card) return;
-        window.open(card.dataset.detailUrl, '_blank', 'noopener,noreferrer');
-    });
-    document.addEventListener('keydown', function(e) {
-        if (e.key !== 'Enter' && e.key !== ' ') return;
-        if (document.activeElement.closest('a, button, input, select, textarea')) return;
-        var card = document.activeElement.closest('[data-detail-url]');
-        if (!card) return;
-        e.preventDefault();
-        window.wkNavigate(card.dataset.detailUrl);
-    });
-});
-
 // ============================================================
 // PagePrefs — globalny system zapamiętywania ustawień strony
 // ------------------------------------------------------------

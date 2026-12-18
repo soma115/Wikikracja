@@ -1,10 +1,7 @@
 {% load i18n %}
 
 <div class="tw-content-card">
-  <div class="tw-content-card-header"
-       data-detail-url="{% url 'bookkeeping:partner_detail' partner.pk %}"
-       role="link"
-       tabindex="0">
+  <a href="{% url 'bookkeeping:partner_detail' partner.pk %}" class="tw-content-card-header">
     <div class="tw-content-card-title-row">
       <span class="tw-proposal-card-num">#{{ partner.pk }}</span>
       <span class="tw-content-card-title">{{ partner.name }}</span>
@@ -20,13 +17,10 @@
         {% if partner.country_display %}<span class="tw-badge tw-badge-secondary">{{ partner.country_display }}</span>{% endif %}
       </div>
     </div>
-  </div>
+  </a>
 
   {% if partner.notes or partner.web_page %}
-    <div class="tw-content-card-body" data-view-only="grid"
-         data-detail-url="{% url 'bookkeeping:partner_detail' partner.pk %}"
-         role="link"
-         tabindex="0">
+    <div class="tw-content-card-body" data-view-only="grid">
       {% if partner.notes %}
         <div class="tw-proposal-section--reasoning">
           <div class="tw-proposal-section-label"><i class="fas fa-file-lines fa-fw"></i> {% trans 'Notes' %}</div>
@@ -38,9 +32,9 @@
           <div class="tw-proposal-section-label"><i class="fas fa-link fa-fw"></i> {% trans 'Website' %}</div>
           <div class="tw-proposal-section-text tw-break-words">
             {% if partner.web_page|slice:":4" == "http" %}
-              <a href="{{ partner.web_page }}" target="_blank" rel="noopener noreferrer" data-tw-stop-propagation>{{ partner.web_page }}</a>
+              <a href="{{ partner.web_page }}" target="_blank" rel="noopener noreferrer">{{ partner.web_page }}</a>
             {% else %}
-              <a href="https://{{ partner.web_page }}" target="_blank" rel="noopener noreferrer" data-tw-stop-propagation>{{ partner.web_page }}</a>
+              <a href="https://{{ partner.web_page }}" target="_blank" rel="noopener noreferrer">{{ partner.web_page }}</a>
             {% endif %}
           </div>
         </div>

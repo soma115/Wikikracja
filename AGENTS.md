@@ -65,6 +65,7 @@ Korzystaj ze wspólnych wzorców z `docs/UI_STANDARDS.html`, `home/templates/hom
 - Formularze buduj przez crispy forms lub `home/templates/tw/field.html`. Listy i siatki integruj ze wspólnym toolbar / `PagePrefs`; puste stany i powtarzalne elementy korzystają ze wspólnych partiali.
 - W Dokumentach, Działaniach i Transakcjach filtr kategorii używa wspólnego formularza GET: URL określa aktywny wybór, Django renderuje listę, a HTMX obsługuje nawigację. Nie ukrywaj wierszy w DOM i nie podmieniaj listy osobnym `fetch`.
 - Zachowuj kolejność warstw stylów: tokeny/motyw → bazowe → wspólne → widok. Używaj `!important` tylko do koniecznych nadpisań.
+- Do szczegółów z kart prowadzą natywne linki `<a href>`. Nie zagnieżdżaj w nich innych akcji i zostaw tekst opisów możliwy do zaznaczenia.
 - Projektuj responsywnie: ograniczaj szerokość kolumn, zawijaj długie treści w czytelnych miejscach i sprawdzaj brak poziomego overflow. Na mobile kluczowe akcje umieszczaj w zasięgu kciuka, o ile nie pogarsza to czytelności.
 - Po zmianach UI uruchamiaj `npm run build:css`, `.venv\Scripts\python.exe scripts\regression_scan.py` i — jeśli istnieje — `.venv\Scripts\python.exe scripts\ui_guard.py`. Nie edytuj ręcznie wygenerowanego `tailwind.build.css`.
 

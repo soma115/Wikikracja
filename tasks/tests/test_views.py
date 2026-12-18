@@ -153,7 +153,7 @@ class TaskListFilteringTest(TestCase):
             with self.subTest(tab=tab):
                 response = self.get_list(f"?tab={tab}")
                 detail_url = reverse("tasks:detail", kwargs={"pk": task.pk})
-                self.assertContains(response, f'data-detail-url="{detail_url}?tab={tab}"')
+                self.assertContains(response, f'<a href="{detail_url}?tab={tab}" class="tw-content-card-title">')
 
     def test_finished_tab_collects_tasks_with_one_more_opposing_vote(self):
         rejected = make_task(title="Odrzucone")
@@ -178,7 +178,7 @@ class TaskListFilteringTest(TestCase):
         self.assertNotIn("Bez kategorii", titles)
         self.assertEqual(response.context["task_counts"]["awaiting"], 1)
         self.assertContains(response, f'name="category" value="{self.cat.slug}" class="tw-form-check-input" checked')
-        self.assertContains(response, f'data-detail-url="{reverse("tasks:detail", args=[in_cat.pk])}?tab=awaiting&amp;category={self.cat.slug}"')
+        self.assertContains(response, f'<a href="{reverse("tasks:detail", args=[in_cat.pk])}?tab=awaiting&amp;category={self.cat.slug}" class="tw-content-card-title">')
 
     def test_sort_by_score_uses_votes_up_not_votes_score(self):
         # 'Poparcie' = liczba helpers (votes_up); głosy sprzeciwu nie obniżają rankingu.

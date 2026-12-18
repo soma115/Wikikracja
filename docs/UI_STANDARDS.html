@@ -326,10 +326,10 @@
       <div class="component-label">List view — compact cards</div>
       <div class="tw-proposals-list">
         <div class="tw-content-card">
-          <div class="tw-content-card-header" data-detail-url="#" role="link" tabindex="0">
+          <div class="tw-content-card-header">
             <div class="tw-content-card-title-row">
               <span class="tw-proposal-card-num">#1</span>
-              <span class="tw-content-card-title">Example item title</span>
+              <a href="#example-item" class="tw-content-card-title">Example item title</a>
             </div>
             <div class="tw-content-card-meta tw-flex-nowrap">
               <div class="tw-flex tw-items-center tw-gap-2 tw-min-w-0 tw-overflow-hidden tw-flex-nowrap">
@@ -341,13 +341,13 @@
               </div>
               <div class="tw-flex tw-items-center tw-gap-2 tw-flex-shrink-0 tw-flex-nowrap">
                 <button type="button" class="tw-sort-btn"><i class="fas fa-tag"></i> category</button>
-                <a href="#" class="tw-chat-link" data-tw-stop-propagation title="Chat"><i class="fas fa-comment-dots"></i><span class="tw-view-label">Chat</span><span class="tw-chat-count">3</span></a>
+                <a href="#" class="tw-chat-link" title="Chat"><i class="fas fa-comment-dots"></i><span class="tw-view-label">Chat</span><span class="tw-chat-count">3</span></a>
               </div>
             </div>
           </div>
         </div>
         <div class="tw-content-card">
-          <div class="tw-content-card-header" data-detail-url="#" role="link" tabindex="0">
+          <a href="#example-item-two" class="tw-content-card-header">
             <div class="tw-content-card-title-row">
               <span class="tw-proposal-card-num">#2</span>
               <span class="tw-content-card-title">Item with fewer metadata</span>
@@ -360,7 +360,7 @@
                 <span class="tw-badge-status tw-badge-discussion">Discussion</span>
               </div>
             </div>
-          </div>
+          </a>
         </div>
       </div>
 
@@ -370,7 +370,7 @@
           <div class="tw-flex tw-flex-col tw-gap-2 tw-pb-3 tw-mb-3 tw-border-b tw-border-subtle">
             <div class="tw-flex tw-items-center tw-gap-2">
               <span class="tw-text-muted tw-text-sm tw-font-semibold">#2</span>
-              <span class="tw-text-primary tw-font-semibold">Grid card one</span>
+              <a href="#grid-card-one" class="tw-text-primary tw-font-semibold">Grid card one</a>
             </div>
             <div class="tw-flex tw-flex-wrap tw-items-center tw-gap-2">
               <span class="tw-badge tw-badge-approved">Approved</span>
@@ -382,7 +382,7 @@
           <div class="tw-flex tw-flex-col tw-gap-2 tw-pb-3 tw-mb-3 tw-border-b tw-border-subtle">
             <div class="tw-flex tw-items-center tw-gap-2">
               <span class="tw-text-muted tw-text-sm tw-font-semibold">#3</span>
-              <span class="tw-text-primary tw-font-semibold">Grid card two</span>
+              <a href="#grid-card-two" class="tw-text-primary tw-font-semibold">Grid card two</a>
             </div>
             <div class="tw-flex tw-flex-wrap tw-items-center tw-gap-2">
               <span class="tw-badge tw-badge-discussion">Discussion</span>
@@ -393,7 +393,7 @@
       </div>
 
       <ul class="rules">
-        <li>Karta składa się z klikalnego nagłówka i klikalnego ciała. Używaj atrybutu <code>data-detail-url</code> + <code>role="link"</code> na wrapperach, a linki wewnętrzne oznaczaj atrybutem <code>data-tw-stop-propagation</code> (delegat w <code>common/js/dom-utils.js</code>; nie używaj inline <code>onclick</code>).</li>
+        <li>Szczegóły otwiera natywny <code>&lt;a href&gt;</code>: cały nagłówek prostej karty albo tytuł, gdy obok są inne akcje. Przycisków ani innych linków nie zagnieżdżamy w odnośniku do szczegółów, a tekst opisu pozostaje możliwy do zaznaczenia.</li>
         <li>Nagłówek zawiera: numer, tytuł, badge status, meta (autor, data, liczniki).</li>
         <li>Ciało zawiera sekcje z ikoną + etykietą + treścią.</li>
         <li>Widok listy: karty jedna pod drugą w pionowej kolumnie (<code>.tw-proposals-list</code>), a każdy element ma zawsze dokładnie dwa wiersze informacyjne. Drugi wiersz pozostaje zarezerwowany także wtedy, gdy zawiera mniej danych.</li>

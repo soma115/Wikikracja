@@ -9,19 +9,18 @@
 
 <div class="tw-content-card" data-status="{{ i.status }}">
 
-  {# ── NAGŁÓWEK (klikalny → szczegóły, poza linkami dzieci) ── #}
-  <div class="tw-content-card-header" data-detail-url="{% url 'glosowania:details' pk=i.pk %}{% if detail_query %}?{{ detail_query }}{% endif %}" role="link" tabindex="0">
+  <div class="tw-content-card-header">
 
     <div class="tw-content-card-title-row">
       <span class="tw-proposal-card-num">#{{ i.pk }}</span>
-      <span class="tw-content-card-title">{{ i.display_title }}</span>
+      <a href="{% url 'glosowania:details' pk=i.pk %}{% if detail_query %}?{{ detail_query }}{% endif %}" class="tw-content-card-title">{{ i.display_title }}</a>
     </div>
 
     <div class="tw-content-card-meta tw-flex-nowrap">
       <div class="tw-flex tw-items-center tw-gap-2 tw-min-w-0 tw-overflow-hidden tw-flex-nowrap">
         {% if i.author %}
         <a href="{% url 'obywatele:obywatele_szczegoly' pk=i.author.pk %}"
-           class="tw-proposal-author-link tw-truncate" data-tw-stop-propagation
+           class="tw-proposal-author-link tw-truncate"
            title="{{ i.author|display_name }}">
           {% include "home/_user_avatar.html" with user=i.author size="md" %}
           <span class="tw-proposal-author-name">{{ i.author|display_name }}</span>
@@ -58,12 +57,12 @@
           <span class="tw-badge-status tw-badge-approved">{{ i.get_status_display }}</span>
         {% endif %}
         {% if i.chat_room_pulse_class %}
-          <a href="{{ i.chat_room_url }}" class="tw-chat-link {{ i.chat_room_pulse_class }}" data-tw-stop-propagation>
+          <a href="{{ i.chat_room_url }}" class="tw-chat-link {{ i.chat_room_pulse_class }}">
             <i class="fas fa-comment-dots"></i><span class="tw-view-label">{% trans 'Chat' %}</span>
             {% with n=i.chat_unread_count|default:0 %}{% if n %}<span class="tw-chat-count">{{ n }}</span>{% endif %}{% endwith %}
           </a>
         {% elif i.chat_room %}
-          <a href="{{ i.chat_room_url }}" class="tw-chat-link" data-tw-stop-propagation>
+          <a href="{{ i.chat_room_url }}" class="tw-chat-link">
             <i class="fas fa-comment-dots"></i><span class="tw-view-label">{% trans 'Chat' %}</span>
             {% with n=i.chat_unread_count|default:0 %}{% if n %}<span class="tw-chat-count">{{ n }}</span>{% endif %}{% endwith %}
           </a>
@@ -73,8 +72,7 @@
 
   </div>{# /.tw-content-card-header #}
 
-  {# ── CIAŁO — klikalne → szczegóły ── #}
-  <div class="tw-content-card-body" data-detail-url="{% url 'glosowania:details' pk=i.pk %}{% if detail_query %}?{{ detail_query }}{% endif %}" role="link" tabindex="0">
+  <div class="tw-content-card-body">
 
     {% if i.tresc %}
     <div class="tw-proposal-section--law">

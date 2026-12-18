@@ -284,11 +284,11 @@ Use the existing interaction primitives and their `data-tw-*` contracts:
 - `tw-popover.js`;
 - `tw-tab.js`.
 
-Do not use inline `onclick`. For nested links or buttons inside clickable cards, use `data-tw-stop-propagation`.
+Do not use inline `onclick`.
 
 ### Clickable cards and rows
 
-Use `data-detail-url` with `role="link"` and `tabindex="0"`. Navigation and keyboard activation are handled by `app.js`. Inner links and buttons must stop parent-card propagation with `data-tw-stop-propagation`.
+Use a native `<a href>` with the detail URL supplied by the view, including any list query parameters. A simple card can link its entire header. When a header has other actions, link the title and keep those actions independent. Leave long text selectable and avoid placing a stretched link over it or over interactive controls. Internal links follow the existing HTMX rules; the browser handles keyboard activation and opening new tabs.
 
 ### Hiding names for presentations
 

@@ -8,19 +8,18 @@
 
 <div class="tw-content-card" data-card-type="task" data-task-phase="{{ task.phase }}" data-task-status="{{ task.status }}">
 
-  {# ── NAGŁÓWEK (klikalny → szczegóły) ── #}
-  <div class="tw-content-card-header" data-detail-url="{% url 'tasks:detail' pk=task.pk %}{% if detail_query %}?{{ detail_query }}{% endif %}" role="link" tabindex="0">
+  <div class="tw-content-card-header">
 
     <div class="tw-content-card-title-row">
       <span class="tw-task-card-num">#{{ task.pk }}</span>
-      <span class="tw-content-card-title">{{ task.title }}</span>
+      <a href="{% url 'tasks:detail' pk=task.pk %}{% if detail_query %}?{{ detail_query }}{% endif %}" class="tw-content-card-title">{{ task.title }}</a>
     </div>
 
     <div class="tw-content-card-meta tw-flex-nowrap">
       <div class="tw-flex tw-items-center tw-gap-2 tw-min-w-0 tw-overflow-hidden tw-flex-nowrap">
         {% if task.assigned_to and task.assigned_to != request.user %}
           <a href="{% url 'obywatele:obywatele_szczegoly' pk=task.assigned_to.pk %}"
-             class="tw-task-coordinator-link tw-truncate" data-tw-stop-propagation
+             class="tw-task-coordinator-link tw-truncate"
              data-tw-toggle="tooltip"
              title="{% trans 'Coordinator' %}: {{ task.assigned_to|display_name }}">
             <i class="fas fa-user-gear tw-task-role-icon" aria-hidden="true"></i>
@@ -29,7 +28,7 @@
           </a>
         {% else %}
           <a href="{% url 'obywatele:obywatele_szczegoly' pk=request.user.pk %}"
-             class="tw-task-coordinator-link tw-truncate" data-tw-stop-propagation
+             class="tw-task-coordinator-link tw-truncate"
              data-coord-state="me"{% if not task.assigned_to %} hidden{% endif %}
              data-tw-toggle="tooltip"
              title="{% trans 'Coordinator' %}: {{ request.user|display_name }}">
@@ -71,7 +70,7 @@
         {% if task.is_active %}<span class="tw-badge-status tw-badge-light">{{ task.get_phase_display }}</span>{% endif %}
         {% if task.status == 'completed' %}<span class="tw-badge-status tw-badge-approved">{% trans 'Completed' %}</span>{% elif task.status == 'cancelled' %}<span class="tw-badge-status tw-badge-discussion">{% trans 'Cancelled' %}</span>{% endif %}
         {% if task.chat_room_url %}
-          <a href="{{ task.chat_room_url }}" class="tw-chat-link {{ task.chat_room_pulse_class|default:'' }}" data-tw-stop-propagation>
+          <a href="{{ task.chat_room_url }}" class="tw-chat-link {{ task.chat_room_pulse_class|default:'' }}">
             <i class="fas fa-comment-dots"></i><span class="tw-view-label">{% trans 'Chat' %}</span>
             {% with n=task.chat_unread_count|default:0 %}{% if n %}<span class="tw-chat-count">{{ n }}</span>{% endif %}{% endwith %}
           </a>
@@ -81,8 +80,7 @@
 
   </div>{# /.tw-content-card-header #}
 
-  {# ── CIAŁO (klikalne → szczegóły) ── #}
-  <div class="tw-content-card-body" data-detail-url="{% url 'tasks:detail' pk=task.pk %}{% if detail_query %}?{{ detail_query }}{% endif %}" role="link" tabindex="0">
+  <div class="tw-content-card-body">
 
     {# Pełny opis #}
     {% if task.description %}
@@ -99,7 +97,7 @@
       <span class="tw-task-assignee-label">{% trans 'Coordinator:' %}</span>
       <a href="{% if task.assigned_to %}{% url 'obywatele:obywatele_szczegoly' pk=task.assigned_to.pk %}{% else %}#{% endif %}"
          class="tw-task-assignee-link" data-coord-assignee
-         {% if not task.assigned_to %}hidden {% endif %}data-tw-stop-propagation>
+         {% if not task.assigned_to %}hidden{% endif %}>
         <span data-coord-avatar data-avatar-size="md">{% if task.assigned_to %}{% include "home/_user_avatar.html" with user=task.assigned_to size="md" %}{% endif %}</span>
         <span class="tw-task-assignee-name" data-coord-name>{{ task.assigned_to|display_name }}</span>
       </a>
@@ -115,7 +113,6 @@
         <input type="hidden" name="next" value="{{ request.get_full_path }}">
         <button type="submit"
                 class="tw-task-vote-btn tw-task-vote-btn--up{% if task.user_vote_value == 1 %} tw-active{% endif %}"
-                data-tw-stop-propagation
                 data-text-active="{% trans 'Helping' %}"
                 data-text-inactive="{% trans 'I want to help' %}"
                 data-icon-active="fa-check"
@@ -138,7 +135,6 @@
         <input type="hidden" name="next" value="{{ request.get_full_path }}">
         <button type="submit"
                 class="tw-task-vote-btn tw-task-vote-btn--down{% if task.user_vote_value == -1 %} tw-active{% endif %}"
-                data-tw-stop-propagation
                 data-text-active="{% trans 'Against' %}"
                 data-text-inactive="{% trans 'Block' %}"
                 data-icon-active="fa-check"
@@ -160,7 +156,7 @@
         <form method="post" action="{% url 'tasks:resign' task.pk %}" data-coord-state="me"{% if not task.assigned_to %} hidden{% endif %}>
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ request.get_full_path }}">
-          <button type="submit" class="tw-task-resign-btn" data-tw-stop-propagation
+          <button type="submit" class="tw-task-resign-btn"
                   data-tw-toggle="tooltip"
                   title="{% trans 'Step down from coordinating this activity' %}">
             <i class="fas fa-right-from-bracket"></i> {% trans 'Resign as coordinator' %}
@@ -169,7 +165,7 @@
         <form method="post" action="{% url 'tasks:take' task.pk %}" data-coord-state="empty"{% if task.assigned_to %} hidden{% endif %}>
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ request.get_full_path }}">
-          <button type="submit" class="tw-task-take-btn" data-tw-stop-propagation
+          <button type="submit" class="tw-task-take-btn"
                   data-tw-toggle="tooltip"
                   title="{% trans 'Take responsibility for coordinating this activity' %}">
             <i class="fas fa-user-gear"></i> {% trans 'Become coordinator' %}

@@ -4,20 +4,19 @@
     {# ── List view ── #}
     <div id="citizens-list-view" data-view-only="list" class="tw-proposals-list">
       {% for i in uid %}
+      {% url 'obywatele:obywatele_szczegoly' pk=i.pk as profile_url %}
       <div class="tw-content-card tw-user-row" data-user-id="{{ i.pk }}" data-search="{{ i.username }} {{ i.first_name }} {{ i.last_name }}">
-        <div class="tw-content-card-header"
-             data-detail-url="{% url 'obywatele:obywatele_szczegoly' pk=i.pk %}{% if sort_param %}?{{ sort_param }}{% endif %}"
-             role="link" tabindex="0">
+        <div class="tw-content-card-header">
           <div class="tw-content-card-title-row tw-w-full tw-min-w-0">
             {% include "home/_user_avatar.html" with user=i size="sm" %}
-            <span class="tw-content-card-title tw-inline-flex tw-items-center tw-gap-1"><span class="tw-min-w-0 tw-truncate tw-citizen-name">{% if i.first_name or i.last_name %}{{ i.first_name|title }} {{ i.last_name|title }}{% else %}{{ i|display_name }}{% endif %}</span><span data-voice-listener-key="{{ i.audio_presence_key }}" class="tw-d-none tw-shrink-0 tw-text-success" title="{% trans 'Ready for a group conversation' %}" role="img" aria-label="{% trans 'Ready for a group conversation' %}"><i class="fas fa-volume-high" aria-hidden="true"></i></span><span data-voice-microphone-key="{{ i.audio_presence_key }}" data-label-on="{% trans 'Microphone on' %}" data-label-off="{% trans 'Microphone off' %}" class="tw-d-none tw-shrink-0 tw-text-danger" title="{% trans 'Microphone off' %}" role="img" aria-label="{% trans 'Microphone off' %}"><i data-voice-microphone-enabled class="fas fa-microphone tw-d-none" aria-hidden="true"></i><i data-voice-microphone-muted class="fas fa-microphone-slash" aria-hidden="true"></i></span><span data-voice-quality-key="{{ i.audio_presence_key }}" class="tw-d-none tw-inline-flex tw-items-center tw-gap-1 tw-shrink-0 tw-text-muted" title="{% trans 'Connection quality unknown' %}" aria-label="{% trans 'Connection quality unknown' %}" role="img"><span data-voice-quality-bars class="tw-voice-bars" aria-hidden="true"><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span></span><span data-voice-quality-loss class="tw-font-mono tw-voice-loss"></span></span></span>
+            <span class="tw-content-card-title tw-inline-flex tw-items-center tw-gap-1"><a href="{{ profile_url }}{% if sort_param %}?{{ sort_param }}{% endif %}" class="tw-min-w-0 tw-truncate tw-citizen-name tw-text-primary">{% if i.first_name or i.last_name %}{{ i.first_name|title }} {{ i.last_name|title }}{% else %}{{ i|display_name }}{% endif %}</a><span data-voice-listener-key="{{ i.audio_presence_key }}" class="tw-d-none tw-shrink-0 tw-text-success" title="{% trans 'Ready for a group conversation' %}" role="img" aria-label="{% trans 'Ready for a group conversation' %}"><i class="fas fa-volume-high" aria-hidden="true"></i></span><span data-voice-microphone-key="{{ i.audio_presence_key }}" data-label-on="{% trans 'Microphone on' %}" data-label-off="{% trans 'Microphone off' %}" class="tw-d-none tw-shrink-0 tw-text-danger" title="{% trans 'Microphone off' %}" role="img" aria-label="{% trans 'Microphone off' %}"><i data-voice-microphone-enabled class="fas fa-microphone tw-d-none" aria-hidden="true"></i><i data-voice-microphone-muted class="fas fa-microphone-slash" aria-hidden="true"></i></span><span data-voice-quality-key="{{ i.audio_presence_key }}" class="tw-d-none tw-inline-flex tw-items-center tw-gap-1 tw-shrink-0 tw-text-muted" title="{% trans 'Connection quality unknown' %}" aria-label="{% trans 'Connection quality unknown' %}" role="img"><span data-voice-quality-bars class="tw-voice-bars" aria-hidden="true"><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span></span><span data-voice-quality-loss class="tw-font-mono tw-voice-loss"></span></span></span>
             {% if i.near_threshold %}<span class="tw-badge-status tw-badge-warning" title="{% trans 'This person has low reputation points' %}">!</span>{% endif %}
-            {% if i.pk != request.user.pk %}{% if i.personal_acceptance == 1 %}<span class="tw-badge-status tw-badge-approved" title="{% trans 'You support this person' %}"><i class="fas fa-check"></i></span>{% elif i.personal_acceptance == -1 %}<span class="tw-badge-status tw-badge-rejected" title="{% trans 'You do not support this person' %}"><i class="fas fa-times"></i></span>{% elif i.personal_rated %}<span class="tw-badge-status tw-badge-secondary" title="{% trans 'You are neutral about this person' %}"><i class="fas fa-circle"></i></span>{% else %}<a href="{% url 'obywatele:obywatele_szczegoly' pk=i.pk %}{% if sort_param %}?{{ sort_param }}{% endif %}#section-stosunek" class="tw-badge-status tw-badge-secondary tw-animate-pulse" data-tw-stop-propagation title="{% trans 'What is your attitude towards this person?' %}" aria-label="{% trans 'What is your attitude towards this person?' %}"><i class="fas fa-question" aria-hidden="true"></i></a>{% endif %}{% endif %}
+            {% if i.pk != request.user.pk %}{% if i.personal_acceptance == 1 %}<span class="tw-badge-status tw-badge-approved" title="{% trans 'You support this person' %}"><i class="fas fa-check"></i></span>{% elif i.personal_acceptance == -1 %}<span class="tw-badge-status tw-badge-rejected" title="{% trans 'You do not support this person' %}"><i class="fas fa-times"></i></span>{% elif i.personal_rated %}<span class="tw-badge-status tw-badge-secondary" title="{% trans 'You are neutral about this person' %}"><i class="fas fa-circle"></i></span>{% else %}<a href="{{ profile_url }}{% if sort_param %}?{{ sort_param }}{% endif %}#section-stosunek" class="tw-badge-status tw-badge-secondary tw-animate-pulse" title="{% trans 'What is your attitude towards this person?' %}" aria-label="{% trans 'What is your attitude towards this person?' %}"><i class="fas fa-question" aria-hidden="true"></i></a>{% endif %}{% endif %}
             {% if i.pending_deletion %}<span class="tw-badge-status tw-badge-danger" title="{% trans 'This person has requested account deletion' %}"><i class="fas fa-trash" aria-hidden="true"></i></span>{% endif %}
             <div class="tw-flex tw-items-center tw-gap-2 tw-ms-auto tw-shrink-0">
-              {% if i.email %}<a href="mailto:{{ i.email }}" class="tw-btn tw-w-8 tw-h-8 tw-p-0 tw-aspect-square tw-flex-none tw-btn-info" data-tw-stop-propagation title="{{ i.email }}"><i class="fas fa-envelope"></i></a>{% else %}<span class="tw-btn tw-w-8 tw-h-8 tw-p-0 tw-aspect-square tw-flex-none tw-btn-outline-secondary" data-tw-stop-propagation aria-disabled="true" title="{% trans 'No email' %}"><i class="fas fa-envelope"></i></span>{% endif %}
-              {% if i.uzytkownik.contact_url %}<a href="{{ i.uzytkownik.contact_url }}" class="tw-btn tw-w-8 tw-h-8 tw-p-0 tw-aspect-square tw-flex-none tw-btn-contact" data-contact-method="{{ i.uzytkownik.effective_contact_method }}" data-tw-stop-propagation target="_blank" rel="noopener" title="{{ i.uzytkownik.get_effective_contact_method_display|default:'Contact' }}"><i class="{{ i.uzytkownik.contact_icon }}"></i></a>{% else %}<span class="tw-btn tw-w-8 tw-h-8 tw-p-0 tw-aspect-square tw-flex-none tw-btn-outline-secondary" data-tw-stop-propagation aria-disabled="true" title="{% trans 'No contact method' %}"><i class="fas fa-phone"></i></span>{% endif %}
-              {% if i.pk != request.user.pk %}<a href="{% url 'chat:open_dm' pk=i.pk %}" class="tw-btn tw-w-8 tw-h-8 tw-p-0 tw-aspect-square tw-flex-none tw-btn-primary" data-tw-stop-propagation hx-boost="false" title="{% trans 'Direct message' %}"><i class="fas fa-comment-dots"></i>{% if i.dm_unread_count %}<span class="tw-chat-count">{{ i.dm_unread_count }}</span>{% endif %}</a>{% else %}<span class="tw-btn tw-w-8 tw-h-8 tw-p-0 tw-aspect-square tw-flex-none tw-btn-outline-secondary" data-tw-stop-propagation aria-disabled="true" title="{% trans 'This is you' %}"><i class="fas fa-comment-dots"></i></span>{% endif %}
+              {% if i.email %}<a href="mailto:{{ i.email }}" class="tw-btn tw-w-8 tw-h-8 tw-p-0 tw-aspect-square tw-flex-none tw-btn-info" title="{{ i.email }}"><i class="fas fa-envelope"></i></a>{% else %}<span class="tw-btn tw-w-8 tw-h-8 tw-p-0 tw-aspect-square tw-flex-none tw-btn-outline-secondary" aria-disabled="true" title="{% trans 'No email' %}"><i class="fas fa-envelope"></i></span>{% endif %}
+              {% if i.uzytkownik.contact_url %}<a href="{{ i.uzytkownik.contact_url }}" class="tw-btn tw-w-8 tw-h-8 tw-p-0 tw-aspect-square tw-flex-none tw-btn-contact" data-contact-method="{{ i.uzytkownik.effective_contact_method }}" target="_blank" rel="noopener" title="{{ i.uzytkownik.get_effective_contact_method_display|default:'Contact' }}"><i class="{{ i.uzytkownik.contact_icon }}"></i></a>{% else %}<span class="tw-btn tw-w-8 tw-h-8 tw-p-0 tw-aspect-square tw-flex-none tw-btn-outline-secondary" aria-disabled="true" title="{% trans 'No contact method' %}"><i class="fas fa-phone"></i></span>{% endif %}
+              {% if i.pk != request.user.pk %}<a href="{% url 'chat:open_dm' pk=i.pk %}" class="tw-btn tw-w-8 tw-h-8 tw-p-0 tw-aspect-square tw-flex-none tw-btn-primary" hx-boost="false" title="{% trans 'Direct message' %}"><i class="fas fa-comment-dots"></i>{% if i.dm_unread_count %}<span class="tw-chat-count">{{ i.dm_unread_count }}</span>{% endif %}</a>{% else %}<span class="tw-btn tw-w-8 tw-h-8 tw-p-0 tw-aspect-square tw-flex-none tw-btn-outline-secondary" aria-disabled="true" title="{% trans 'This is you' %}"><i class="fas fa-comment-dots"></i></span>{% endif %}
             </div>
           </div>
         </div>
@@ -28,28 +27,25 @@
     {# ── Grid view ── #}
     <div id="citizens-grid-view" data-view-only="grid" class="tw-citizens-grid tw-proposals-list">
       {% for i in uid %}
+      {% url 'obywatele:obywatele_szczegoly' pk=i.pk as profile_url %}
       <div class="tw-citizen-card tw-text-start tw-items-start tw-min-w-0 tw-max-w-full tw-overflow-hidden"
            data-user-id="{{ i.pk }}"
-           data-detail-url="{% url 'obywatele:obywatele_szczegoly' pk=i.pk %}{% if sort_param %}?{{ sort_param }}{% endif %}"
-           role="link" tabindex="0"
            data-search="{{ i.username }} {{ i.first_name }} {{ i.last_name }}">
         <div class="tw-flex tw-gap-3 tw-w-full tw-min-w-0 tw-max-w-full">
           <div class="tw-shrink-0 tw-relative">
             {% include "home/_user_avatar.html" with user=i size="5xl" %}
           </div>
-          <div class="tw-flex tw-flex-col tw-justify-center tw-min-w-0 tw-flex-1">
-            <span class="tw-font-semibold tw-text-primary tw-truncate tw-citizen-name">
-              {% if i.first_name %}{{ i.first_name|title }}{% else %}{{ i|display_name }}{% endif %}
-            </span>
-            <div class="tw-flex tw-items-center tw-gap-2 tw-min-w-0">
-              <span class="tw-font-semibold tw-text-primary tw-truncate tw-citizen-name">
-                {% if i.last_name %}{{ i.last_name|title }}{% else %}-{% endif %}
+          <div class="tw-flex tw-items-center tw-gap-2 tw-min-w-0 tw-flex-1">
+            <a href="{{ profile_url }}{% if sort_param %}?{{ sort_param }}{% endif %}" class="tw-flex tw-flex-col tw-min-w-0 tw-font-semibold tw-text-primary">
+              <span class="tw-truncate tw-citizen-name">{% if i.first_name %}{{ i.first_name|title }}{% else %}{{ i|display_name }}{% endif %}</span>
+              <span class="tw-flex tw-items-center tw-gap-2 tw-min-w-0">
+                <span class="tw-truncate tw-citizen-name">{% if i.last_name %}{{ i.last_name|title }}{% else %}-{% endif %}</span>
+                <span data-voice-listener-key="{{ i.audio_presence_key }}" class="tw-d-none tw-shrink-0 tw-text-success" title="{% trans 'Ready for a group conversation' %}" role="img" aria-label="{% trans 'Ready for a group conversation' %}"><i class="fas fa-volume-high" aria-hidden="true"></i></span>
+                <span data-voice-microphone-key="{{ i.audio_presence_key }}" data-label-on="{% trans 'Microphone on' %}" data-label-off="{% trans 'Microphone off' %}" class="tw-d-none tw-shrink-0 tw-text-danger" title="{% trans 'Microphone off' %}" role="img" aria-label="{% trans 'Microphone off' %}"><i data-voice-microphone-enabled class="fas fa-microphone tw-d-none" aria-hidden="true"></i><i data-voice-microphone-muted class="fas fa-microphone-slash" aria-hidden="true"></i></span>
+                <span data-voice-quality-key="{{ i.audio_presence_key }}" class="tw-d-none tw-inline-flex tw-items-center tw-gap-1 tw-shrink-0 tw-text-muted" title="{% trans 'Connection quality unknown' %}" aria-label="{% trans 'Connection quality unknown' %}" role="img"><span data-voice-quality-bars class="tw-voice-bars" aria-hidden="true"><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span></span><span data-voice-quality-loss class="tw-font-mono tw-voice-loss"></span></span>
               </span>
-              <span data-voice-listener-key="{{ i.audio_presence_key }}" class="tw-d-none tw-shrink-0 tw-text-success" title="{% trans 'Ready for a group conversation' %}" role="img" aria-label="{% trans 'Ready for a group conversation' %}"><i class="fas fa-volume-high" aria-hidden="true"></i></span>
-              <span data-voice-microphone-key="{{ i.audio_presence_key }}" data-label-on="{% trans 'Microphone on' %}" data-label-off="{% trans 'Microphone off' %}" class="tw-d-none tw-shrink-0 tw-text-danger" title="{% trans 'Microphone off' %}" role="img" aria-label="{% trans 'Microphone off' %}"><i data-voice-microphone-enabled class="fas fa-microphone tw-d-none" aria-hidden="true"></i><i data-voice-microphone-muted class="fas fa-microphone-slash" aria-hidden="true"></i></span>
-              <span data-voice-quality-key="{{ i.audio_presence_key }}" class="tw-d-none tw-inline-flex tw-items-center tw-gap-1 tw-shrink-0 tw-text-muted" title="{% trans 'Connection quality unknown' %}" aria-label="{% trans 'Connection quality unknown' %}" role="img"><span data-voice-quality-bars class="tw-voice-bars" aria-hidden="true"><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span><span class="tw-voice-bar"></span></span><span data-voice-quality-loss class="tw-font-mono tw-voice-loss"></span></span>
-              {% if i.pk != request.user.pk %}{% if i.personal_acceptance == 1 %}<span class="tw-badge-status tw-badge-approved" title="{% trans 'You support this person' %}"><i class="fas fa-check"></i></span>{% elif i.personal_acceptance == -1 %}<span class="tw-badge-status tw-badge-rejected" title="{% trans 'You do not support this person' %}"><i class="fas fa-times"></i></span>{% elif i.personal_rated %}<span class="tw-badge-status tw-badge-secondary" title="{% trans 'You are neutral about this person' %}"><i class="fas fa-circle"></i></span>{% else %}<a href="{% url 'obywatele:obywatele_szczegoly' pk=i.pk %}{% if sort_param %}?{{ sort_param }}{% endif %}#section-stosunek" class="tw-badge-status tw-badge-secondary tw-animate-pulse" data-tw-stop-propagation title="{% trans 'What is your attitude towards this person?' %}" aria-label="{% trans 'What is your attitude towards this person?' %}"><i class="fas fa-question" aria-hidden="true"></i></a>{% endif %}{% endif %}
-            </div>
+            </a>
+            {% if i.pk != request.user.pk %}{% if i.personal_acceptance == 1 %}<span class="tw-badge-status tw-badge-approved" title="{% trans 'You support this person' %}"><i class="fas fa-check"></i></span>{% elif i.personal_acceptance == -1 %}<span class="tw-badge-status tw-badge-rejected" title="{% trans 'You do not support this person' %}"><i class="fas fa-times"></i></span>{% elif i.personal_rated %}<span class="tw-badge-status tw-badge-secondary" title="{% trans 'You are neutral about this person' %}"><i class="fas fa-circle"></i></span>{% else %}<a href="{{ profile_url }}{% if sort_param %}?{{ sort_param }}{% endif %}#section-stosunek" class="tw-badge-status tw-badge-secondary tw-animate-pulse" title="{% trans 'What is your attitude towards this person?' %}" aria-label="{% trans 'What is your attitude towards this person?' %}"><i class="fas fa-question" aria-hidden="true"></i></a>{% endif %}{% endif %}
           </div>
           {% if i.uzytkownik.city_display or i.uzytkownik.voivodeship or i.near_threshold or i.pending_deletion %}
           <div class="tw-flex tw-flex-col tw-items-end tw-justify-center tw-gap-1 tw-min-w-0 tw-shrink-0 tw-text-end tw-text-xs tw-text-muted">
@@ -74,7 +70,7 @@
             <span class="tw-font-semibold tw-text-primary">{% trans "Activities" %}</span>
             {% if i.coordinated_tasks %}
               {% for task in i.coordinated_tasks %}
-              <a href="{% url 'tasks:detail' pk=task.pk %}" class="tw-block tw-w-full tw-min-w-0 tw-max-w-full tw-truncate tw-text-primary tw-no-underline" data-tw-stop-propagation title="{{ task.title }}">{{ task.title }}</a>
+              <a href="{% url 'tasks:detail' pk=task.pk %}" class="tw-block tw-w-full tw-min-w-0 tw-max-w-full tw-truncate tw-text-primary tw-no-underline" title="{{ task.title }}">{{ task.title }}</a>
               {% endfor %}
             {% else %}
               <span class="tw-flex tw-flex-col tw-gap-1 tw-text-muted" aria-label="{% trans 'No activities' %}">
@@ -87,30 +83,30 @@
           </div>
           <div class="tw-flex tw-flex-col tw-items-end tw-justify-end tw-gap-2 tw-shrink-0">
           {% if i.email %}
-          <a href="mailto:{{ i.email }}" class="tw-btn tw-btn-info tw-w-10 tw-h-10 tw-flex-none tw-aspect-square tw-p-1" data-tw-stop-propagation title="{{ i.email }}">
+          <a href="mailto:{{ i.email }}" class="tw-btn tw-btn-info tw-w-10 tw-h-10 tw-flex-none tw-aspect-square tw-p-1" title="{{ i.email }}">
             <i class="fas fa-envelope tw-text-lg"></i>
           </a>
           {% else %}
-          <span class="tw-btn tw-btn-outline-secondary tw-w-10 tw-h-10 tw-flex-none tw-aspect-square tw-p-1" data-tw-stop-propagation aria-disabled="true" title="{% trans 'No email' %}">
+          <span class="tw-btn tw-btn-outline-secondary tw-w-10 tw-h-10 tw-flex-none tw-aspect-square tw-p-1" aria-disabled="true" title="{% trans 'No email' %}">
             <i class="fas fa-envelope tw-text-lg"></i>
           </span>
           {% endif %}
           {% if i.uzytkownik.contact_url %}
-          <a href="{{ i.uzytkownik.contact_url }}" class="tw-btn tw-btn-contact tw-w-10 tw-h-10 tw-flex-none tw-aspect-square tw-p-1" data-contact-method="{{ i.uzytkownik.effective_contact_method }}" data-tw-stop-propagation target="_blank" rel="noopener" title="{{ i.uzytkownik.get_effective_contact_method_display|default:'Contact' }}">
+          <a href="{{ i.uzytkownik.contact_url }}" class="tw-btn tw-btn-contact tw-w-10 tw-h-10 tw-flex-none tw-aspect-square tw-p-1" data-contact-method="{{ i.uzytkownik.effective_contact_method }}" target="_blank" rel="noopener" title="{{ i.uzytkownik.get_effective_contact_method_display|default:'Contact' }}">
             <i class="{{ i.uzytkownik.contact_icon }} tw-text-lg"></i>
           </a>
           {% else %}
-          <span class="tw-btn tw-btn-outline-secondary tw-w-10 tw-h-10 tw-flex-none tw-aspect-square tw-p-1" data-tw-stop-propagation aria-disabled="true" title="{% trans 'No contact method' %}">
+          <span class="tw-btn tw-btn-outline-secondary tw-w-10 tw-h-10 tw-flex-none tw-aspect-square tw-p-1" aria-disabled="true" title="{% trans 'No contact method' %}">
             <i class="fas fa-phone tw-text-lg"></i>
           </span>
           {% endif %}
           {% if i.pk != request.user.pk %}
-          <a href="{% url 'chat:open_dm' pk=i.pk %}" class="tw-btn tw-btn-primary tw-w-10 tw-h-10 tw-flex-none tw-aspect-square tw-p-1" data-tw-stop-propagation hx-boost="false" title="{% trans 'Direct message' %}">
+          <a href="{% url 'chat:open_dm' pk=i.pk %}" class="tw-btn tw-btn-primary tw-w-10 tw-h-10 tw-flex-none tw-aspect-square tw-p-1" hx-boost="false" title="{% trans 'Direct message' %}">
             <i class="fas fa-comment-dots tw-text-lg"></i>
             {% if i.dm_unread_count %}<span class="tw-chat-count">{{ i.dm_unread_count }}</span>{% endif %}
           </a>
           {% else %}
-          <span class="tw-btn tw-btn-outline-secondary tw-w-10 tw-h-10 tw-flex-none tw-aspect-square tw-p-1" data-tw-stop-propagation aria-disabled="true" title="{% trans 'This is you' %}">
+          <span class="tw-btn tw-btn-outline-secondary tw-w-10 tw-h-10 tw-flex-none tw-aspect-square tw-p-1" aria-disabled="true" title="{% trans 'This is you' %}">
             <i class="fas fa-comment-dots tw-text-lg"></i>
           </span>
           {% endif %}

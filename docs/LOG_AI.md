@@ -2,6 +2,13 @@
 
 {% raw %}
 
+## 2026-12-18: Natywne odnośniki do szczegółów na kartach
+
+- **Zakres:** linki HTML w 14 szablonach zamiast nawigacji z atrybutu danych; usunięcie dedykowanych globalnych listenerów i mechanizmu blokowania ich dla akcji na kartach.
+- **Uzasadnienie:** przeglądarka obsługuje klawiaturę, menu kontekstowe i otwieranie w nowej karcie bez emulacji w JavaScripcie.
+- **Spodziewany efekt:** linki zachowują kontekst listy oraz zwykłą nawigację HTMX, akcje obok linku pozostają niezależne, a opisy i notatki nie działają jak przyciski.
+- **Weryfikacja:** pełny `scripts/run_tests.py`: 1755 testów pytest, 425 Jest i 57 Playwright (18 pominiętych). Test Działań potwierdza otwieranie szczegółów w nowej karcie z zachowaniem filtrów, nawigację klawiszem Enter i dotknięciem oraz brak nawigacji po kliknięciu opisu.
+
 ## 2026-12-18: Jeden menedżer kategorii Transakcji
 
 - **Zakres:** dodawanie, edycja i usuwanie kategorii tylko we wspólnym modalu i przez jego istniejące API. Lista i szczegóły kategorii zachowują adresy; ze szczegółów można wrócić do listy z menedżerem.
