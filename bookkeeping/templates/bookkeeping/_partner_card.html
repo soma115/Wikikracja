@@ -1,7 +1,7 @@
 {% load i18n %}
 
 <div class="tw-content-card">
-  <a href="{% url 'bookkeeping:partner_detail' partner.pk %}" class="tw-content-card-header">
+  <a href="{% url 'bookkeeping:partner_detail' partner.pk %}{% if detail_query %}?{{ detail_query }}{% endif %}" class="tw-content-card-header">
     <div class="tw-content-card-title-row">
       <span class="tw-proposal-card-num">#{{ partner.pk }}</span>
       <span class="tw-content-card-title">{{ partner.name }}</span>

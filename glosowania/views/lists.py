@@ -35,6 +35,18 @@ def _countdown_end(value):
     return timezone.make_aware(datetime.combine(value, datetime_time.min), timezone.get_current_timezone())
 
 
+def _status_list_queryset(params, status, *, author_signed=False):
+    """Return the filtered and ordered queryset shared by status lists and detail navigation."""
+    sort, order = normalize_sort_order(params, ('date', 'none'))
+    qs = Decyzja.objects.filter(status=status)
+    search_query = params.get('q', '').strip()
+    if search_query:
+        qs = qs.filter(Q(title__icontains=search_query) | Q(tresc__icontains=search_query) | Q(uzasadnienie__icontains=search_query))
+    if author_signed:
+        qs = qs.annotate(_signed=author_signed_exists()).filter(_signed=True)
+    return _apply_sort(qs, sort, order)
+
+
 def _status_list(request: HttpRequest, status, *, author_signed=False, pulse=False):
     """Shared list view for a single Decyzja status.
 
@@ -49,12 +61,7 @@ def _status_list(request: HttpRequest, status, *, author_signed=False, pulse=Fal
         for item in toolbar_sort_items:
             separator = '&' if '?' in item['url'] else '?'
             item['url'] += f'{separator}q={encoded_query}'
-    qs = Decyzja.objects.filter(status=status)
-    if search_query:
-        qs = qs.filter(Q(title__icontains=search_query) | Q(tresc__icontains=search_query) | Q(uzasadnienie__icontains=search_query))
-    if author_signed:
-        qs = qs.annotate(_signed=author_signed_exists()).filter(_signed=True)
-    votings = list(_apply_sort(qs, sort, order))
+    votings = list(_status_list_queryset(request.GET, status, author_signed=author_signed))
     unread_counts = ChatRoomRepository(request.user).get_unread_message_counts_for_rooms_sync([voting.chat_room_id for voting in votings])
     parameters = SiteParameters.get() if status == Decyzja.Status.PROPOSITION else None
     for voting in votings:

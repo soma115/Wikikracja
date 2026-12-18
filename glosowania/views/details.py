@@ -15,12 +15,13 @@ from chat.i18n import get_translations as get_chat_translations
 from chat.room_repository import ChatRoomRepository
 from chat.signals import chat_message_requested
 from core.signals import vote_argument_added
-from core.utils import build_site_url
+from core.utils import build_detail_navigation, build_site_url
 from glosowania.forms import ArgumentForm
 from glosowania.models import Argument, Decyzja, KtoJuzGlosowal, VoteCode, ZebranePodpisy
 from site_settings.models import SiteParameters
 
 from .common import log
+from .lists import _status_list_queryset
 from .voting import _cast_vote, _get_and_check_decision, _handle_locked_vote, _is_database_locked
 
 
@@ -143,9 +144,8 @@ def details(request: HttpRequest, pk: int):
     # List of voters
     voters = KtoJuzGlosowal.objects.filter(projekt=pk).select_related('ktory_uzytkownik_juz_zaglosowal').order_by('ktory_uzytkownik_juz_zaglosowal__username')
 
-    # Previous and Next - use szczegoly instead of another query
-    prev = Decyzja.objects.filter(pk__lt=szczegoly.pk, status=szczegoly.status).order_by('-pk').first()
-    next = Decyzja.objects.filter(pk__gt=szczegoly.pk, status=szczegoly.status).order_by('pk').first()
+    navigation_items = _status_list_queryset(request.GET, szczegoly.status, author_signed=szczegoly.status in (Decyzja.Status.DISCUSSION, Decyzja.Status.REFERENDUM))
+    navigation = build_detail_navigation(request, navigation_items, pk, 'glosowania:details')
 
     chat_room = szczegoly.chat_room
 
@@ -180,8 +180,8 @@ def details(request: HttpRequest, pk: int):
             'current_user': request.user,
             'state': szczegoly.get_status_display(),
             'data_referendum_stop': szczegoly.data_referendum_stop,
-            'prev': prev,
-            'next': next,
+            'previous_url': navigation['previous_url'],
+            'next_url': navigation['next_url'],
             'chat_room': chat_room,
             'chat_room_pulse_class': chat_room_pulse_class,
             'chat_unread_count': chat_unread_count,
@@ -191,7 +191,6 @@ def details(request: HttpRequest, pk: int):
             'MESSAGE_MAX_LENGTH': s.MESSAGE_MAX_LENGTH,
             'ec_translations': get_chat_translations(),
             'stepper_status': szczegoly.status,
-            'detail_query': request.GET.urlencode(),
         },
     )
 

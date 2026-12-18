@@ -12,6 +12,7 @@ from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import OperationalError
 from django.test import Client
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import override
@@ -1531,3 +1532,37 @@ def test_status_lists_show_stage_countdowns_and_completion_date(sample_users):
     approved_date = timezone.localtime(approved.data_ostatniej_modyfikacji).strftime('%d.%m.%Y')
     assert approved_date in approved_response.content.decode()
     assert 'data-countdown' not in approved_response.content.decode()
+
+
+@pytest.mark.django_db
+def test_detail_navigation_follows_list_order_search_and_author_signature(sample_users):
+    author, other = sample_users[0], sample_users[1]
+    matching_old = Decyzja.objects.create(title='navigation-target old', tresc='x', author=author, status=Decyzja.Status.DISCUSSION)
+    unsigned = Decyzja.objects.create(title='navigation-target unsigned', tresc='x', author=author, status=Decyzja.Status.DISCUSSION)
+    noise = Decyzja.objects.create(title='other proposal', tresc='x', author=author, status=Decyzja.Status.DISCUSSION)
+    matching_new = Decyzja.objects.create(title='navigation-target new', tresc='x', author=author, status=Decyzja.Status.DISCUSSION)
+    for decision in (matching_old, matching_new, noise):
+        ZebranePodpisy.objects.create(projekt=decision, podpis_uzytkownika=author)
+    ZebranePodpisy.objects.create(projekt=unsigned, podpis_uzytkownika=other)
+
+    client = Client()
+    client.force_login(author)
+    detail_url = reverse('glosowania:details', args=[matching_old.pk])
+    response = client.get(detail_url, {'q': 'navigation-target'})
+
+    assert response.context['previous_url'] == f"{reverse('glosowania:details', args=[matching_new.pk])}?q=navigation-target"
+    assert response.context['next_url'] is None
+
+
+@pytest.mark.django_db
+def test_detail_navigation_follows_requested_ascending_order(sample_users):
+    author = sample_users[0]
+    older = Decyzja.objects.create(title='ordered older', tresc='x', author=author, status=Decyzja.Status.PROPOSITION)
+    newer = Decyzja.objects.create(title='ordered newer', tresc='x', author=author, status=Decyzja.Status.PROPOSITION)
+
+    client = Client()
+    client.force_login(author)
+    response = client.get(reverse('glosowania:details', args=[older.pk]), {'sort': 'date', 'order': 'asc'})
+
+    assert response.context['previous_url'] is None
+    assert response.context['next_url'] == f"{reverse('glosowania:details', args=[newer.pk])}?sort=date&order=asc"

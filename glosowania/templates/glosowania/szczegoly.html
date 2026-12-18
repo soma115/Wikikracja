@@ -8,7 +8,7 @@
 {% block glosowania %}
 
 <div class="tw-container tw-my-4">
-{% include 'home/includes/detail_header.html' with title=id.display_title meta_include='glosowania/_detail_meta.html' navigation_include='glosowania/_detail_navigation.html' actions_include='glosowania/_detail_actions.html' %}
+{% include 'home/includes/detail_header.html' with title=id.display_title meta_include='glosowania/_detail_meta.html' navigation_include='home/includes/detail_navigation.html' actions_include='glosowania/_detail_actions.html' %}
 {% if id.referendum_restart_count %}
 <div class="tw-alert tw-alert-warning tw-flex tw-items-start tw-gap-2" role="alert">
   <i class="fas fa-triangle-exclamation tw-mt-1" aria-hidden="true"></i>

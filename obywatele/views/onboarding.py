@@ -27,6 +27,11 @@ from site_settings.params import get_param
 from .common import log, population, required_reputation, signer
 
 
+def waiting_room_users_queryset():
+    """Return waiting-room users in the same order in which the list renders them."""
+    return User.objects.filter(is_active=False).order_by('-date_joined', '-pk')
+
+
 def is_email_confirmed_for_candidate(user: User, profile: Uzytkownik) -> bool:
     if profile.polecajacy:
         return True
@@ -89,7 +94,7 @@ def get_onboarding_user_from_request(request: HttpRequest):
 @login_required
 def poczekalnia(request: HttpRequest):
     # zliczaj_obywateli(request)
-    uid = User.objects.filter(is_active=False).select_related('uzytkownik', 'uzytkownik__voivodeship')
+    uid = waiting_room_users_queryset().select_related('uzytkownik', 'uzytkownik__voivodeship')
     verified_user_ids = set(EmailAddress.objects.filter(user__in=uid, verified=True, email__iexact=F('user__email')).values_list('user_id', flat=True))
 
     # Get the current user's profile

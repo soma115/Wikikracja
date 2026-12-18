@@ -4,11 +4,41 @@ from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 
-from core.utils import normalize_sort_order, query_fields, toolbar_sort_items
+from core.utils import build_detail_navigation, normalize_sort_order, query_fields, toolbar_sort_items
 
 from ..forms import PartnerForm
 from ..models import Partner, PaymentDue, PaymentPlan
 from .base import BookkeepingCreateView, BookkeepingDetailView, BookkeepingListView, BookkeepingUpdateView, ProtectedDeleteView
+
+PARTNER_SORT_FIELDS = (('name', _('Name'), 'list'), ('city', _('City'), 'map-marker-alt'), ('web_page', _('Web Page'), 'globe'), ('notes', _('Notes'), 'file-lines'))
+
+
+def _partner_list_queryset(params):
+    """Return the filtered and ordered partner queryset shared by the list and detail navigation."""
+    allowed = [field for field, _, _ in PARTNER_SORT_FIELDS] + ['country', 'none']
+    sort, order = normalize_sort_order(params, allowed, default_sort='name', default_order='asc')
+    search_query = params.get('q', '').strip()
+    descending = order == 'desc'
+    queryset = Partner.objects.all()
+    if search_query:
+        queryset = queryset.filter(
+            Q(name__icontains=search_query)
+            | Q(locality__name__icontains=search_query)
+            | Q(city_legacy__icontains=search_query)
+            | Q(country__name__icontains=search_query)
+            | Q(country_legacy__icontains=search_query)
+            | Q(street__icontains=search_query)
+            | Q(house_number__icontains=search_query)
+            | Q(web_page__icontains=search_query)
+            | Q(notes__icontains=search_query)
+        )
+    if sort == 'none':
+        return queryset.order_by('pk'), sort, order
+    expressions = {'city': Coalesce('locality__name', 'city_legacy'), 'country': Coalesce('country__name', 'country_legacy')}
+    expression = expressions.get(sort)
+    if expression is not None:
+        return queryset.order_by(expression.desc() if descending else expression.asc(), 'pk'), sort, order
+    return queryset.order_by(('-' if descending else '') + sort, 'pk'), sort, order
 
 
 class PartnerListView(BookkeepingListView):
@@ -17,34 +47,11 @@ class PartnerListView(BookkeepingListView):
     context_object_name = 'partners'
     create_url_name = 'bookkeeping:partner_create'
     create_label = _('Add partner')
-    sort_fields = (('name', _('Name'), 'list'), ('city', _('City'), 'map-marker-alt'), ('web_page', _('Web Page'), 'globe'), ('notes', _('Notes'), 'file-lines'))
+    sort_fields = PARTNER_SORT_FIELDS
 
     def get_queryset(self):
-        allowed = [field for field, _, _ in self.sort_fields] + ['country', 'none']
-        sort, order = normalize_sort_order(self.request.GET, allowed, default_sort='name', default_order='asc')
-        self.sort, self.order = sort, order
-        search_query = self.request.GET.get('q', '').strip()
-        descending = order == 'desc'
-        queryset = Partner.objects.all()
-        if search_query:
-            queryset = queryset.filter(
-                Q(name__icontains=search_query)
-                | Q(locality__name__icontains=search_query)
-                | Q(city_legacy__icontains=search_query)
-                | Q(country__name__icontains=search_query)
-                | Q(country_legacy__icontains=search_query)
-                | Q(street__icontains=search_query)
-                | Q(house_number__icontains=search_query)
-                | Q(web_page__icontains=search_query)
-                | Q(notes__icontains=search_query)
-            )
-        if sort == 'none':
-            return queryset
-        expressions = {'city': Coalesce('locality__name', 'city_legacy'), 'country': Coalesce('country__name', 'country_legacy')}
-        expression = expressions.get(sort)
-        if expression is not None:
-            return queryset.order_by(expression.desc() if descending else expression.asc())
-        return queryset.order_by(('-' if descending else '') + sort)
+        queryset, self.sort, self.order = _partner_list_queryset(self.request.GET)
+        return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -61,11 +68,8 @@ class PartnerDetailView(BookkeepingDetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        current_ordering = Partner.objects.order_by('pk')
-        ids = list(current_ordering.values_list('pk', flat=True))
-        current_index = ids.index(self.object.pk)
-        context['prev_partner'] = current_ordering[current_index - 1] if current_index > 0 else None
-        context['next_partner'] = current_ordering[current_index + 1] if current_index < len(ids) - 1 else None
+        navigation_items, __, __ = _partner_list_queryset(self.request.GET)
+        context.update(build_detail_navigation(self.request, navigation_items, self.object.pk, 'bookkeeping:partner_detail'))
         return context
 
 

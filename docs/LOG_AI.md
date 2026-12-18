@@ -2,6 +2,13 @@
 
 {% raw %}
 
+## 2026-12-18: Wspólna nawigacja szczegółów w Głosowaniach, Partnerach i Obywatelach
+
+- **Zakres:** Głosowania, Partnerzy, aktywni Obywatele i poczekalnia korzystają z jednego uporządkowanego źródła listy oraz wspólnych `build_detail_navigation` i `home/includes/detail_navigation.html`. Linki kart przenoszą wyszukiwanie, sortowanie i filtr aktywności, a kolejność poczekalni jest ustalona w widoku zamiast w szablonie. Usunięto trzy modułowe szablony nawigacji. Dodatkowo linki dni w kalendarzu nie są boostowane przez HTMX, więc lokalny filtr dnia nie uruchamia równoległego żądania i nie nadpisuje historii miesiąca.
+- **Uzasadnienie:** strzałki szczegółów wyliczano osobno od list: głosowania zawsze po `pk` i bez warunków listy, partnerzy bez sortowania ani wyszukiwania, a obywatele z powtórzonym i odwróconym sortowaniem bez filtra aktywności. W kalendarzu boostowany link dnia powodował wyścig z lokalnym filtrem i mógł zostawić adres poprzedniego miesiąca przy treści nowego miesiąca.
+- **Spodziewany efekt:** „Poprzednie” i „Następne” prowadzą w kolejności widocznej na liście, pomijają pozycje odfiltrowane i zachowują kontekst listy. Bez zmian w logice głosowań, członkostwa, onboardingu ani schemacie bazy. Zmiana miesiąca i powrót Wstecz w kalendarzu zachowują jeden spójny stan.
+- **Weryfikacja:** nowe regresje Django dla kolejności, wyszukiwania, podpisu autora, filtru aktywności i poczekalni; pełny zestaw w przebiegach runnera: 1763 pytest, 428 Jest, kontrole statyczne i Django oraz 61 Playwright (18 pominiętych). Test kalendarza na desktopie i mobile potwierdza zmianę miesiąca, otwieranie dnia w nowej karcie i powrót Wstecz.
+
 ## 2026-12-18: Kategoria w metadanych aktualnego dokumentu
 
 - **Zakres:** szczegóły dokumentu otrzymują `document_category_name` dla aktualnej treści i zapisanej wersji; wspólny fragment metadanych wyświetla kategorię z ikoną tak jak w szczegółach Działań.

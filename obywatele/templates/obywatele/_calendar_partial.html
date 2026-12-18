@@ -71,6 +71,7 @@
         {% if cell.day %}
           {% if cell.events %}
             <a href="{% url 'events:list' %}?month={{ cal_first_day|date:'Y-m' }}#day-{{ cell.iso_date }}"
+               hx-boost="false"
                class="tw-cal-day-link" data-day="{{ cell.iso_date }}"
                title="{% for e in cell.events %}{{ e.title }}{% if not forloop.last %} · {% endif %}{% endfor %}">
               <span class="tw-cal-day tw-cal-day-has-event {% if cell.is_today %}tw-cal-day-today{% endif %}">{{ cell.day }}</span>
@@ -81,6 +82,7 @@
             </a>
           {% else %}
             <a href="{% url 'events:list' %}?month={{ cal_first_day|date:'Y-m' }}#day-{{ cell.iso_date }}"
+               hx-boost="false"
                class="tw-cal-day-link" data-day="{{ cell.iso_date }}">
               <span class="tw-cal-day {% if cell.is_today %}tw-cal-day-today{% endif %}">{{ cell.day }}</span>
             </a>

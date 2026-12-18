@@ -1,4 +1,5 @@
 from datetime import timedelta
+from urllib.parse import urlencode
 
 from allauth.account.models import EmailAddress
 from django.conf import settings as s
@@ -18,7 +19,7 @@ from django.views.decorators.http import require_GET
 from chat.models import Room
 from chat.room_repository import ChatRoomRepository
 from core.signals import citizen_proposed
-from core.utils import default_toolbar_views
+from core.utils import build_detail_navigation, default_toolbar_views
 from obywatele.forms import ProfileForm, UserForm
 from obywatele.map_data import build_map_payload, get_map_location_records
 from obywatele.map_geocoding import geocode_location, get_cached_coordinates
@@ -28,7 +29,60 @@ from tasks.activity import get_active_coordinated_tasks_by_user_ids
 
 from .audio import citizens_audio_presence_key
 from .common import log, population, required_reputation
-from .onboarding import is_email_confirmed_for_candidate
+from .onboarding import is_email_confirmed_for_candidate, waiting_room_users_queryset
+
+CITIZEN_DEFAULT_SORT = '-joined'
+CITIZEN_SORT_FIELDS = {
+    'username': 'username',
+    'email': 'email',
+    'phone': 'uzytkownik__phone',
+    'last_login': 'last_login',
+    'city': 'city_display_key',
+    'first_name': 'first_name',
+    'last_name': 'last_name',
+    'joined': 'uzytkownik__data_przyjecia',
+}
+CITIZEN_BLANK_SORT_CONDITIONS = {
+    'username': Q(username__isnull=True) | Q(username__exact=''),
+    'email': Q(email__isnull=True) | Q(email__exact=''),
+    'phone': Q(uzytkownik__phone__isnull=True) | Q(uzytkownik__phone__exact=''),
+    'last_login': Q(last_login__isnull=True),
+    'city': Q(uzytkownik__locality__isnull=True) & (Q(uzytkownik__city_legacy__isnull=True) | Q(uzytkownik__city_legacy__exact='')),
+    'first_name': Q(first_name__isnull=True) | Q(first_name__exact=''),
+    'last_name': Q(last_name__isnull=True) | Q(last_name__exact=''),
+    'joined': Q(uzytkownik__data_przyjecia__isnull=True),
+}
+
+
+def _active_citizens_queryset(params):
+    """Return active citizens in the same filtered order used by the list and detail navigation."""
+    requested_sort = params.get('sort', CITIZEN_DEFAULT_SORT)
+    requested_field = requested_sort.lstrip('-')
+    if requested_field not in CITIZEN_SORT_FIELDS:
+        requested_sort = CITIZEN_DEFAULT_SORT
+        requested_field = CITIZEN_DEFAULT_SORT.lstrip('-')
+
+    now = timezone.now()
+    green_since = now - timedelta(minutes=s.PRESENCE_GREEN_MINUTES)
+    yellow_since = now - timedelta(days=s.PRESENCE_YELLOW_DAYS)
+    presence_filters = {
+        'online': Q(uzytkownik__last_presence_at__gte=green_since),
+        '7d': Q(uzytkownik__last_presence_at__lt=green_since, uzytkownik__last_presence_at__gte=yellow_since),
+        'nieaktywni': Q(uzytkownik__last_presence_at__lt=yellow_since) | Q(uzytkownik__last_presence_at__isnull=True),
+    }
+    aktywnosc = params.get('aktywnosc', '')
+    order_prefix = '-' if requested_sort.startswith('-') else ''
+    queryset = (
+        User.objects.filter(is_active=True)
+        .annotate(
+            city_display_key=Coalesce('uzytkownik__locality__name', 'uzytkownik__city_legacy'),
+            sort_is_blank=Case(When(CITIZEN_BLANK_SORT_CONDITIONS[requested_field], then=Value(1)), default=Value(0), output_field=IntegerField()),
+        )
+        .order_by('sort_is_blank', f'{order_prefix}{CITIZEN_SORT_FIELDS[requested_field]}', 'id')
+    )
+    if aktywnosc in presence_filters:
+        queryset = queryset.filter(presence_filters[aktywnosc])
+    return queryset, requested_sort, aktywnosc if aktywnosc in presence_filters else ''
 
 
 @never_cache
@@ -60,78 +114,8 @@ def parameters(request: HttpRequest):
 
 @login_required
 def obywatele(request: HttpRequest):
-    city_expression = Coalesce('uzytkownik__locality__name', 'uzytkownik__city_legacy')
-    allowed_sort_fields = {
-        'username': 'username',
-        'email': 'email',
-        'phone': 'uzytkownik__phone',
-        'last_login': 'last_login',
-        'city': city_expression,
-        'first_name': 'first_name',
-        'last_name': 'last_name',
-        'joined': 'uzytkownik__data_przyjecia',
-    }
-    blank_sort_fields = {
-        'username': 'username_is_blank',
-        'email': 'email_is_blank',
-        'phone': 'phone_is_blank',
-        'last_login': 'last_login_is_blank',
-        'city': 'city_is_blank',
-        'first_name': 'first_name_is_blank',
-        'last_name': 'last_name_is_blank',
-        'joined': 'joined_is_blank',
-    }
-    default_sort = '-joined'
-
-    now = timezone.now()
-    green_since = now - timedelta(minutes=s.PRESENCE_GREEN_MINUTES)
-    yellow_since = now - timedelta(days=s.PRESENCE_YELLOW_DAYS)
-    aktywnosc = request.GET.get('aktywnosc', '')
-    presence_filters = {
-        'online': Q(uzytkownik__last_presence_at__gte=green_since),
-        '7d': Q(uzytkownik__last_presence_at__lt=green_since, uzytkownik__last_presence_at__gte=yellow_since),
-        'nieaktywni': Q(uzytkownik__last_presence_at__lt=yellow_since) | Q(uzytkownik__last_presence_at__isnull=True),
-    }
-
-    requested_sort = request.GET.get('sort', default_sort)
-    requested_field = requested_sort.lstrip('-')
-
-    if requested_field not in allowed_sort_fields:
-        requested_sort = default_sort
-        requested_field = default_sort.lstrip('-')
-
-    sort_expression = allowed_sort_fields[requested_field]
-    order_prefix = '-' if requested_sort.startswith('-') else ''
-
-    order_by_fields = []
-    blank_field = blank_sort_fields.get(requested_field)
-    if blank_field:
-        order_by_fields.append(blank_field)
-    if isinstance(sort_expression, str):
-        order_by_fields.append(f'{order_prefix}{sort_expression}')
-    else:
-        order_by_fields.append(sort_expression.desc() if order_prefix else sort_expression.asc())
-    order_by_fields.append('id')
-
-    uid = (
-        User.objects.filter(is_active=True)
-        .select_related('uzytkownik', 'uzytkownik__voivodeship')
-        .annotate(
-            username_is_blank=Case(When(Q(username__isnull=True) | Q(username__exact=''), then=Value(1)), default=Value(0), output_field=IntegerField()),
-            email_is_blank=Case(When(Q(email__isnull=True) | Q(email__exact=''), then=Value(1)), default=Value(0), output_field=IntegerField()),
-            phone_is_blank=Case(When(Q(uzytkownik__phone__isnull=True) | Q(uzytkownik__phone__exact=''), then=Value(1)), default=Value(0), output_field=IntegerField()),
-            last_login_is_blank=Case(When(last_login__isnull=True, then=Value(1)), default=Value(0), output_field=IntegerField()),
-            city_is_blank=Case(
-                When(Q(uzytkownik__locality__isnull=True) & (Q(uzytkownik__city_legacy__isnull=True) | Q(uzytkownik__city_legacy__exact='')), then=Value(1)), default=Value(0), output_field=IntegerField()
-            ),
-            first_name_is_blank=Case(When(Q(first_name__isnull=True) | Q(first_name__exact=''), then=Value(1)), default=Value(0), output_field=IntegerField()),
-            last_name_is_blank=Case(When(Q(last_name__isnull=True) | Q(last_name__exact=''), then=Value(1)), default=Value(0), output_field=IntegerField()),
-            joined_is_blank=Case(When(Q(uzytkownik__data_przyjecia__isnull=True), then=Value(1)), default=Value(0), output_field=IntegerField()),
-        )
-        .order_by(*order_by_fields)
-    )
-    if aktywnosc in presence_filters:
-        uid = uid.filter(presence_filters[aktywnosc])
+    uid, requested_sort, _aktywnosc_ctx = _active_citizens_queryset(request.GET)
+    uid = uid.select_related('uzytkownik', 'uzytkownik__voivodeship')
 
     req_rep = required_reputation()
     profile_ids = [user.uzytkownik.id for user in uid if hasattr(user, 'uzytkownik')]
@@ -169,13 +153,18 @@ def obywatele(request: HttpRequest):
         room = private_rooms.get(user.pk)
         user.dm_unread_count = unread_counts.get(room.pk, 0) if room else 0
 
-    _aktywnosc_ctx = aktywnosc if aktywnosc in presence_filters else ''
-    sort_param = f'sort={requested_sort}' if requested_sort != default_sort else ''
+    sort_param = f'sort={requested_sort}' if requested_sort != CITIZEN_DEFAULT_SORT else ''
+    detail_query_params = {}
+    if sort_param:
+        detail_query_params['sort'] = requested_sort
+    if _aktywnosc_ctx:
+        detail_query_params['aktywnosc'] = _aktywnosc_ctx
 
     context = {
         'uid': users_with_reputation,  # Don't change to 'user' - it will break menu
         'aktywnosc': _aktywnosc_ctx,
         'sort_param': sort_param,
+        'detail_query': urlencode(detail_query_params),
         'toolbar_views': default_toolbar_views(),
     }
     template_name = 'obywatele/_citizens_list_content.html' if request.GET.get('partial') == '1' else 'obywatele/start.html'
@@ -311,56 +300,15 @@ def obywatele_szczegoly(request: HttpRequest, pk: int):
     ratings_neutral = Rate.objects.filter(kandydat=candidate_profile, rate=0).count()
     ratings_negative = Rate.objects.filter(kandydat=candidate_profile, rate=-1).count()
 
-    # Previous and Next
-    obj = get_object_or_404(User, pk=pk)
-    # Przewijaj w tej samej kolejności co lista obywateli, honorując parametr
-    # 'sort' (przekazywany z listy), zachowując filtr po is_active.
-    allowed_sort_fields = {
-        'username': 'username',
-        'email': 'email',
-        'phone': 'uzytkownik__phone',
-        'last_login': 'last_login',
-        'city': 'city_display_key',
-        'first_name': 'first_name',
-        'last_name': 'last_name',
-        'joined': 'uzytkownik__data_przyjecia',
-    }
-    blank_annotations = {
-        'username': Q(username__isnull=True) | Q(username__exact=''),
-        'email': Q(email__isnull=True) | Q(email__exact=''),
-        'phone': Q(uzytkownik__phone__isnull=True) | Q(uzytkownik__phone__exact=''),
-        'last_login': Q(last_login__isnull=True),
-        'city': Q(uzytkownik__locality__isnull=True) & (Q(uzytkownik__city_legacy__isnull=True) | Q(uzytkownik__city_legacy__exact='')),
-        'first_name': Q(first_name__isnull=True) | Q(first_name__exact=''),
-        'last_name': Q(last_name__isnull=True) | Q(last_name__exact=''),
-        'joined': Q(uzytkownik__data_przyjecia__isnull=True),
-    }
-    default_sort = '-joined'
-    requested_sort = request.GET.get('sort', default_sort)
-    requested_field = requested_sort.lstrip('-')
-    if requested_field not in allowed_sort_fields:
-        requested_sort = default_sort
-        requested_field = default_sort.lstrip('-')
-
-    order_prefix = '-' if requested_sort.startswith('-') else ''
-    ordered_qs = (
-        User.objects.filter(is_active=obj.is_active)
-        .annotate(city_display_key=Coalesce('uzytkownik__locality__name', 'uzytkownik__city_legacy'))
-        .annotate(sort_is_blank=Case(When(blank_annotations[requested_field], then=Value(1)), default=Value(0), output_field=IntegerField()))
-        .order_by('sort_is_blank', f'{order_prefix}{allowed_sort_fields[requested_field]}', 'id')
-    )
-    ordered_pks = list(ordered_qs.values_list('pk', flat=True))
-    try:
-        idx = ordered_pks.index(obj.pk)
-    except ValueError:
-        idx = -1
-
-    # 'next' => przycisk "← Previous" (w górę listy, do poprzedniego)
-    # 'prev' => przycisk "Next →" (w dół listy, do następnego)
-    # Pierwsza osoba na liście (idx == 0) => brak "Previous", dostępny "Next".
-    next = User.objects.filter(pk=ordered_pks[idx - 1]).first() if idx > 0 else None
-    prev = User.objects.filter(pk=ordered_pks[idx + 1]).first() if 0 <= idx < len(ordered_pks) - 1 else None
-    sort_param = f'sort={requested_sort}' if requested_sort != default_sort else ''
+    obj = candidate_user
+    if obj.is_active:
+        navigation_items, __, __ = _active_citizens_queryset(request.GET)
+        navigation_url_name = 'obywatele:obywatele_szczegoly'
+    else:
+        navigation_items = waiting_room_users_queryset()
+        navigation_url_name = 'obywatele:poczekalnia_szczegoly'
+    navigation_rows = navigation_items.values('pk')
+    navigation = build_detail_navigation(request, navigation_rows, pk, navigation_url_name, item_key=lambda row: row['pk'], url_kwargs=lambda row: {'pk': row['pk']})
 
     candidate_deletion_request = getattr(candidate_user, 'deletion_request', None)
     person_push_enabled = candidate_user != request.user and not citizen_profile.muted_push_users.filter(pk=candidate_user.pk).exists()
@@ -380,8 +328,8 @@ def obywatele_szczegoly(request: HttpRequest, pk: int):
             'wr': required_reputation(),
             'rate': r1,
             'p': polecajacy,
-            'prev': prev,
-            'next': next,
+            'previous_url': navigation['previous_url'],
+            'next_url': navigation['next_url'],
             'active': obj.is_active,
             'email_confirmed': email_confirmed,
             'form_completion_percent': form_completion_percent,
@@ -394,7 +342,6 @@ def obywatele_szczegoly(request: HttpRequest, pk: int):
             'private_note_max_length': PrivateNote._meta.get_field('content').max_length,
             'private_note_url': reverse('obywatele:private_note', kwargs={'pk': pk}),
             'dm_unread_count': dm_unread_count,
-            'sort_param': sort_param,
         },
     )
 

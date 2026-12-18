@@ -1683,6 +1683,57 @@ class CitizenPresenceFilterTest(TestCase):
         self.assertNotContains(response, 'Szukaj użytkownika')
 
 
+class CitizenDetailNavigationTest(TestCase):
+    def setUp(self):
+        self.viewer = User.objects.create_user(username='citizen-nav-viewer', is_active=True)
+        self.client.force_login(self.viewer)
+
+    def _active_citizen(self, username, joined_days, presence_age):
+        user = User.objects.create_user(username=username, is_active=True)
+        profile = user.uzytkownik
+        profile.data_przyjecia = django_timezone.localdate() - timedelta(days=joined_days)
+        profile.last_presence_at = django_timezone.now() - presence_age
+        profile.last_presence_source = 'app'
+        profile.save(update_fields=['data_przyjecia', 'last_presence_at', 'last_presence_source'])
+        return user
+
+    def test_detail_navigation_follows_presence_filtered_list_and_preserves_filter(self):
+        newest = self._active_citizen('citizen-nav-newest', 1, timedelta(minutes=1))
+        self._active_citizen('citizen-nav-filtered-out', 2, timedelta(days=8))
+        oldest = self._active_citizen('citizen-nav-oldest', 3, timedelta(minutes=1))
+        params = {'aktywnosc': 'online'}
+
+        list_response = self.client.get(reverse('obywatele:obywatele'), params)
+        newest_detail = reverse('obywatele:obywatele_szczegoly', args=[newest.pk])
+        self.assertContains(list_response, f'href="{newest_detail}?aktywnosc=online"')
+
+        response = self.client.get(reverse('obywatele:obywatele_szczegoly', args=[oldest.pk]), params)
+        self.assertEqual(response.context['previous_url'], f'{newest_detail}?aktywnosc=online')
+        viewer_detail = reverse('obywatele:obywatele_szczegoly', args=[self.viewer.pk])
+        self.assertEqual(response.context['next_url'], f'{viewer_detail}?aktywnosc=online')
+
+        partial = self.client.get(reverse('obywatele:obywatele'), {'aktywnosc': 'online', 'partial': '1'}, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertNotContains(partial, 'partial=1')
+
+    def test_waiting_room_detail_navigation_and_list_follow_join_order(self):
+        now = django_timezone.now()
+        candidates = {}
+        for suffix, age in (('oldest', 3), ('middle', 2), ('newest', 1)):
+            user = User.objects.create_user(username=f'candidate-nav-{suffix}', is_active=False)
+            User.objects.filter(pk=user.pk).update(date_joined=now - timedelta(days=age))
+            user.refresh_from_db()
+            candidates[suffix] = user
+
+        list_response = self.client.get(reverse('obywatele:poczekalnia'))
+        content = list_response.content.decode()
+        self.assertLess(content.index(candidates['newest'].username), content.index(candidates['middle'].username))
+        self.assertLess(content.index(candidates['middle'].username), content.index(candidates['oldest'].username))
+
+        response = self.client.get(reverse('obywatele:poczekalnia_szczegoly', args=[candidates['middle'].pk]))
+        self.assertEqual(response.context['previous_url'], reverse('obywatele:poczekalnia_szczegoly', args=[candidates['newest'].pk]))
+        self.assertEqual(response.context['next_url'], reverse('obywatele:poczekalnia_szczegoly', args=[candidates['oldest'].pk]))
+
+
 class PersonPushMuteViewTest(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='push-muter', password='secret', is_active=True)

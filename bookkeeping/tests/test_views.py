@@ -362,21 +362,43 @@ class BookkeepingViewTests(TestCase):
 
         self.assertContains(response, f'href="{reverse("bookkeeping:partner_delete", args=[self.partner.pk])}"')
 
+    def test_partner_detail_navigation_follows_list_order_search_and_sort(self):
+        zed = Partner.objects.create(name='Zed navigation')
+        alpha = Partner.objects.create(name='Alpha navigation')
+        middle = Partner.objects.create(name='Middle navigation')
+        params = {'q': 'navigation', 'sort': 'name', 'order': 'asc'}
+
+        list_response = self.client.get(reverse('bookkeeping:partner_list'), params)
+        alpha_detail = reverse('bookkeeping:partner_detail', args=[alpha.pk])
+        middle_detail = reverse('bookkeeping:partner_detail', args=[middle.pk])
+        zed_detail = reverse('bookkeeping:partner_detail', args=[zed.pk])
+        self.assertContains(list_response, f'href="{alpha_detail}?q=navigation&amp;sort=name&amp;order=asc"')
+
+        response = self.client.get(alpha_detail, params)
+        self.assertIsNone(response.context['previous_url'])
+        self.assertEqual(response.context['next_url'], f'{middle_detail}?q=navigation&sort=name&order=asc')
+
+        response = self.client.get(zed_detail, params)
+        self.assertEqual(response.context['previous_url'], f'{middle_detail}?q=navigation&sort=name&order=asc')
+        self.assertIsNone(response.context['next_url'])
+
     def test_partner_detail_keeps_missing_navigation_directions_visible(self):
         first = self.partner
+        first.name = 'Alpha Partner'
+        first.save(update_fields=['name'])
         middle = Partner.objects.create(name='Middle Partner')
-        last = Partner.objects.create(name='Last Partner')
+        last = Partner.objects.create(name='Zed Partner')
 
         response = self.client.get(reverse('bookkeeping:partner_detail', args=[first.pk]))
-        self.assertIsNone(response.context['prev_partner'])
-        self.assertEqual(response.context['next_partner'].pk, middle.pk)
+        self.assertIsNone(response.context['previous_url'])
+        self.assertEqual(response.context['next_url'], reverse('bookkeeping:partner_detail', args=[middle.pk]))
         self.assertContains(response, 'fa-chevron-left')
         self.assertContains(response, 'fa-chevron-right')
         self.assertContains(response, 'class="tw-detail-nav-btn tw-disabled"', count=1)
 
         response = self.client.get(reverse('bookkeeping:partner_detail', args=[last.pk]))
-        self.assertEqual(response.context['prev_partner'].pk, middle.pk)
-        self.assertIsNone(response.context['next_partner'])
+        self.assertEqual(response.context['previous_url'], reverse('bookkeeping:partner_detail', args=[middle.pk]))
+        self.assertIsNone(response.context['next_url'])
         self.assertContains(response, 'fa-chevron-left')
         self.assertContains(response, 'fa-chevron-right')
         self.assertContains(response, 'class="tw-detail-nav-btn tw-disabled"', count=1)

@@ -24,7 +24,7 @@
 
     {# ── List view ── #}
     <div id="citizens-list-view" data-view-only="list" class="tw-proposals-list">
-      {% for i in uid|dictsortreversed:"date_joined" %}
+      {% for i in uid %}
       <div class="tw-content-card tw-user-row" data-user-id="{{ i.pk }}" data-search="{{ i.username }} {{ i.first_name }} {{ i.last_name }} {{ i.email }}">
         <div class="tw-content-card-header">
           <div class="tw-content-card-title-row">
@@ -49,7 +49,7 @@
 
     {# ── Grid view ── #}
     <div id="citizens-grid-view" data-view-only="grid" class="tw-citizens-grid tw-proposals-list">
-      {% for i in uid|dictsortreversed:"date_joined" %}
+      {% for i in uid %}
       <div class="tw-citizen-card tw-text-start tw-items-start"
            data-user-id="{{ i.pk }}"
            data-search="{{ i.username }} {{ i.first_name }} {{ i.last_name }} {{ i.email }}">
