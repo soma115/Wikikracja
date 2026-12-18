@@ -1,6 +1,14 @@
-> **Status prototypu (2026-12-13):** wpisy o integracji AI z tej daty opisują prototyp osadzony w Wikikracji, który został następnie wycofany z bieżącego kodu i nie trafił na produkcję. Są zapisem historycznym, nie opisem aktywnych funkcji. Aktualny kierunek przyszłych prac znajduje się w `docs/ongoing/PLAN_LOKALNEGO_AI_JAKO_CZLONKA.md`.
+> **Status prototypu (2026-12-13):** wpisy o integracji AI z tej daty opisują prototyp osadzony w Wikikracji, który został następnie wycofany z bieżącego kodu i nie trafił na produkcję. Są zapisem historycznym, nie opisem aktywnych funkcji. Aktualny kierunek przyszłych prac znajduje się w `docs/postponed/PLAN_PUBLICZNEGO_API.md`.
 
 {% raw %}
+
+## 2026-12-18: Przekierunkowanie planu AI na plan publicznego API
+
+- **Zmienione obszary:** `docs/postponed/PLAN_PUBLICZNEGO_API.md` (nowy, zastępuje `PLAN_LOKALNEGO_AI_JAKO_CZLONKA.md`) oraz ten log.
+- **Co się zmieniło:** plan lokalnego AI jako członka został przemianowany i przebudowany wokół publicznego API jako produktu pierwszego rzędu. Oś narracji przeniosła się z bota na klientowo-neutralny kontrakt: bot AI stał się przykładowym konsumentem w osobnej sekcji (wraz z wnioskami z prototypu), a wymagania dotyczące tożsamości, idempotencji, zdarzeń i prywatności uogólniono na dowolnych klientów zewnętrznych. Dodano sekcję relacji z istniejącymi klientami: server-rendered UI nie staje się klientem API, a aplikacja mobilna z `PLAN_MOBILE_APP.md` (WebView) nie potrzebuje API poza rejestracją push — kontrakt rośnie etapami tylko pod realnych konsumentów, nie „na zapas". Usunięto nieaktualny etap wycofywania prototypu (osadzona integracja AI została usunięta z kodu wcześniej); etap bota demonstracyjnego zmienił rolę na pierwszego klienta weryfikującego kontrakt. Naprawiono także nieaktualną ścieżkę planu w nagłówku tego logu.
+- **Uzasadnienie:** decyzja użytkownika — API ma być uniwersalne dla potencjalnych zewnętrznych UI, aplikacji mobilnych i botów, a nie interfejsem projektowanym pod AI. Poprzednia narracja planu pozostawała bot-centryczna mimo zgodnej z tym kierunkiem treści technicznej.
+- **Weryfikacja:** zmiana wyłącznie dokumentacyjna, bez wpływu na kod; spójność treści z `PLAN_MOBILE_APP.md` i stanem repozytorium (prototyp wycofany) zweryfikowana przy przeróbce.
+- **Spodziewany efekt:** plan opisuje API neutralnie względem klientów i nie przesądza o przyszłości frontendu; decyzje o rozwoju API będą uzasadniane pojawieniem się realnego konsumenta.
 
 ## 2026-12-18: Wake Lock ekranu i odzyskiwanie mikrofonu po powrocie z tła
 
