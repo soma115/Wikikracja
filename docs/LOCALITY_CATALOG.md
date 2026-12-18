@@ -86,3 +86,12 @@ Geonameid kandydata można sprawdzić w raporcie dry-run (wypisuje kandydatów z
 ## Walidacja serwerowa
 
 Formularze nigdy nie ufają samemu identyfikatorowi z przeglądarki. `validate_locality` odrzuca: miejscowość nieistniejącą, nieaktywną, należącą do innego kraju niż przesłany oraz sam wpisany tekst bez wyboru z listy („wpisane, ale nie wybrane" nie jest wartością).
+
+## Zakres i konwencje
+
+- Wybieralne są wyłącznie osady zamieszkane: typy `PPL` (miejscowość), `PPLA`/`PPLA2`/`PPLA3`/`PPLA4` (siedziby administracyjne), `PPLC` (stolice), `PPLF`/`PPLG`/`PPLL`/`PPLR`/`PPLS` (wsie, osady, przysiółki). Obiekty nieosadnicze (stacje, dzielnice formalne itp.) nie trafiają do katalogu.
+- Powtarzające się nazwy w obrębie kraju rozróżnia kontekst administracyjny (powiat, region) wyświetlany obok nazwy w podpowiedziach.
+- Wybór z katalogu służy wyłącznie **identyfikacji** miejscowości — nie geokodowaniu adresu ani ujawnianiu dokładniejszej lokalizacji. Współrzędne na mapie nadal pochodzą z Nominatim na podstawie nazwy.
+- Kraj i miejscowość numeru telefonu pozostają niezależne od kraju i miejscowości adresu.
+- Pola wyszukiwania/filtrowania list po mieście (parametry GET) nie są formularzami wyboru lokalizacji i pozostają dowolnym tekstem — dopasowują zarówno nazwy katalogowe, jak i nierozstrzygnięty tekst legacy.
+- Profil zachowuje wymagalność miejscowości; adres partnerów i zasobów pozostaje opcjonalny tak jak przed zmianą.

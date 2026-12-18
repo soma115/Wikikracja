@@ -2,6 +2,13 @@
 
 {% raw %}
 
+## 2026-12-18: Zamknięcie planu katalogu miejscowości — konsolidacja w dokumentacji stałej
+
+- **Zmienione obszary:** `docs/LOCALITY_CATALOG.md` (nowa sekcja „Zakres i konwencje"), `AGENTS.md` (kontrakt architektoniczny katalogu), usunięty `docs/ongoing/PLAN_KATALOG_MIEJSCOWOSCI.md`. Bez zmian w kodzie.
+- **Co się zmieniło:** zrealizowany plan katalogu miejscowości został zamknięty zgodnie z konwencją projektu. Trwała wiedza z planu, której brakowało w dokumentacji stałej, została przeniesiona: wybieralne typy osad (PPL/PPLA*/PPLC/PPLF/PPLG/PPLL/PPLR/PPLS), rozróżnianie powtarzających się nazw kontekstem administracyjnym, zasada że wybór z katalogu służy identyfikacji a nie geokodowaniu ani ujawnianiu dokładniejszej lokalizacji, niezależność kraju numeru telefonu od adresu, tekstowy charakter pól filtrowania GET oraz zachowana wymagalność/opcjonalność adresów. Kontrakt „miejscowość wyłącznie z katalogu, import dezaktywuje zamiast usuwać" trafił do sekcji kontraktów architektonicznych `AGENTS.md`.
+- **Uzasadnienie:** decyzja użytkownika — dokumentacja stała opisuje mechanizmy systemu, a `docs/ongoing/` zawiera wyłącznie aktywne prace.
+- **Weryfikacja:** zmiana wyłącznie dokumentacyjna; treść zweryfikowana z implementacją w `obywatele/localities.py`, formularzach i komendach zarządczych.
+
 ## 2026-12-18: Katalog miejscowości — wybór zamiast dowolnego tekstu
 
 - **Zmienione obszary:** modele `obywatele` (`Locality`, `LocalityName`, `Uzytkownik.locality`/`city_legacy`), `bookkeeping` (`Partner.locality`/`country` FK + legacy), `resources` (`Entity.locality`/`city_legacy`); moduł `obywatele/localities.py` (normalizacja, parser GeoNames, dopasowanie); komendy `import_localities` i `migrate_localities`; endpoint `/obywatele/localities/search/`; picker `locality-picker.js` z widgetem; formularze `ProfileForm`, `PartnerForm`, `ResourceEntityForm`; ścieżki odczytu (mapa, listy, wyszukiwanie); testy (36 nowych testów Django, 8 testów Jest, aktualizacja ~200 istniejących); tłumaczenia; dokumentacja `docs/LOCALITY_CATALOG.md` i sekcja 12 `UI_STANDARDS.html`.
