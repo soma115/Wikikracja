@@ -1,8 +1,9 @@
-from urllib.parse import urlencode
-
 from django import template
+from django.http import QueryDict
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
+
+from core.utils import query_url
 
 register = template.Library()
 
@@ -18,23 +19,18 @@ def tasks_stepper(context):
     current_tab = context.get('current_tab', '')
     current_sort = context.get('current_sort', request.GET.get('sort', 'date') if request else 'date')
     current_order = context.get('current_order', request.GET.get('order', 'desc') if request else 'desc')
-    current_categories = context.get('current_categories') or []
-    if request and not current_categories:
-        current_categories = request.GET.getlist('category')
+    current_categories = context.get('current_categories', request.GET.getlist('category') if request else [])
+    search_query = request.GET.get('q', '').strip() if request else ''
+    params = QueryDict(mutable=True)
+    params['sort'] = current_sort
+    if current_sort != 'none' and current_order is not None:
+        params['order'] = current_order
+    params.setlist('category', current_categories)
+    if search_query:
+        params['q'] = search_query
 
-    def _url(viewname, tab=None, **kwargs):
-        url = reverse(viewname, kwargs=kwargs)
-        params = []
-        if tab:
-            params.append(('tab', tab))
-        if current_sort == 'none':
-            params.append(('sort', 'none'))
-        else:
-            params.append(('sort', current_sort))
-            params.append(('order', current_order))
-        for c in current_categories:
-            params.append(('category', c))
-        return f"{url}?{urlencode(params)}"
+    def _url(viewname, tab=None):
+        return query_url(reverse(viewname), params, tab=tab)
 
     counts = context.get('task_counts', {})
     steps = [

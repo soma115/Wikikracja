@@ -11,7 +11,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.core.cache import cache
 from django.db import connection
-from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.http import HttpRequest, HttpResponse, JsonResponse, QueryDict
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
@@ -23,7 +23,7 @@ from chat.federation import deactivate_federated_room, discover_instance, ensure
 from chat.room_repository import ChatRoomRepository
 from core.search_registry import collect_search_results
 from core.services import feed as feed_service
-from core.utils import default_toolbar_views, normalize_sort_order
+from core.utils import default_toolbar_views, normalize_sort_order, query_url, toolbar_sort_items
 from site_settings.models import QuickLink, SiteParameters
 from site_settings.services import get_branding_version
 
@@ -90,28 +90,6 @@ def home(request: HttpRequest):
     return render(request, 'home/home.html', context)
 
 
-def _build_activity_query(sort, order, is_filtered, active_types, filter_unread, filter_bookmarks, toggle=None):
-    """Build an activity page query string. toggle='unread' or 'bookmarks' flips that flag."""
-    parts = []
-    if is_filtered:
-        parts.append('filtered=1')
-        parts.extend(f'type={t}' for t in active_types)
-    flags = {'unread': filter_unread, 'bookmarks': filter_bookmarks}
-    for name, flag in flags.items():
-        if name == toggle:
-            if not flag:
-                parts.append(f'{name}=1')
-        else:
-            if flag:
-                parts.append(f'{name}=1')
-    if sort == 'none':
-        parts.append('sort=none')
-    else:
-        parts.append(f'sort={sort}')
-        parts.append(f'order={order}')
-    return '?' + '&'.join(parts)
-
-
 def _get_filtered_activity_items(user, params, all_items=None):
     all_items = all_items if all_items is not None else feed_service.generate_feed_items(user)
     recent_bookmark_keys = {(item.get('bookmark_content_type', item['content_type']), item.get('bookmark_object_id', item['object_id'])) for item in all_items}
@@ -160,13 +138,15 @@ def activity_page(request):
     if sort == 'date':
         feed_items.sort(key=lambda item: (item['timestamp'] is not None, item['timestamp']), reverse=(order == 'desc'))
 
-    state = order if sort == 'date' else 'none'
-    next_state = 'asc' if state == 'none' else 'desc' if state == 'asc' else 'none'
-    sort_url = _build_activity_query('date' if next_state != 'none' else 'none', next_state if next_state != 'none' else None, is_filtered, active_types, filter_unread, filter_bookmarks)
-    unread_filter_url = _build_activity_query(sort, order, is_filtered, active_types, filter_unread, filter_bookmarks, toggle='unread')
-    bookmarks_filter_url = _build_activity_query(sort, order, is_filtered, active_types, filter_unread, filter_bookmarks, toggle='bookmarks')
-    toolbar_sort_items = [{"url": sort_url, "label": _("Date"), "active": state != 'none', "state": state, "pre_icon": "clock", "icon": "up" if state == "asc" else "down" if state == "desc" else None}]
-    toolbar_views = default_toolbar_views()
+    params = QueryDict(mutable=True)
+    params.setlist('type', active_types)
+    for flag, enabled in (('filtered', is_filtered), ('unread', filter_unread), ('bookmarks', filter_bookmarks)):
+        if enabled:
+            params[flag] = '1'
+    params['sort'] = sort
+    if order is not None:
+        params['order'] = order
+    path = request.path
 
     return render(
         request,
@@ -182,13 +162,13 @@ def activity_page(request):
             'order': order,
             'filter_unread': filter_unread,
             'filter_bookmarks': filter_bookmarks,
-            'unread_filter_url': unread_filter_url,
-            'bookmarks_filter_url': bookmarks_filter_url,
+            'unread_filter_url': query_url(path, params, unread=None if filter_unread else '1'),
+            'bookmarks_filter_url': query_url(path, params, bookmarks=None if filter_bookmarks else '1'),
             'unread_count': unread_count,
             'bookmark_count': bookmark_count,
             'content_types': ACTIVITY_CONTENT_TYPES,
-            'toolbar_sort_items': toolbar_sort_items,
-            'toolbar_views': toolbar_views,
+            'toolbar_sort_items': toolbar_sort_items(path, params, sort, order, (('date', _('Date'), 'clock'),)),
+            'toolbar_views': default_toolbar_views(),
         },
     )
 

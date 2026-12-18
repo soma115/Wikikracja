@@ -212,8 +212,13 @@ for (const [module, listPath, categoryApi] of [
     test(`${module}: category filters apply together, clear, and restore on Back`, async ({ page }) => {
         const prefix = `E2E filter ${Date.now()}`;
         const taskList = module === 'Activities';
+        const transactionList = module === 'Transactions';
         const startQuery = new URLSearchParams({ q: prefix, sort: 'date', order: 'asc' });
         if (taskList) startQuery.set('tab', 'mine');
+        const transactionFilters = { type: 'I', date_from: '2026-01-01', date_to: '2026-12-31' };
+        if (transactionList) {
+            for (const [name, value] of Object.entries(transactionFilters)) startQuery.set(name, value);
+        }
         const listUrl = `${listPath}?${startQuery}`;
         await page.goto(listUrl);
         await waitForLayout(page);
@@ -279,6 +284,11 @@ for (const [module, listPath, categoryApi] of [
                 && keys.every(key => url.searchParams.getAll('category').includes(key)));
             await page.goBack();
             await expect(page).toHaveURL(hasBoth);
+
+            await page.locator('.tw-tasks-stepper a[href*="tab=awaiting"]').click();
+            await expect(page).toHaveURL(url => hasBoth(url) && url.searchParams.get('tab') === 'awaiting');
+            await page.goBack();
+            await expect(page).toHaveURL(url => hasBoth(url) && url.searchParams.get('tab') === 'mine');
         }
 
         await expect(panel).toBeHidden();
@@ -303,6 +313,22 @@ for (const [module, listPath, categoryApi] of [
             await panel.getByRole('link', { name: /Clear|Wyczyść/ }).click();
             await expect(page).toHaveURL(url => url.pathname === listPath && !url.search);
             await expect(page.locator('[data-prefs-link-scope="board"]')).toHaveAttribute('href', listPath);
+        }
+        if (transactionList) {
+            await page.keyboard.press('Escape');
+            const search = page.locator('#transaction-search');
+            const newQuery = `${prefix} & fee`;
+            await search.fill(newQuery);
+            await search.press('Enter');
+            const hasFilters = url => url.pathname === listPath && url.searchParams.get('q') === newQuery
+                && keys.every(key => url.searchParams.getAll('category').includes(key))
+                && Object.entries(transactionFilters).every(([name, value]) => url.searchParams.get(name) === value);
+            await expect(page).toHaveURL(url => hasFilters(url) && url.searchParams.get('order') === 'asc');
+
+            await page.locator('[data-sort-state="asc"]').click();
+            await expect(page).toHaveURL(url => hasFilters(url) && url.searchParams.get('order') === 'desc');
+            await page.locator('[data-sort-state="desc"]').click();
+            await expect(page).toHaveURL(url => hasFilters(url) && url.searchParams.get('sort') === 'none' && !url.searchParams.has('order'));
         }
     });
 }

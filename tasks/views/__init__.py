@@ -31,7 +31,6 @@ from .lists import (
     _priority_map,
     _task_list_queryset,
     _task_tab_counts,
-    _task_toolbar_data,
 )
 from .stats import TaskStatsView, _coordinator_ranking
 from .subtasks import _normalize_subtask_orders, add_subtask, delete_subtask, edit_subtask, indent_subtask, move_subtask, outdent_subtask, reorder_subtasks, toggle_subtask
@@ -52,7 +51,6 @@ __all__ = (
     '_compute_priority_map',
     '_priority_map',
     '_prepare_task_cards',
-    '_task_toolbar_data',
     'TaskListView',
     'TaskHelpView',
     'CategoryContextMixin',

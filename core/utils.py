@@ -132,6 +132,18 @@ def query_fields(params, names):
     return [(name, value) for name in names for value in params.getlist(name)]
 
 
+def query_url(path, params, **changes):
+    """Build a URL from a QueryDict, replacing only named keys (None removes a key)."""
+    params = params.copy()
+    for name, value in changes.items():
+        if value is None:
+            params.pop(name, None)
+        else:
+            params[name] = value
+    query = params.urlencode()
+    return f"{path}?{query}" if query else path
+
+
 def normalize_sort_order(params, valid_sorts, *, default_sort='date', default_order='desc'):
     """Normalize shared toolbar sort parameters for list views."""
     sort = params.get('sort', default_sort)
@@ -143,6 +155,25 @@ def normalize_sort_order(params, valid_sorts, *, default_sort='date', default_or
     if order not in ('asc', 'desc'):
         order = default_order
     return sort, order
+
+
+def toolbar_sort_items(path, params, sort, order, fields):
+    """Build toolbar links for the off -> ascending -> descending sort cycle."""
+    items = []
+    for field, label, icon in fields:
+        state = order if sort == field else 'none'
+        next_order = {'none': 'asc', 'asc': 'desc', 'desc': None}[state]
+        items.append(
+            {
+                'url': query_url(path, params, sort=field if next_order else 'none', order=next_order),
+                'label': label,
+                'active': state != 'none',
+                'state': state,
+                'pre_icon': icon,
+                'icon': {'asc': 'up', 'desc': 'down'}.get(state),
+            }
+        )
+    return items
 
 
 def build_detail_navigation(request, items, current_key, url_name, *, item_key=None, url_kwargs=None, query_string_for_item=None):

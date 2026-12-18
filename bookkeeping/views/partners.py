@@ -1,10 +1,10 @@
-from urllib.parse import quote_plus
-
 from django.db.models import Q
 from django.db.models.functions import Coalesce
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
+
+from core.utils import normalize_sort_order, query_fields, toolbar_sort_items
 
 from ..forms import PartnerForm
 from ..models import Partner, PaymentDue, PaymentPlan
@@ -17,18 +17,13 @@ class PartnerListView(BookkeepingListView):
     context_object_name = 'partners'
     create_url_name = 'bookkeeping:partner_create'
     create_label = _('Add partner')
+    sort_fields = (('name', _('Name'), 'list'), ('city', _('City'), 'map-marker-alt'), ('web_page', _('Web Page'), 'globe'), ('notes', _('Notes'), 'file-lines'))
 
     def get_queryset(self):
-        sort = self.request.GET.get('sort', 'name')
-        order = self.request.GET.get('order', 'asc')
+        allowed = [field for field, _, _ in self.sort_fields] + ['country', 'none']
+        sort, order = normalize_sort_order(self.request.GET, allowed, default_sort='name', default_order='asc')
+        self.sort, self.order = sort, order
         search_query = self.request.GET.get('q', '').strip()
-        allowed = ['name', 'city', 'country', 'web_page', 'notes']
-        if sort not in [*allowed, 'none']:
-            sort = 'name'
-        if sort == 'none':
-            order = None
-        elif order not in ('asc', 'desc'):
-            order = 'asc'
         descending = order == 'desc'
         queryset = Partner.objects.all()
         if search_query:
@@ -53,38 +48,9 @@ class PartnerListView(BookkeepingListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        current_sort = self.request.GET.get('sort', 'name')
-        current_order = self.request.GET.get('order', 'asc')
-        fields = (('name', _('Name'), 'list'), ('city', _('City'), 'map-marker-alt'), ('web_page', _('Web Page'), 'globe'), ('notes', _('Notes'), 'file-lines'))
-        if current_sort not in [field for field, _, _ in fields] + ['none']:
-            current_sort = 'name'
-        if current_sort == 'none':
-            current_order = None
-        elif current_order not in ('asc', 'desc'):
-            current_order = 'asc'
-        search_query = self.request.GET.get('q', '').strip()
-        query_suffix = f'&q={quote_plus(search_query)}' if search_query else ''
-        context['current_sort'] = current_sort
-        context['current_order'] = current_order
-
-        def state(field):
-            return current_order if current_sort == field else 'none'
-
-        def next_state(field):
-            current = state(field)
-            return 'asc' if current == 'none' else 'desc' if current == 'asc' else 'none'
-
-        context['toolbar_sort_items'] = [
-            {
-                'url': f'?sort={field}&order={next_state(field)}{query_suffix}' if next_state(field) != 'none' else f'?sort=none{query_suffix}',
-                'label': label,
-                'active': current_sort == field,
-                'state': state(field),
-                'pre_icon': icon,
-                'icon': 'up' if state(field) == 'asc' else 'down' if state(field) == 'desc' else None,
-            }
-            for field, label, icon in fields
-        ]
+        params = self.request.GET
+        context['search_filter_fields'] = query_fields(params, ('sort', 'order'))
+        context['toolbar_sort_items'] = toolbar_sort_items(self.request.path, params, self.sort, self.order, self.sort_fields)
         return context
 
 

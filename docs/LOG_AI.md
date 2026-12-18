@@ -2,6 +2,20 @@
 
 {% raw %}
 
+## 2026-12-18: Status decyzji w wynikach wyszukiwania
+
+- **Zakres:** tekstowa normalizacja statusu decyzji w metadanych globalnych wyników wyszukiwania oraz test nieznanej wartości statusu.
+- **Uzasadnienie:** `get_status_display()` zwraca surową wartość liczbową, gdy status nie pasuje do żadnej opcji; łączenie jej z tekstem powodowało `TypeError` na `/search/`.
+- **Weryfikacja:** 10 testów `home/test_search.py` i Ruff dla zmienionych plików przechodzą.
+- **Spodziewany efekt:** wyszukiwanie nie kończy się błędem dla nieznanego statusu, a jego wartość jest bezpiecznie prezentowana jako tekst.
+
+## 2026-12-18: Spójne adresy list przy wyszukiwaniu, sortowaniu i zmianie zakładki
+
+- **Zakres:** wspólny cykl sortowania dla Dokumentów, Działań, Transakcji, Partnerów i Aktywności; składanie adresów na podstawie `QueryDict`.
+- **Uzasadnienie:** osobne składanie parametrów powodowało utratę typu i dat przy wyszukiwaniu transakcji, frazy przy zmianie zakładki Działań oraz typów wpisów przy sortowaniu Aktywności z niektórych zapisanych adresów.
+- **Spodziewany efekt:** zmiana jednej kontrolki nie usuwa pozostałego stanu listy. Zachowano dotychczasowe domyślne sortowanie, powtarzane parametry kategorii i osobne preferencje zakładek Dokumentów.
+- **Weryfikacja:** pełny `scripts/run_tests.py` na odizolowanym środowisku: 1751 testów pytest, 426 Jest i 55 Playwright (18 pominiętych). Scenariusze desktop/mobile sprawdzają zachowanie filtrów przy wyszukiwaniu transakcji i zmianie zakładki Działań.
+
 ## 2026-12-18: Jeden filtr kategorii dla Dokumentów, Działań i Transakcji
 
 - **Zakres:** wspólny formularz GET w toolbarze, listy w `board`, `tasks` i `bookkeeping`, preferencje URL, testy i dokumentacja UI.

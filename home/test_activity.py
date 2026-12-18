@@ -1,3 +1,5 @@
+from urllib.parse import parse_qs, urlsplit
+
 import pytest
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -20,6 +22,17 @@ from tests.factories import DecyzjaFactory, PostCategoryFactory, PostFactory, Us
 @pytest.fixture
 def activity_user(db):
     return UserFactory(username='activity', email='activity@example.com')
+
+
+@pytest.mark.django_db
+def test_activity_sort_and_toggles_keep_selected_types_without_form_marker(client, activity_user):
+    client.force_login(activity_user)
+    response = client.get(reverse('activity'), {'type': ['post', 'task'], 'sort': 'date', 'order': 'desc', 'unread': '1', 'bookmarks': '1'})
+    context = response.context
+
+    assert parse_qs(urlsplit(context['toolbar_sort_items'][0]['url']).query) == {'type': ['post', 'task'], 'sort': ['none'], 'unread': ['1'], 'bookmarks': ['1']}
+    assert parse_qs(urlsplit(context['unread_filter_url']).query) == {'type': ['post', 'task'], 'sort': ['date'], 'order': ['desc'], 'bookmarks': ['1']}
+    assert parse_qs(urlsplit(context['bookmarks_filter_url']).query) == {'type': ['post', 'task'], 'sort': ['date'], 'order': ['desc'], 'unread': ['1']}
 
 
 @pytest.mark.django_db

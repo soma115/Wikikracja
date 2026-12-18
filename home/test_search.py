@@ -48,6 +48,15 @@ def test_search_decision_category(searcher):
 
 
 @pytest.mark.django_db
+def test_search_decision_with_unrecognized_status(searcher):
+    decision = Decyzja.objects.create(title='Decision with xyz', tresc='Some content', author=searcher, status=99)
+
+    results = collect_search_results('xyz', {'decision'}, searcher)
+    result = next(r for r in results if r['title'] == decision.title)
+    assert result['meta'] == '99'
+
+
+@pytest.mark.django_db
 def test_search_decision_argument(searcher):
     decision = Decyzja.objects.create(title='Decision title', tresc='Content', author=searcher, status=Decyzja.Status.PROPOSITION)
     Argument.objects.create(decyzja=decision, author=searcher, argument_type='FOR', content='argument xyz')

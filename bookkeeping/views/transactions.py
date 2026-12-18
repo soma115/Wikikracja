@@ -18,13 +18,15 @@ from django.utils.translation import gettext_lazy as _
 from django.views.generic import DeleteView, DetailView, UpdateView, View
 
 from core.signals import transaction_created, transaction_updated
-from core.utils import build_detail_navigation, build_site_url, query_fields
+from core.utils import build_detail_navigation, build_site_url, normalize_sort_order, query_fields, toolbar_sort_items
 from resources.models import Entity
 
 from ..forms import TransactionForm
 from ..models import Category, Transaction
 from ..services import category_breakdown, restore_planned_transaction
 from .base import BookkeepingListView
+
+TRANSACTION_FILTER_FIELDS = ('type', 'date_from', 'date_to')
 
 
 def _transaction_list_filters(params):
@@ -52,14 +54,7 @@ def _transaction_list_filters(params):
         except ValueError:
             return None
 
-    sort = params.get('sort', 'date')
-    if sort not in ('date', 'none'):
-        sort = 'date'
-    order = params.get('order', 'desc')
-    if order not in ('asc', 'desc'):
-        order = 'desc'
-    if sort == 'none':
-        order = None
+    sort, order = normalize_sort_order(params, ('date', 'none'))
 
     search_query = (params.get('q') or '').strip()
     if len(search_query) < 2:
@@ -155,30 +150,6 @@ def _transaction_queryset_for_filters(filters):
     )
 
 
-def _transaction_sort_items(request, filters):
-    sort = filters['sort']
-    order = filters['order']
-    state = order if sort == 'date' else 'none'
-    next_state = 'asc' if state == 'none' else 'desc' if state == 'asc' else 'none'
-    params = request.GET.copy()
-    params['sort'] = 'date' if next_state != 'none' else 'none'
-    if next_state == 'none':
-        params.pop('order', None)
-    else:
-        params['order'] = next_state
-    query = params.urlencode()
-    return [
-        {
-            'url': f"{reverse('bookkeeping:transaction_list')}?{query}",
-            'label': _('Date'),
-            'active': state != 'none',
-            'state': state,
-            'pre_icon': 'clock',
-            'icon': 'up' if state == 'asc' else 'down' if state == 'desc' else None,
-        }
-    ]
-
-
 class TransactionListView(BookkeepingListView):
     model = Transaction
     template_name = 'bookkeeping/transaction_list.html'
@@ -192,7 +163,10 @@ class TransactionListView(BookkeepingListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        detail_query = self.request.GET.urlencode()
+        params = self.request.GET
+        detail_query = params.urlencode()
+        sort = self.filter_values['sort']
+        order = self.filter_values['order']
         for item in context['transactions']:
             item.detail_url = reverse('bookkeeping:transaction_detail', kwargs={'pk': item.pk})
             if detail_query:
@@ -202,10 +176,9 @@ class TransactionListView(BookkeepingListView):
                 'search_query': self.filter_values['search_query'],
                 'category_list': list(Category.objects.order_by('order', 'name', 'pk')),
                 'current_categories': self.filter_values['category_ids'],
-                'category_filter_fields': query_fields(self.request.GET, ('sort', 'order', 'q', 'type', 'date_from', 'date_to')),
-                'current_sort': self.filter_values['sort'],
-                'current_order': self.filter_values['order'],
-                'toolbar_sort_items': _transaction_sort_items(self.request, self.filter_values),
+                'category_filter_fields': query_fields(params, ('sort', 'order', 'q', *TRANSACTION_FILTER_FIELDS)),
+                'search_filter_fields': query_fields(params, ('category', 'sort', 'order', *TRANSACTION_FILTER_FIELDS)),
+                'toolbar_sort_items': toolbar_sort_items(reverse('bookkeeping:transaction_list'), params, sort, order, (('date', _('Date'), 'clock'),)),
             }
         )
         return context

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 17:43+0100\n"
+"POT-Creation-Date: 2026-12-18 18:19+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -151,7 +151,7 @@ msgstr "Ankieta"
 
 #: .\ankiety\models.py:24 .\chat\templates\chat\chat.html:217
 #: .\home\navigation.py:16 .\home\templates\home\home.html:172
-#: .\home\views.py:321 .\obywatele\views\profile.py:100
+#: .\home\views.py:301 .\obywatele\views\profile.py:100
 msgid "Surveys"
 msgstr "Ankiety"
 
@@ -262,7 +262,7 @@ msgstr "Trwające"
 #: .\ankiety\templates\ankiety\_survey_detail_meta.html:14
 #: .\ankiety\templates\ankiety\_survey_detail_meta.html:17
 #: .\ankiety\templates\ankiety\survey_list.html:55 .\ankiety\views.py:126
-#: .\tasks\templatetags\tasks_extras.py:44
+#: .\tasks\templatetags\tasks_extras.py:40
 msgid "Finished"
 msgstr "Zakończone"
 
@@ -382,7 +382,7 @@ msgstr "Zapisz"
 #: .\home\navigation.py:17 .\home\templates\home\home.html:328
 #: .\home\templates\home\home.html:337 .\home\templates\home\home.html:360
 #: .\home\templatetags\feed_filters.py:41 .\home\views.py:45
-#: .\home\views.py:321 .\obywatele\views\profile.py:102
+#: .\home\views.py:301 .\obywatele\views\profile.py:102
 #: .\tasks\templates\tasks\_task_card.html:75
 msgid "Chat"
 msgstr "Czat"
@@ -494,7 +494,7 @@ msgstr "Tylko ja"
 #: .\board\templates\board\_post_detail_meta.html:64
 #: .\board\templates\board\_post_detail_meta.html:66
 #: .\board\templates\board\board.html:72 .\board\templates\board\board.html:96
-#: .\board\views.py:213
+#: .\board\views.py:202
 msgid "Group"
 msgstr "Grupa"
 
@@ -502,7 +502,7 @@ msgstr "Grupa"
 #: .\board\templates\board\_post_detail_meta.html:59
 #: .\board\templates\board\_post_detail_meta.html:61
 #: .\board\templates\board\board.html:71 .\board\templates\board\board.html:95
-#: .\board\views.py:214 .\chat\templates\chat\chat.html:82
+#: .\board\views.py:203 .\chat\templates\chat\chat.html:82
 #: .\events\models.py:31 .\events\templates\events\_event_detail_badges.html:15
 msgid "Public"
 msgstr "Publiczne"
@@ -598,7 +598,7 @@ msgstr "Kategoria"
 #: .\board\templates\board\_post_detail_meta.html:54
 #: .\board\templates\board\_post_detail_meta.html:55
 #: .\board\templates\board\board.html:74 .\board\templates\board\board.html:98
-#: .\board\views.py:219 .\tasks\templates\tasks\_task_card.html:65
+#: .\board\views.py:208 .\tasks\templates\tasks\_task_card.html:65
 #: .\tasks\views\lists.py:34
 msgid "Important"
 msgstr "Ważne"
@@ -715,7 +715,7 @@ msgstr "System"
 #: .\board\templates\board\_post_detail_meta.html:69
 #: .\board\templates\board\_post_detail_meta.html:71
 #: .\board\templates\board\board.html:73 .\board\templates\board\board.html:97
-#: .\board\views.py:223
+#: .\board\views.py:212
 msgid "Trash"
 msgstr "Kosz"
 
@@ -910,21 +910,21 @@ msgstr "Nie ma jeszcze publikacji."
 msgid "Back to publications"
 msgstr "Powrót do publikacji"
 
-#: .\board\views.py:253
+#: .\board\views.py:235
 msgid "A-Z"
 msgstr "A-Z"
 
-#: .\board\views.py:261
+#: .\board\views.py:235
 #: .\bookkeeping\templates\bookkeeping\confirm_delete.html:24
 #: .\bookkeeping\templates\bookkeeping\transaction_confirm_delete.html:17
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:35
-#: .\bookkeeping\views\transactions.py:173 .\chat\i18n.py:50
-#: .\home\views.py:168 .\tasks\views\lists.py:122
+#: .\bookkeeping\views\transactions.py:181 .\chat\i18n.py:50
+#: .\home\views.py:170 .\tasks\views\lists.py:175
 msgid "Date"
 msgstr "Data"
 
-#: .\board\views.py:354 .\bookkeeping\views\base.py:100
-#: .\bookkeeping\views\transactions.py:300 .\events\views.py:192
+#: .\board\views.py:320 .\bookkeeping\views\base.py:100
+#: .\bookkeeping\views\transactions.py:273 .\events\views.py:192
 #: .\glosowania\views\parameters.py:152 .\glosowania\views\proposals.py:108
 #: .\obywatele\views\profile.py:144 .\tasks\views\crud.py:130
 msgid "Saved."
@@ -990,7 +990,7 @@ msgstr "Rodzaj"
 #: .\bookkeeping\templates\bookkeeping\partner_confirm_delete.html:30
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:10
 #: .\bookkeeping\templates\bookkeeping\payment_plan_confirm_delete.html:8
-#: .\bookkeeping\views\partners.py:58 .\resources\models.py:26
+#: .\bookkeeping\views\partners.py:20 .\resources\models.py:26
 msgid "Name"
 msgstr "Nazwa"
 
@@ -1182,7 +1182,7 @@ msgstr "Miejscowość / Powiat"
 
 #: .\bookkeeping\models.py:36
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:32
-#: .\bookkeeping\views\partners.py:58 .\obywatele\models.py:146
+#: .\bookkeeping\views\partners.py:20 .\obywatele\models.py:146
 #: .\resources\models.py:44
 msgid "City"
 msgstr "Miejscowość"
@@ -1190,7 +1190,7 @@ msgstr "Miejscowość"
 #: .\bookkeeping\models.py:41
 #: .\bookkeeping\templates\bookkeeping\_partner_card.html:32
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:47
-#: .\bookkeeping\views\partners.py:58 .\tasks\forms.py:17 .\tasks\models.py:67
+#: .\bookkeeping\views\partners.py:20 .\tasks\forms.py:17 .\tasks\models.py:67
 #: .\tasks\templates\tasks\task_detail.html:45
 #: .\tasks\templates\tasks\task_form.html:106
 msgid "Notes"
@@ -1757,7 +1757,7 @@ msgid "Phone number"
 msgstr "Numer telefonu"
 
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:19
-#: .\bookkeeping\views\partners.py:58
+#: .\bookkeeping\views\partners.py:20
 msgid "Web Page"
 msgstr "www"
 
@@ -2035,7 +2035,7 @@ msgid "Reports"
 msgstr "Raporty"
 
 #: .\bookkeeping\templatetags\bookkeeping_extras.py:96
-#: .\bookkeeping\views\transactions.py:187
+#: .\bookkeeping\views\transactions.py:158
 msgid "Add transaction"
 msgstr "Dodaj Transakcję"
 
@@ -2106,7 +2106,7 @@ msgstr "Zarządzaj kategoriami"
 msgid "Cannot delete category because it is used by transactions or payment plans. Reassign or remove those items first."
 msgstr "Nie można usunąć kategorii, ponieważ używają jej transakcje lub plany opłat. Najpierw zmień kategorię tych pozycji albo je usuń."
 
-#: .\bookkeeping\views\partners.py:122
+#: .\bookkeeping\views\partners.py:88
 msgid "Cannot delete partner while it is referenced by transactions, payment plans, or payment dues. Reassign or remove those references first."
 msgstr "Nie można usunąć partnera, ponieważ jest używany przez transakcje, plany płatności lub należności. Najpierw zmień albo usuń te powiązania."
 
@@ -2679,7 +2679,7 @@ msgstr "Inne grupy Wikikracji"
 
 #: .\chat\templates\chat\chat.html:136 .\chat\templates\chat\chat.html:370
 #: .\home\management\commands\send_email_digest.py:276 .\home\navigation.py:10
-#: .\home\test_email_digest.py:747 .\home\views.py:39 .\home\views.py:321
+#: .\home\test_email_digest.py:747 .\home\views.py:39 .\home\views.py:301
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:74
 #: .\obywatele\views\profile.py:95
 msgid "Activities"
@@ -2690,7 +2690,7 @@ msgid "Referendums"
 msgstr "Głosowania"
 
 #: .\chat\templates\chat\chat.html:190 .\chat\templates\chat\chat.html:378
-#: .\home\navigation.py:12 .\home\views.py:38 .\home\views.py:321
+#: .\home\navigation.py:12 .\home\views.py:38 .\home\views.py:301
 #: .\obywatele\views\profile.py:97
 msgid "Documents"
 msgstr "Dokumenty"
@@ -2842,7 +2842,7 @@ msgstr "Działanie"
 
 #: .\core\models.py:15 .\events\models.py:37 .\events\search.py:18
 #: .\events\templates\events\_event_detail_actions.html:15 .\home\models.py:15
-#: .\home\views.py:321
+#: .\home\views.py:301
 msgid "Event"
 msgstr "Wydarzenie"
 
@@ -4195,12 +4195,12 @@ msgstr "Wyłącz wszystkie powiadomienia"
 msgid "Desktop"
 msgstr "Pulpit"
 
-#: .\home\navigation.py:11 .\home\views.py:44 .\home\views.py:321
+#: .\home\navigation.py:11 .\home\views.py:44 .\home\views.py:301
 #: .\obywatele\models.py:222 .\obywatele\templatetags\profile_tags.py:62
 msgid "Citizens"
 msgstr "Ludzie"
 
-#: .\home\navigation.py:14 .\home\views.py:40 .\home\views.py:321
+#: .\home\navigation.py:14 .\home\views.py:40 .\home\views.py:301
 msgid "Votings"
 msgstr "Głosowania"
 
@@ -4938,76 +4938,76 @@ msgstr "Ludzie"
 msgid "Membership"
 msgstr "Członkostwo"
 
-#: .\home\test_activity.py:161 .\home\test_activity.py:179
-#: .\home\test_activity.py:180 .\home\test_feed.py:93 .\tasks\feed.py:35
+#: .\home\test_activity.py:174 .\home\test_activity.py:192
+#: .\home\test_activity.py:193 .\home\test_feed.py:93 .\tasks\feed.py:35
 msgid "Wants to help"
 msgstr "Chce pomóc"
 
 #: .\home\test_feed.py:78 .\tasks\activity.py:14
-#: .\tasks\templatetags\tasks_extras.py:42 .\tasks\tests\test_views.py:364
+#: .\tasks\templatetags\tasks_extras.py:38 .\tasks\tests\test_views.py:364
 msgid "Awaiting"
 msgstr "Oczekujące"
 
 #: .\home\test_feed.py:79 .\tasks\activity.py:13
 #: .\tasks\templates\tasks\task_help.html:29
-#: .\tasks\templatetags\tasks_extras.py:43 .\tasks\tests\test_views.py:377
+#: .\tasks\templatetags\tasks_extras.py:39 .\tasks\tests\test_views.py:377
 msgid "In progress"
 msgstr "W realizacji"
 
-#: .\home\views.py:342
+#: .\home\views.py:322
 msgid "Your password has been changed."
 msgstr "Twoje hasło zostało zmienione."
 
-#: .\home\views.py:345
+#: .\home\views.py:325
 msgid "You typed something wrong. See what error appeared above and try again."
 msgstr "Coś źle wpisałeś. Zobacz, jaki błąd pojawił się powyżej i spróbuj ponownie."
 
-#: .\home\views.py:452 .\home\views.py:456 .\home\views.py:465
-#: .\home\views.py:473 .\home\views.py:495
+#: .\home\views.py:432 .\home\views.py:436 .\home\views.py:445
+#: .\home\views.py:453 .\home\views.py:475
 msgid "Invalid instance address."
 msgstr "Nieprawidłowy adres instancji."
 
-#: .\home\views.py:458
+#: .\home\views.py:438
 msgid "Federation secret generated."
 msgstr "Wygenerowano sekret federacji."
 
-#: .\home\views.py:470
+#: .\home\views.py:450
 msgid "Federation secret must contain between 32 and 512 bytes."
 msgstr "Sekret federacji musi mieć od 32 do 512 bajtów."
 
-#: .\home\views.py:475
+#: .\home\views.py:455
 msgid "Federation secret saved."
 msgstr "Zapisano sekret federacji."
 
-#: .\home\views.py:483
+#: .\home\views.py:463
 msgid "Could not connect to a valid Wikikracja instance."
 msgstr "Nie można połączyć się z prawidłową instancją Wikikracji."
 
-#: .\home\views.py:486
+#: .\home\views.py:466
 msgid "Other group added."
 msgstr "Dodano inną grupę."
 
-#: .\home\views.py:493
+#: .\home\views.py:473
 msgid "Other group archived."
 msgstr "Zarchiwizowano inną grupę."
 
-#: .\home\views.py:501 .\home\views.py:515
+#: .\home\views.py:481 .\home\views.py:495
 msgid "Enter a valid title and URL."
 msgstr "Wprowadź prawidłowy tytuł i adres URL."
 
-#: .\home\views.py:507
+#: .\home\views.py:487
 msgid "Link added."
 msgstr "Link dodany."
 
-#: .\home\views.py:519
+#: .\home\views.py:499
 msgid "Link updated."
 msgstr "Link zaktualizowany."
 
-#: .\home\views.py:521 .\home\views.py:547
+#: .\home\views.py:501 .\home\views.py:527
 msgid "Link doesn't exist."
 msgstr "Link nie istnieje."
 
-#: .\home\views.py:545
+#: .\home\views.py:525
 msgid "Link deleted."
 msgstr "Link usunięty."
 
@@ -6907,12 +6907,12 @@ msgid "Categories"
 msgstr "Kategorie"
 
 #: .\tasks\templates\tasks\task_help.html:7
-#: .\tasks\templatetags\tasks_extras.py:56
+#: .\tasks\templatetags\tasks_extras.py:52
 msgid "How do activities work?"
 msgstr "Jak działają działania?"
 
 #: .\tasks\templates\tasks\task_help.html:11
-#: .\tasks\templatetags\tasks_extras.py:41
+#: .\tasks\templatetags\tasks_extras.py:37
 msgid "Mine"
 msgstr "Moje"
 
@@ -7039,11 +7039,11 @@ msgstr "Brak ocen"
 msgid "No closed activities with a coordinator yet."
 msgstr "Brak zamkniętych działań z koordynatorem."
 
-#: .\tasks\templatetags\tasks_extras.py:45
+#: .\tasks\templatetags\tasks_extras.py:41
 msgid "Statistics"
 msgstr "Statystyki"
 
-#: .\tasks\templatetags\tasks_extras.py:52
+#: .\tasks\templatetags\tasks_extras.py:48
 msgid "Add activity"
 msgstr "Dodaj działanie"
 

@@ -1,14 +1,14 @@
 import math
-from urllib.parse import quote_plus
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Q
+from django.http import QueryDict
 from django.urls import reverse
 from django.utils.translation import gettext_lazy
 from django.views.generic import TemplateView
 
 from chat.room_repository import ChatRoomRepository
-from core.utils import default_toolbar_views, query_fields
+from core.utils import default_toolbar_views, query_fields, toolbar_sort_items
 
 from ..models import Category, Task, TaskVote
 from .common import _task_sort_context
@@ -117,34 +117,6 @@ def _prepare_task_cards(tasks, pulse_room_ids, priority_map=None):
     return tasks
 
 
-def _task_toolbar_data(sort, order, tab, categories, search_query=''):
-    """Generate sort and view toggle data for the shared toolbar template."""
-    labels = {"date": gettext_lazy("Date")}
-    icons = {"date": "clock"}
-    params = []
-    if tab:
-        params.append(f"tab={tab}")
-    for c in categories:
-        params.append(f"category={c}")
-    base_qs = "&".join(params)
-    if search_query:
-        base_qs = f"{base_qs}&q={quote_plus(search_query)}" if base_qs else f"q={quote_plus(search_query)}"
-
-    sort_items = []
-    for s in ("date",):
-        state = order if sort == s else 'none'
-        next_state = 'asc' if state == 'none' else 'desc' if state == 'asc' else 'none'
-        query = f"sort={s}&order={next_state}" if next_state != 'none' else 'sort=none'
-        if base_qs:
-            query = base_qs + "&" + query
-        url = reverse("tasks:list") + "?" + query
-        icon = "up" if state == "asc" else "down" if state == "desc" else None
-        sort_items.append({"url": url, "label": str(labels[s]), "active": state != 'none', "state": state, "pre_icon": icons[s], "icon": icon})
-
-    views = default_toolbar_views()
-    return sort_items, views
-
-
 class TaskListView(LoginRequiredMixin, TemplateView):
     template_name = "tasks/task_list.html"
 
@@ -184,7 +156,11 @@ class TaskListView(LoginRequiredMixin, TemplateView):
         for task in displayed_tasks:
             task.chat_unread_count = unread_counts.get(task.chat_room_id, 0)
 
-        sort_items, views = _task_toolbar_data(sort, order, tab, categories, search_query)
+        params = QueryDict(mutable=True)
+        params['tab'] = tab
+        params.setlist('category', categories)
+        if search_query:
+            params['q'] = search_query
         context.update(
             {
                 **lists,
@@ -196,8 +172,8 @@ class TaskListView(LoginRequiredMixin, TemplateView):
                 "search_query": search_query,
                 "task_counts": _task_tab_counts(user, categories, search_query),
                 "category_list": list(Category.objects.values("id", "slug", "name", "description", "order", "is_protected")),
-                "toolbar_sort_items": sort_items,
-                "toolbar_views": views,
+                "toolbar_sort_items": toolbar_sort_items(reverse("tasks:list"), params, sort, order, (('date', gettext_lazy("Date"), 'clock'),)),
+                "toolbar_views": default_toolbar_views(),
                 "detail_query": self.request.GET.urlencode(),
             }
         )

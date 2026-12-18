@@ -30,6 +30,7 @@ def search(query: str, active_cats: set[str], user, limit: int = 10) -> list[dic
             matched_field = str(_('Reasoning'))
 
         snippet = strip_tags(obj.tresc or obj.uzasadnienie or '') or ''
+        status_display = str(obj.get_status_display())
         results.append(
             {
                 'cat': 'decision',
@@ -37,7 +38,7 @@ def search(query: str, active_cats: set[str], user, limit: int = 10) -> list[dic
                 'type_color': category_color('decision'),
                 'title': obj.title,
                 'description': snippet[:120],
-                'meta': (obj.get_status_display() + (f' · {matched_field}' if matched_field else '')),
+                'meta': status_display + (f' · {matched_field}' if matched_field else ''),
                 'url': f'/glosowania/details/{obj.pk}/',
             }
         )

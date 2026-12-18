@@ -1,6 +1,6 @@
 import mimetypes
 from pathlib import Path
-from urllib.parse import quote_plus, urlencode
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib import messages
@@ -9,7 +9,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import redirect_to_login
 from django.db import transaction
 from django.db.models import Q
-from django.http import FileResponse, Http404, HttpRequest, HttpResponse
+from django.http import FileResponse, Http404, HttpRequest, HttpResponse, QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext_lazy
@@ -21,7 +21,7 @@ from chat.i18n import get_translations as get_chat_translations
 from chat.models import MessageAttachment
 from chat.room_repository import ChatRoomRepository
 from chat.utils import get_upload_path
-from core.utils import build_detail_navigation, default_toolbar_views, normalize_sort_order, query_fields
+from core.utils import build_detail_navigation, default_toolbar_views, normalize_sort_order, query_fields, toolbar_sort_items
 
 from .forms import PostForm
 from .models import Post, PostAttachment, PostCategory, PostVersion, PostVersionAttachment
@@ -171,16 +171,6 @@ def _board_listing(request, *, include_chat_counts=True):
             post.chat_room_unread_count = unread_counts.get(post.chat_room_id, 0)
             post.chat_room_pulse_class = 'tw-chat-room-pulse' if post.chat_room_unread_count else ''
 
-    query_params = []
-    if tab != 'public' or request.GET.get('tab'):
-        query_params.append(('tab', tab))
-    query_params.append(('sort', sort))
-    if order is not None:
-        query_params.append(('order', order))
-    query_params.extend(('category', category) for category in active_categories)
-    if search_query:
-        query_params.append(('q', search_query))
-
     tab_counts = {}
     for tab_name in ('group', 'public', 'important', 'archive'):
         if tab_name == 'archive' and not request.user.is_authenticated:
@@ -200,7 +190,6 @@ def _board_listing(request, *, include_chat_counts=True):
         'active_categories': active_categories,
         'search_query': search_query,
         'ordered_posts': ordered_posts,
-        'detail_query': urlencode(query_params),
     }
 
 
@@ -228,57 +217,34 @@ def _board_stepper(request: HttpRequest, listing):
 
 def board(request: HttpRequest) -> HttpResponse:
     listing = _board_listing(request)
+    tab = listing['current_tab']
     sort = listing['sort']
     order = listing['order']
-    active_categories = listing['active_categories']
-    search_query = listing['search_query']
-    cat_query = ''.join(f"&category={pk}" for pk in active_categories)
-    search_query_param = f"&q={quote_plus(search_query)}" if search_query else ''
+    params = QueryDict(mutable=True)
+    if tab != 'public' or request.GET.get('tab'):
+        params['tab'] = tab
+    params['sort'] = sort
+    if order is not None:
+        params['order'] = order
+    params.setlist('category', listing['active_categories'])
+    if listing['search_query']:
+        params['q'] = listing['search_query']
+    detail_query = params.urlencode()
+    params['tab'] = tab
 
-    def sort_url(field, state):
-        tab_query = f"tab={listing['current_tab']}&"
-        query = f"{tab_query}sort={field}&order={state}" if state != 'none' else f"{tab_query}sort=none"
-        return reverse('board:start') + f"?{query}{cat_query}{search_query_param}"
-
-    def item_state(field):
-        return order if sort == field else 'none'
-
-    def next_state(field):
-        state = item_state(field)
-        return 'asc' if state == 'none' else 'desc' if state == 'asc' else 'none'
-
-    toolbar_sort_items = [
-        {
-            'url': sort_url('title', next_state('title')),
-            'label': gettext_lazy('A-Z'),
-            'pre_icon': 'list',
-            'active': sort == 'title',
-            'state': item_state('title'),
-            'icon': 'up' if item_state('title') == 'asc' else 'down' if item_state('title') == 'desc' else None,
-        },
-        {
-            'url': sort_url('date', next_state('date')),
-            'label': gettext_lazy('Date'),
-            'pre_icon': 'clock',
-            'active': sort == 'date',
-            'state': item_state('date'),
-            'icon': 'up' if item_state('date') == 'asc' else 'down' if item_state('date') == 'desc' else None,
-        },
-    ]
+    sort_fields = (('title', gettext_lazy('A-Z'), 'list'), ('date', gettext_lazy('Date'), 'clock'))
     for post in listing['ordered_posts']:
-        post.detail_url = reverse('board:view_post', kwargs={'pk': post.pk})
-        if listing['detail_query']:
-            post.detail_url = f"{post.detail_url}?{listing['detail_query']}"
+        post.detail_url = f"{reverse('board:view_post', kwargs={'pk': post.pk})}?{detail_query}"
 
     listing.update(
         {
             'current_sort': sort,
             'current_order': order,
             'category_filter_fields': query_fields(request.GET, ('tab', 'sort', 'order', 'q')),
-            'toolbar_sort_items': toolbar_sort_items,
+            'toolbar_sort_items': toolbar_sort_items(reverse('board:start'), params, sort, order, sort_fields),
             'toolbar_views': default_toolbar_views(),
             'stepper': _board_stepper(request, listing),
-            'archive_retention_days': Post.ARCHIVE_RETENTION_DAYS if listing['current_tab'] == 'archive' else None,
+            'archive_retention_days': Post.ARCHIVE_RETENTION_DAYS if tab == 'archive' else None,
         }
     )
     return render(request, 'board/board.html', listing)

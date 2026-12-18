@@ -54,7 +54,6 @@ from .transactions import (
     _transaction_list_filters,
     _transaction_queryset,
     _transaction_queryset_for_filters,
-    _transaction_sort_items,
 )
 
 __all__ = (
@@ -105,7 +104,6 @@ __all__ = (
     '_transaction_list_filters',
     '_transaction_queryset',
     '_transaction_queryset_for_filters',
-    '_transaction_sort_items',
     'TransactionListView',
     'TransactionDetailView',
     '_asset_decimal_places_json',
