@@ -351,6 +351,85 @@ for (const [module, listPath, categoryApi] of [
     });
 }
 
+test('Activity links and keyboard actions keep read and bookmark state in sync', async ({ page, isMobile }) => {
+    await page.goto('/aktywnosc/');
+    const csrf = (await page.context().cookies()).find(cookie => cookie.name === 'csrftoken');
+    const title = `E2E activity link ${Date.now()}`;
+    const created = await page.request.post('/board/create/', {
+        headers: { 'X-CSRFToken': csrf.value },
+        maxRedirects: 0,
+        form: { title, text: title, visibility: 'group' },
+    });
+    expect(created.status()).toBe(302);
+    const detailPath = new URL(created.headers().location, page.url()).pathname;
+
+    await page.goto('/aktywnosc/?filtered=1&type=post&unread=1');
+    await dismissNotificationBanner(page);
+    const link = page.getByRole('link', { name: title, exact: true });
+    const row = page.locator('.tw-feed-row').filter({ has: link });
+    const read = row.locator('button[data-action="read"]');
+    const bookmark = row.locator('button[data-action="bookmark"]');
+    const unreadCount = page.locator('#unread-count-badge');
+    const bookmarkCount = page.locator('#bookmark-count-badge');
+    const badgeNumber = async badge => Number((await badge.textContent()).replace(/\D/g, ''));
+    const badgeText = count => count ? `(${count})` : '';
+    await expect(read).toHaveAttribute('data-is-read', 'false');
+    const initialUnread = await badgeNumber(unreadCount);
+
+    if (!isMobile) {
+        const markReadRequests = [];
+        const record = request => {
+            if (request.method() === 'POST' && new URL(request.url()).pathname === '/mark-as-read/') markReadRequests.push(request);
+        };
+        page.on('request', record);
+        for (const options of [{ modifiers: ['ControlOrMeta'] }, { button: 'middle' }]) {
+            const [tab, response] = await Promise.all([
+                page.context().waitForEvent('page'),
+                page.context().waitForEvent('response', response =>
+                    response.request().isNavigationRequest() && new URL(response.url()).pathname === detailPath),
+                link.click(options),
+            ]);
+            expect(response.ok()).toBe(true);
+            await tab.close();
+            await expect(page).toHaveURL(url => url.pathname === '/aktywnosc/' && url.searchParams.get('unread') === '1');
+        }
+        expect(markReadRequests).toHaveLength(0);
+        page.off('request', record);
+    }
+    await read.press('Space');
+    await expect(row).toHaveCount(0);
+    await expect(unreadCount).toHaveText(badgeText(initialUnread - 1));
+    await expect(page).toHaveURL(url => url.searchParams.get('unread') === '1');
+
+    await page.locator('.tw-filter-btn-unread').click();
+    await expect(read).toHaveAttribute('data-is-read', 'true');
+    await read.press('Enter');
+    await expect(read).toHaveAttribute('data-is-read', 'false');
+    await expect(unreadCount).toHaveText(badgeText(initialUnread));
+    const initialBookmarks = await badgeNumber(bookmarkCount);
+    await bookmark.press('Enter');
+    await expect(bookmark).toHaveAttribute('data-is-bookmarked', 'true');
+    await expect(bookmarkCount).toHaveText(badgeText(initialBookmarks + 1));
+
+    await page.locator('a.tw-sort-btn').filter({ has: bookmarkCount }).click();
+    await expect(page).toHaveURL(url => url.searchParams.get('bookmarks') === '1');
+    await bookmark.press('Space');
+    await expect(row).toHaveCount(0);
+    await expect(bookmarkCount).toHaveText(badgeText(initialBookmarks));
+
+    await page.goto('/');
+    await dismissNotificationBanner(page);
+    const dashboardLink = page.locator('#activity-feed-body').getByRole('link', { name: title, exact: true });
+    await page.evaluate(() => { window.__activityLinkDocument = true; });
+    const [marked] = await Promise.all([
+        page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname === '/mark-as-read/'),
+        dashboardLink.click(),
+    ]);
+    expect((await marked.json()).success).toBe(true);
+    await expect(page).toHaveURL(url => url.pathname === detailPath);
+    expect(await page.evaluate(() => window.__activityLinkDocument)).toBe(true);
+});
+
 test('Transactions: the category manager adds, renames, and deletes categories', async ({ page }) => {
     await page.goto('/bookkeeping/category/create/');
     await expect(page).toHaveURL(/\/bookkeeping\/category\/$/);

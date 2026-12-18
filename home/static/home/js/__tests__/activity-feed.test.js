@@ -41,54 +41,31 @@ function restoreWindowLocation() {
 
 function createActivityRow(isRead, isBookmarked) {
     document.body.innerHTML = `
-        <div id="activity-list" class="tw-activity-list"></div>
+        <span id="unread-count-badge">(2)</span>
+        <span id="bookmark-count-badge" class="tw-d-none"></span>
+        <div id="activity-list" data-activity-read-url="/mark-as-read/"
+             data-activity-unread-url="/mark-unread/" data-activity-bookmark-url="/toggle-bookmark/">
+            <div class="tw-feed-row${isRead ? '' : ' tw-unread-row'}" data-content-type="post" data-object-id="42">
+                <div class="tw-feed-title${isRead ? '' : ' tw-font-semibold'}">
+                    <a href="/post/42/" data-activity-open hx-boost="false">Test post</a>
+                    <button type="button" class="tw-feed-toggle" data-action="bookmark"
+                            data-bookmark-content-type="post" data-bookmark-object-id="42" data-is-bookmarked="${isBookmarked}"
+                            data-add-title="Add bookmark" data-remove-title="Remove bookmark">
+                        <i class="${isBookmarked ? 'fas' : 'far'} fa-star"></i>
+                    </button>
+                    <button type="button" class="tw-feed-toggle" data-action="read" data-is-read="${isRead}"
+                            data-mark-read-title="Mark as read" data-mark-unread-title="Mark as unread">
+                        <i class="fas ${isRead ? 'fa-eye-slash' : 'fa-eye'}"></i>
+                    </button>
+                </div>
+                <div class="tw-feed-desc">Test preview</div>
+            </div>
+        </div>
     `;
-    const container = document.getElementById('activity-list');
-    const row = document.createElement('div');
-    row.className = 'tw-feed-row' + (isRead ? '' : ' tw-unread-row');
-    row.setAttribute('data-url', '/post/42/');
-    row.setAttribute('data-content-type', 'post');
-    row.setAttribute('data-object-id', '42');
-
-    const title = document.createElement('a');
-    title.className = 'tw-feed-title-text';
-    title.href = '/post/42/';
-    title.textContent = 'Test post';
-
-    const bookmark = document.createElement('span');
-    bookmark.className = 'tw-feed-toggle';
-    bookmark.setAttribute('role', 'button');
-    bookmark.setAttribute('tabindex', '0');
-    bookmark.setAttribute('data-action', 'bookmark');
-    bookmark.setAttribute('data-content-type', 'post');
-    bookmark.setAttribute('data-object-id', '42');
-    bookmark.setAttribute('data-is-bookmarked', isBookmarked ? 'true' : 'false');
-    bookmark.setAttribute('data-add-title', 'Add bookmark');
-    bookmark.setAttribute('data-remove-title', 'Remove bookmark');
-    const bookmarkIcon = document.createElement('i');
-    bookmarkIcon.className = isBookmarked ? 'fas fa-star' : 'far fa-star';
-    bookmark.appendChild(bookmarkIcon);
-
-    const read = document.createElement('span');
-    read.className = 'tw-feed-toggle';
-    read.setAttribute('role', 'button');
-    read.setAttribute('tabindex', '0');
-    read.setAttribute('data-action', 'read');
-    read.setAttribute('data-content-type', 'post');
-    read.setAttribute('data-object-id', '42');
-    read.setAttribute('data-is-read', isRead ? 'true' : 'false');
-    read.setAttribute('data-mark-read-title', 'Mark as read');
-    read.setAttribute('data-mark-unread-title', 'Mark as unread');
-    const readIcon = document.createElement('i');
-    readIcon.className = isRead ? 'fas fa-eye-slash' : 'fas fa-eye';
-    read.appendChild(readIcon);
-
-    row.appendChild(title);
-    row.appendChild(bookmark);
-    row.appendChild(read);
-    container.appendChild(row);
-
-    return { container, row, bookmark, read, bookmarkIcon, readIcon };
+    const row = document.querySelector('.tw-feed-row');
+    const bookmark = row.querySelector('[data-action="bookmark"]');
+    const read = row.querySelector('[data-action="read"]');
+    return { row, link: row.querySelector('a'), bookmark, read, bookmarkIcon: bookmark.querySelector('i'), readIcon: read.querySelector('i') };
 }
 
 describe('activity feed interactions', () => {
@@ -98,11 +75,6 @@ describe('activity feed interactions', () => {
 
     beforeEach(() => {
         document.body.innerHTML = '';
-        delete window.MARK_AS_READ_URL;
-        delete window.MARK_UNREAD_URL;
-        delete window.TOGGLE_BOOKMARK_URL;
-        delete window.ACTIVITY_FILTER_UNREAD;
-        delete window.ACTIVITY_FILTER_BOOKMARKS;
         window.apiFetch = jest.fn(() => Promise.resolve({
             ok: true,
             json: () => Promise.resolve({ success: true, is_bookmarked: true }),
@@ -111,24 +83,27 @@ describe('activity feed interactions', () => {
 
     afterEach(() => {
         restoreWindowLocation();
+        jest.restoreAllMocks();
         delete window.apiFetch;
         delete window.htmx;
     });
 
-    test('mark read on row click and navigate', () => {
-        window.MARK_AS_READ_URL = '/mark-as-read/';
-        const { row } = createActivityRow(false, false);
-        row.setAttribute('data-url', '#navigate');
-        window.initActivityFeedMarkRead('#activity-list', '.tw-feed-row');
+    test('an ordinary link click waits for the mark-read request before navigating', async () => {
+        const { link } = createActivityRow(false, false);
+        const navigate = jest.spyOn(window, 'wkNavigate').mockImplementation(() => {});
+        let resolveRequest;
+        window.apiFetch.mockReturnValue(new Promise(resolve => { resolveRequest = resolve; }));
 
-        const click = new MouseEvent('click', { bubbles: true, cancelable: true });
-        row.dispatchEvent(click);
+        link.click();
 
-        expect(window.apiFetch).toHaveBeenCalledTimes(1);
-        expect(window.apiFetch).toHaveBeenCalledWith('/mark-as-read/', expect.objectContaining({
+        expect(window.apiFetch).toHaveBeenCalledWith('/mark-as-read/', {
             method: 'POST',
-            body: expect.any(URLSearchParams),
-        }));
+            body: new URLSearchParams({ content_type: 'post', object_id: '42' }),
+        });
+        expect(navigate).not.toHaveBeenCalled();
+        resolveRequest({ ok: true });
+        await new Promise(resolve => setTimeout(resolve, 0));
+        expect(navigate).toHaveBeenCalledWith(link.href);
     });
 
     test('wkNavigate performs a full navigation for chat deep links', () => {
@@ -155,47 +130,24 @@ describe('activity feed interactions', () => {
         expect(locationMock.assign).not.toHaveBeenCalled();
     });
 
-    test('row click does not mark read when a toggle is clicked', () => {
-        window.MARK_AS_READ_URL = '/mark-as-read/';
-        window.TOGGLE_BOOKMARK_URL = '/toggle-bookmark/';
-
-        const { bookmark } = createActivityRow(false, false);
-        window.initActivityFeedMarkRead('#activity-list', '.tw-feed-row');
-        window.initActivityFeedToggleBookmark('#activity-list');
-        bookmark.click();
-
-        expect(window.apiFetch).toHaveBeenCalledTimes(1);
-        expect(window.apiFetch).toHaveBeenCalledWith('/toggle-bookmark/', expect.objectContaining({
-            method: 'POST',
-            body: expect.any(URLSearchParams),
-        }));
-    });
-
-    test('middle-click opens a feed row in a new tab without marking it read', () => {
-        const { row } = createActivityRow(false, false);
-        row.setAttribute('data-url', '/post/42/');
-        window.initActivityFeedMarkRead('#activity-list', '.tw-feed-row');
-        const open = jest.spyOn(window, 'open').mockImplementation(() => null);
-
-        row.dispatchEvent(new MouseEvent('auxclick', {
-            bubbles: true,
-            cancelable: true,
-            button: 1,
-        }));
-
-        expect(open).toHaveBeenCalledWith('/post/42/', '_blank', 'noopener,noreferrer');
+    test.each([
+        ['click', {ctrlKey: true}], ['click', {metaKey: true}],
+        ['click', {shiftKey: true}], ['click', {altKey: true}],
+        ['auxclick', {button: 1}],
+    ])('lets the browser handle %s %o without marking read', (type, options) => {
+        const { link } = createActivityRow(false, false);
+        link.href = '#test-post';
+        const event = new MouseEvent(type, {bubbles: true, cancelable: true, ...options});
+        link.dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(false);
         expect(window.apiFetch).not.toHaveBeenCalled();
-        open.mockRestore();
     });
 
     test('toggle read updates data attribute and icon', async () => {
-        window.MARK_AS_READ_URL = '/mark-as-read/';
-        window.MARK_UNREAD_URL = '/mark-unread/';
         const jsonFn = jest.fn(() => Promise.resolve({ success: true }));
         window.apiFetch = jest.fn(() => Promise.resolve({ ok: true, json: jsonFn }));
 
         const { read, readIcon, row } = createActivityRow(false, false);
-        window.initActivityFeedToggleRead('#activity-list');
         read.click();
 
         await new Promise(resolve => setTimeout(resolve, 0));
@@ -208,17 +160,16 @@ describe('activity feed interactions', () => {
         expect(read.getAttribute('data-is-read')).toBe('true');
         expect(readIcon.classList.contains('fa-eye-slash')).toBe(true);
         expect(row.classList.contains('tw-unread-row')).toBe(false);
+        expect(document.getElementById('unread-count-badge').textContent).toBe('(1)');
     });
 
     test('toggle bookmark updates data attribute and icon', async () => {
-        window.TOGGLE_BOOKMARK_URL = '/toggle-bookmark/';
-
         const { bookmark, bookmarkIcon } = createActivityRow(false, false);
-        window.initActivityFeedToggleBookmark('#activity-list');
         bookmark.click();
 
         await new Promise(resolve => setTimeout(resolve, 0));
 
+        expect(window.apiFetch).toHaveBeenCalledTimes(1);
         expect(window.apiFetch).toHaveBeenCalledWith('/toggle-bookmark/', expect.objectContaining({
             method: 'POST',
             body: expect.any(URLSearchParams),
@@ -227,15 +178,13 @@ describe('activity feed interactions', () => {
         expect(bookmarkIcon.classList.contains('fas')).toBe(true);
         expect(bookmarkIcon.classList.contains('fa-star')).toBe(true);
         expect(bookmarkIcon.classList.contains('far')).toBe(false);
+        expect(document.getElementById('bookmark-count-badge').textContent).toBe('(1)');
     });
 
     test('toggle bookmark posts an event-specific key when provided', async () => {
-        window.TOGGLE_BOOKMARK_URL = '/toggle-bookmark/';
-
         const { bookmark } = createActivityRow(false, false);
         bookmark.setAttribute('data-bookmark-content-type', 'decision_argument');
         bookmark.setAttribute('data-bookmark-object-id', '99');
-        window.initActivityFeedToggleBookmark('#activity-list');
         bookmark.click();
 
         await new Promise(resolve => setTimeout(resolve, 0));
@@ -246,14 +195,12 @@ describe('activity feed interactions', () => {
     });
 
     test('toggle bookmark removes bookmark and switches to empty star', async () => {
-        window.TOGGLE_BOOKMARK_URL = '/toggle-bookmark/';
         window.apiFetch = jest.fn(() => Promise.resolve({
             ok: true,
             json: () => Promise.resolve({ success: true, is_bookmarked: false }),
         }));
 
         const { bookmark, bookmarkIcon } = createActivityRow(false, true);
-        window.initActivityFeedToggleBookmark('#activity-list');
         bookmark.click();
 
         await new Promise(resolve => setTimeout(resolve, 0));

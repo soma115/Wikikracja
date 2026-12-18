@@ -290,6 +290,8 @@ Do not use inline `onclick`.
 
 Use a native `<a href>` with the detail URL supplied by the view, including any list query parameters. A simple card can link its entire header. When a header has other actions, link the title and keep those actions independent. Leave long text selectable and avoid placing a stretched link over it or over interactive controls. Internal links follow the existing HTMX rules; the browser handles keyboard activation and opening new tabs.
 
+For Activity links, save the read status before an ordinary same-tab navigation and then use `wkNavigate()` so chat links still load the full document. Leave modified clicks and middle-click to the browser. Use native buttons for read and bookmark actions.
+
 ### Hiding names for presentations
 
 The citizen lists (`/obywatele/`, `/obywatele/poczekalnia/`) support a presentation mode that visually hides first and last names (see `docs/UI_STANDARDS.html`, section 19). Contract:

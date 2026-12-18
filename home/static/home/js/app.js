@@ -1103,46 +1103,12 @@ document.addEventListener('wk:page-content-loaded', function() {
     window.initSidebarControls();
 });
 
-// ============================================================
-// Mark activity feed items as read - shared function
-// ============================================================
-window.initActivityFeedMarkRead = function(containerSelector, linkSelector) {
-    var container = document.querySelector(containerSelector);
-    if (!container) return;
-
-    container.addEventListener('click', function(e) {
-        if (e.button !== 0) return;
-        // Don't navigate when the user clicked the read/unread toggle.
-        if (e.target.closest('.tw-feed-toggle')) return;
-
-        var link = e.target.closest(linkSelector);
-        if (!link) return;
-        e.preventDefault();
-        var contentType = link.getAttribute('data-content-type');
-        var objectId = link.getAttribute('data-object-id');
-        var url = link.getAttribute('href') || link.getAttribute('data-url');
-        if (!contentType || !objectId || !url) {
-            if (url) window.wkNavigate(url);
-            return;
-        }
-        window.apiFetch(window.MARK_AS_READ_URL || '/mark-as-read/', {
-            method: 'POST',
-            body: new URLSearchParams({
-                content_type: contentType,
-                object_id: objectId
-            })
-        }).finally(function() {
-            window.wkNavigate(url);
-        });
+function postActivityAction(url, contentType, objectId) {
+    return window.apiFetch(url, {
+        method: 'POST',
+        body: new URLSearchParams({content_type: contentType, object_id: objectId}),
     });
-
-    container.addEventListener('auxclick', function(e) {
-        if (e.button !== 1 || e.target.closest('a, button, .tw-feed-toggle')) return;
-        var link = e.target.closest(linkSelector);
-        var url = link && (link.getAttribute('href') || link.getAttribute('data-url'));
-        if (url) window.open(url, '_blank', 'noopener,noreferrer');
-    });
-};
+}
 
 // Aktualizuje licznik "(n)" w toolbarze filtrów; ukrywa badge przy 0.
 function updateCountBadge(selector, delta) {
@@ -1159,169 +1125,74 @@ function updateCountBadge(selector, delta) {
     }
 }
 
-// ============================================================
-// Toggle activity feed items read/unread - small per-row control
-// ============================================================
-window.initActivityFeedToggleRead = function(containerSelector) {
-    var container = document.querySelector(containerSelector);
-    if (!container) return;
+async function toggleActivityRead(button, feed) {
+    const row = button.closest('.tw-feed-row');
+    const { contentType, objectId } = row.dataset;
+    const read = button.dataset.isRead !== 'true';
+    const url = read ? feed.dataset.activityReadUrl : feed.dataset.activityUnreadUrl;
+    const response = await postActivityAction(url, contentType, objectId);
+    if (!(await response.json()).success || !button.isConnected) return;
 
-    function toggle(btn) {
-        var contentType = btn.getAttribute('data-content-type');
-        var objectId = btn.getAttribute('data-object-id');
-        var isRead = btn.getAttribute('data-is-read') === 'true';
-        if (!contentType || !objectId) return;
+    button.dataset.isRead = String(read);
+    const label = read ? button.dataset.markUnreadTitle : button.dataset.markReadTitle;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    const icon = button.querySelector('i');
+    icon.classList.toggle('fa-eye', !read);
+    icon.classList.toggle('fa-eye-slash', read);
+    row.classList.toggle('tw-unread-row', !read);
+    row.querySelector('.tw-feed-title').classList.toggle('tw-font-semibold', !read);
+    row.querySelector('.tw-chat-message-count')?.classList.toggle('tw-d-none', read);
+    if (read && feed.hasAttribute('data-filter-unread')) {
+        window.wkNavigate(window.location.href);
+    } else {
+        updateCountBadge('#unread-count-badge', read ? -1 : 1);
+    }
+}
 
-        var url = isRead
-            ? (window.MARK_UNREAD_URL || '/mark-unread/')
-            : (window.MARK_AS_READ_URL || '/mark-as-read/');
+async function toggleActivityBookmark(button, feed) {
+    const { bookmarkContentType, bookmarkObjectId } = button.dataset;
+    const response = await postActivityAction(feed.dataset.activityBookmarkUrl, bookmarkContentType, bookmarkObjectId);
+    const data = await response.json();
+    if (!data.success || !button.isConnected) return;
 
-        window.apiFetch(url, {
-            method: 'POST',
-            body: new URLSearchParams({
-                content_type: contentType,
-                object_id: objectId
-            })
-        }).then(function(r) { return r.json(); }).then(function(data) {
-            if (!data.success) return;
+    const bookmarked = data.is_bookmarked;
+    button.dataset.isBookmarked = String(bookmarked);
+    const label = bookmarked ? button.dataset.removeTitle : button.dataset.addTitle;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    const icon = button.querySelector('i');
+    icon.classList.toggle('fas', bookmarked);
+    icon.classList.toggle('far', !bookmarked);
+    if (feed.hasAttribute('data-filter-bookmarks')) {
+        window.wkNavigate(window.location.href);
+    } else {
+        updateCountBadge('#bookmark-count-badge', bookmarked ? 1 : -1);
+    }
+}
 
-            var row = btn.closest('.tw-feed-row');
-            var newRead = !isRead;
-            btn.setAttribute('data-is-read', newRead ? 'true' : 'false');
+document.addEventListener('click', function(event) {
+    if (event.defaultPrevented || event.button !== 0) return;
+    const control = event.target.closest?.('a[data-activity-open], button.tw-feed-toggle');
+    const feed = control?.closest('[data-activity-read-url]');
+    if (!feed) return;
 
-            // Update icon, title and aria-label
-            var icon = btn.querySelector('i');
-            var readTitle = btn.getAttribute('data-mark-read-title') || 'Mark as read';
-            var unreadTitle = btn.getAttribute('data-mark-unread-title') || 'Mark as unread';
-            var label = newRead ? unreadTitle : readTitle;
-            if (icon) {
-                icon.classList.toggle('fa-eye', !newRead);
-                icon.classList.toggle('fa-eye-slash', newRead);
-            }
-            btn.setAttribute('title', label);
-            btn.setAttribute('aria-label', label);
-
-            if (row) {
-                // Visual unread styling
-                if (newRead) {
-                    row.classList.remove('tw-unread-row');
-                    var title = row.querySelector('.tw-feed-title');
-                    if (title) title.classList.remove('tw-font-semibold');
-                } else {
-                    row.classList.add('tw-unread-row');
-                    var title = row.querySelector('.tw-feed-title');
-                    if (title) title.classList.add('tw-font-semibold');
-                }
-
-                // For chat rooms, also show/hide the message-count badge
-                if (row.getAttribute('data-content-type') === 'room_messages') {
-                    var chatCount = row.querySelector('.tw-chat-message-count');
-                    if (chatCount) {
-                        chatCount.classList.toggle('tw-d-none', newRead);
-                    }
-                }
-            }
-
-            // If the user is filtering to unread only and just marked as read,
-            // reload so the row disappears from the filtered list.
-            if (newRead && window.ACTIVITY_FILTER_UNREAD) {
-                window.wkNavigate(window.location.href);
-                return;
-            }
-
-            // Update unread counter badge in the filter toolbar
-            updateCountBadge('#unread-count-badge', newRead ? -1 : 1);
-        }).catch(function(err) {
-            console.error('toggle_read failed:', err);
-        });
+    if (control.matches('a')) {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const { contentType, objectId } = control.closest('[data-content-type][data-object-id]').dataset;
+        event.preventDefault();
+        // Mark read before leaving, but still open the link if the request fails.
+        postActivityAction(feed.dataset.activityReadUrl, contentType, objectId)
+            .catch(err => console.error('mark_as_read failed:', err))
+            .finally(() => {
+                if (control.isConnected) window.wkNavigate(control.href);
+            });
+        return;
     }
 
-    container.addEventListener('click', function(e) {
-        if (e.button !== 0) return;
-        var btn = e.target.closest('.tw-feed-toggle[data-is-read]');
-        if (!btn) return;
-        e.preventDefault();
-        e.stopPropagation();
-        toggle(btn);
-    });
-
-    container.addEventListener('keydown', function(e) {
-        var btn = e.target.closest('.tw-feed-toggle[data-is-read]');
-        if (!btn) return;
-        if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            e.stopPropagation();
-            toggle(btn);
-        }
-    });
-};
-
-// ============================================================
-// Toggle activity feed item bookmarks
-// ============================================================
-window.initActivityFeedToggleBookmark = function(containerSelector) {
-    var container = document.querySelector(containerSelector);
-    if (!container) return;
-
-    function toggle(btn) {
-        var contentType = btn.getAttribute('data-bookmark-content-type') || btn.getAttribute('data-content-type');
-        var objectId = btn.getAttribute('data-bookmark-object-id') || btn.getAttribute('data-object-id');
-        if (!contentType || !objectId) return;
-
-        window.apiFetch(window.TOGGLE_BOOKMARK_URL || '/toggle-bookmark/', {
-            method: 'POST',
-            body: new URLSearchParams({
-                content_type: contentType,
-                object_id: objectId
-            })
-        }).then(function(r) { return r.json(); }).then(function(data) {
-            if (!data.success) return;
-
-            var isBookmarked = data.is_bookmarked;
-            btn.setAttribute('data-is-bookmarked', isBookmarked ? 'true' : 'false');
-
-            var icon = btn.querySelector('i');
-            if (icon) {
-                icon.classList.remove('far', 'fas', 'fa-star');
-                icon.classList.add(isBookmarked ? 'fas' : 'far', 'fa-star');
-            }
-
-            var addTitle = btn.getAttribute('data-add-title') || 'Add bookmark';
-            var removeTitle = btn.getAttribute('data-remove-title') || 'Remove bookmark';
-            var title = isBookmarked ? removeTitle : addTitle;
-            btn.setAttribute('title', title);
-            btn.setAttribute('aria-label', title);
-
-            if (window.ACTIVITY_FILTER_BOOKMARKS) {
-                window.wkNavigate(window.location.href);
-                return;
-            }
-
-            updateCountBadge('#bookmark-count-badge', isBookmarked ? 1 : -1);
-        }).catch(function(err) {
-            console.error('toggle_bookmark failed:', err);
-        });
-    }
-
-    container.addEventListener('click', function(e) {
-        if (e.button !== 0) return;
-        var btn = e.target.closest('.tw-feed-toggle[data-is-bookmarked]');
-        if (!btn) return;
-        e.preventDefault();
-        e.stopPropagation();
-        toggle(btn);
-    });
-
-    container.addEventListener('keydown', function(e) {
-        var btn = e.target.closest('.tw-feed-toggle[data-is-bookmarked]');
-        if (!btn) return;
-        if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            e.stopPropagation();
-            toggle(btn);
-        }
-    });
-};
+    const toggle = control.dataset.action === 'read' ? toggleActivityRead : toggleActivityBookmark;
+    toggle(control, feed).catch(err => console.error('Activity toggle failed:', err));
+});
 
 // Toggle .expandable blocks — clicking the wrapper toggles open/close
 // (only when overflow is detected and no text is selected).

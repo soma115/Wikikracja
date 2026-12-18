@@ -37,10 +37,14 @@
 
   {# ── List ── #}
   <div class="tw-card">
-    <div class="tw-activity-list tw-proposals-list" id="activity-list" data-view-container>
+    <div class="tw-activity-list tw-proposals-list" id="activity-list" data-view-container
+         data-activity-read-url="{% url 'mark_as_read' %}"
+         data-activity-unread-url="{% url 'mark_unread' %}"
+         data-activity-bookmark-url="{% url 'toggle_bookmark' %}"
+         {% if filter_unread %}data-filter-unread{% endif %}
+         {% if filter_bookmarks %}data-filter-bookmarks{% endif %}>
       {% for item in feed_items %}
       <div class="tw-feed-row {% if not item.is_read %}tw-unread-row{% endif %}"
-           data-url="{{ item.url }}"
            data-content-type="{{ item.content_type }}"
            data-object-id="{{ item.object_id }}">
 
@@ -50,7 +54,7 @@
 
         <div class="tw-min-w-0 tw-flex-1">
           <div class="tw-feed-title {% if not item.is_read %}tw-font-semibold{% endif %}">
-            <a href="{{ item.url }}" hx-boost="false" class="tw-feed-title-text tw-text-primary-link">{{ item.title }}</a>
+            <a href="{{ item.url }}" data-activity-open hx-boost="false" class="tw-feed-title-text tw-text-primary-link">{{ item.title }}</a>
             <time class="tw-feed-timestamp tw-text-xs tw-text-muted tw-whitespace-nowrap tw-hidden sm:tw-inline"
                   datetime="{{ item.timestamp|date:'c' }}"
                   title="{{ item.timestamp|date:'d.m.Y H:i' }}"
@@ -70,12 +74,8 @@
             <span class="tw-badge-status tw-badge-secondary tw-badge-status-xs">{{ item.category_label }}</span>
             {% endif %}
             <span class="tw-inline-flex tw-shrink-0 tw-gap-1 tw-ml-auto">
-              <span class="tw-feed-toggle"
-                    role="button"
-                    tabindex="0"
+              <button type="button" class="tw-feed-toggle"
                     data-action="bookmark"
-                    data-content-type="{{ item.content_type }}"
-                    data-object-id="{{ item.object_id }}"
                     data-bookmark-content-type="{{ item.bookmark_content_type|default:item.content_type }}"
                     data-bookmark-object-id="{{ item.bookmark_object_id|default:item.object_id }}"
                     data-is-bookmarked="{{ item.is_bookmarked|yesno:"true,false" }}"
@@ -83,21 +83,17 @@
                     data-remove-title="{% trans 'Remove bookmark' %}"
                     aria-label="{% if item.is_bookmarked %}{% trans 'Remove bookmark' %}{% else %}{% trans 'Add bookmark' %}{% endif %}"
                     title="{% if item.is_bookmarked %}{% trans 'Remove bookmark' %}{% else %}{% trans 'Add bookmark' %}{% endif %}">
-                <i class="{% if item.is_bookmarked %}fas fa-star{% else %}far fa-star{% endif %}"></i>
-              </span>
-              <span class="tw-feed-toggle"
-                    role="button"
-                    tabindex="0"
+                <i class="{% if item.is_bookmarked %}fas fa-star{% else %}far fa-star{% endif %}" aria-hidden="true"></i>
+              </button>
+              <button type="button" class="tw-feed-toggle"
                     data-action="read"
-                    data-content-type="{{ item.content_type }}"
-                    data-object-id="{{ item.object_id }}"
                     data-is-read="{{ item.is_read|yesno:"true,false" }}"
                     data-mark-read-title="{% trans 'Mark as read' %}"
                     data-mark-unread-title="{% trans 'Mark as unread' %}"
                     aria-label="{% if item.is_read %}{% trans 'Mark as unread' %}{% else %}{% trans 'Mark as read' %}{% endif %}"
                     title="{% if item.is_read %}{% trans 'Mark as unread' %}{% else %}{% trans 'Mark as read' %}{% endif %}">
-                <i class="fas {% if item.is_read %}fa-eye-slash{% else %}fa-eye{% endif %}"></i>
-              </span>
+                <i class="fas {% if item.is_read %}fa-eye-slash{% else %}fa-eye{% endif %}" aria-hidden="true"></i>
+              </button>
             </span>
           </div>
           {% if item.content_type == 'post' %}
@@ -127,15 +123,6 @@ document.getElementById('tw-btn-mark-all')?.addEventListener('click', function()
     if (data.success) location.reload();
   });
 });
-
-// Initialize mark-as-read for activity page
-window.MARK_AS_READ_URL = "{% url 'mark_as_read' %}";
-window.MARK_UNREAD_URL = "{% url 'mark_unread' %}";
-window.ACTIVITY_FILTER_UNREAD = '{{ filter_unread|yesno:"true,false" }}' === 'true';
-window.ACTIVITY_FILTER_BOOKMARKS = '{{ filter_bookmarks|yesno:"true,false" }}' === 'true';
-window.initActivityFeedMarkRead('#activity-list', '.tw-feed-row');
-window.initActivityFeedToggleRead('#activity-list');
-window.initActivityFeedToggleBookmark('#activity-list');
 
 window.initChipFilters({
   formId: 'activity-filter-form',

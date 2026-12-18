@@ -3265,9 +3265,6 @@ a.tw-content-card-header:focus-visible {
   gap: .75rem;
   padding: .6rem .4rem .6rem .75rem;
   border-bottom: 1px solid var(--border);
-  text-decoration: none;
-  color: inherit;
-  cursor: pointer;
   transition: background .12s, border-color .12s;
   position: relative;
 }
@@ -3284,10 +3281,6 @@ a.tw-content-card-header:focus-visible {
 .tw-activity-list .tw-feed-row:hover {
   background: var(--accent-muted);
   border-color: var(--accent-glow);
-}
-
-.tw-activity-list .tw-feed-row:hover .tw-feed-title {
-  color: var(--accent);
 }
 
 .tw-feed-toggle {
@@ -3307,10 +3300,14 @@ a.tw-content-card-header:focus-visible {
 
 .tw-feed-row:hover .tw-feed-toggle,
   .tw-feed-toggle:hover,
-  .tw-feed-toggle:focus {
+  .tw-feed-toggle:focus-visible {
   color: var(--accent);
   background: var(--accent-muted);
-  outline: none;
+}
+
+.tw-feed-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .tw-feed-toggle[data-is-bookmarked="true"] {

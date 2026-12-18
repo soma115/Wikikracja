@@ -91,13 +91,14 @@
           <span>{{ unread_count|default:0 }}</span>
         </a>
       </div>
-      <div class="tw-card-body tw-p-0 tw-overflow-hidden tw-min-h-0" id="activity-feed-body">
+      <div class="tw-card-body tw-p-0 tw-overflow-hidden tw-min-h-0" id="activity-feed-body" data-activity-read-url="{% url 'mark_as_read' %}">
         {% for item in last_feed_items %}
         <div class="tw-task-dash-row tw-flex tw-items-center tw-gap-2 tw-px-3 tw-py-2 tw-activity-feed-row tw-min-w-0 {% if not item.is_read %}tw-unread-row{% endif %}">
           <span class="tw-badge-status tw-badge-{{ item.content_type|content_type_color }} tw-shrink-0 tw-badge-status-xs">
             {{ item.content_type|content_type_label }}
           </span>
           <a href="{{ item.url }}"
+             data-activity-open
              hx-boost="false"
              class="tw-task-dash-link tw-text-primary-link {% if not item.is_read %}tw-font-semibold{% endif %}"
              data-content-type="{{ item.content_type }}"
@@ -115,11 +116,6 @@
         <div id="activity-feed-more" class="tw-activity-more tw-d-none">…</div>
       </div>
       <a href="{% url 'activity' %}" class="tw-stretched-link" aria-label="{% trans 'Activity' %}" title="{% trans 'Activity' %}"></a>
-      <script>
-      // Initialize mark-as-read for home page activity feed
-      window.MARK_AS_READ_URL = "{% url 'mark_as_read' %}";
-      window.initActivityFeedMarkRead('#activity-feed-body', '.tw-task-dash-link');
-      </script>
     </div>
   </div>
 

@@ -2,6 +2,13 @@
 
 {% raw %}
 
+## 2026-12-18: Natywna nawigacja i przyciski Aktywności
+
+- **Zakres:** tytuły wpisów Aktywności i kafla Pulpitu korzystają z natywnych linków, a przełączniki przeczytania i zakładek z przycisków. Jeden delegat obsługuje zapis na obu ekranach bez inicjalizacji przy każdej podmianie HTMX.
+- **Uzasadnienie:** poprzedni delegat przechwytywał Ctrl+klik, osobno emulował otwieranie nowej karty i obsługiwał klawiaturę dla imitacji przycisków.
+- **Spodziewany efekt:** zwykłe otwarcie nadal oznacza wpis jako przeczytany przed przejściem, inne sposoby otwierania zachowują działanie przeglądarki, a podgląd tekstu nie przechwytuje kliknięć. Bez zmian w filtrach, licznikach i adresach wiadomości czatu.
+- **Weryfikacja:** pełny `scripts/run_tests.py`: 1755 testów pytest, 428 Jest i 59 Playwright (18 pominiętych). Scenariusze przeglądarkowe obejmują otwieranie w nowej karcie bez zapisu, klawiaturę, oba filtry, otwarcie z Pulpitu i przejście do wiadomości po użyciu Wstecz.
+
 ## 2026-12-18: Natywne odnośniki do szczegółów na kartach
 
 - **Zakres:** linki HTML w 14 szablonach zamiast nawigacji z atrybutu danych; usunięcie dedykowanych globalnych listenerów i mechanizmu blokowania ich dla akcji na kartach.

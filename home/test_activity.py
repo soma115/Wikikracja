@@ -289,11 +289,11 @@ def test_activity_page_renders_read_toggle_buttons(client, activity_user):
     assert 'tw-current' in content
     assert 'Aktywność' in content
     assert 'id="topbar-subtitle"' not in content
-    assert 'tw-feed-toggle' in content
+    assert '<button type="button" class="tw-feed-toggle"' in content
+    assert 'data-action="read"' in content
     assert 'data-content-type="post"' in content
     assert f'data-object-id="{post.pk}"' in content
-    assert 'window.MARK_UNREAD_URL' in content
-    assert 'window.initActivityFeedToggleRead' in content
+    assert f'data-activity-unread-url="{reverse("mark_unread")}"' in content
 
 
 @pytest.mark.django_db
@@ -383,9 +383,9 @@ def test_activity_shows_each_chat_message_as_separate_item(client, activity_user
     chat_items = [item for item in response.context['feed_items'] if item['content_type'] == 'room_messages' and item['room_id'] == room.id]
 
     assert {item['object_id']: item['url'] for item in chat_items} == {message.id: f'/chat/#room_id={room.id}&message_id={message.id}' for message in messages}
-    assert content.count('data-content-type="room_messages"') == 9
+    assert content.count('data-content-type="room_messages"') == len(messages)
     assert all(f'data-object-id="{message.id}"' in content for message in messages)
-    assert all(f'data-url="/chat/#room_id={room.id}&amp;message_id={message.id}"' in content for message in messages)
+    assert all(f'<a href="/chat/#room_id={room.id}&amp;message_id={message.id}" data-activity-open' in content for message in messages)
     assert room.title in content
     assert f'Messages in {room.title}' not in content
     assert f'- <strong>{other.username}:' not in content
@@ -566,26 +566,25 @@ def test_activity_page_renders_bookmark_toggle_buttons(client, activity_user):
     assert response.status_code == 200
     content = response.content.decode()
     assert 'data-action="bookmark"' in content
-    assert 'data-action="read"' in content
-    assert 'window.TOGGLE_BOOKMARK_URL' in content
-    assert 'window.initActivityFeedToggleBookmark' in content
+    assert 'data-bookmark-content-type="post"' in content
+    assert f'data-bookmark-object-id="{post.pk}"' in content
+    assert f'data-activity-bookmark-url="{reverse("toggle_bookmark")}"' in content
 
 
 @pytest.mark.django_db
-def test_activity_row_is_div_with_data_url(client, activity_user):
+def test_activity_row_uses_an_item_link_and_localized_timestamp(client, activity_user):
     client.force_login(activity_user)
     category = PostCategoryFactory()
-    post = PostFactory(author=activity_user, category=category, title='Div row post', text='<p>body</p>')
+    post = PostFactory(author=activity_user, category=category, title='Linked activity post', text='<p>body</p>')
     Post.objects.filter(pk=post.pk).update(updated=timezone.now())
 
     response = client.get(reverse('activity'))
     assert response.status_code == 200
     content = response.content.decode()
     assert '<div class="tw-feed-row' in content
-    assert 'data-url="' in content
     assert f'data-object-id="{post.pk}"' in content
-    assert '<a href="' in content
     item = next(item for item in response.context["feed_items"] if item["object_id"] == post.pk)
+    assert f'<a href="{item["url"]}" data-activity-open' in content
     timestamp = timezone.localtime(item["timestamp"])
     full_timestamp = timestamp.strftime("%d.%m.%Y %H:%M")
     desktop_timestamp = timestamp.strftime("%d.%m %H:%M")
