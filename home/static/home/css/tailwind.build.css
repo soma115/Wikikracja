@@ -9263,6 +9263,28 @@ body.tw-modal-open {
   opacity: 0.6;
 }
 
+/* ── Locality picker (combobox over the locality catalog) ── */
+
+.tw-locality-picker .tw-dropdown-menu {
+  max-height: 16rem;
+  overflow-y: auto;
+}
+
+.tw-locality-status {
+  padding: 0.35rem 1rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.tw-locality-attribution {
+  padding: 0.2rem 1rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-align: end;
+  border-top: 1px solid var(--border);
+  margin-top: 0.25rem;
+}
+
 /* ── Collapse (5.4.3) ────────────────────────────────────── */
 
 .tw-collapse {

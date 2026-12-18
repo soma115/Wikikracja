@@ -213,7 +213,8 @@ Prefer these existing components before writing new markup:
 - `home/templates/home/includes/stepper.html`;
 - `home/templates/home/includes/detail_header.html`;
 - `home/templates/home/includes/modal_header.html`;
-- `home/templates/tw/` form/layout templates.
+- `home/templates/tw/` form/layout templates;
+- the locality catalog picker (`obywatele/templates/obywatele/widgets/locality_picker.html`, `locality-picker.js`) for any form field that accepts a locality — selection is catalog-only, scoped to the form's country field; see `docs/LOCALITY_CATALOG.md` and section 12 of `UI_STANDARDS.html`.
 
 Repeated empty states, card structures, counters, toolbars and modals should be extended centrally instead of copied into each application.
 

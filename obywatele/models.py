@@ -48,6 +48,57 @@ class Region(models.Model):
         return f"{self.name} ({self.country.code})"
 
 
+class Locality(models.Model):
+    """A populated place from the local GeoNames catalog import.
+
+    The catalog exists to identify locations consistently; it is not used for
+    geocoding. Rows are never deleted once imported: entries missing from a
+    refreshed source file are deactivated so existing references stay valid.
+    """
+
+    geonameid = models.PositiveIntegerField(unique=True, verbose_name=_('GeoNames ID'))
+    country = models.ForeignKey(Country, on_delete=models.CASCADE, related_name='localities', verbose_name=_('Country'))
+    name = models.CharField(max_length=200, verbose_name=_('Locality name'))
+    search_key = models.CharField(max_length=200, verbose_name=_('Normalized search key'))
+    feature_code = models.CharField(max_length=10, verbose_name=_('Feature code'))
+    population = models.PositiveIntegerField(default=0, verbose_name=_('Population'))
+    admin1_code = models.CharField(max_length=20, blank=True, default='', verbose_name=_('Admin1 code'))
+    admin2_code = models.CharField(max_length=20, blank=True, default='', verbose_name=_('Admin2 code'))
+    admin1_name = models.CharField(max_length=200, blank=True, default='', verbose_name=_('Admin1 name'))
+    admin2_name = models.CharField(max_length=200, blank=True, default='', verbose_name=_('Admin2 name'))
+    is_active = models.BooleanField(default=True, verbose_name=_('Active'))
+
+    class Meta:
+        verbose_name = _('Locality')
+        verbose_name_plural = _('Localities')
+        ordering = ('name', 'pk')
+        indexes = [models.Index(fields=('country', 'search_key'), name='locality_country_key_idx')]
+
+    @property
+    def disambiguation(self):
+        """Administrative context telling apart same-named localities."""
+        return ', '.join(part for part in (self.admin2_name, self.admin1_name) if part)
+
+    def __str__(self):
+        return self.name
+
+
+class LocalityName(models.Model):
+    """Normalized alternate name of a locality used for matching and search."""
+
+    locality = models.ForeignKey(Locality, on_delete=models.CASCADE, related_name='alt_names', verbose_name=_('Locality'))
+    key = models.CharField(max_length=200, verbose_name=_('Normalized name key'))
+
+    class Meta:
+        verbose_name = _('Locality alternate name')
+        verbose_name_plural = _('Locality alternate names')
+        constraints = [models.UniqueConstraint(fields=('locality', 'key'), name='locality_name_key_unique')]
+        indexes = [models.Index(fields=('key',), name='locality_name_key_idx')]
+
+    def __str__(self):
+        return self.key
+
+
 class Uzytkownik(models.Model):
     class OnboardingStatus(models.TextChoices):
         EMAIL_ENTERED = 'email_entered', _('Email entered')
@@ -90,7 +141,9 @@ class Uzytkownik(models.Model):
     preferred_contact_method = models.CharField(max_length=16, choices=ContactMethod.choices, blank=True, default='', verbose_name=_('Preferred contact method'))
     contact_link = models.URLField(max_length=500, blank=True, default='', verbose_name=_('Contact profile link'))
     country = models.ForeignKey(Country, on_delete=models.PROTECT, default=default_country_id, related_name='citizens', verbose_name=_('Country'))
-    city = models.CharField(null=True, blank=True, max_length=72, help_text=_('Where one spend most of their time'), verbose_name=_('City'))
+    locality = models.ForeignKey(Locality, on_delete=models.PROTECT, null=True, blank=True, related_name='citizens', verbose_name=_('City / Commune'))
+    # Legacy free-text city kept only until the value is resolved into the locality catalog.
+    city_legacy = models.CharField(null=True, blank=True, max_length=72, help_text=_('Where one spend most of their time'), verbose_name=_('City'))
     street = models.CharField(max_length=150, blank=True, default='', verbose_name=_('Street'))
     house_number = models.CharField(max_length=32, blank=True, default='', verbose_name=_('House number'))
     apartment_number = models.CharField(max_length=32, blank=True, default='', verbose_name=_('Apartment number'))
@@ -147,7 +200,14 @@ class Uzytkownik(models.Model):
     push_computer_enabled = models.BooleanField(default=True, help_text=_('Receive push notifications on desktop computers and laptops'), verbose_name=_('Push on computer'))
 
     LOCATION_FIELDS = ('country', 'street', 'house_number', 'apartment_number')
-    ONBOARDING_FORM_FIELDS = ('phone', 'city', 'voivodeship', 'skills_knowledge_hobby', 'want_to_learn', 'business_active', 'job', 'why')
+    ONBOARDING_FORM_FIELDS = ('phone', 'locality', 'voivodeship', 'skills_knowledge_hobby', 'want_to_learn', 'business_active', 'job', 'why')
+
+    @property
+    def city_display(self):
+        """Canonical locality name, falling back to the unresolved legacy text."""
+        if self.locality_id:
+            return self.locality.name
+        return (self.city_legacy or '').strip()
 
     @property
     def form_completion_percent(self) -> int:

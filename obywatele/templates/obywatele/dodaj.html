@@ -5,6 +5,7 @@
 
 {% block extra_js %}
 <script src="{% static 'obywatele/js/profile.js' %}"></script>
+<script src="{% static 'obywatele/js/locality-picker.js' %}"></script>
 {% endblock %}
 
 {% block citizens %}
@@ -36,7 +37,7 @@
 			{{ profile_form.phone|as_crispy_field }}
 		</div>
 		<div>
-			{{ profile_form.city|as_crispy_field }}
+			{{ profile_form.locality|as_crispy_field }}
 		</div>
 		<div>
 			{{ profile_form.voivodeship|as_crispy_field }}

@@ -69,7 +69,18 @@ class Command(BaseCommand):
             profile.language = "en"
             profile.onboarding_status = Uzytkownik.OnboardingStatus.FORM_COMPLETED
             profile.data_przyjecia = profile.data_przyjecia or timezone.localdate() - timedelta(days=90)
-            profile.city = {"alex": "Portland", "jordan": "Bristol", "morgan": "Toronto", "taylor": "Austin"}[key]
+            city_name = {"alex": "Portland", "jordan": "Bristol", "morgan": "Toronto", "taylor": "Austin"}[key]
+            country_code = {"alex": "US", "jordan": "GB", "morgan": "CA", "taylor": "US"}[key]
+            city_country = Country.objects.filter(code=country_code).first()
+            if city_country is not None:
+                profile.country = city_country
+                locality = city_country.localities.filter(name=city_name, is_active=True).order_by("-population").first()
+                if locality is not None:
+                    profile.locality = locality
+                else:
+                    profile.city_legacy = city_name
+            else:
+                profile.city_legacy = city_name
             profile.business_active = True
             profile.business_description = {
                 "alex": "Community facilitation and meeting notes",
@@ -227,7 +238,18 @@ class Command(BaseCommand):
             defaults={"name": "Demo credits", "symbol": "DC", "is_currency": True, "is_default": not Entity.objects.filter(entity_type=Entity.Type.FINANCIAL_ASSET, is_default=True).exists()},
         )
         category, _ = BookkeepingCategory.objects.get_or_create(name=DEMO_PREFIX + "Community operations")
-        partner, _ = Partner.objects.get_or_create(name=DEMO_PREFIX + "Riverside Print Co.", defaults={"email": "hello@example.test", "city": "Portland", "country": "United States"})
+        partner_country = Country.objects.filter(code="US").first()
+        partner_locality = partner_country.localities.filter(name="Portland", is_active=True).order_by("-population").first() if partner_country else None
+        partner, _ = Partner.objects.get_or_create(
+            name=DEMO_PREFIX + "Riverside Print Co.",
+            defaults={
+                "email": "hello@example.test",
+                "locality": partner_locality,
+                "country": partner_country,
+                "city_legacy": "" if partner_locality else "Portland",
+                "country_legacy": "" if partner_country else "United States",
+            },
+        )
         Transaction.objects.get_or_create(
             note="Demo: printed meeting materials", defaults={"type": Transaction.OUTGOING, "entity": asset, "category": category, "partner": partner, "amount": Decimal("85.00"), "author": users["morgan"]}
         )

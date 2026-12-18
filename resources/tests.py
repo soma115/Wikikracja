@@ -30,7 +30,7 @@ class EntityModelTests(TestCase):
             author=user,
             assigned_member=profile,
             country=profile.country,
-            city='Gdansk',
+            city_legacy='Gdansk',
             street='Długa',
             house_number='4',
             apartment_number='2',

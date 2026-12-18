@@ -6,6 +6,7 @@
 
 {% block extra_js %}
 <script src="{% static 'obywatele/js/profile.js' %}"></script>
+<script src="{% static 'obywatele/js/locality-picker.js' %}"></script>
 {% endblock %}
 
 {% block citizens %}
@@ -34,7 +35,7 @@
         </div>
         <div class="tw-grid tw-grid-cols-1 md:tw-grid-cols-2 tw-gap-3 tw-mt-3">
           <div>{{ form.country|as_crispy_field }}</div>
-          <div>{{ form.city|as_crispy_field }}</div>
+          <div>{{ form.locality|as_crispy_field }}</div>
           <div>{{ form.voivodeship|as_crispy_field }}</div>
         </div>
         <div class="tw-grid tw-grid-cols-1 md:tw-grid-cols-2 tw-gap-3 tw-mt-3">

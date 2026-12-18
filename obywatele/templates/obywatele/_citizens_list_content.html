@@ -51,9 +51,9 @@
               {% if i.pk != request.user.pk %}{% if i.personal_acceptance == 1 %}<span class="tw-badge-status tw-badge-approved" title="{% trans 'You support this person' %}"><i class="fas fa-check"></i></span>{% elif i.personal_acceptance == -1 %}<span class="tw-badge-status tw-badge-rejected" title="{% trans 'You do not support this person' %}"><i class="fas fa-times"></i></span>{% elif i.personal_rated %}<span class="tw-badge-status tw-badge-secondary" title="{% trans 'You are neutral about this person' %}"><i class="fas fa-circle"></i></span>{% else %}<a href="{% url 'obywatele:obywatele_szczegoly' pk=i.pk %}{% if sort_param %}?{{ sort_param }}{% endif %}#section-stosunek" class="tw-badge-status tw-badge-secondary tw-animate-pulse" data-tw-stop-propagation title="{% trans 'What is your attitude towards this person?' %}" aria-label="{% trans 'What is your attitude towards this person?' %}"><i class="fas fa-question" aria-hidden="true"></i></a>{% endif %}{% endif %}
             </div>
           </div>
-          {% if i.uzytkownik.city or i.uzytkownik.voivodeship or i.near_threshold or i.pending_deletion %}
+          {% if i.uzytkownik.city_display or i.uzytkownik.voivodeship or i.near_threshold or i.pending_deletion %}
           <div class="tw-flex tw-flex-col tw-items-end tw-justify-center tw-gap-1 tw-min-w-0 tw-shrink-0 tw-text-end tw-text-xs tw-text-muted">
-            {% if i.uzytkownik.city %}<span class="tw-max-w-full tw-truncate" title="{{ i.uzytkownik.city|title }}">{{ i.uzytkownik.city|title }}</span>{% endif %}
+            {% if i.uzytkownik.city_display %}<span class="tw-max-w-full tw-truncate" title="{{ i.uzytkownik.city_display }}">{{ i.uzytkownik.city_display }}</span>{% endif %}
             {% if i.uzytkownik.voivodeship %}<span class="tw-max-w-full tw-truncate" title="{{ i.uzytkownik.voivodeship.name }}">{{ i.uzytkownik.voivodeship.name }}</span>{% endif %}
             {% if i.near_threshold or i.pending_deletion %}
             <div class="tw-flex tw-items-center tw-gap-1">

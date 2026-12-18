@@ -481,7 +481,20 @@
       </ul>
     </div>
 
-    <h2>12. Modale a pełne podstrony</h2>
+    <h2>12. Wybór miejscowości z katalogu</h2>
+    <div class="section">
+      <p class="rules-intro">Formularze przyjmujące miejscowość używają wspólnego pickera <code>tw-locality-picker</code>: ukryte pole z identyfikatorem katalogu plus widoczne pole tekstowe z podpowiedziami (ARIA combobox).</p>
+      <ul class="rules">
+        <li>Wartością jest wyłącznie wybór z listy — sam wpisany tekst nigdy nie jest zapisywany; każda edycja tekstu unieważnia wybrany identyfikator.</li>
+        <li>Podpowiedzi są zawsze ograniczone do kraju wybranego w polu <code>country</code> tego samego formularza; zmiana kraju czyści wybór miejscowości.</li>
+        <li>Lista podpowiedzi pokazuje nazwę kanoniczną oraz kontekst administracyjny (powiat, region), gdy jest potrzebny do rozróżnienia powtarzających się nazw.</li>
+        <li>Komponent obsługuje klawiaturę (strzałki, Enter, Escape), czytniki ekranu (<code>role="combobox"</code>, <code>aria-activedescendant</code>) oraz stany: ładowanie, brak wyników, błąd wyszukiwania, brak wybranego kraju.</li>
+        <li>Na końcu listy wyników wyświetlana jest atrybucja „© GeoNames.org" (wymóg licencji CC-BY 4.0 katalogu, zob. <code>docs/LOCALITY_CATALOG.md</code>).</li>
+        <li>Serwerowa walidacja odrzuca miejscowość nieistniejącą, nieaktywną lub należącą do innego kraju — przeglądarka nie jest zaufanym źródłem identyfikatora.</li>
+      </ul>
+    </div>
+
+    <h2>13. Modale a pełne podstrony</h2>
     <div class="section">
       <div class="component-label">Modal operacji kontekstowej</div>
       <div class="tw-modal tw-modal-demo" aria-hidden="true">
@@ -516,7 +529,7 @@
       </ul>
     </div>
 
-    <h2>13. Słownik ikon</h2>
+    <h2>14. Słownik ikon</h2>
     <div class="section">
       <p class="rules-intro">Ta sama ikona znaczy to samo wszędzie na stronie. Nie zamieniaj znaczenia ikony w innym module — jeśli potrzebujesz nowej semantyki, dodaj ją do tego słownika zamiast wymyślać wariant. Przyciski metod kontaktu używają <code>.tw-btn-contact</code> z <code>data-contact-method</code>: komunikatory mają rozpoznawalny kolor marki, a telefon i SMS kolory systemowe.</p>
       <table class="tw-table tw-table-striped tw-table-hover tw-table-sm">
@@ -699,7 +712,7 @@
       </ul>
     </div>
 
-    <h2>14. Pliki źródłowe</h2>
+    <h2>15. Pliki źródłowe</h2>
     <div class="section">
       <ul class="rules">
         <li>Toolbar: <a class="source-link" href="../home/templates/home/includes/toolbar.html"><code>home/templates/home/includes/toolbar.html</code></a></li>
@@ -709,7 +722,7 @@
       </ul>
     </div>
 
-    <h2>15. Zasady ogólne</h2>
+    <h2>16. Zasady ogólne</h2>
     <div class="section">
       <ul class="rules">
         <li><strong>Jeden komponent = jedno źródło.</strong> Jeśli guzik występuje w wielu miejscach, powinien korzystać z tego samego szablonu / klasy.</li>
@@ -726,7 +739,7 @@
       </ul>
     </div>
 
-    <h2>16. Chat</h2>
+    <h2>17. Chat</h2>
     <div class="section">
       <ul class="rules">
         <li>Przed pierwszą wiadomością bez <code>MessageReadBy</code> dla bieżącego użytkownika w momencie wejścia do pokoju pokazujemy separator <code>.tw-chat-unread-divider</code> „Unread”. Wszystkie wiadomości poniżej, które były wtedy nieprzeczytane, otrzymują <code>.tw-chat-message--unread-on-entry</code>: tło akcentowe i lewy pasek bez zmiany układu. Oznaczenie pozostaje do opuszczenia lub ponownego załadowania pokoju.</li>

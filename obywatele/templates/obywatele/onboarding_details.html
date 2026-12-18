@@ -5,6 +5,7 @@
 
 {% block extra_js %}
 <script src="{% static 'obywatele/js/profile.js' %}"></script>
+<script src="{% static 'obywatele/js/locality-picker.js' %}"></script>
 {% endblock %}
 
 {% block content %}
@@ -39,7 +40,7 @@
   <div>{{ form.preferred_contact_method|as_crispy_field }}</div>
   <div data-contact-link-field class="tw-d-none">{{ form.contact_link|as_crispy_field }}</div>
   {{ form.country|as_crispy_field }}
-  {{ form.city|as_crispy_field }}
+  {{ form.locality|as_crispy_field }}
   {{ form.street|as_crispy_field }}
   {{ form.house_number|as_crispy_field }}
   {{ form.apartment_number|as_crispy_field }}

@@ -42,6 +42,53 @@ klucz `<room>:audio-ownership:<user_id>` przechowujący `session_id`):
 Brak pola `is_owner` w odpowiedzi (starszy backend) jest traktowany przez
 klienta jako własność — zachowanie sprzed wprowadzenia lease.
 
+## Stan pokoju i przejściowe błędy sieci
+
+Przez internet pojedyncze błędy zapytań zdarzają się regularnie, więc
+pokój nie może być zrywany przez transjentny błąd sieci ani odczytu stanu.
+Warstwy obrony:
+
+- **Źródła stanu:** autorytatywne broadcasty websocketowe
+  `citizens_audio_room_state` (przez `/chat/stream/`), odpowiedzi heartbeatu
+  readiness oraz pomocniczy poll `GET /obywatele/audio/presence/` co 5 s
+  z `chat/static/chat/js/presence.js`, który utrzymuje też wskaźnik
+  sidebara i stan `room_active` przycisku transkrypcji przy przerwanym
+  websockecie. Wszystkie trafiają do jednego punktu — `applyRoomState`.
+- **Poll jest fail-open:** przy `!response.ok` albo wyjątku sieciowym
+  klient nie publikuje stanu pokoju wcale — transjentny błąd nie może
+  udawać wiedzy o pokoju. `room_active` jest propagowane wyłącznie jako
+  prawdziwy boolean; odpowiedź bez tego pola (starszy backend) oznacza
+  „nieznane", nie `false`, a `applyRoomState` ignoruje wartości
+  niebędące booleanami. Wskaźnik sidebara przy błędzie zachowuje poprzedni
+  stan zamiast znikać.
+- **Histereza teardown:** odczyt `room_active: false` z dowolnego źródła
+  uruchamia 8-sekundowy timer łaski (`roomInactiveGraceMs` w
+  `citizens_list.js`) zamiast natychmiastowego rozłączenia. Odczyt `true`
+  przed upływem kasuje timer i łączy bez opóźnienia. Prawdziwe zamknięcie
+  pokoju następuje więc z opóźnieniem do 8 s — nieszkodliwe, bo przy
+  utracie kworum nikogo nie ma w zasięgu transmisji.
+- **Transjentne rozłączenie zachowuje tory ekranu:** teardown po łasce
+  i flip własności rozłączają pokój przez `room.disconnect(false)`;
+  szczegóły republikacji w sekcji „Udostępnianie ekranu". Świadome
+  wyjście z rozmowy i `pagehide` zatrzymują przechwytywanie jak
+  dotychczas.
+- **Prywatność mikrofonu:** nie wolno globalnie wyłączać opcji pokoju
+  `stopLocalTrackOnUnpublish` — zatrzymałoby zwalnianie mikrofonu przy
+  wyciszeniu. Zamiast tego przy transjentnym rozłączeniu tor mikrofonu
+  jest jawnie zatrzymywany, a ścieżki unpublish mikrofonu (np. zmiana
+  urządzenia) przekazują `stopOnUnpublish=true`.
+- **Instrumentacja diagnostyczna:** stałe `console.warn` z prefiksem
+  `[citizens-audio]` oznaczają teardown z `applyRoomState`, flip
+  własności, `Disconnected` (z powodem SDK) oraz republikację
+  udostępniania — zgłoszenie z produkcji od razu wskazuje strzelającą
+  ścieżkę.
+
+Znane ograniczenie: TTL handoffu gotowości to 10 s
+(`AUDIO_READY_HANDOFF_TTL_SECONDS` w `obywatele/services.py`), a pełny
+reload przez internet (formularze POST, `/chat/`) bywa dłuższy — w pokoju
+dwuosobowym reload drugiego uczestnika może więc zrywać pokój podobnym
+mechanizmem. Ewentualna poprawka to osobne zadanie.
+
 ## Lokalny serwer LiveKit (dev)
 
 Do dewelopmentu można uruchomić self-hosted LiveKit w Dockerze zamiast
@@ -138,11 +185,10 @@ Obok dźwięku użytkownicy połączeni z pokojem mogą udostępniać ekran
   nasłuchiwane i wyłącza publikację. Transjentne rozłączenie pokoju
   (chwilowy błąd odczytu stanu albo flip własności) zdejmuje publikację,
   ale nie zatrzymuje żywych torów; po reconnect są one republikowane bez
-  ponownego systemowego pickera. Odczyt `room_active: false` ma też
-  8-sekundową histerezę, żeby pojedynczy błąd sieci nie zrywał pokoju.
-  Świadome wyjście z rozmowy, `pagehide` i martwy (`ended`) tor nadal
-  kończą przechwytywanie. Udostępnianie **nigdy** nie wznawia się
-  automatycznie po reloadzie.
+  ponownego systemowego pickera (mechanizm obronny opisany w sekcji
+  „Stan pokoju i przejściowe błędy sieci"). Świadome wyjście z rozmowy,
+  `pagehide` i martwy (`ended`) tor nadal kończą przechwytywanie.
+  Udostępnianie **nigdy** nie wznawia się automatycznie po reloadzie.
 - **Pokój:** `new Room({adaptiveStream: true, dynacast: true})` —
   subskrypcja wideo jest zarządzana dynamicznie (niższa jakość
   dla nieaktywnego kafelka, pause dla całkowicie niewidocznego).
@@ -261,9 +307,10 @@ do wyboru konkretnego urządzenia wejściowego.
   `room.options.audioCaptureDefaults` jako `{ideal: id}` (nie `exact` —
   odłączone urządzenie musi fallbackować na domyślny mikrofon systemu
   zamiast wywalać przechwytywanie). Przy połączonym pokoju zmiana
-  urządzenia wymaga republikacji toru (`unpublishTrack` + ponowne
-  `setMicrophoneEnabled(true)`), bo `setMicrophoneEnabled(false)`
-  w LiveKit v2 tylko wycisza istniejący track.
+  urządzenia wymaga republikacji toru (`unpublishTrack` z jawnym
+  `stopOnUnpublish=true` + ponowne `setMicrophoneEnabled(true)`), bo
+  `setMicrophoneEnabled(false)` w LiveKit v2 tylko wycisza istniejący
+  track.
 
 ## Transkrypcja spotkań
 

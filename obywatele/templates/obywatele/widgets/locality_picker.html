@@ -1,0 +1,18 @@
+{% load i18n %}
+<div class="tw-locality-picker tw-dropdown" data-locality-picker data-search-url="{% url 'obywatele:locality_search' %}"
+     data-label-loading="{% trans 'Searching…' %}" data-label-no-results="{% trans 'No matching localities' %}" data-label-error="{% trans 'Search unavailable' %}" data-label-country-required="{% trans 'Select a country first' %}">
+  <input type="hidden" name="{{ widget.name }}" id="{{ widget.attrs.id }}_value" value="{{ widget.value }}" data-locality-id>
+  <input type="text"
+         id="{{ widget.attrs.id }}"
+         name="{{ widget.name }}_text"
+         value="{{ widget.initial_label }}"
+         class="{{ widget.attrs.class }}"
+         autocomplete="off"
+         role="combobox"
+         aria-expanded="false"
+         aria-autocomplete="list"
+         aria-controls="{{ widget.attrs.id }}_listbox"
+         placeholder="{% trans 'Type to search for a locality' %}"
+         data-locality-input>
+  <div class="tw-dropdown-menu tw-w-full" id="{{ widget.attrs.id }}_listbox" role="listbox" aria-label="{% trans 'Locality suggestions' %}" data-locality-listbox></div>
+</div>

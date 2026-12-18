@@ -18,7 +18,7 @@ from django.utils.translation import gettext as _
 
 from bookkeeping.models import Category, Partner, Transaction
 from bookkeeping.views import AssetDeleteView
-from obywatele.models import Country, Region
+from obywatele.models import Country, Locality, Region
 from resources.models import Entity
 
 User = get_user_model()
@@ -181,8 +181,8 @@ class BookkeepingViewTests(TestCase):
         cases = (
             ('bookkeeping:category_create', None, ('name', 'description')),
             ('bookkeeping:category_update', self.category.pk, ('name', 'description')),
-            ('bookkeeping:partner_create', None, ('name', 'email', 'phone', 'web_page', 'city', 'country', 'street', 'house_number', 'apartment_number', 'notes')),
-            ('bookkeeping:partner_update', self.partner.pk, ('name', 'email', 'phone', 'web_page', 'city', 'country', 'street', 'house_number', 'apartment_number', 'notes')),
+            ('bookkeeping:partner_create', None, ('name', 'email', 'phone', 'web_page', 'locality', 'country', 'street', 'house_number', 'apartment_number', 'notes')),
+            ('bookkeeping:partner_update', self.partner.pk, ('name', 'email', 'phone', 'web_page', 'locality', 'country', 'street', 'house_number', 'apartment_number', 'notes')),
         )
 
         for url_name, pk, expected_fields in cases:
@@ -205,15 +205,35 @@ class BookkeepingViewTests(TestCase):
         self.assertEqual(self.partner.name, 'Updated partner')
 
     def test_partner_structured_address_fields_save(self):
+        poland = Country.objects.get(code='PL')
+        locality = Locality.objects.create(geonameid=990001, country=poland, name='Gdańsk', search_key='gdansk', feature_code='PPLA', population=470000)
         response = self.client.post(
-            reverse('bookkeeping:partner_update', args=[self.partner.pk]), {'name': self.partner.name, 'city': 'Gdańsk', 'country': 'PL', 'street': 'Długa', 'house_number': '12A', 'apartment_number': '4'}
+            reverse('bookkeeping:partner_update', args=[self.partner.pk]),
+            {'name': self.partner.name, 'locality': str(locality.pk), 'locality_text': 'Gdańsk', 'country': 'PL', 'street': 'Długa', 'house_number': '12A', 'apartment_number': '4'},
         )
 
         self.assertRedirects(response, reverse('bookkeeping:partner_list'))
         self.partner.refresh_from_db()
+        self.assertEqual(self.partner.locality, locality)
+        self.assertEqual(self.partner.city_display, 'Gdańsk')
         self.assertEqual(self.partner.street, 'Długa')
         self.assertEqual(self.partner.house_number, '12A')
         self.assertEqual(self.partner.apartment_number, '4')
+
+    def test_partner_rejects_unpicked_typed_text_and_foreign_locality(self):
+        germany, _ = Country.objects.get_or_create(code='DE', defaults={'name': 'Germany'})
+        berlin = Locality.objects.create(geonameid=990010, country=germany, name='Berlin', search_key='berlin', feature_code='PPLC', population=3600000)
+
+        response = self.client.post(reverse('bookkeeping:partner_update', args=[self.partner.pk]), {'name': self.partner.name, 'locality': '', 'locality_text': 'Gdańsk', 'country': 'PL'})
+        self.assertEqual(response.status_code, 200)
+        self.partner.refresh_from_db()
+        self.assertIsNone(self.partner.locality)
+
+        response = self.client.post(reverse('bookkeeping:partner_update', args=[self.partner.pk]), {'name': self.partner.name, 'locality': str(berlin.pk), 'locality_text': 'Berlin', 'country': 'PL'})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('locality', response.context['form'].errors)
+        self.partner.refresh_from_db()
+        self.assertIsNone(self.partner.locality)
 
     def test_edit_forms_rerender_errors_without_saving(self):
         transaction = self._transaction()
@@ -251,17 +271,17 @@ class BookkeepingViewTests(TestCase):
         self.assertEqual(create_form['country'].value(), 'PL')
         self.assertIn('<select', str(create_form['country']))
 
-        self.partner.country = 'Polska'
-        self.partner.save(update_fields=['country'])
+        self.partner.country_legacy = 'Polska'
+        self.partner.save(update_fields=['country_legacy'])
         edit_form = self.client.get(reverse('bookkeeping:partner_update', args=[self.partner.pk])).context['form']
         self.assertEqual(edit_form['country'].value(), 'PL')
 
         self.client.post(reverse('bookkeeping:partner_update', args=[self.partner.pk]), {'name': self.partner.name})
         self.partner.refresh_from_db()
-        self.assertEqual(self.partner.country, poland.name)
+        self.assertEqual(self.partner.country, poland)
 
         self.client.post(reverse('bookkeeping:partner_create'), {'name': 'Partner without country'})
-        self.assertEqual(Partner.objects.get(name='Partner without country').country, poland.name)
+        self.assertEqual(Partner.objects.get(name='Partner without country').country, poland)
 
     def test_protected_delete_blocks_object_with_transactions(self):
         self._transaction()
@@ -503,8 +523,10 @@ class ResourceListingViewTests(TestCase):
         self.owner = User.objects.create_user(username='resource-owner', password='secret', is_active=True)
         self.other_user = User.objects.create_user(username='resource-other', password='secret', is_active=True)
         self.viewer = User.objects.create_user(username='resource-viewer', password='secret', is_active=True)
-        self.owner.uzytkownik.city = 'Gdansk'
-        self.owner.uzytkownik.save(update_fields=['city'])
+        poland = Country.objects.get(code='PL')
+        self.gdansk = Locality.objects.create(geonameid=990002, country=poland, name='Gdansk', search_key='gdansk', feature_code='PPLA', population=470000)
+        self.owner.uzytkownik.locality = self.gdansk
+        self.owner.uzytkownik.save(update_fields=['locality'])
         self.client.force_login(self.owner)
         self.list_url = reverse('bookkeeping:resource_list')
 
@@ -526,7 +548,7 @@ class ResourceListingViewTests(TestCase):
     def test_resource_country_defaults_to_poland_and_retains_stored_country(self):
         poland = Country.objects.get(code='PL')
         resource_form = self.client.get(self.list_url).context['resource_form']
-        self.assertEqual(resource_form['country'].value(), poland.pk)
+        self.assertEqual(resource_form['country'].value(), 'PL')
 
         response = self.client.post(
             reverse('bookkeeping:resource_create'), {'kind': 'give', 'name': 'Resource without country', 'assignment_scope': Entity.AssignmentScope.MEMBER, 'assigned_member': self.owner.uzytkownik.pk}
@@ -539,7 +561,7 @@ class ResourceListingViewTests(TestCase):
         entity.country = us
         entity.save(update_fields=['country'])
         edit_form = self.client.get(reverse('bookkeeping:resource_entity_update', args=[entity.pk])).context['resource_form']
-        self.assertEqual(edit_form['country'].value(), us.pk)
+        self.assertEqual(edit_form['country'].value(), 'US')
 
         response = self.client.post(
             reverse('bookkeeping:resource_entity_update', args=[entity.pk]), {'kind': 'give', 'name': entity.name, 'assignment_scope': Entity.AssignmentScope.MEMBER, 'assigned_member': self.owner.uzytkownik.pk}
@@ -632,14 +654,16 @@ class ResourceListingViewTests(TestCase):
         self.assertTrue(add_response.context['open_resource_modal'])
 
         country = Country.objects.get(code='PL')
+        warsaw = Locality.objects.create(geonameid=990003, country=country, name='Warsaw', search_key='warsaw', feature_code='PPLC', population=1700000)
         response = self.client.post(
             reverse('bookkeeping:resource_create'),
             {
                 'kind': 'give',
                 'name': 'Addressable item',
                 'description': '',
-                'country': country.pk,
-                'city': 'Warsaw',
+                'country': 'PL',
+                'locality': str(warsaw.pk),
+                'locality_text': 'Warsaw',
                 'street': 'Secret Lane',
                 'house_number': '42',
                 'apartment_number': '3',
@@ -650,7 +674,7 @@ class ResourceListingViewTests(TestCase):
 
         self.assertRedirects(response, self.list_url)
         entity = Entity.objects.get(name='Addressable item', entity_type=Entity.Type.RESOURCE)
-        self.assertEqual((entity.country, entity.city, entity.street, entity.house_number, entity.apartment_number), (country, 'Warsaw', 'Secret Lane', '42', '3'))
+        self.assertEqual((entity.country, entity.locality, entity.street, entity.house_number, entity.apartment_number), (country, warsaw, 'Secret Lane', '42', '3'))
 
         list_response = self.client.get(self.list_url, {'q': entity.name})
         self.assertContains(list_response, 'Secret Lane')
@@ -845,10 +869,10 @@ class ResourceListingViewTests(TestCase):
         poland = Country.objects.get(code='PL')
         united_states = Country.objects.get(code='US')
         region, _ = Region.objects.get_or_create(country=poland, name='Pomorskie')
-        self.owner.uzytkownik.city = 'Gdansk'
         self.owner.uzytkownik.country = poland
         self.owner.uzytkownik.voivodeship = region
-        self.owner.uzytkownik.save(update_fields=['city', 'country', 'voivodeship'])
+        self.owner.uzytkownik.save(update_fields=['country', 'voivodeship'])
+        warsaw_us = Locality.objects.create(geonameid=990004, country=united_states, name='Warsaw', search_key='warsaw', feature_code='PPL', population=14000)
 
         addressed = Entity.objects.create(
             entity_type=Entity.Type.RESOURCE,
@@ -857,7 +881,7 @@ class ResourceListingViewTests(TestCase):
             author=self.owner,
             assigned_member=self.owner.uzytkownik,
             country=united_states,
-            city='Warsaw',
+            locality=warsaw_us,
             street='Own Street',
             house_number='7',
         )
@@ -884,7 +908,7 @@ class ResourceListingViewTests(TestCase):
             author=self.owner,
             is_community_owned=True,
             country=country,
-            city='Gdansk',
+            locality=self.gdansk,
             street='Secret Alley',
             house_number='42',
         )
@@ -954,8 +978,10 @@ class ResourceListingViewTests(TestCase):
         self.assertContains(second_page, 'Need one')
 
     def test_city_only_filter_includes_people_without_any_listings(self):
-        self.other_user.uzytkownik.city = 'Krakow'
-        self.other_user.uzytkownik.save(update_fields=['city'])
+        poland = Country.objects.get(code='PL')
+        krakow = Locality.objects.create(geonameid=990005, country=poland, name='Krakow', search_key='krakow', feature_code='PPLA', population=770000)
+        self.other_user.uzytkownik.locality = krakow
+        self.other_user.uzytkownik.save(update_fields=['locality'])
 
         response = self.client.get(self.list_url, {'city': 'Krakow'})
 

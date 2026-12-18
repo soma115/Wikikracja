@@ -1,5 +1,10 @@
 {% extends 'bookkeeping/menu.html' %}
 {% load i18n %}
+{% load static %}
+
+{% block extra_js %}
+<script src="{% static 'obywatele/js/locality-picker.js' %}"></script>
+{% endblock %}
 
 {% block bookkeeping %}
 <div class="tw-container tw-my-4">

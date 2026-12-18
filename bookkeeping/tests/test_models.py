@@ -20,7 +20,7 @@ class TransactionModelTest(TestCase):
     def setUpTestData(cls):
         cls.user = User.objects.create_user(username='trans_author', email='ta@example.com', password='x')
         cls.category = Category.objects.create(name='Test Cat')
-        cls.partner = Partner.objects.create(name='Test Partner', email='p@example.com', phone='+48123456789', city='Warsaw', country='Poland')
+        cls.partner = Partner.objects.create(name='Test Partner', email='p@example.com', phone='+48123456789')
         cls.asset = Entity.objects.create(entity_type=Entity.Type.FINANCIAL_ASSET, code='TST', name='Test Asset', symbol='⊙')
 
     def test_transaction_create_with_all_relations(self):

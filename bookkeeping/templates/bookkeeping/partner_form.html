@@ -1,6 +1,11 @@
 {% extends 'bookkeeping/menu.html' %}
 {% load i18n %}
+{% load static %}
 {% load crispy_forms_tags %}
+
+{% block extra_js %}
+<script src="{% static 'obywatele/js/locality-picker.js' %}"></script>
+{% endblock %}
 
 {% block bookkeeping %}
 <div class="tw-container tw-my-4">
@@ -39,7 +44,7 @@
             
             <div class="tw-grid tw-grid-cols-12 tw-gap-3">
               <div class="tw-col-span-12 md:tw-col-span-6">
-                {{ form.city|as_crispy_field }}
+                {{ form.locality|as_crispy_field }}
               </div>
               <div class="tw-col-span-12 md:tw-col-span-6">
                 {{ form.country|as_crispy_field }}

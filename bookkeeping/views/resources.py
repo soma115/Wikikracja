@@ -123,7 +123,7 @@ class ResourceListView(BookkeepingListView):
         ):
             location_profiles = active_profiles.select_related('uid', 'voivodeship')
             if city:
-                location_profiles = location_profiles.filter(city__icontains=city)
+                location_profiles = location_profiles.filter(Q(locality__name__icontains=city) | Q(city_legacy__icontains=city))
             if voivodeship:
                 location_profiles = location_profiles.filter(voivodeship__name__iexact=voivodeship)
             context['location_profiles'] = location_profiles.order_by('uid__last_name', 'uid__first_name')
@@ -167,7 +167,9 @@ def _save_resource_entity(entity, form, user, *, create=False):
     entity.description = form.cleaned_data['description']
     entity.resource_kind = form.cleaned_data['kind']
     entity.country = form.cleaned_data['country']
-    entity.city = form.cleaned_data['city']
+    entity.locality = form.cleaned_data['locality']
+    # A successful save means the location was deliberately resolved.
+    entity.city_legacy = ''
     entity.street = form.cleaned_data['street']
     entity.house_number = form.cleaned_data['house_number']
     entity.apartment_number = form.cleaned_data['apartment_number']

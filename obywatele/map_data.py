@@ -62,64 +62,76 @@ def _location(country_code, city, street='', house_number=''):
     return {'country_code': country_code or '', 'city': (city or '').strip(), 'street': (street or '').strip(), 'house_number': (house_number or '').strip()}
 
 
+def _has_city_display_q(prefix=''):
+    """Rows carrying a usable locality label, canonical or unresolved legacy."""
+    return Q(**{f'{prefix}locality__isnull': False}) | (Q(**{f'{prefix}city_legacy__isnull': False}) & ~Q(**{f'{prefix}city_legacy': ''}))
+
+
 def get_map_location_records():
     """Collect explicit, non-financial map records; never include contact or notes fields."""
     records = []
 
     profiles = (
         Uzytkownik.objects.filter(uid__is_active=True)
-        .exclude(city__isnull=True)
-        .exclude(city='')
-        .select_related('uid', 'country')
-        .only('id', 'city', 'country__code', 'country__name', 'street', 'house_number', 'apartment_number', 'uid__id', 'uid__username', 'uid__first_name', 'uid__last_name')
+        .filter(_has_city_display_q())
+        .select_related('uid', 'country', 'locality')
+        .only('id', 'city_legacy', 'locality__name', 'country__code', 'country__name', 'street', 'house_number', 'apartment_number', 'uid__id', 'uid__username', 'uid__first_name', 'uid__last_name')
     )
     for profile in profiles:
-        if not profile.city.strip():
+        city = profile.city_display
+        if not city:
             continue
         records.append(
             {
                 'type': 'citizen',
                 'name': user_display_name(profile.uid),
-                'address': _address_text(street=profile.street, house_number=profile.house_number, apartment_number=profile.apartment_number, city=profile.city, country=profile.country.name),
+                'address': _address_text(street=profile.street, house_number=profile.house_number, apartment_number=profile.apartment_number, city=city, country=profile.country.name),
                 'url': reverse('obywatele:obywatele_szczegoly', kwargs={'pk': profile.uid_id}),
-                'location': _location(profile.country.code, profile.city, profile.street, profile.house_number),
+                'location': _location(profile.country.code, city, profile.street, profile.house_number),
             }
         )
 
     country_rows = list(Country.objects.values_list('code', 'name'))
     countries_by_code = {code: name for code, name in country_rows}
-    partners = Partner.objects.only('id', 'name', 'city', 'country', 'street', 'house_number', 'apartment_number')
+    partners = Partner.objects.select_related('country', 'locality').only(
+        'id', 'name', 'city_legacy', 'country_legacy', 'locality__name', 'country__code', 'country__name', 'street', 'house_number', 'apartment_number'
+    )
     for partner in partners:
-        country_code = normalize_country(partner.country, country_rows)
-        country_name = countries_by_code.get(country_code, partner.country or '')
+        if partner.country_id:
+            country_code = partner.country.code
+            country_name = partner.country.name
+        else:
+            country_code = normalize_country(partner.country_legacy, country_rows)
+            country_name = countries_by_code.get(country_code, partner.country_legacy or '')
         records.append(
             {
                 'type': 'partner',
                 'name': partner.name,
-                'address': _address_text(street=partner.street, house_number=partner.house_number, apartment_number=partner.apartment_number, city=partner.city or '', country=country_name),
+                'address': _address_text(street=partner.street, house_number=partner.house_number, apartment_number=partner.apartment_number, city=partner.city_display, country=country_name),
                 'url': reverse('bookkeeping:partner_detail', kwargs={'pk': partner.pk}),
-                'location': _location(country_code, partner.city, partner.street, partner.house_number),
+                'location': _location(country_code, partner.city_display, partner.street, partner.house_number),
             }
         )
 
     resources = (
         Entity.objects.filter(entity_type=Entity.Type.RESOURCE, is_closed=False)
         .filter(Q(is_community_owned=True) | Q(assigned_member__uid__is_active=True))
-        .exclude(country__isnull=True)
-        .exclude(city='')
-        .select_related('country')
-        .only('name', 'city', 'street', 'house_number', 'country__code', 'country__name')
+        .filter(country__isnull=False)
+        .filter(_has_city_display_q())
+        .select_related('country', 'locality')
+        .only('name', 'city_legacy', 'locality__name', 'street', 'house_number', 'country__code', 'country__name')
     )
     for resource in resources:
-        if not resource.city.strip():
+        city = resource.city_display
+        if not city:
             continue
         records.append(
             {
                 'type': 'resource',
                 'name': resource.name,
-                'address': _address_text(street=resource.street, house_number=resource.house_number, city=resource.city, country=resource.country.name),
+                'address': _address_text(street=resource.street, house_number=resource.house_number, city=city, country=resource.country.name),
                 'url': f"{reverse('bookkeeping:resource_list')}?{urlencode({'q': resource.name})}",
-                'location': _location(resource.country.code, resource.city, resource.street, resource.house_number),
+                'location': _location(resource.country.code, city, resource.street, resource.house_number),
             }
         )
 

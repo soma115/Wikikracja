@@ -2,6 +2,14 @@
 
 {% raw %}
 
+## 2026-12-18: Katalog miejscowości — wybór zamiast dowolnego tekstu
+
+- **Zmienione obszary:** modele `obywatele` (`Locality`, `LocalityName`, `Uzytkownik.locality`/`city_legacy`), `bookkeeping` (`Partner.locality`/`country` FK + legacy), `resources` (`Entity.locality`/`city_legacy`); moduł `obywatele/localities.py` (normalizacja, parser GeoNames, dopasowanie); komendy `import_localities` i `migrate_localities`; endpoint `/obywatele/localities/search/`; picker `locality-picker.js` z widgetem; formularze `ProfileForm`, `PartnerForm`, `ResourceEntityForm`; ścieżki odczytu (mapa, listy, wyszukiwanie); testy (36 nowych testów Django, 8 testów Jest, aktualizacja ~200 istniejących); tłumaczenia; dokumentacja `docs/LOCALITY_CATALOG.md` i sekcja 12 `UI_STANDARDS.html`.
+- **Co się zmieniło:** miejscowość w profilach, partnerach i zasobach jest wybierana z lokalnego katalogu GeoNames (268 tys. rekordów, import ~30 s), zawsze w kontekście wybranego kraju — dowolny tekst nie jest już zapisywany dla nowych/edytowanych rekordów. Katalog jest lokalny (CC-BY 4.0, atrybucja w pickerce): żadne zapytanie formularza nie trafia do zewnętrznego dostawcy. Normalizacja kluczy wyszukiwania obejmuje casefold, NFKD i jawną transliterację liter bez dekompozycji (ł→l, ø→o, æ→ae…), więc „Lodz" trafia w „Łódź". Dotychczasowe wartości tekstowe są zachowane w polach legacy i rozstrzygane komendą `migrate_localities`: automatycznie tylko jednoznaczne dopasowania w obrębie kraju rekordu, a korekta kraju (np. „Londyn" przy kraju PL) wymaga jawnej decyzji w pliku resolutions — nic nie jest zgadywane ani tracone po cichu. Import jest idempotentny: zniknięte miejscowości są dezaktywowane, nigdy usuwane, więc istniejące relacje pozostają poprawne. Walidacja serwerowa odrzuca miejscowość nieistniejącą, nieaktywną, z innego kraju oraz sam wpisany tekst bez wyboru z listy.
+- **Uzasadnienie:** realizacja zatwierdzonego planu `PLAN_KATALOG_MIEJSCOWOSCI.md` — dowolny tekst powodował duplikaty i literówki („Warszawa"/„warszawa"/„Warsaw") psujące wyszukiwanie i grupowanie; katalog lokalny wygrywa z API na żywo integralnością kluczy, prywatnością (brak wycieku naciśnięć klawiszy), niezawodnością i czasem odpowiedzi.
+- **Weryfikacja:** ukierunkowane testy zielone: 36 testów katalogu (normalizacja, import idempotentny/dezaktywujący, endonimy, ranking wyszukiwania, endpoint z kontrolą dostępu, walidacja formularzy, migracja z resolutions), 198 testów obywatele, 66 testów bookkeeping, 17 testów resources, 8 testów Jest maszyny stanu pickera. `npm run build:css`, `regression_scan.py` i `ui_guard.py` zielone. Testy wykryły i naprawiły realny bug: `ł`/`ø`/`æ` nie dekompunują się w NFKD, co psuło dopasowanie bez diakrytyków.
+- **Spodziewany efekt:** wszystkie nowe lokalizacje są spójne i grupowalne; wyszukiwanie po mieście, mapa i listy działają jak dotychczas na danych katalogowych z fallbackiem do tekstu legacy. Na bazie deweloperskiej wykonano import katalogu (268 331 miejscowości) oraz automatyczną migrację: 6 rekordów przypisanych jednoznacznie, teksty kraju partnerów („Poland"/„Polska") ujednolicone do relacji PL; 4 rekordy (Szczecin — niejednoznaczny, Berlin/London/Londyn — cross-country) pozostawiono nierozstrzygnięte na decyzję użytkownika zgodnie z procedurą w `docs/LOCALITY_CATALOG.md`.
+
 ## 2026-12-18: Przekierunkowanie planu AI na plan publicznego API
 
 - **Zmienione obszary:** `docs/postponed/PLAN_PUBLICZNEGO_API.md` (nowy, zastępuje `PLAN_LOKALNEGO_AI_JAKO_CZLONKA.md`) oraz ten log.
@@ -9,6 +17,13 @@
 - **Uzasadnienie:** decyzja użytkownika — API ma być uniwersalne dla potencjalnych zewnętrznych UI, aplikacji mobilnych i botów, a nie interfejsem projektowanym pod AI. Poprzednia narracja planu pozostawała bot-centryczna mimo zgodnej z tym kierunkiem treści technicznej.
 - **Weryfikacja:** zmiana wyłącznie dokumentacyjna, bez wpływu na kod; spójność treści z `PLAN_MOBILE_APP.md` i stanem repozytorium (prototyp wycofany) zweryfikowana przy przeróbce.
 - **Spodziewany efekt:** plan opisuje API neutralnie względem klientów i nie przesądza o przyszłości frontendu; decyzje o rozwoju API będą uzasadniane pojawieniem się realnego konsumenta.
+
+## 2026-12-18: Konsolidacja zrealizowanego planu ciągłości udostępniania w dokumentacji
+
+- **Zmienione obszary:** `docs/AUDIO.md` (nowa sekcja „Stan pokoju i przejściowe błędy sieci" oraz drobne uzupełnienia), usunięty `docs/ongoing/PLAN_CIAGLOSCI_UDOSTEPNIANIA_EKRANU.md`. Bez zmian w kodzie.
+- **Co się zmieniło:** zrealizowany plan ciągłości udostępniania ekranu został zamknięty — trwała wiedza architektoniczna (fail-open polling presence, 8-sekundowa histereza teardown przy `room_active: false`, zakaz globalnego wyłączania `stopLocalTrackOnUnpublish`, jawne `stopOnUnpublish=true` przy unpublish mikrofonu, instrumentacja diagnostyczna `console.warn`, znane ograniczenie 10-sekundowego TTL handoffu gotowości) trafiła do dokumentacji stałej, a plik planu usunięty.
+- **Uzasadnienie:** dokumentacja stała ma opisywać mechanizmy systemu, a katalog `docs/ongoing/` tylko aktywne prace; proces implementacji pozostaje zapisany we wpisie „Ciągłość udostępniania ekranu przy transjentnych rozłączeniach" z tego samego dnia.
+- **Weryfikacja:** zmiana wyłącznie w dokumentacji; treść zweryfikowana z implementacją w `chat/static/chat/js/presence.js`, `obywatele/static/obywatele/js/citizens_list.js` i `obywatele/services.py`.
 
 ## 2026-12-18: Wake Lock ekranu i odzyskiwanie mikrofonu po powrocie z tła
 

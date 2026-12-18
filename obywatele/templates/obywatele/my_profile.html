@@ -7,6 +7,7 @@
 
 {% block extra_js %}
 <script src="{% static 'obywatele/js/profile.js' %}"></script>
+<script src="{% static 'obywatele/js/locality-picker.js' %}"></script>
 <script>
 // Avatar click-to-upload + preview + auto-submit (hover overlay is CSS-only)
 (function() {
@@ -66,7 +67,7 @@
         </div>
         <div class="tw-grid tw-grid-cols-1 md:tw-grid-cols-2 tw-gap-3">
           <div>{{ profile_form.country|as_crispy_field }}</div>
-          <div>{{ profile_form.city|as_crispy_field }}</div>
+          <div>{{ profile_form.locality|as_crispy_field }}</div>
           <div>{{ profile_form.voivodeship|as_crispy_field }}</div>
           <div>{{ profile_form.street|as_crispy_field }}</div>
           <div>{{ profile_form.house_number|as_crispy_field }}</div>
@@ -225,7 +226,7 @@
       </a>
     </div>
     <div class="tw-card-body">
-      <div class="tw-profile-row"><span class="tw-profile-key">{% trans "City / Commune" %}</span><span class="tw-profile-val {% if not profile.city %}tw-profile-val--empty{% endif %}">{{ profile.city|default:"—"|title }}</span></div>
+      <div class="tw-profile-row"><span class="tw-profile-key">{% trans "City / Commune" %}</span><span class="tw-profile-val {% if not profile.city_display %}tw-profile-val--empty{% endif %}">{{ profile.city_display|default:"—" }}</span></div>
       <div class="tw-profile-row"><span class="tw-profile-key">{% trans "Voivodeship" %}</span><span class="tw-profile-val {% if not profile.voivodeship %}tw-profile-val--empty{% endif %}">{{ profile.voivodeship.name|default:"—" }}</span></div>
       <div class="tw-profile-row"><span class="tw-profile-key">{% trans "Phone number" %}</span><span class="tw-profile-val {% if not profile.phone %}tw-profile-val--empty{% endif %}">{{ profile.formatted_phone|default:"—" }}</span></div>
       <div class="tw-profile-row"><span class="tw-profile-key">{% trans "Preferred contact method" %}</span><span class="tw-profile-val {% if not profile.preferred_contact_method %}tw-profile-val--empty{% endif %}">{{ profile.get_preferred_contact_method_display|default:"—" }}</span></div>

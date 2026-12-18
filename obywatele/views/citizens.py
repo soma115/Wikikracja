@@ -6,6 +6,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User
 from django.contrib.messages import error, success
 from django.db.models import Case, IntegerField, Q, Sum, Value, When
+from django.db.models.functions import Coalesce
 from django.http import HttpRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -59,12 +60,13 @@ def parameters(request: HttpRequest):
 
 @login_required
 def obywatele(request: HttpRequest):
+    city_expression = Coalesce('uzytkownik__locality__name', 'uzytkownik__city_legacy')
     allowed_sort_fields = {
         'username': 'username',
         'email': 'email',
         'phone': 'uzytkownik__phone',
         'last_login': 'last_login',
-        'city': 'uzytkownik__city',
+        'city': city_expression,
         'first_name': 'first_name',
         'last_name': 'last_name',
         'joined': 'uzytkownik__data_przyjecia',
@@ -105,7 +107,10 @@ def obywatele(request: HttpRequest):
     blank_field = blank_sort_fields.get(requested_field)
     if blank_field:
         order_by_fields.append(blank_field)
-    order_by_fields.append(f'{order_prefix}{sort_expression}')
+    if isinstance(sort_expression, str):
+        order_by_fields.append(f'{order_prefix}{sort_expression}')
+    else:
+        order_by_fields.append(sort_expression.desc() if order_prefix else sort_expression.asc())
     order_by_fields.append('id')
 
     uid = (
@@ -116,7 +121,9 @@ def obywatele(request: HttpRequest):
             email_is_blank=Case(When(Q(email__isnull=True) | Q(email__exact=''), then=Value(1)), default=Value(0), output_field=IntegerField()),
             phone_is_blank=Case(When(Q(uzytkownik__phone__isnull=True) | Q(uzytkownik__phone__exact=''), then=Value(1)), default=Value(0), output_field=IntegerField()),
             last_login_is_blank=Case(When(last_login__isnull=True, then=Value(1)), default=Value(0), output_field=IntegerField()),
-            city_is_blank=Case(When(Q(uzytkownik__city__isnull=True) | Q(uzytkownik__city__exact=''), then=Value(1)), default=Value(0), output_field=IntegerField()),
+            city_is_blank=Case(
+                When(Q(uzytkownik__locality__isnull=True) & (Q(uzytkownik__city_legacy__isnull=True) | Q(uzytkownik__city_legacy__exact='')), then=Value(1)), default=Value(0), output_field=IntegerField()
+            ),
             first_name_is_blank=Case(When(Q(first_name__isnull=True) | Q(first_name__exact=''), then=Value(1)), default=Value(0), output_field=IntegerField()),
             last_name_is_blank=Case(When(Q(last_name__isnull=True) | Q(last_name__exact=''), then=Value(1)), default=Value(0), output_field=IntegerField()),
             joined_is_blank=Case(When(Q(uzytkownik__data_przyjecia__isnull=True), then=Value(1)), default=Value(0), output_field=IntegerField()),
@@ -313,7 +320,7 @@ def obywatele_szczegoly(request: HttpRequest, pk: int):
         'email': 'email',
         'phone': 'uzytkownik__phone',
         'last_login': 'last_login',
-        'city': 'uzytkownik__city',
+        'city': 'city_display_key',
         'first_name': 'first_name',
         'last_name': 'last_name',
         'joined': 'uzytkownik__data_przyjecia',
@@ -323,7 +330,7 @@ def obywatele_szczegoly(request: HttpRequest, pk: int):
         'email': Q(email__isnull=True) | Q(email__exact=''),
         'phone': Q(uzytkownik__phone__isnull=True) | Q(uzytkownik__phone__exact=''),
         'last_login': Q(last_login__isnull=True),
-        'city': Q(uzytkownik__city__isnull=True) | Q(uzytkownik__city__exact=''),
+        'city': Q(uzytkownik__locality__isnull=True) & (Q(uzytkownik__city_legacy__isnull=True) | Q(uzytkownik__city_legacy__exact='')),
         'first_name': Q(first_name__isnull=True) | Q(first_name__exact=''),
         'last_name': Q(last_name__isnull=True) | Q(last_name__exact=''),
         'joined': Q(uzytkownik__data_przyjecia__isnull=True),
@@ -338,6 +345,7 @@ def obywatele_szczegoly(request: HttpRequest, pk: int):
     order_prefix = '-' if requested_sort.startswith('-') else ''
     ordered_qs = (
         User.objects.filter(is_active=obj.is_active)
+        .annotate(city_display_key=Coalesce('uzytkownik__locality__name', 'uzytkownik__city_legacy'))
         .annotate(sort_is_blank=Case(When(blank_annotations[requested_field], then=Value(1)), default=Value(0), output_field=IntegerField()))
         .order_by('sort_is_blank', f'{order_prefix}{allowed_sort_fields[requested_field]}', 'id')
     )

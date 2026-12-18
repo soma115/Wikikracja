@@ -21,6 +21,7 @@ from .audio import (
 )
 from .citizens import candidate_edit, community_map, community_map_data, dodaj, obywatele, obywatele_szczegoly, parameters
 from .common import log, population, required_reputation, signer
+from .localities import locality_search
 from .onboarding import (
     DeactivateNewUser,
     get_onboarding_user_from_request,
@@ -79,6 +80,7 @@ __all__ = (
     'set_onboarding_email_confirmed',
     'community_map',
     'community_map_data',
+    'locality_search',
     'parameters',
     'obywatele',
     'dodaj',

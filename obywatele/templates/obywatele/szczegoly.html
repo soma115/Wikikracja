@@ -143,7 +143,7 @@ window.wkOnReady(function() {
           {% spaceless %}<dl class="tw-detail-fields tw-grid tw-grid-cols-12 tw-gap-x-6 tw-gap-y-4">
             <dt class="tw-col-span-12 md:tw-col-span-4">{% trans "Communicator / Phone" %}</dt><dd class="tw-col-span-12 md:tw-col-span-8 tw-citizen-name">{{ b.phone|default:"—" }}</dd>
             <dt class="tw-col-span-12 md:tw-col-span-4">{% trans "Job" %}</dt><dd class="tw-col-span-12 md:tw-col-span-8">{{ b.job|default:"—" }}</dd>
-            <dt class="tw-col-span-12 md:tw-col-span-4">{% trans "City / Commune" %}</dt><dd class="tw-col-span-12 md:tw-col-span-8">{{ b.city|default:"—"|title }}</dd>
+            <dt class="tw-col-span-12 md:tw-col-span-4">{% trans "City / Commune" %}</dt><dd class="tw-col-span-12 md:tw-col-span-8">{{ b.city_display|default:"—" }}</dd>
             <dt class="tw-col-span-12 md:tw-col-span-4">{% trans "Country" %}</dt><dd class="tw-col-span-12 md:tw-col-span-8">{{ b.country.name|default:"—" }}</dd>
             <dt class="tw-col-span-12 md:tw-col-span-4">{% trans "Street" %}</dt><dd class="tw-col-span-12 md:tw-col-span-8">{% if b.street %}{{ b.street }}{% else %}—{% endif %}{% if b.house_number %} {{ b.house_number }}{% endif %}</dd>
             <dt class="tw-col-span-12 md:tw-col-span-4">{% trans "Apartment number" %}</dt><dd class="tw-col-span-12 md:tw-col-span-8">{% if active %}{{ b.apartment_number|default:"—" }}{% else %}—{% endif %}</dd>

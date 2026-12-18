@@ -81,7 +81,7 @@
         </div>
         <hr class="tw-w-full tw-border-subtle">
         <div class="tw-flex tw-justify-between tw-w-full tw-text-sm tw-text-muted">
-          <span class="tw-truncate">{% if i.uzytkownik.city %}{{ i.uzytkownik.city|title }}{% else %}-{% endif %}</span>
+          <span class="tw-truncate">{% if i.uzytkownik.city_display %}{{ i.uzytkownik.city_display }}{% else %}-{% endif %}</span>
           <span class="tw-truncate">{% if i.uzytkownik.voivodeship %}{{ i.uzytkownik.voivodeship.name }}{% else %}-{% endif %}</span>
         </div>
         <div class="tw-flex tw-justify-end tw-gap-2 tw-w-full">

@@ -46,14 +46,13 @@ from obywatele.services import citizens_audio_room_state_group_name, update_citi
 from obywatele.views import _get_citizens_audio_room_service_credentials, _remove_citizens_audio_user_participants, citizens_audio_presence_key, citizens_audio_room_name, is_email_confirmed_for_candidate
 from resources.models import Entity
 from tasks.models import Task, TaskVote
-from tests.factories import DecyzjaFactory
+from tests.factories import DecyzjaFactory, make_locality
 
 PROFILE_POST_DATA = {
     'first_name': 'Jan',
     'last_name': 'Kowalski',
     'phone': '123456789',
     'country': 'PL',
-    'city': 'Gdańsk',
     'street': '',
     'house_number': '',
     'apartment_number': '',
@@ -66,6 +65,12 @@ PROFILE_POST_DATA = {
     'business_description': 'Tworzenie oprogramowania',
     'why': 'Chcę pomagać',
 }
+
+
+def profile_post_data(picked=None, **overrides):
+    # PROFILE_POST_DATA with a valid catalog locality pick, as the picker posts it.
+    picked = picked or make_locality()
+    return {**PROFILE_POST_DATA, 'locality': str(picked.pk), 'locality_text': picked.name, **overrides}
 
 
 class DebugSkipAuthTest(TestCase):
@@ -474,7 +479,7 @@ class LanguageSwitcherRenderTest(TestCase):
         session['onboarding_user_id'] = user.id
         session.save()
 
-        response = self.client.post(reverse('obywatele:onboarding_details'), {**PROFILE_POST_DATA, 'country': 'US', 'street': 'Main Street', 'house_number': '8', 'apartment_number': '2'})
+        response = self.client.post(reverse('obywatele:onboarding_details'), profile_post_data(make_locality('US', 'Boston'), country='US', street='Main Street', house_number='8', apartment_number='2'))
 
         self.assertRedirects(response, reverse('obywatele:onboarding_waiting'))
         user.uzytkownik.refresh_from_db()
@@ -507,10 +512,11 @@ class CitizenMapDataTests(TestCase):
 
     def test_location_records_include_only_active_citizens_and_locality_fields(self):
         country = Country.objects.get(code='US')
+        boston = make_locality('US', 'Boston')
         citizen = User.objects.create_user(username='map-citizen', first_name='Ada', last_name='Lovelace', is_active=True)
         profile = citizen.uzytkownik
         profile.country = country
-        profile.city = 'Boston'
+        profile.locality = boston
         profile.street = 'Main Street'
         profile.house_number = '14'
         profile.apartment_number = '3'
@@ -518,14 +524,22 @@ class CitizenMapDataTests(TestCase):
         profile.save()
 
         inactive = User.objects.create_user(username='map-candidate', is_active=False)
-        inactive.uzytkownik.city = 'Boston'
-        inactive.uzytkownik.save(update_fields=['city'])
+        inactive.uzytkownik.locality = boston
+        inactive.uzytkownik.save(update_fields=['locality'])
 
         partner = Partner.objects.create(
-            name='Map Partner', city='Boston', country=' united states ', street='Main Street', house_number='14', apartment_number='3', phone='private-phone', email='private@example.com', notes='private-notes'
+            name='Map Partner',
+            city_legacy='Boston',
+            country_legacy=' united states ',
+            street='Main Street',
+            house_number='14',
+            apartment_number='3',
+            phone='private-phone',
+            email='private@example.com',
+            notes='private-notes',
         )
-        Partner.objects.create(name='Polish Partner', city='Kielce', country='Polska')
-        Partner.objects.create(name='Unknown Country Partner', city='Portland', country='United Stetes')
+        Partner.objects.create(name='Polish Partner', city_legacy='Kielce', country_legacy='Polska')
+        Partner.objects.create(name='Unknown Country Partner', city_legacy='Portland', country_legacy='United Stetes')
 
         records = get_map_location_records()
 
@@ -560,9 +574,11 @@ class CitizenMapDataTests(TestCase):
     def test_map_includes_only_public_active_resources_with_own_city(self):
         author = User.objects.create_user(username='entity-map-author', is_active=True)
         country = Country.objects.get(code='US')
+        boston = make_locality('US', 'Boston')
+        new_york = make_locality('US', 'New York')
         author.uzytkownik.country = country
-        author.uzytkownik.city = 'Boston'
-        author.uzytkownik.save(update_fields=['country', 'city'])
+        author.uzytkownik.locality = boston
+        author.uzytkownik.save(update_fields=['country', 'locality'])
         Entity.objects.create(entity_type=Entity.Type.FINANCIAL_ASSET, name='Financial unit not mapped', code='MAP', symbol='M', is_currency=True)
         offer = Entity.objects.create(
             entity_type=Entity.Type.RESOURCE,
@@ -571,20 +587,22 @@ class CitizenMapDataTests(TestCase):
             author=author,
             is_community_owned=True,
             country=country,
-            city='Boston',
+            locality=boston,
             street='Private Road',
             house_number='12',
             apartment_number='3',
         )
         need = Entity.objects.create(
-            entity_type=Entity.Type.RESOURCE, resource_kind=Entity.ResourceKind.NEED, name='Bike needed', author=author, assigned_member=author.uzytkownik, country=country, city='New York'
+            entity_type=Entity.Type.RESOURCE, resource_kind=Entity.ResourceKind.NEED, name='Bike needed', author=author, assigned_member=author.uzytkownik, country=country, locality=new_york
         )
         Entity.objects.create(
-            entity_type=Entity.Type.RESOURCE, resource_kind=Entity.ResourceKind.GIVE, name='Closed offer', author=author, is_community_owned=True, country=country, city='Boston', is_closed=True
+            entity_type=Entity.Type.RESOURCE, resource_kind=Entity.ResourceKind.GIVE, name='Closed offer', author=author, is_community_owned=True, country=country, locality=boston, is_closed=True
         )
         Entity.objects.create(entity_type=Entity.Type.RESOURCE, resource_kind=Entity.ResourceKind.GIVE, name='No own location', author=author, assigned_member=author.uzytkownik)
         inactive = User.objects.create_user(username='entity-map-inactive', is_active=False)
-        Entity.objects.create(entity_type=Entity.Type.RESOURCE, resource_kind=Entity.ResourceKind.GIVE, name='Inactive owner', author=author, assigned_member=inactive.uzytkownik, country=country, city='Boston')
+        Entity.objects.create(
+            entity_type=Entity.Type.RESOURCE, resource_kind=Entity.ResourceKind.GIVE, name='Inactive owner', author=author, assigned_member=inactive.uzytkownik, country=country, locality=boston
+        )
 
         records = get_map_location_records()
         resources = [record for record in records if record['type'] == 'resource']
@@ -682,7 +700,7 @@ class CommunityMapViewTests(TestCase):
             author=member,
             is_community_owned=True,
             country=country,
-            city='Boston',
+            locality=make_locality('US', 'Boston'),
             street='Private Road',
             house_number='12',
             apartment_number='3',
@@ -701,7 +719,9 @@ class CommunityMapViewTests(TestCase):
     def test_resource_city_only_location_is_geocoded_for_members(self):
         member = User.objects.create_user(username='map-city-resource-member', is_active=True)
         country = Country.objects.get(code='PL')
-        Entity.objects.create(entity_type=Entity.Type.RESOURCE, resource_kind=Entity.ResourceKind.GIVE, name='Water container', author=member, is_community_owned=True, country=country, city='Łódź')
+        Entity.objects.create(
+            entity_type=Entity.Type.RESOURCE, resource_kind=Entity.ResourceKind.GIVE, name='Water container', author=member, is_community_owned=True, country=country, locality=make_locality('PL', 'Łódź')
+        )
         self.client.force_login(member)
 
         with patch('obywatele.views.citizens.geocode_location', return_value=(51.77, 19.46)) as geocode_location:
@@ -1946,7 +1966,8 @@ class MyProfileDetailsViewTest(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='profile-details', password='secret', is_active=True)
         self.profile = self.user.uzytkownik
-        self.profile.city = 'Stare miasto'
+        self.locality = make_locality('PL', 'Stare miasto')
+        self.profile.locality = self.locality
         self.profile.save()
         self.client.force_login(self.user)
         self.url = reverse('obywatele:my_profile')
@@ -1956,9 +1977,9 @@ class MyProfileDetailsViewTest(TestCase):
         client = Client()
 
         self.assertEqual(client.get(self.edit_url).status_code, 302)
-        self.assertEqual(client.post(self.edit_url, PROFILE_POST_DATA).status_code, 302)
+        self.assertEqual(client.post(self.edit_url, profile_post_data()).status_code, 302)
         self.profile.refresh_from_db()
-        self.assertEqual(self.profile.city, 'Stare miasto')
+        self.assertEqual(self.profile.locality, self.locality)
 
     def test_get_prefills_profile_details_form(self):
         response = self.client.get(self.edit_url)
@@ -1966,31 +1987,34 @@ class MyProfileDetailsViewTest(TestCase):
         self.assertEqual(response.status_code, 200)
         form = response.context['profile_form']
         self.assertEqual(form.instance.pk, self.profile.pk)
-        self.assertEqual(form['city'].value(), 'Stare miasto')
+        self.assertEqual(form['locality'].value(), self.locality.pk)
+        self.assertEqual(form.fields['locality'].widget.attrs['data-initial-label'], 'Stare miasto')
         self.assertEqual(form['first_name'].value(), self.user.first_name)
 
     def test_post_updates_profile_and_user_names(self):
-        response = self.client.post(self.edit_url, PROFILE_POST_DATA)
+        locality = make_locality('PL', 'Gdańsk')
+        response = self.client.post(self.edit_url, profile_post_data(locality))
 
         self.assertRedirects(response, self.url)
         self.profile.refresh_from_db()
         self.user.refresh_from_db()
-        self.assertEqual(self.profile.city, 'Gdańsk')
+        self.assertEqual(self.profile.locality, locality)
+        self.assertEqual(self.profile.city_display, 'Gdańsk')
         self.assertEqual(self.profile.phone, '+48123456789')
         self.assertEqual(self.user.first_name, 'Jan')
         self.assertEqual(self.user.last_name, 'Kowalski')
         self.assertEqual(Uzytkownik.objects.filter(uid=self.user).count(), 1)
 
     def test_post_invalid_rerenders_form_without_saving(self):
-        data = {**PROFILE_POST_DATA, 'city': ''}
+        data = profile_post_data(locality='', locality_text='')
         response = self.client.post(self.edit_url, data)
 
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.context['profile_form'].errors)
         self.assertContains(response, _('The form could not be saved. Please correct the following errors:'))
-        self.assertEqual(response.context['profile_form']['city'].value(), '')
+        self.assertEqual(response.context['profile_form']['locality'].value(), '')
         self.profile.refresh_from_db()
-        self.assertEqual(self.profile.city, 'Stare miasto')
+        self.assertEqual(self.profile.locality, self.locality)
 
     def test_profile_shows_only_a_link_to_resource_list(self):
         Entity.objects.create(entity_type=Entity.Type.RESOURCE, resource_kind=Entity.ResourceKind.GIVE, name='Only-in-finance', author=self.user, assigned_member=self.profile)
@@ -2006,7 +2030,7 @@ class ContactPreferenceFormTest(TestCase):
         self.user = User.objects.create_user(username='contact-form', password='secret', is_active=True)
         self.profile = self.user.uzytkownik
         self.client.force_login(self.user)
-        self.common = {**PROFILE_POST_DATA, 'first_name': 'Jan', 'last_name': 'Kowalski'}
+        self.common = profile_post_data(first_name='Jan', last_name='Kowalski')
 
     def test_link_contact_does_not_require_phone(self):
         data = {**self.common, 'phone': '', 'preferred_contact_method': 'signal', 'contact_link': 'https://signal.me/#p/example'}
@@ -2099,12 +2123,14 @@ class ContactPreferenceFormTest(TestCase):
         self.assertEqual(profile.business_description, '')
 
     def test_profile_location_fields_are_saved_and_country_is_selected_by_iso_code(self):
-        data = {**self.common, 'country': 'PL', 'city': 'Gdańsk', 'street': 'Długa', 'house_number': '12A', 'apartment_number': '4'}
+        locality = make_locality('PL', 'Gdańsk')
+        data = {**self.common, 'country': 'PL', 'locality': str(locality.pk), 'locality_text': 'Gdańsk', 'street': 'Długa', 'house_number': '12A', 'apartment_number': '4'}
         form = ProfileForm(data=data, instance=self.profile)
 
         self.assertTrue(form.is_valid(), form.errors)
         profile = form.save()
         self.assertEqual(profile.country.code, 'PL')
+        self.assertEqual(profile.locality, locality)
         self.assertEqual(profile.street, 'Długa')
         self.assertEqual(profile.house_number, '12A')
         self.assertEqual(profile.apartment_number, '4')
@@ -2167,7 +2193,8 @@ class DodajViewTest(TestCase):
         self.url = reverse('obywatele:zaproponuj_osobe')
 
     def test_post_creates_inactive_candidate_with_profile(self):
-        data = {**PROFILE_POST_DATA, 'country': 'US', 'street': 'Main Street', 'house_number': '8', 'apartment_number': '2', 'username': 'kandydat', 'email': 'kandydat@example.com'}
+        boston = make_locality('US', 'Boston')
+        data = profile_post_data(boston, country='US', street='Main Street', house_number='8', apartment_number='2', username='kandydat', email='kandydat@example.com')
 
         with patch('obywatele.views.citizens.citizen_proposed'):
             response = self.client.post(self.url, data)
@@ -2179,6 +2206,9 @@ class DodajViewTest(TestCase):
         profile = candidate.uzytkownik
         self.assertEqual(profile.polecajacy, 'proposer')
         for field in Uzytkownik.ONBOARDING_FORM_FIELDS:
+            if field == 'locality':
+                self.assertEqual(profile.locality, boston)
+                continue
             expected = '+48123456789' if field == 'phone' else PROFILE_POST_DATA[field]
             self.assertEqual(getattr(profile, field) or '', expected)
         self.assertEqual(profile.country.code, 'US')
@@ -2190,7 +2220,7 @@ class DodajViewTest(TestCase):
 
     def test_post_rejects_duplicate_email(self):
         User.objects.create_user(username='istnieje', email='kandydat@example.com')
-        data = {**PROFILE_POST_DATA, 'username': 'kandydat', 'email': 'KANDYDAT@example.com'}
+        data = profile_post_data(username='kandydat', email='KANDYDAT@example.com')
 
         response = self.client.post(self.url, data)
 

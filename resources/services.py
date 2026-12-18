@@ -37,7 +37,9 @@ def search_entities(user, *, entity_type='', query='', resource_kind='', city=''
 
     own_address = Entity.own_address_q()
     if city:
-        queryset = queryset.filter((own_address & Q(city__icontains=city)) | (~own_address & Q(assigned_member__city__icontains=city)))
+        own_city = Q(locality__name__icontains=city) | Q(city_legacy__icontains=city)
+        member_city = Q(assigned_member__locality__name__icontains=city) | Q(assigned_member__city_legacy__icontains=city)
+        queryset = queryset.filter((own_address & own_city) | (~own_address & member_city))
     if voivodeship:
         queryset = queryset.filter(~own_address & Q(assigned_member__voivodeship__name__iexact=voivodeship))
     if country:

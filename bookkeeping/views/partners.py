@@ -1,6 +1,7 @@
 from urllib.parse import quote_plus
 
 from django.db.models import Q
+from django.db.models.functions import Coalesce
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
@@ -28,19 +29,27 @@ class PartnerListView(BookkeepingListView):
             order = None
         elif order not in ('asc', 'desc'):
             order = 'asc'
-        prefix = '-' if order == 'desc' else ''
+        descending = order == 'desc'
         queryset = Partner.objects.all()
         if search_query:
             queryset = queryset.filter(
                 Q(name__icontains=search_query)
-                | Q(city__icontains=search_query)
-                | Q(country__icontains=search_query)
+                | Q(locality__name__icontains=search_query)
+                | Q(city_legacy__icontains=search_query)
+                | Q(country__name__icontains=search_query)
+                | Q(country_legacy__icontains=search_query)
                 | Q(street__icontains=search_query)
                 | Q(house_number__icontains=search_query)
                 | Q(web_page__icontains=search_query)
                 | Q(notes__icontains=search_query)
             )
-        return queryset if sort == 'none' else queryset.order_by(f'{prefix}{sort}')
+        if sort == 'none':
+            return queryset
+        expressions = {'city': Coalesce('locality__name', 'city_legacy'), 'country': Coalesce('country__name', 'country_legacy')}
+        expression = expressions.get(sort)
+        if expression is not None:
+            return queryset.order_by(expression.desc() if descending else expression.asc())
+        return queryset.order_by(('-' if descending else '') + sort)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

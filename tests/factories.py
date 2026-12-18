@@ -92,3 +92,18 @@ class DecyzjaFactory(DjangoModelFactory):
     status = Decyzja.Status.PROPOSITION
 
     author = factory.SubFactory(UserFactory)
+
+
+_locality_sequence = iter(range(980001, 990000))
+
+
+def make_locality(country_code='PL', name='Gdańsk', **kwargs):
+    """Katalogowa miejscowość testowa — formularze akceptują wyłącznie wybór z katalogu."""
+    from obywatele.localities import normalize_key
+    from obywatele.models import Country, Locality
+
+    country = Country.objects.get(code=country_code)
+    defaults = {'search_key': normalize_key(name), 'feature_code': 'PPLA', 'population': 470000}
+    defaults.update(kwargs)
+    geonameid = defaults.pop('geonameid', next(_locality_sequence))
+    return Locality.objects.create(geonameid=geonameid, country=country, name=name, **defaults)

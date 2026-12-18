@@ -17,9 +17,89 @@ from django.http import HttpRequest
 from django.utils.translation import gettext_lazy as _
 
 from core.signals import citizen_proposed
-from obywatele.models import Country, Region, Uzytkownik
+from obywatele.models import Country, Locality, Region, Uzytkownik
 
 log = logging.getLogger(__name__)
+
+
+def locality_label(locality):
+    """Input display for a picked locality, disambiguated by admin context."""
+    context = locality.disambiguation
+    return f'{locality.name} ({context})' if context else locality.name
+
+
+class LocalityPickerWidget(forms.Widget):
+    """Hidden id input plus a visible search input; enhanced by locality-picker.js."""
+
+    template_name = 'obywatele/widgets/locality_picker.html'
+
+    def format_value(self, value):
+        return '' if value in (None, '') else str(value)
+
+    def get_context(self, name, value, attrs):
+        context = super().get_context(name, value, attrs)
+        # Keys with hyphens cannot be resolved in templates; expose them plainly.
+        widget_attrs = context['widget']['attrs']
+        context['widget']['initial_label'] = widget_attrs.pop('data-initial-label', '')
+        return context
+
+
+class LocalityChoiceField(forms.ModelChoiceField):
+    default_error_messages = {'invalid_choice': _('Select a locality from the list.')}
+
+    def __init__(self, *, required=False, **kwargs):
+        kwargs['required'] = required
+        kwargs.setdefault('queryset', Locality.objects.filter(is_active=True))
+        kwargs.setdefault('widget', LocalityPickerWidget)
+        kwargs.setdefault('label', _('City / Commune'))
+        super().__init__(**kwargs)
+
+
+def setup_locality_widget(form, *, instance=None, legacy_text=''):
+    """Pick the display text for the locality search input of a form.
+
+    Bound forms redisplay what the user typed; unbound forms show the stored
+    locality, falling back to unresolved legacy text so nothing is lost
+    silently. An empty hidden id with a non-empty text forces an explicit
+    catalog pick on submit.
+    """
+    if 'locality' not in form.fields:
+        return
+    if form.is_bound:
+        label = (form.data.get(form.add_prefix('locality') + '_text') or '').strip()
+    elif instance is not None and getattr(instance, 'locality_id', None):
+        label = locality_label(instance.locality)
+    else:
+        label = (legacy_text or '').strip()
+    form.fields['locality'].widget.attrs['data-initial-label'] = label
+
+
+def validate_locality(form, cleaned_data, *, country_field='country'):
+    """Shared locality validation: typed-but-unpicked text and country membership.
+
+    The posted locality id alone is never trusted: the locality must exist, be
+    active (both enforced by the field queryset) and belong to the submitted
+    country.
+    """
+    locality = cleaned_data.get('locality')
+    text = (form.data.get(form.add_prefix('locality') + '_text') or '').strip()
+    if not locality and text:
+        # Typed text without a catalog pick is never a value. Replace the
+        # generic required/invalid-choice errors: they are either misleading
+        # (the user did type something) or identical to this message.
+        message = _('Select a locality from the list.')
+        if 'locality' in form.errors:
+            form.errors['locality'] = type(form.errors['locality'])([message])
+        else:
+            form.add_error('locality', message)
+        return
+    if not locality:
+        return
+    country = cleaned_data.get(country_field)
+    if country is None:
+        form.add_error('locality', _('Select a country before choosing a locality.'))
+    elif locality.country_id != country.pk:
+        form.add_error('locality', _('Select a locality from the selected country.'))
 
 
 PHONE_COUNTRY_NAME_OVERRIDES = {'AC': 'Ascension Island', 'TA': 'Tristan da Cunha', 'XK': 'Kosovo'}
@@ -155,6 +235,7 @@ class ProfileForm(forms.ModelForm):
     last_name = forms.CharField(max_length=150, label=_('Last name'), required=True)
     phone_country = forms.ChoiceField(choices=phone_country_choices, label=_('Phone country'), required=False)
     country = forms.ModelChoiceField(queryset=Country.objects.all(), to_field_name='code', label=_('Country'), empty_label=None)
+    locality = LocalityChoiceField(required=True)
     business_website = forms.CharField(max_length=500, label=_('Business website'), required=False, widget=forms.TextInput)
 
     class Meta:
@@ -165,7 +246,7 @@ class ProfileForm(forms.ModelForm):
             'preferred_contact_method',
             'contact_link',
             'country',
-            'city',
+            'locality',
             'street',
             'house_number',
             'apartment_number',
@@ -196,7 +277,6 @@ class ProfileForm(forms.ModelForm):
         self.fields['contact_link'].label = _('Profile link')
         self.fields['contact_link'].help_text = _('Use the public profile link from the selected service.')
         self.fields['contact_link'].required = False
-        self.fields['city'].required = True
         self.fields['business_active'].widget.attrs['data-business-toggle'] = 'true'
         self.fields['business_website'].widget.attrs['data-business-field'] = 'true'
         self.fields['business_description'].widget = forms.Textarea(attrs={'rows': 3, 'data-business-field': 'true'})
@@ -210,7 +290,8 @@ class ProfileForm(forms.ModelForm):
 
         self.fields['first_name'].error_messages['required'] = _('First name is required.')
         self.fields['last_name'].error_messages['required'] = _('Last name is required.')
-        self.fields['city'].error_messages['required'] = _('City / Commune is required.')
+        self.fields['locality'].error_messages['required'] = _('City / Commune is required.')
+        setup_locality_widget(self, instance=self.instance, legacy_text=self.instance.city_legacy)
 
     def clean_business_website(self):
         value = (self.cleaned_data.get('business_website') or '').strip()
@@ -245,6 +326,7 @@ class ProfileForm(forms.ModelForm):
         region = cleaned_data.get('voivodeship')
         if country and region and region.country_id != country.pk:
             self.add_error('voivodeship', _('Select a region from the selected country.'))
+        validate_locality(self, cleaned_data)
 
         method = cleaned_data.get('preferred_contact_method')
         phone = cleaned_data.get('phone')
@@ -270,6 +352,16 @@ class ProfileForm(forms.ModelForm):
             cleaned_data['business_website'] = ''
             cleaned_data['business_description'] = ''
         return cleaned_data
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        # A successful save means the location was deliberately resolved:
+        # either picked from the catalog or explicitly cleared.
+        instance.city_legacy = None
+        if commit:
+            instance.save()
+            self.save_m2m()
+        return instance
 
 
 class AvatarForm(forms.ModelForm):
@@ -309,7 +401,7 @@ class OnboardingDetailsForm(ProfileForm):
             'preferred_contact_method',
             'contact_link',
             'country',
-            'city',
+            'locality',
             'street',
             'house_number',
             'apartment_number',

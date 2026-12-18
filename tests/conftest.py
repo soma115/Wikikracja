@@ -44,7 +44,7 @@ def bookkeeping_category(db):
 def bookkeeping_partner(db):
     from bookkeeping.models import Partner
 
-    return Partner.objects.create(name='Test Partner', email='partner@example.com', phone='+48123456789', city='Warsaw', country='Poland')
+    return Partner.objects.create(name='Test Partner', email='partner@example.com', phone='+48123456789', city_legacy='Warsaw', country_legacy='Poland')
 
 
 @pytest.fixture

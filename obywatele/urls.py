@@ -13,6 +13,7 @@ urlpatterns = (
     path('audio/session/', v.citizens_audio_session, name='citizens_audio_session'),
     path('mapa/', v.community_map, name='mapa'),
     path('mapa/data/', v.community_map_data, name='mapa_data'),
+    path('localities/search/', v.locality_search, name='locality_search'),
     path('onboarding/', v.onboarding_details, name='onboarding_details'),
     path('onboarding/waiting/', v.onboarding_waiting, name='onboarding_waiting'),
     path('resend-email-confirmation/', v.resend_email_confirmation, name='resend_email_confirmation'),

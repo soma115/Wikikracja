@@ -5,6 +5,7 @@
 
 {% block extra_js %}
 <script src="{% static 'bookkeeping/js/resource-search.js' %}?v=1"></script>
+<script src="{% static 'obywatele/js/locality-picker.js' %}"></script>
 {% endblock %}
 
 {% block prefs_scope %}bookkeeping{% endblock %}
@@ -48,7 +49,7 @@
       <article class="tw-card">
         <div class="tw-card-body tw-space-y-2">
           <a href="{{ profile.get_absolute_url }}" class="tw-text-primary tw-font-medium">{{ profile.uid|display_name }}</a>
-          <div class="tw-text-sm tw-text-muted"><span class="tw-font-semibold">{% trans "City / Commune" %}:</span> {{ profile.city|default:"—"|title }}<br><span class="tw-font-semibold">{% trans "Voivodeship" %}:</span> {{ profile.voivodeship.name|default:"—" }}</div>
+          <div class="tw-text-sm tw-text-muted"><span class="tw-font-semibold">{% trans "City / Commune" %}:</span> {{ profile.city_display|default:"—" }}<br><span class="tw-font-semibold">{% trans "Voivodeship" %}:</span> {{ profile.voivodeship.name|default:"—" }}</div>
         </div>
       </article>
       {% endfor %}

@@ -39,12 +39,21 @@ class Entity(models.Model):
     is_default = models.BooleanField(default=False, verbose_name=_('Default asset'))
 
     country = models.ForeignKey('obywatele.Country', on_delete=models.PROTECT, null=True, blank=True, related_name='resource_entities', verbose_name=_('Country'))
-    city = models.CharField(max_length=100, blank=True, default='', verbose_name=_('City'))
+    locality = models.ForeignKey('obywatele.Locality', on_delete=models.PROTECT, null=True, blank=True, related_name='resource_entities', verbose_name=_('City / Commune'))
+    # Legacy free-text city kept only until the value is resolved into the locality catalog.
+    city_legacy = models.CharField(max_length=100, blank=True, default='', verbose_name=_('City'))
     street = models.CharField(max_length=150, blank=True, default='', verbose_name=_('Street'))
     house_number = models.CharField(max_length=32, blank=True, default='', verbose_name=_('House number'))
     apartment_number = models.CharField(max_length=32, blank=True, default='', verbose_name=_('Apartment number'))
 
-    ADDRESS_FIELD_NAMES = ('city', 'street', 'house_number', 'apartment_number')
+    ADDRESS_FIELD_NAMES = ('city_legacy', 'street', 'house_number', 'apartment_number')
+
+    @property
+    def city_display(self):
+        """Canonical locality name, falling back to the unresolved legacy text."""
+        if self.locality_id:
+            return self.locality.name
+        return (self.city_legacy or '').strip()
 
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_('Created at'))
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_('Updated at'))
@@ -62,7 +71,8 @@ class Entity(models.Model):
             models.CheckConstraint(condition=(Q(entity_type='financial_asset') | Q(is_default=False)), name='entity_only_financial_default'),
             models.CheckConstraint(condition=(Q(entity_type='financial_asset') | (Q(code='') & Q(symbol='') & Q(is_currency=False))), name='entity_nonfinancial_fields'),
             models.CheckConstraint(
-                condition=(~Q(entity_type='financial_asset') | (Q(country__isnull=True) & Q(city='') & Q(street='') & Q(house_number='') & Q(apartment_number=''))), name='entity_financial_no_location'
+                condition=(~Q(entity_type='financial_asset') | (Q(country__isnull=True) & Q(locality__isnull=True) & Q(city_legacy='') & Q(street='') & Q(house_number='') & Q(apartment_number=''))),
+                name='entity_financial_no_location',
             ),
             models.UniqueConstraint(fields=('code',), condition=Q(entity_type='financial_asset', code__gt=''), name='entity_financial_code_unique'),
             models.UniqueConstraint(fields=('is_default',), condition=Q(entity_type='financial_asset', is_default=True), name='entity_default_unique'),
@@ -91,7 +101,7 @@ class Entity(models.Model):
                 errors['symbol'] = _('Enter a symbol for the financial asset.')
             if self.assigned_member_id or self.is_community_owned:
                 errors['assignment_scope'] = _('Financial assets cannot be assigned to a member or the community.')
-            if self.country_id or self.city or self.street or self.house_number or self.apartment_number:
+            if self.country_id or self.locality_id or self.city_legacy or self.street or self.house_number or self.apartment_number:
                 errors['country'] = _('Financial assets cannot have a physical location.')
         elif self.entity_type == self.Type.RESOURCE and self.resource_kind not in self.ResourceKind.values:
             errors['resource_kind'] = _('Select a resource type.')
@@ -137,12 +147,14 @@ class Entity(models.Model):
 
     @property
     def has_address(self):
+        if self.locality_id:
+            return True
         return any((getattr(self, field) or '').strip() for field in self.ADDRESS_FIELD_NAMES)
 
     @classmethod
     def own_address_q(cls):
-        query = ~Q(**{cls.ADDRESS_FIELD_NAMES[0]: ''})
-        for field in cls.ADDRESS_FIELD_NAMES[1:]:
+        query = Q(locality__isnull=False)
+        for field in cls.ADDRESS_FIELD_NAMES:
             query |= ~Q(**{field: ''})
         return query
 
@@ -154,7 +166,7 @@ class Entity(models.Model):
         apartment = (self.apartment_number or '').strip()
         if apartment:
             street = f'{street}, {apartment}' if street else apartment
-        locality = ', '.join(part for part in ((self.city or '').strip(), self.country.name if self.country_id else '') if part)
+        locality = ', '.join(part for part in (self.city_display, self.country.name if self.country_id else '') if part)
         return '\n'.join(part for part in (street, locality) if part)
 
     def __str__(self):

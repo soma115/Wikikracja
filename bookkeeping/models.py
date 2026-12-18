@@ -30,12 +30,29 @@ class Partner(models.Model):
     email = models.EmailField(null=True, blank=True, verbose_name=_("email"))
     phone = models.CharField(max_length=200, null=True, blank=True, verbose_name=_("Phone"))
     web_page = models.CharField(max_length=200, null=True, blank=True, verbose_name=_("Web page"))
-    city = models.CharField(max_length=100, null=True, blank=True, verbose_name=_("City"))
-    country = models.CharField(max_length=100, null=True, blank=True, verbose_name=_("Country"))
+    locality = models.ForeignKey('obywatele.Locality', on_delete=models.PROTECT, null=True, blank=True, related_name='partners', verbose_name=_("City / Commune"))
+    country = models.ForeignKey('obywatele.Country', on_delete=models.PROTECT, null=True, blank=True, related_name='partners', verbose_name=_("Country"))
+    # Legacy free-text values kept only until they are resolved into the catalogs.
+    city_legacy = models.CharField(max_length=100, null=True, blank=True, verbose_name=_("City"))
+    country_legacy = models.CharField(max_length=100, null=True, blank=True, verbose_name=_("Country"))
     street = models.CharField(max_length=150, blank=True, default='', verbose_name=_("Street"))
     house_number = models.CharField(max_length=32, blank=True, default='', verbose_name=_("House number"))
     apartment_number = models.CharField(max_length=32, blank=True, default='', verbose_name=_("Apartment number"))
     notes = models.TextField(null=True, blank=True, verbose_name=_("Notes"))
+
+    @property
+    def city_display(self):
+        """Canonical locality name, falling back to the unresolved legacy text."""
+        if self.locality_id:
+            return self.locality.name
+        return (self.city_legacy or '').strip()
+
+    @property
+    def country_display(self):
+        """Catalog country name, falling back to the unresolved legacy text."""
+        if self.country_id:
+            return self.country.name
+        return (self.country_legacy or '').strip()
 
     def __str__(self):
         return self.name

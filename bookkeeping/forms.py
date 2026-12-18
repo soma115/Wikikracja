@@ -7,6 +7,7 @@ from django.contrib.auth import get_user_model
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from obywatele.forms import LocalityChoiceField, setup_locality_widget, validate_locality
 from obywatele.map_data import normalize_country
 from obywatele.models import Country, Uzytkownik
 from resources.models import Entity
@@ -15,24 +16,39 @@ from .models import Category, Partner, PaymentPlan, Transaction
 
 
 class PartnerForm(forms.ModelForm):
-    country = forms.ChoiceField(choices=(), required=False, label=_('Country'))
+    country = forms.ModelChoiceField(queryset=Country.objects.order_by('name'), to_field_name='code', required=False, label=_('Country'), empty_label=None)
+    locality = LocalityChoiceField(required=False)
 
     class Meta:
         model = Partner
-        fields = ('name', 'email', 'phone', 'web_page', 'city', 'country', 'street', 'house_number', 'apartment_number', 'notes')
+        fields = ('name', 'email', 'phone', 'web_page', 'locality', 'country', 'street', 'house_number', 'apartment_number', 'notes')
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        countries = list(Country.objects.order_by('name'))
-        self.countries_by_code = {country.code: country for country in countries}
-        country_rows = [(country.code, country.name) for country in countries]
-        self.fields['country'].choices = country_rows
-        if not self.is_bound:
-            self.initial['country'] = normalize_country(self.instance.country, country_rows) or 'PL'
+        if not self.is_bound and not self.instance.country_id:
+            country_rows = Country.objects.values_list('code', 'name')
+            normalized = normalize_country(self.instance.country_legacy, country_rows) or 'PL'
+            self.initial['country'] = normalized
+        setup_locality_widget(self, instance=self.instance, legacy_text=self.instance.city_legacy)
 
     def clean_country(self):
-        country_code = self.cleaned_data.get('country') or normalize_country(self.instance.country) or 'PL'
-        return self.countries_by_code[country_code].name
+        return self.cleaned_data['country'] or Country.objects.get(code='PL')
+
+    def clean(self):
+        cleaned_data = super().clean()
+        validate_locality(self, cleaned_data)
+        return cleaned_data
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        # A successful save means the location was deliberately resolved:
+        # either picked from the catalog or explicitly cleared.
+        instance.city_legacy = None
+        instance.country_legacy = None
+        if commit:
+            instance.save()
+            self.save_m2m()
+        return instance
 
 
 class AssetForm(forms.ModelForm):
@@ -79,8 +95,8 @@ class ResourceEntityForm(forms.Form):
     kind = forms.ChoiceField(choices=(('', _('Select type')), *Entity.ResourceKind.choices), label=_('Type'))
     name = forms.CharField(max_length=200, label=_('Name'))
     description = forms.CharField(max_length=1866, required=False, label=_('Description'), widget=forms.Textarea(attrs={'rows': 3}))
-    country = forms.ModelChoiceField(queryset=Country.objects.all(), required=False, label=_('Country'))
-    city = forms.CharField(max_length=100, required=False, label=_('City'))
+    country = forms.ModelChoiceField(queryset=Country.objects.all(), to_field_name='code', required=False, label=_('Country'))
+    locality = LocalityChoiceField(required=False)
     street = forms.CharField(max_length=150, required=False, label=_('Street'))
     house_number = forms.CharField(max_length=32, required=False, label=_('House number'))
     apartment_number = forms.CharField(max_length=32, required=False, label=_('Apartment number'))
@@ -105,8 +121,8 @@ class ResourceEntityForm(forms.Form):
             self.initial.setdefault('kind', entity.resource_kind)
             self.initial.setdefault('name', entity.name)
             self.initial.setdefault('description', entity.description)
-            self.initial.setdefault('country', entity.country_id)
-            self.initial.setdefault('city', entity.city)
+            self.initial.setdefault('country', entity.country.code if entity.country_id else None)
+            self.initial.setdefault('locality', entity.locality_id)
             self.initial.setdefault('street', entity.street)
             self.initial.setdefault('house_number', entity.house_number)
             self.initial.setdefault('apartment_number', entity.apartment_number)
@@ -117,9 +133,12 @@ class ResourceEntityForm(forms.Form):
             self.initial.setdefault('assignment_scope', Entity.AssignmentScope.MEMBER)
             self.initial.setdefault('assigned_member', profile.pk)
 
-        self.show_address = any(self.data.get(field) if self.is_bound else self.initial.get(field) for field in ('country', 'city', 'street', 'house_number', 'apartment_number'))
+        self.show_address = any(self.data.get(field) if self.is_bound else self.initial.get(field) for field in ('country', 'locality', 'street', 'house_number', 'apartment_number'))
+        if entity and entity.city_legacy:
+            self.show_address = True
         if not self.is_bound and not self.initial.get('country'):
-            self.initial['country'] = Country.objects.get(code='PL').pk
+            self.initial['country'] = 'PL'
+        setup_locality_widget(self, instance=entity, legacy_text=entity.city_legacy if entity else '')
 
     def clean_country(self):
         return self.cleaned_data['country'] or (self.entity.country if self.entity and self.entity.country_id else Country.objects.get(code='PL'))
@@ -132,6 +151,7 @@ class ResourceEntityForm(forms.Form):
 
     def clean(self):
         cleaned_data = super().clean()
+        validate_locality(self, cleaned_data)
         kind = cleaned_data.get('kind')
         if not kind:
             self.add_error('kind', _('Select a type.'))
