@@ -27,8 +27,6 @@ def get_context(user, month_param: str = '') -> dict:
     active_yellow_end_pct = round((active_green + active_yellow) / pop * 100) if pop else 0
     active_recent_end_pct = active_pct
 
-    skills_knowledge_hobby_count = Uzytkownik.objects.exclude(skills_knowledge_hobby__isnull=True).exclude(skills_knowledge_hobby='').count()
-
     return {
         'new_people': new_people,
         'active_pct': active_pct,
@@ -41,7 +39,4 @@ def get_context(user, month_param: str = '') -> dict:
         'active_yellow_end_pct': active_yellow_end_pct,
         'active_recent_end_pct': active_recent_end_pct,
         'population_end_pct': 100 if pop else 0,
-        'skills_knowledge_hobby_count': skills_knowledge_hobby_count,
-        'skills_count': skills_knowledge_hobby_count,
-        'knowledge_count': skills_knowledge_hobby_count,
     }

@@ -261,10 +261,7 @@ class LocalityFormValidationTest(TestCase):
             'house_number': '',
             'apartment_number': '',
             'voivodeship': '',
-            'skills_knowledge_hobby': '',
-            'want_to_learn': '',
             'job': '',
-            'why': '',
         }
 
     def test_rejects_nonexistent_locality(self):

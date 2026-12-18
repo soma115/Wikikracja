@@ -70,9 +70,10 @@ Proces przyjmowania nowej osoby składa się z następujących etapów:
 - Kraj lokalizacji (`country`) pochodzi z katalogu `Country` i domyślnie wskazuje Polskę; jest niezależny od kraju numeru telefonu.
 - Ulica (`street`), numer domu (`house_number`) i numer mieszkania (`apartment_number`) są opcjonalnymi szczegółami adresu.
 - Województwo (`voivodeship`) pozostaje opcjonalne; lista regionów zależy od wybranego kraju.
-- Zawód (`job`), umiejętności/wiedza/hobby (`skills_knowledge_hobby`) i rzeczy do nauczenia (`want_to_learn`)
+- Zawód (`job`)
 - Prowadzę swój biznes (`business_active`), adres strony (`business_website`) i opis działalności (`business_description`)
-- Dlaczego chcesz dołączyć? (`why`)
+
+**Pola usunięte z systemu:** umiejętności/wiedza/hobby, rzeczy do nauczenia i powód dołączenia nie są już zbierane. Dotychczasowe treści umiejętności i nauki zostały przeniesione migracją do zasobów (`resources.Entity`).
 
 **Status:** `FORM_COMPLETED` (po zapisaniu formularza, niezależnie od procentu wypełnienia)
 
@@ -82,7 +83,7 @@ Proces przyjmowania nowej osoby składa się z następujących etapów:
 - Fallback dla aktywnych użytkowników z nieukończonym onboarding (`EMAIL_ENTERED` lub `EMAIL_CONFIRMED`)
 
 **Formularz pełny profilu (dla polecenia):**
-Widok `obywatele.views.dodaj` ("Zaproponuj osobę") używa pełnego `ProfileForm` z dodatkowymi polami: `want_to_learn`, `business_active`, `business_website`, `business_description`.
+Widok `obywatele.views.dodaj` ("Zaproponuj osobę") używa pełnego `ProfileForm`, który obejmuje te same pola profilu co formularz onboarding.
 
 ### 4. Poczekalnia (Waiting Room)
 

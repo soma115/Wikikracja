@@ -58,12 +58,9 @@ PROFILE_POST_DATA = {
     'apartment_number': '',
     'job': 'Programista',
     'voivodeship': '',
-    'skills_knowledge_hobby': 'Python',
-    'want_to_learn': 'Go',
     'business_active': True,
     'business_website': 'https://example.com',
     'business_description': 'Tworzenie oprogramowania',
-    'why': 'Chcę pomagać',
 }
 
 
@@ -1522,7 +1519,6 @@ class CitizenListViewTest(TestCase):
         self.assertEqual(list(citizen_row.coordinated_tasks), [long_task, third_task, active_task])
         self.assertContains(response, _('Business'))
         self.assertContains(response, _('Job'))
-        self.assertContains(response, _('Hobby'))
         self.assertContains(response, '<span>-</span>', count=3)
         self.assertContains(response, active_task.title)
         self.assertContains(response, reverse('tasks:detail', kwargs={'pk': active_task.pk}))

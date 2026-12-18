@@ -77,6 +77,7 @@ Korzystaj ze wspólnych wzorców z `docs/UI_STANDARDS.html`, `home/templates/hom
 - `/chat/` jest granicą pełnej nawigacji: linki i `wkNavigate` prowadzące do czatu nie używają `hx-boost` ani podmiany `<body>` przez HTMX, ponieważ moduły czatu i WebSocket inicjalizują się przy pełnym załadowaniu dokumentu.
 - Push i WebSocket są niezależnymi kanałami. Brak certyfikatu Firebase wyłącza push bez awarii aplikacji; preferencje urządzeń respektuj per urządzenie.
 - Nicki głosujących w reakcjach wiadomości są widoczne wyłącznie w pokojach zadań; pozostałe reakcje i pokoje zachowują anonimowość.
+- Miejscowość w profilach, partnerach i zasobach pochodzi wyłącznie z lokalnego katalogu `Locality` wybieranego w kontekście kraju; nigdy nie zapisuj dowolnego tekstu jako nowej lokalizacji. Odczyt korzysta z `city_display`/`country_display` z fallbackiem do pól legacy, a import katalogu dezaktywuje zamiast usuwać — szczegóły w `docs/LOCALITY_CATALOG.md`.
 - Nie zmieniaj schematu, migracji, konfiguracji bezpieczeństwa ani schedulerów bez konsultacji (zob. sekcja 2).
 
 ## 8. Komenda „posprzątaj”

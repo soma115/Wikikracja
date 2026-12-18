@@ -251,13 +251,10 @@ class ProfileForm(forms.ModelForm):
             'house_number',
             'apartment_number',
             'voivodeship',
-            'skills_knowledge_hobby',
-            'want_to_learn',
             'business_active',
             'business_website',
             'business_description',
             'job',
-            'why',
         )
 
     def __init__(self, *args, **kwargs):
@@ -395,7 +392,6 @@ class OnboardingDetailsForm(ProfileForm):
 
     class Meta(ProfileForm.Meta):
         fields = (
-            'why',
             'phone_country',
             'phone',
             'preferred_contact_method',
@@ -407,7 +403,6 @@ class OnboardingDetailsForm(ProfileForm):
             'apartment_number',
             'voivodeship',
             'job',
-            'skills_knowledge_hobby',
             'business_active',
             'business_website',
             'business_description',

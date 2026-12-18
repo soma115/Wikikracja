@@ -148,13 +148,10 @@ class Uzytkownik(models.Model):
     house_number = models.CharField(max_length=32, blank=True, default='', verbose_name=_('House number'))
     apartment_number = models.CharField(max_length=32, blank=True, default='', verbose_name=_('Apartment number'))
     voivodeship = models.ForeignKey(Region, on_delete=models.SET_NULL, null=True, blank=True, related_name='citizens', verbose_name=_('Voivodeship'))
-    skills_knowledge_hobby = models.CharField(null=True, blank=True, max_length=1866, help_text=_('Skills, knowledge, and hobbies'), verbose_name=_('Skills / Knowledge / Hobby'))
-    want_to_learn = models.CharField(null=True, blank=True, max_length=622, help_text=_('Things one would like to learn'), verbose_name=_('I want to learn'))
     business_active = models.BooleanField(default=False, verbose_name=_('I run my own business'))
     business_website = models.URLField(max_length=500, blank=True, default='', verbose_name=_('Business website'))
     business_description = models.TextField(max_length=1866, blank=True, default='', verbose_name=_('What does your business do?'))
     job = models.CharField(null=True, blank=True, max_length=622, help_text=_('Profession'), verbose_name=_('Job'))
-    why = models.CharField(null=True, blank=True, max_length=662, help_text=_("In your own words please explain why do you want join our group"), verbose_name=_("Why do you want to join?"))
 
     avatar = models.ImageField(upload_to='avatars/', blank=True, null=True, verbose_name=_('Avatar'))
 
@@ -200,7 +197,7 @@ class Uzytkownik(models.Model):
     push_computer_enabled = models.BooleanField(default=True, help_text=_('Receive push notifications on desktop computers and laptops'), verbose_name=_('Push on computer'))
 
     LOCATION_FIELDS = ('country', 'street', 'house_number', 'apartment_number')
-    ONBOARDING_FORM_FIELDS = ('phone', 'locality', 'voivodeship', 'skills_knowledge_hobby', 'want_to_learn', 'business_active', 'job', 'why')
+    ONBOARDING_FORM_FIELDS = ('phone', 'locality', 'voivodeship', 'business_active', 'job')
 
     @property
     def city_display(self):

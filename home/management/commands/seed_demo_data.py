@@ -88,16 +88,17 @@ class Command(BaseCommand):
                 "morgan": "Budget review and open records",
                 "taylor": "Urban gardening and volunteer coordination",
             }[key]
-            profile.skills_knowledge_hobby = {
+            skills = {
                 "alex": "Mediation, writing, cycling",
                 "jordan": "UX research, accessibility, photography",
                 "morgan": "Accounting, data analysis, cooking",
                 "taylor": "Permaculture, teaching, repair workshops",
             }[key]
             profile.job = {"alex": "Community organizer", "jordan": "Product designer", "morgan": "Financial analyst", "taylor": "Teacher"}[key]
-            profile.why = "I want to help our group make transparent, practical decisions together."
             profile.email_frequency = Uzytkownik.EmailFrequency.WEEKLY
             profile.save()
+            for skill in skills.split(", "):
+                Entity.objects.get_or_create(entity_type=Entity.Type.RESOURCE, name=skill, assigned_member=profile, resource_kind=Entity.ResourceKind.GIVE, defaults={"author": user})
             self._attach_image(profile, f"demo-avatar-{key}.png", key, (160, 160))
             users[key] = user
         return users
