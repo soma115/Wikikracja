@@ -101,6 +101,35 @@ class BookkeepingViewTests(TestCase):
         self.assertEqual(response.status_code, 409)
         self.assertEqual(Transaction.objects.get(pk=transaction.pk).category_id, category_id)
 
+    def test_category_detail_links_to_the_manager_list(self):
+        response = self.client.get(reverse('bookkeeping:category_detail', args=[self.category.pk]))
+
+        self.assertContains(response, self.category.name)
+        self.assertContains(response, f'href="{reverse("bookkeeping:category_list")}"')
+        self.assertNotContains(response, f'/bookkeeping/category/{self.category.pk}/update/')
+        self.assertNotContains(response, f'/bookkeeping/category/{self.category.pk}/delete/')
+
+    def test_retired_category_form_urls_redirect_for_get_and_reject_post(self):
+        list_url = reverse('bookkeeping:category_list')
+        for suffix in ('create/', f'{self.category.pk}/update/', f'{self.category.pk}/delete/'):
+            url = f'{list_url}{suffix}'
+            with self.subTest(url=url):
+                self.assertRedirects(self.client.get(url), list_url, fetch_redirect_response=False)
+                self.assertEqual(self.client.post(url, {'name': 'Retired form'}).status_code, 405)
+        self.category.refresh_from_db()
+        self.assertEqual(self.category.name, 'Test Cat')
+        self.assertFalse(Category.objects.filter(name='Retired form').exists())
+
+    def test_category_manager_rejects_changes_to_protected_categories(self):
+        self.category.is_protected = True
+        self.category.save(update_fields=['is_protected'])
+        for endpoint in ('bookkeeping:category_api_edit', 'bookkeeping:category_api_delete'):
+            with self.subTest(endpoint=endpoint):
+                response = self.client.post(reverse(endpoint, args=[self.category.pk]), {'name': 'Renamed category'})
+                self.assertEqual(response.status_code, 403)
+        self.category.refresh_from_db()
+        self.assertEqual(self.category.name, 'Test Cat')
+
     def test_views_require_login(self):
         client = Client()
         for url_name in LIST_URL_NAMES:
@@ -112,7 +141,7 @@ class BookkeepingViewTests(TestCase):
     def test_shared_edit_views_require_login(self):
         anonymous_client = Client()
         transaction = self._transaction()
-        cases = (('bookkeeping:asset_entity_update', self.asset), ('bookkeeping:category_update', self.category), ('bookkeeping:partner_update', self.partner), ('bookkeeping:transaction_update', transaction))
+        cases = (('bookkeeping:asset_entity_update', self.asset), ('bookkeeping:partner_update', self.partner), ('bookkeeping:transaction_update', transaction))
 
         for url_name, instance in cases:
             pk = instance if isinstance(instance, int) else instance.pk
@@ -166,7 +195,6 @@ class BookkeepingViewTests(TestCase):
         transaction = self._transaction()
         cases = (
             ('bookkeeping:asset_entity_update', self.asset.pk, self.entity, 'form'),
-            ('bookkeeping:category_update', self.category.pk, self.category, 'form'),
             ('bookkeeping:partner_update', self.partner.pk, self.partner, 'form'),
             ('bookkeeping:transaction_update', transaction.pk, transaction, 'transaction_form'),
         )
@@ -177,10 +205,8 @@ class BookkeepingViewTests(TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(response.context[context_name].instance, expected_instance)
 
-    def test_category_and_partner_forms_use_explicit_field_allowlists(self):
+    def test_partner_forms_use_explicit_field_allowlists(self):
         cases = (
-            ('bookkeeping:category_create', None, ('name', 'description')),
-            ('bookkeeping:category_update', self.category.pk, ('name', 'description')),
             ('bookkeeping:partner_create', None, ('name', 'email', 'phone', 'web_page', 'locality', 'country', 'street', 'house_number', 'apartment_number', 'notes')),
             ('bookkeeping:partner_update', self.partner.pk, ('name', 'email', 'phone', 'web_page', 'locality', 'country', 'street', 'house_number', 'apartment_number', 'notes')),
         )
@@ -192,13 +218,7 @@ class BookkeepingViewTests(TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(tuple(response.context['form'].fields), expected_fields)
 
-    def test_category_and_partner_update_saves_changes(self):
-        response = self.client.post(reverse('bookkeeping:category_update', args=[self.category.pk]), {'name': 'Updated category'})
-        self.assertEqual([message.level for message in get_messages(response.wsgi_request)], [SUCCESS])
-        self.assertRedirects(response, reverse('bookkeeping:category_list'))
-        self.category.refresh_from_db()
-        self.assertEqual(self.category.name, 'Updated category')
-
+    def test_partner_update_saves_changes(self):
         response = self.client.post(reverse('bookkeeping:partner_update', args=[self.partner.pk]), {'name': 'Updated partner'})
         self.assertRedirects(response, reverse('bookkeeping:partner_list'))
         self.partner.refresh_from_db()
@@ -239,7 +259,6 @@ class BookkeepingViewTests(TestCase):
         transaction = self._transaction()
         cases = (
             ('bookkeeping:asset_entity_update', self.asset, {'code': '', 'name': 'Test Asset', 'symbol': 'T', 'decimal_places': 2}, 'form'),
-            ('bookkeeping:category_update', self.category, {'name': ''}, 'form'),
             ('bookkeeping:partner_update', self.partner, {'name': ''}, 'form'),
             (
                 'bookkeeping:transaction_update',
@@ -256,11 +275,7 @@ class BookkeepingViewTests(TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertTrue(response.context[context_name].errors)
 
-    def test_category_and_partner_create_redirect_to_list(self):
-        res = self.client.post(reverse('bookkeeping:category_create'), {'name': 'Nowa'})
-        self.assertRedirects(res, reverse('bookkeeping:category_list'))
-        self.assertTrue(Category.objects.filter(name='Nowa').exists())
-
+    def test_partner_create_redirects_to_list(self):
         res = self.client.post(reverse('bookkeeping:partner_create'), {'name': 'Nowy Partner'})
         self.assertRedirects(res, reverse('bookkeeping:partner_list'))
         self.assertTrue(Partner.objects.filter(name='Nowy Partner').exists())
@@ -300,9 +315,9 @@ class BookkeepingViewTests(TestCase):
                 self.assertEqual(list(response.context['related_transactions']), list(Transaction.objects.all()))
                 self.assertEqual(response.context['cancel_url'], reverse('bookkeeping:asset_list'))
 
-    def test_protected_delete_removes_unused_object(self):
-        res = self.client.post(reverse('bookkeeping:category_delete', args=[self.category.pk]))
-        self.assertRedirects(res, reverse('bookkeeping:category_list'))
+    def test_category_manager_deletes_unused_categories(self):
+        res = self.client.post(reverse('bookkeeping:category_api_delete', args=[self.category.pk]))
+        self.assertEqual(res.status_code, 200)
         self.assertFalse(Category.objects.filter(pk=self.category.pk).exists())
 
     def test_transaction_detail_navigation_preserves_search_context(self):

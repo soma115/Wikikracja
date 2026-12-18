@@ -6,11 +6,8 @@ from .categories import (
     BookkeepingCategoryEditAPI,
     BookkeepingCategoryItemsAPI,
     BookkeepingCategoryReorderAPI,
-    CategoryCreateView,
-    CategoryDeleteView,
     CategoryDetailView,
     CategoryListView,
-    CategoryUpdateView,
     _category_name_error,
 )
 from .partners import PartnerCreateView, PartnerDeleteView, PartnerDetailView, PartnerListView, PartnerUpdateView
@@ -93,9 +90,6 @@ __all__ = (
     'BookkeepingCategoryReorderAPI',
     'CategoryListView',
     'CategoryDetailView',
-    'CategoryCreateView',
-    'CategoryUpdateView',
-    'CategoryDeleteView',
     'PartnerListView',
     'PartnerDetailView',
     'PartnerCreateView',

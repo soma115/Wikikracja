@@ -1,4 +1,6 @@
-from django.urls import path
+from django.urls import path, re_path
+from django.views.decorators.http import require_safe
+from django.views.generic import RedirectView
 
 from .views import (
     AssetCreateView,
@@ -11,11 +13,8 @@ from .views import (
     BookkeepingCategoryEditAPI,
     BookkeepingCategoryItemsAPI,
     BookkeepingCategoryReorderAPI,
-    CategoryCreateView,
-    CategoryDeleteView,
     CategoryDetailView,
     CategoryListView,
-    CategoryUpdateView,
     PartnerCreateView,
     PartnerDeleteView,
     PartnerDetailView,
@@ -69,10 +68,9 @@ urlpatterns = [
     path('partner/<int:pk>/delete/', PartnerDeleteView.as_view(), name='partner_delete'),
     # Category URLs
     path('category/', CategoryListView.as_view(), name='category_list'),
-    path('category/create/', CategoryCreateView.as_view(), name='category_create'),
     path('category/<int:pk>/', CategoryDetailView.as_view(), name='category_detail'),
-    path('category/<int:pk>/update/', CategoryUpdateView.as_view(), name='category_update'),
-    path('category/<int:pk>/delete/', CategoryDeleteView.as_view(), name='category_delete'),
+    # Old bookmarks lead to the manager; the HTML endpoints no longer accept writes.
+    re_path(r'^category/(?:create|[0-9]+/(?:update|delete))/$', require_safe(RedirectView.as_view(pattern_name='bookkeeping:category_list'))),
     path('category/api/', BookkeepingCategoryAPI.as_view(), name='category_api'),
     path('category/api/reorder/', BookkeepingCategoryReorderAPI.as_view(), name='category_api_reorder'),
     path('category/api/<int:pk>/edit/', BookkeepingCategoryEditAPI.as_view(), name='category_api_edit'),

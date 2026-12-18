@@ -1,14 +1,13 @@
 from django.db import IntegrityError
 from django.db.models import Count
-from django.http import Http404, JsonResponse
-from django.shortcuts import get_object_or_404, redirect
-from django.urls import reverse_lazy
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext_lazy as _
 
 from categories.views import CategoryAPIBase, CategoryDeleteAPI, CategoryEditAPI, CategoryItemsAPI, CategoryReorderAPI
 
 from ..models import Category
-from .base import BookkeepingCreateView, BookkeepingDetailView, BookkeepingListView, BookkeepingUpdateView, ProtectedDeleteView
+from .base import BookkeepingDetailView, BookkeepingListView
 
 
 def _category_name_error(name, *, exclude_pk=None):
@@ -67,13 +66,14 @@ class BookkeepingCategoryEditAPI(CategoryEditAPI):
 
 class BookkeepingCategoryDeleteAPI(CategoryDeleteAPI):
     model = Category
+    protect_message = _("Cannot delete category because it is used by transactions or payment plans. Reassign or remove those items first.")
 
     def post(self, request, pk):
         category = get_object_or_404(Category, pk=pk)
         if category.is_protected:
             return JsonResponse({'error': str(_('This category is protected and cannot be deleted.'))}, status=403)
         if category.transaction_set.exists() or category.payment_plans.exists() or category.payment_dues.exists():
-            return JsonResponse({'error': str(CategoryDeleteView.protect_message)}, status=409)
+            return JsonResponse({'error': str(self.protect_message)}, status=409)
         category.delete()
         self.after_write()
         return JsonResponse({'ok': True})
@@ -126,41 +126,3 @@ class CategoryDetailView(BookkeepingDetailView):
     model = Category
     template_name = 'bookkeeping/category_detail.html'
     context_object_name = 'category'
-
-
-class CategoryCreateView(BookkeepingCreateView):
-    model = Category
-    fields = ['name', 'description']
-    success_url_name = 'bookkeeping:category_list'
-
-
-class CategoryUpdateView(BookkeepingUpdateView):
-    model = Category
-    fields = ['name', 'description']
-    success_url_name = 'bookkeeping:category_list'
-
-    def get_object(self, queryset=None):
-        category = super().get_object(queryset)
-        if category.is_protected:
-            raise Http404
-        return category
-
-
-class CategoryDeleteView(ProtectedDeleteView):
-    model = Category
-    success_url = reverse_lazy('bookkeeping:category_list')
-    protect_field = 'category'
-    protect_message = _("Cannot delete category because it is used by transactions or payment plans. Reassign or remove those items first.")
-
-    def get_object(self, queryset=None):
-        category = super().get_object(queryset)
-        if category.is_protected:
-            raise Http404
-        return category
-
-    def post(self, request, *args, **kwargs):
-        self.object = self.get_object()
-        if self.object.payment_plans.exists() or self.object.payment_dues.exists():
-            request.session['delete_error'] = str(self.protect_message)
-            return redirect(request.path)
-        return super().post(request, *args, **kwargs)

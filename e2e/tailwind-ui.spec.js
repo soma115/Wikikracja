@@ -333,6 +333,31 @@ for (const [module, listPath, categoryApi] of [
     });
 }
 
+test('Transactions: the category manager adds, renames, and deletes categories', async ({ page }) => {
+    await page.goto('/bookkeeping/category/create/');
+    await expect(page).toHaveURL(/\/bookkeeping\/category\/$/);
+    await dismissNotificationBanner(page);
+    await page.locator('#manageCategoriesButton').click();
+
+    const modal = page.locator('#manageCategoriesModal');
+    await expect(modal).toBeVisible();
+    const name = `E2E category manager ${Date.now()}`;
+    const renamed = `${name} edited`;
+    await modal.locator('#catMgrNewName').fill(name);
+    await modal.locator('#catMgrAddBtn').click();
+    const id = await modal.locator('.tw-cat-mgr-row').filter({ hasText: name }).getAttribute('data-id');
+    const row = modal.locator(`.tw-cat-mgr-row[data-id="${id}"]`);
+    await row.getByRole('button', { name: /^(Edit|Edytuj)$/ }).click();
+    await row.locator('input').first().fill(renamed);
+    await row.locator('.tw-cat-mgr-btn--save').click();
+    await expect(row.locator('.tw-cat-mgr-name')).toHaveText(renamed);
+
+    await row.getByRole('button', { name: /^(Delete|Usuń)$/ }).click();
+    await expect(page.locator('[data-confirm-item-title]')).toContainText(renamed);
+    await page.locator('[data-tw-confirm-action]').click();
+    await expect(row).toHaveCount(0);
+});
+
 test.describe('mobile', () => {
     test.use({ viewport: MOBILE });
 

@@ -3,7 +3,9 @@
 
 {% block bookkeeping %}
 <div class="tw-container tw-my-4">
-  {% include 'home/includes/detail_header.html' with title=category.name actions_include='bookkeeping/_detail_actions.html' %}
+  {% url 'bookkeeping:category_list' as category_list_url %}
+  {% trans "Back to Categories" as category_list_label %}
+  {% include 'home/includes/detail_header.html' with title=category.name back_url=category_list_url back_label=category_list_label %}
   <div class="tw-card">
     <div class="tw-card-body">
       <div class="tw-detail-subsection">

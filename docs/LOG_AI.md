@@ -2,6 +2,13 @@
 
 {% raw %}
 
+## 2026-12-18: Jeden menedżer kategorii Transakcji
+
+- **Zakres:** dodawanie, edycja i usuwanie kategorii tylko we wspólnym modalu i przez jego istniejące API. Lista i szczegóły kategorii zachowują adresy; ze szczegółów można wrócić do listy z menedżerem.
+- **Uzasadnienie:** osobne formularze HTML dublowały zapis oraz reguły ochrony. Stare odnośniki GET prowadzą do listy kategorii, ale nie przyjmują już żądań zapisu.
+- **Spodziewany efekt:** jedna ścieżka zarządzania, bez zmian w modelach, API ani ochronie kategorii powiązanych z transakcjami, planami i należnościami.
+- **Weryfikacja:** pełny `scripts/run_tests.py`: 1755 testów pytest, 426 Jest i 57 Playwright (18 pominiętych). Scenariusz przeglądarkowy na desktopie i mobile przechodzi od starego adresu do dodania, zmiany nazwy oraz usunięcia kategorii w modalu.
+
 ## 2026-12-18: Status decyzji w wynikach wyszukiwania
 
 - **Zakres:** tekstowa normalizacja statusu decyzji w metadanych globalnych wyników wyszukiwania oraz test nieznanej wartości statusu.
