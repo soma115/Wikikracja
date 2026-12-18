@@ -255,6 +255,26 @@ class BoardDetailNavigationTests(TestCase):
         self.assertEqual(response.context['previous_url'], reverse('board:view_post', args=[first.pk]) + f'?category={self.category.pk}')
         self.assertIsNone(response.context['next_url'])
 
+    def test_category_filter_renders_only_matching_documents_and_preserves_detail_state(self):
+        first = self._post('Alpha', self.category)
+        second = self._post('Bravo', self.other_category)
+        self._post('Charlie')
+        list_url = reverse('board:start')
+
+        response = self.client.get(list_url, {'category': [self.category.pk, self.other_category.pk], 'sort': 'title', 'action': 'unknown'})
+        self.assertEqual([post.pk for post in response.context['ordered_posts']], [first.pk, second.pk])
+        self.assertContains(response, f'name="category" value="{self.category.pk}" class="tw-form-check-input" checked')
+        self.assertContains(response, f'name="category" value="{self.other_category.pk}" class="tw-form-check-input" checked')
+        self.assertContains(response, 'name="sort" value="title"')
+        self.assertNotContains(response, 'name="action" value="unknown"')
+        self.assertContains(response, f'data-detail-url="{reverse("board:view_post", args=[first.pk])}?sort=title&amp;order=asc&amp;category={self.category.pk}&amp;category={self.other_category.pk}"')
+        self.assertNotContains(response, 'Charlie')
+
+        empty_category = PostCategory.objects.create(name='Empty')
+        empty = self.client.get(list_url, {'category': empty_category.pk})
+        self.assertContains(empty, 'class="tw-empty-state-title"')
+        self.assertNotContains(empty, 'Alpha')
+
     def test_board_stepper_filters_documents(self):
         self._post('Public')
         Post.objects.create(title='Internal', text='Internal text', author=self.user, visibility=Post.Visibility.GROUP)

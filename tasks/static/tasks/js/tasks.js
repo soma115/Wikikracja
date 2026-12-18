@@ -605,7 +605,7 @@
   document.addEventListener('change', handleHelperToggleChange, true);
 
   window.wkOnReady(function () {
-    if (typeof window.reinitTaskCards === 'function') window.reinitTaskCards();
+    initTaskCards();
     initSubtaskSorting();
 
     // Single document-level click listener closes any open voter popover when
@@ -753,7 +753,7 @@
     });
   }
 
-  window.reinitTaskCards = function() {
+  function initTaskCards() {
     if (typeof TwTooltip !== 'undefined') TwTooltip.initAll(document);
 
     if (typeof TwPopover === 'undefined') return;
@@ -761,5 +761,5 @@
     // Popovers
     initHelpersPopovers();
     initAgainstPopovers();
-  };
+  }
 }());

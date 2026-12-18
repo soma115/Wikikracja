@@ -177,6 +177,8 @@
     if (e.key === 'Escape') closeOpenDropdown();
   });
 
+  document.addEventListener('htmx:beforeHistorySave', closeOpenDropdown);
+
   TwDropdown.closeAll = closeOpenDropdown;
 
   window.TwDropdown = TwDropdown;

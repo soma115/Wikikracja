@@ -29,5 +29,5 @@ def _task_sort_context(request):
     if tab not in ('mine', 'awaiting', 'active', 'finished'):
         tab = 'mine'
     valid_slugs = set(Category.objects.values_list('slug', flat=True))
-    categories = [c for c in request.GET.getlist('category') if c in valid_slugs]
+    categories = list(dict.fromkeys(c for c in request.GET.getlist('category') if c in valid_slugs))
     return sort, order, tab, categories

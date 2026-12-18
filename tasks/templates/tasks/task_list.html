@@ -10,7 +10,7 @@
 {% include 'home/includes/toolbar.html' with sort_items=toolbar_sort_items show_category_filter=1 categories=category_list views=toolbar_views search_include='tasks/_task_search.html' %}
 
 {# ── CONTENT ── #}
-<div id="tw-tasks-list-container" class="tw-proposals-list" data-view-container>
+<div class="tw-proposals-list" data-view-container>
   {% include 'tasks/_task_list_partial.html' %}
 </div>
 
@@ -20,7 +20,6 @@
 {% endblock tasks %}
 
 {% block extra_js %}
-<script src="{% static 'home/js/category-filter.js' %}"></script>
 <script>
   window.TASK_HELPERS_I18N = {
     empty: "{% trans 'No one helps yet' %}",

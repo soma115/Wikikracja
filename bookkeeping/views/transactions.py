@@ -18,7 +18,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views.generic import DeleteView, DetailView, UpdateView, View
 
 from core.signals import transaction_created, transaction_updated
-from core.utils import build_detail_navigation, build_site_url
+from core.utils import build_detail_navigation, build_site_url, query_fields
 from resources.models import Entity
 
 from ..forms import TransactionForm
@@ -202,6 +202,7 @@ class TransactionListView(BookkeepingListView):
                 'search_query': self.filter_values['search_query'],
                 'category_list': list(Category.objects.order_by('order', 'name', 'pk')),
                 'current_categories': self.filter_values['category_ids'],
+                'category_filter_fields': query_fields(self.request.GET, ('sort', 'order', 'q', 'type', 'date_from', 'date_to')),
                 'current_sort': self.filter_values['sort'],
                 'current_order': self.filter_values['order'],
                 'toolbar_sort_items': _transaction_sort_items(self.request, self.filter_values),

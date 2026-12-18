@@ -1,26 +1,45 @@
 {% load i18n %}
-<div class="tw-cat-filter" id="catFilter">
-  <button type="button" class="tw-sort-btn tw-cat-filter-trigger" id="catFilterBtn"
+<div class="tw-dropdown tw-shrink-0" id="catFilter" hx-sync="this:replace" data-prefs-save-url>
+  <button type="button" class="tw-sort-btn{% if current_categories %} tw-active{% endif %}" id="catFilterBtn"
+          data-tw-toggle="dropdown" data-tw-dropdown-auto-flip
           aria-expanded="false" aria-controls="catFilterPanel">
-    <span id="catFilterLabel">{% if all_label %}{{ all_label }}{% else %}{% trans 'Category' %}{% endif %}</span>
-    <i class="fas fa-chevron-down tw-cat-filter-chevron"></i>
+    <span id="catFilterLabel">{% trans 'Category' %}{% if current_categories %} ({{ current_categories|length }}){% endif %}</span>
+    <i class="fas fa-chevron-down tw-text-xs" aria-hidden="true"></i>
   </button>
-  <div class="tw-cat-filter-panel" id="catFilterPanel" hidden>
-    <div class="tw-cat-filter-item tw-cat-filter-all" id="catAllRow" data-key="" data-label="{% trans 'All' %}">
-      <i class="fas fa-check tw-cat-filter-check"></i>
-      <span>{% trans 'All' %}</span>
-    </div>
-    {% for cat in categories %}
-    <div class="tw-cat-filter-item" data-key="{% if key_attr == 'pk' %}{{ cat.pk }}{% else %}{{ cat.slug }}{% endif %}"
-         data-label="{{ cat.name }}"
-         {% if cat.description %}title="{{ cat.description }}"{% endif %}>
-      <i class="fas fa-check tw-cat-filter-check"></i>
-      <span>{{ cat.name }}</span>
-    </div>
+  <form method="get" action="{{ request.path }}" id="catFilterPanel"
+        class="tw-dropdown-menu tw-dropdown-menu--viewport-fit tw-cat-filter-panel tw-overflow-y-auto">
+    {% for name, value in category_filter_fields %}
+      <input type="hidden" name="{{ name }}" value="{{ value }}">
     {% endfor %}
-    <div class="tw-cat-filter-manage-sep"></div>
-    <button type="button" class="tw-cat-filter-manage-btn" id="catManageBtn">
-      <i class="fas fa-gear"></i> {% if manage_label %}{{ manage_label }}{% else %}{% trans 'Manage categories' %}{% endif %}
+    <fieldset class="tw-min-w-0 tw-max-h-40 tw-overflow-y-auto tw-px-3">
+      <legend class="tw-sr-only">{% trans 'Category' %}</legend>
+      {% for category in categories %}
+        {% if key_attr == 'pk' %}
+          {% include 'categories/_category_filter.html#option' with key=category.pk %}
+        {% else %}
+          {% include 'categories/_category_filter.html#option' with key=category.slug %}
+        {% endif %}
+      {% endfor %}
+    </fieldset>
+    <div class="tw-flex tw-flex-wrap tw-items-center tw-gap-2 tw-px-3 tw-py-2">
+      <button type="submit" class="tw-btn tw-btn-sm tw-btn-primary"><i class="fas fa-check" aria-hidden="true"></i> {% trans 'Apply filters' %}</button>
+      {% if current_categories %}
+        {% querystring category=None as clear_query %}
+        <a href="{{ request.path }}{% if clear_query != '?' %}{{ clear_query }}{% endif %}" class="tw-btn tw-btn-sm tw-btn-outline-secondary">
+          <i class="fas fa-xmark" aria-hidden="true"></i> {% trans 'Clear' %}
+        </a>
+      {% endif %}
+    </div>
+    <hr class="tw-dropdown-divider">
+    <button type="button" class="tw-dropdown-item" data-tw-toggle="modal" data-tw-target="#manageCategoriesModal">
+      <i class="fas fa-gear" aria-hidden="true"></i> {% trans 'Manage categories' %}
     </button>
-  </div>
+  </form>
 </div>
+
+{% partialdef option %}
+  <label class="tw-form-check tw-form-check-label"{% if category.description %} title="{{ category.description }}"{% endif %}>
+    <input type="checkbox" name="category" value="{{ key }}" class="tw-form-check-input"{% if key in current_categories %} checked{% endif %}>
+    <span class="tw-min-w-0 tw-break-words">{{ category.name }}</span>
+  </label>
+{% endpartialdef %}

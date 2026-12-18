@@ -1,5 +1,4 @@
 {% extends "home/base.html" %}
-{% load static %}
 {% load i18n %}
 {% load feed_filters %}
 
@@ -24,14 +23,14 @@
 <div class="tw-flex tw-justify-end tw-mb-3">
   <a href="{{ cta_url }}?tab={{ current_tab }}" class="tw-btn-cta tw-btn-cta--round" title="{% trans 'Create document' %}"><i class="fas fa-plus"></i><span class="tw-btn-cta-label">{% trans 'Create document' %}</span></a>
 </div>
-{% include 'home/includes/toolbar.html' with cta_url='' sort_items=toolbar_sort_items search_include='board/_search.html' show_category_filter=True categories=categories key_attr='pk' views=toolbar_views %}
+{% include 'home/includes/toolbar.html' with cta_url='' sort_items=toolbar_sort_items search_include='board/_search.html' show_category_filter=True categories=categories current_categories=active_categories key_attr='pk' views=toolbar_views %}
 {% else %}
 {% include 'home/includes/toolbar.html' with views=toolbar_views %}
 {% endif %}
 
 {# ── KAFLE KATEGORII ── #}
 {% for group in category_groups %}
-<div class="tw-card tw-mb-4 tw-board-category-group" data-category-pk="{% if group.category %}{{ group.category.pk }}{% endif %}">
+<div class="tw-card tw-mb-4 tw-board-category-group">
   <div class="tw-card-header tw-flex tw-items-center tw-justify-between tw-gap-2">
     <span class="tw-section-heading">
       <i class="fas fa-bullhorn tw-me-2 tw-cat-group-icon"></i>
@@ -122,8 +121,12 @@
   </div>
 </div>
 {% empty %}
-  {% if request.user.is_authenticated %}{% url 'board:create_post' as board_create_url %}{% endif %}
-  {% include 'home/includes/empty_state.html' with icon='fa-bullhorn' title=_('No documents yet.') cta_url=board_create_url|add:'?tab='|add:current_tab cta_label=_('Add the first document') cta_icon='fa-plus' %}
+  {% if active_categories %}
+    {% include 'home/includes/empty_state.html' with icon='fa-bullhorn' title=_('No results') %}
+  {% else %}
+    {% if request.user.is_authenticated %}{% url 'board:create_post' as board_create_url %}{% endif %}
+    {% include 'home/includes/empty_state.html' with icon='fa-bullhorn' title=_('No documents yet.') cta_url=board_create_url|add:'?tab='|add:current_tab cta_label=_('Add the first document') cta_icon='fa-plus' %}
+  {% endif %}
 {% endfor %}
 
 </div>{# /section #}
@@ -135,7 +138,6 @@
 
 {% block extra_js %}
 {% if request.user.is_authenticated %}
-<script src="{% static 'home/js/category-filter.js' %}"></script>
 {% url 'board:api_categories' as cat_list_url %}
 {% url 'board:api_category_reorder' as cat_reorder_url %}
 {% trans "documents" as cat_items_suffix %}

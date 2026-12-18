@@ -21,7 +21,7 @@ from chat.i18n import get_translations as get_chat_translations
 from chat.models import MessageAttachment
 from chat.room_repository import ChatRoomRepository
 from chat.utils import get_upload_path
-from core.utils import build_detail_navigation, default_toolbar_views, normalize_sort_order
+from core.utils import build_detail_navigation, default_toolbar_views, normalize_sort_order, query_fields
 
 from .forms import PostForm
 from .models import Post, PostAttachment, PostCategory, PostVersion, PostVersionAttachment
@@ -133,23 +133,18 @@ def _board_listing(request, *, include_chat_counts=True):
         posts_all = posts_query.filter(_board_visibility_filter_for_user(request.user), tab_filter)
     if search_query:
         posts_all = posts_all.filter(Q(title__icontains=search_query) | Q(subtitle__icontains=search_query) | Q(text__icontains=search_query))
-    posts_all = list(posts_all)
-
-    if include_chat_counts:
-        unread_counts = ChatRoomRepository(request.user).get_unread_message_counts_for_rooms_sync([post.chat_room_id for post in posts_all])
-        for post in posts_all:
-            post.chat_room_unread_count = unread_counts.get(post.chat_room_id, 0)
-            post.chat_room_pulse_class = 'tw-chat-room-pulse' if post.chat_room_unread_count else ''
-
     system_category = PostCategory.get_system_category()
     categories_query = PostCategory.objects.all()
     if system_category:
         categories_query = categories_query.filter(~Q(name=PostCategory.SYSTEM_NAME) | Q(pk=system_category.pk))
     categories = list(categories_query)
+    active_categories = [category.pk for category in categories if category.pk in active_categories]
     posts_by_cat = {}
     uncategorized = []
     for post in posts_all:
         category_id = system_category.pk if system_category and post.system_key else post.category_id
+        if active_categories and category_id not in active_categories:
+            continue
         if category_id:
             posts_by_cat.setdefault(category_id, []).append(post)
         else:
@@ -170,7 +165,12 @@ def _board_listing(request, *, include_chat_counts=True):
         category_groups.append({'category': None, 'posts': sort_posts(uncategorized)})
 
     ordered_posts = [post for group in category_groups for post in group['posts']]
-    navigation_posts = [post for post in ordered_posts if not active_categories or (system_category.pk if system_category and post.system_key else post.category_id) in active_categories]
+    if include_chat_counts:
+        unread_counts = ChatRoomRepository(request.user).get_unread_message_counts_for_rooms_sync([post.chat_room_id for post in ordered_posts])
+        for post in ordered_posts:
+            post.chat_room_unread_count = unread_counts.get(post.chat_room_id, 0)
+            post.chat_room_pulse_class = 'tw-chat-room-pulse' if post.chat_room_unread_count else ''
+
     query_params = []
     if tab != 'public' or request.GET.get('tab'):
         query_params.append(('tab', tab))
@@ -200,7 +200,6 @@ def _board_listing(request, *, include_chat_counts=True):
         'active_categories': active_categories,
         'search_query': search_query,
         'ordered_posts': ordered_posts,
-        'navigation_posts': navigation_posts,
         'detail_query': urlencode(query_params),
     }
 
@@ -275,6 +274,7 @@ def board(request: HttpRequest) -> HttpResponse:
         {
             'current_sort': sort,
             'current_order': order,
+            'category_filter_fields': query_fields(request.GET, ('tab', 'sort', 'order', 'q')),
             'toolbar_sort_items': toolbar_sort_items,
             'toolbar_views': default_toolbar_views(),
             'stepper': _board_stepper(request, listing),
@@ -550,7 +550,7 @@ def _post_detail_context(request: HttpRequest, post: Post):
         'stepper': _board_stepper(request, listing),
         'detail_query': _board_return_query(request, listing),
     }
-    context.update(build_detail_navigation(request, listing['navigation_posts'], post.pk, 'board:view_post'))
+    context.update(build_detail_navigation(request, listing['ordered_posts'], post.pk, 'board:view_post'))
     return context
 
 

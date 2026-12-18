@@ -63,6 +63,7 @@ Korzystaj ze wspólnych wzorców z `docs/UI_STANDARDS.html`, `home/templates/hom
 - Nowe klasy mają prefiks `tw-`; nie dodawaj modułowych klas jednorazowych ani aliasów Bootstrap. Dynamiczne wartości CSS mogą być inline, statyczne style zapisuj w klasach.
 - Używaj tokenów i ikon ze słownika UI. Nowy komponent lub wzorzec dokumentuj w `docs/UI_STANDARDS.html` i `docs/UI_DEVELOPMENT_GUIDE.md`; aktualizuj `docs/TAILWIND_UI_GUIDE.md` oraz safelistę w `tailwind.config.js`, gdy są potrzebne.
 - Formularze buduj przez crispy forms lub `home/templates/tw/field.html`. Listy i siatki integruj ze wspólnym toolbar / `PagePrefs`; puste stany i powtarzalne elementy korzystają ze wspólnych partiali.
+- W Dokumentach, Działaniach i Transakcjach filtr kategorii używa wspólnego formularza GET: URL określa aktywny wybór, Django renderuje listę, a HTMX obsługuje nawigację. Nie ukrywaj wierszy w DOM i nie podmieniaj listy osobnym `fetch`.
 - Zachowuj kolejność warstw stylów: tokeny/motyw → bazowe → wspólne → widok. Używaj `!important` tylko do koniecznych nadpisań.
 - Projektuj responsywnie: ograniczaj szerokość kolumn, zawijaj długie treści w czytelnych miejscach i sprawdzaj brak poziomego overflow. Na mobile kluczowe akcje umieszczaj w zasięgu kciuka, o ile nie pogarsza to czytelności.
 - Po zmianach UI uruchamiaj `npm run build:css`, `.venv\Scripts\python.exe scripts\regression_scan.py` i — jeśli istnieje — `.venv\Scripts\python.exe scripts\ui_guard.py`. Nie edytuj ręcznie wygenerowanego `tailwind.build.css`.

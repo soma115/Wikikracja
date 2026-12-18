@@ -175,22 +175,29 @@
       <div class="component-label">Interaktywny filtr kategorii</div>
       <div class="tw-toolbar">
         <div class="tw-toolbar-group tw-toolbar-group-filters">
-          <div class="tw-cat-filter" data-demo-dropdown>
-            <button type="button" class="tw-sort-btn" data-demo-dropdown-trigger aria-expanded="false" aria-controls="ui-standard-category-demo-panel">
+          <div class="tw-dropdown tw-shrink-0">
+            <button type="button" class="tw-sort-btn" data-tw-toggle="dropdown" data-tw-dropdown-auto-flip aria-expanded="false" aria-controls="ui-standard-category-demo-panel">
               <i class="fas fa-tag fa-fw"></i><span data-demo-dropdown-label>Kategoria</span><i class="fas fa-chevron-down"></i>
             </button>
-            <div class="tw-cat-filter-panel tw-dropdown-menu tw-absolute tw-z-50 tw-bg-bg-card tw-border tw-border-subtle tw-rounded-card tw-p-2" id="ui-standard-category-demo-panel" hidden>
-              <div class="tw-cat-filter-item tw-cat-filter-all tw-active" data-demo-category="Wszystkie"><i class="fas fa-check tw-cat-filter-check"></i><span>Wszystkie</span></div>
-              <div class="tw-cat-filter-item" data-demo-category="Składki"><i class="fas fa-check tw-cat-filter-check"></i><span>Składki</span></div>
-              <div class="tw-cat-filter-item" data-demo-category="Marketing"><i class="fas fa-check tw-cat-filter-check"></i><span>Marketing</span></div>
-              <div class="tw-cat-filter-item" data-demo-category="Operacyjne"><i class="fas fa-check tw-cat-filter-check"></i><span>Operacyjne</span></div>
-            </div>
+            <form method="get" class="tw-dropdown-menu tw-dropdown-menu--viewport-fit tw-cat-filter-panel tw-overflow-y-auto" id="ui-standard-category-demo-panel">
+              <fieldset class="tw-px-3">
+                <legend class="tw-sr-only">Kategoria</legend>
+                <label class="tw-form-check tw-form-check-label"><input type="checkbox" name="category" value="1" class="tw-form-check-input">Składki</label>
+                <label class="tw-form-check tw-form-check-label"><input type="checkbox" name="category" value="2" class="tw-form-check-input">Marketing</label>
+                <label class="tw-form-check tw-form-check-label"><input type="checkbox" name="category" value="3" class="tw-form-check-input">Operacyjne</label>
+              </fieldset>
+              <div class="tw-flex tw-flex-wrap tw-gap-2 tw-px-3 tw-py-2">
+                <button type="submit" class="tw-btn tw-btn-sm tw-btn-primary"><i class="fas fa-check" aria-hidden="true"></i> Zastosuj filtry</button>
+                <button type="reset" class="tw-btn tw-btn-sm tw-btn-outline-secondary"><i class="fas fa-xmark" aria-hidden="true"></i> Wyczyść</button>
+              </div>
+            </form>
           </div>
         </div>
       </div>
       <ul class="rules">
         <li>Przycisk otwiera i zamyka dropdown kategorii.</li>
-        <li>Wybranie kategorii aktualizuje etykietę, zaznaczenie i zamyka menu.</li>
+        <li>Pola wyboru można zaznaczać klawiaturą. „Zastosuj filtry” wysyła jedno żądanie GET z wybranymi kategoriami; „Wyczyść” usuwa tylko filtr kategorii.</li>
+        <li>Adres URL jest źródłem aktywnego wyboru. Serwer renderuje zaznaczenia, liczbę wybranych kategorii oraz wyniki.</li>
         <li>Dropdowny z <code>data-tw-dropdown-auto-flip</code> otwierają się w stronę z większą ilością miejsca, aby menu nie zostało ucięte przy krawędzi widoku.</li>
       </ul>
     </div>
@@ -864,6 +871,7 @@
 
   </div>
 
+  <script src="/static/common/js/tw-dropdown.js"></script>
   <script>
     function toggleTheme() {
       const html = document.documentElement;
@@ -872,28 +880,19 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-      document.querySelectorAll('[data-demo-dropdown]').forEach(function (dropdown) {
-        const trigger = dropdown.querySelector('[data-demo-dropdown-trigger]');
-        const panel = dropdown.querySelector('.tw-cat-filter-panel');
-        const label = dropdown.querySelector('[data-demo-dropdown-label]');
-        if (!trigger || !panel) return;
-
-        trigger.addEventListener('click', function () {
-          const isOpen = !panel.hidden;
-          panel.hidden = isOpen;
-          trigger.setAttribute('aria-expanded', String(!isOpen));
-        });
-
-        dropdown.querySelectorAll('[data-demo-category]').forEach(function (item) {
-          item.addEventListener('click', function () {
-            dropdown.querySelectorAll('[data-demo-category]').forEach(function (candidate) {
-              candidate.classList.toggle('tw-active', candidate === item);
-            });
-            if (label) label.textContent = item.dataset.demoCategory;
-            panel.hidden = true;
-            trigger.setAttribute('aria-expanded', 'false');
-          });
-        });
+      const categoryDemo = document.getElementById('ui-standard-category-demo-panel');
+      const categoryLabel = document.querySelector('[data-demo-dropdown-label]');
+      function updateCategoryDemo(count) {
+        categoryLabel.textContent = count ? `Kategoria (${count})` : 'Kategoria';
+        categoryLabel.closest('button').classList.toggle('tw-active', count > 0);
+        TwDropdown.closeAll();
+      }
+      categoryDemo.addEventListener('submit', function (event) {
+        event.preventDefault();
+        updateCategoryDemo(new FormData(categoryDemo).getAll('category').length);
+      });
+      categoryDemo.addEventListener('reset', function () {
+        updateCategoryDemo(0);
       });
 
       document.querySelectorAll('.tw-toolbar-view [data-view]').forEach(function (button) {

@@ -267,7 +267,8 @@ Do not add another independent `DOMContentLoaded` listener when an existing shar
 
 - Keep `home/templates/home/base.html` limited to scripts needed across its pages. Load page-specific scripts in their owning templates and verify all consumers before moving shared dependencies.
 - Put repeated script dependencies in a shared template include. For example, `home/templates/home/includes/sortable_scripts.html` is used by the dashboard and category-management views that need Sortable.
-- Keep `app.js` for genuinely global behavior. A shared feature used by only a few pages should have a view-scoped script loaded only by those consumers; `category-filter.js` is shared by the task list and authenticated board.
+- Keep `app.js` for genuinely global behavior. Load any view-scoped script only in the templates that need it.
+- Documents, Activities and Transactions use the same category filter in the shared toolbar. Render the applied choices from `current_categories`, keep the other supported GET values in `category_filter_fields`, and let the view render the filtered list and its links. Use the shared dropdown with native checkboxes and one submit, not client-side card hiding or a separate fetch and history flow.
 - Use `window.apiFetch()` for compatible same-origin JSON requests. Keep direct `fetch()` where the response is an HTML fragment or has different semantics; do not add a second general request helper.
 - Do not reduce JavaScript by removing useful interactions or persisted preferences. Preserve `PagePrefs`, URL/history behavior and dashboard preferences unless a separate UX decision approves a change.
 - Prefer native HTML and existing Django/JavaScript patterns. Add HTMX or Alpine.js only after a focused pilot shows a simpler result than the existing approach.

@@ -202,26 +202,110 @@ test.describe('desktop', () => {
         await expect(modal).toHaveAttribute('aria-hidden', 'true');
     });
 
-    test('category filter dropdown has correct a11y attributes', async ({ page }) => {
-        await page.goto('/tasks/');
-        await waitForLayout(page);
+});
 
+for (const [module, listPath, categoryApi] of [
+    ['Documents', '/board/', '/board/api/categories/'],
+    ['Activities', '/tasks/', '/tasks/api/categories/'],
+    ['Transactions', '/bookkeeping/transaction/', '/bookkeeping/category/api/'],
+]) {
+    test(`${module}: category filters apply together, clear, and restore on Back`, async ({ page }) => {
+        const prefix = `E2E filter ${Date.now()}`;
+        const taskList = module === 'Activities';
+        const startQuery = new URLSearchParams({ q: prefix, sort: 'date', order: 'asc' });
+        if (taskList) startQuery.set('tab', 'mine');
+        const listUrl = `${listPath}?${startQuery}`;
+        await page.goto(listUrl);
+        await waitForLayout(page);
+        await dismissNotificationBanner(page);
+
+        const csrf = (await page.context().cookies()).find(cookie => cookie.name === 'csrftoken');
+        const headers = { 'X-CSRFToken': csrf.value };
+        const categories = [];
+        for (const suffix of ['A', 'B']) {
+            const response = await page.request.post(categoryApi, { headers, form: { name: `${prefix} ${suffix}` } });
+            await expect(response).toBeOK();
+            categories.push(await response.json());
+        }
+
+        const includedTitle = `${prefix} included`;
+        const excludedTitle = `${prefix} excluded`;
+        if (taskList) {
+            for (const [title, category] of [[includedTitle, categories[0].id], [excludedTitle, '']]) {
+                const response = await page.request.post('/tasks/add/', {
+                    headers, maxRedirects: 0,
+                    form: { title, category, description: title, cost_estimate: '0', required_people: '1', requires_external_approval: 'false', success_criteria: title },
+                });
+                expect(response.status()).toBe(302);
+            }
+        }
+
+        await page.reload();
+        await dismissNotificationBanner(page);
         const toggle = page.locator('#catFilterBtn');
         const panel = page.locator('#catFilterPanel');
+        const checkbox = name => panel.getByRole('checkbox', { name, exact: true });
+        const mineCount = page.locator('.tw-stepper-step-wrap.tw-active .tw-stepper-step-count');
+        if (taskList) await expect(mineCount).toHaveText('2');
 
-        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-        await expect(panel).toHaveAttribute('hidden');
-
+        await expect(toggle).toHaveAttribute('aria-controls', 'catFilterPanel');
+        await expect(panel).toBeHidden();
         await toggle.click();
         await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-        await expect(panel).not.toHaveAttribute('hidden');
-
-        // Clicking outside the filter should close it.
-        await page.mouse.click(10, 10);
+        await expect(panel).toBeVisible();
+        await page.keyboard.press('Escape');
         await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-        await expect(panel).toHaveAttribute('hidden');
+        await expect(panel).toBeHidden();
+        await toggle.click();
+
+        for (const category of categories) await checkbox(category.name).check();
+        await expect(page).toHaveURL(url => url.search === `?${startQuery}`);
+        await page.evaluate(() => { window.categoryFilterTestLoaded = true; });
+        await panel.getByRole('button', { name: /Apply filters|Zastosuj filtry/ }).click();
+        const keys = categories.map(category => String(taskList ? category.slug : category.id));
+        const hasBoth = url => url.pathname === listPath
+            && keys.every(key => url.searchParams.getAll('category').includes(key))
+            && url.searchParams.get('q') === prefix
+            && url.searchParams.get('order') === 'asc';
+        await expect(page).toHaveURL(hasBoth);
+        await expect(toggle).toHaveText(/[(]2[)]/);
+        expect(await page.evaluate(() => window.categoryFilterTestLoaded)).toBe(true);
+
+        if (taskList) {
+            await expect(mineCount).toHaveText('1');
+            await expect(page.getByText(excludedTitle, { exact: true })).toHaveCount(0);
+            await page.locator('.tw-content-card-title').filter({ hasText: includedTitle }).click();
+            await expect(page).toHaveURL(url => /^\/tasks\/\d+\/$/.test(url.pathname)
+                && keys.every(key => url.searchParams.getAll('category').includes(key)));
+            await page.goBack();
+            await expect(page).toHaveURL(hasBoth);
+        }
+
+        await expect(panel).toBeHidden();
+        await toggle.click();
+        for (const category of categories) await expect(checkbox(category.name)).toBeChecked();
+
+        await panel.getByRole('link', { name: /Clear|Wyczyść/ }).click();
+        await expect(page).toHaveURL(url => url.pathname === listPath && !url.searchParams.has('category') && url.searchParams.get('q') === prefix);
+        await expect(toggle).not.toHaveText(/[(]2[)]/);
+        if (taskList) await expect(mineCount).toHaveText('2');
+
+        await page.goBack();
+        await expect(page).toHaveURL(hasBoth);
+        await expect(panel).toBeHidden();
+        await toggle.click();
+        for (const category of categories) await expect(checkbox(category.name)).toBeChecked();
+
+        if (module === 'Documents') {
+            await page.goto(`${listPath}?category=${keys[0]}`);
+            await dismissNotificationBanner(page);
+            await toggle.click();
+            await panel.getByRole('link', { name: /Clear|Wyczyść/ }).click();
+            await expect(page).toHaveURL(url => url.pathname === listPath && !url.search);
+            await expect(page.locator('[data-prefs-link-scope="board"]')).toHaveAttribute('href', listPath);
+        }
     });
-});
+}
 
 test.describe('mobile', () => {
     test.use({ viewport: MOBILE });

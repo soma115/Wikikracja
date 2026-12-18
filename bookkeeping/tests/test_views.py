@@ -423,6 +423,10 @@ class BookkeepingViewTests(TestCase):
 
         filtered = self.client.get(reverse('bookkeeping:transaction_list'), {'category': self.category.pk, 'type': Transaction.INCOMING, 'date_from': '2026-01-01', 'date_to': '2026-01-31'})
         self.assertEqual([item.pk for item in filtered.context['transactions']], [older.pk])
+        self.assertContains(filtered, f'name="category" value="{self.category.pk}" class="tw-form-check-input" checked')
+        self.assertContains(filtered, f'name="type" value="{Transaction.INCOMING}"')
+        self.assertContains(filtered, 'name="date_from" value="2026-01-01"')
+        self.assertContains(filtered, 'name="date_to" value="2026-01-31"')
 
         ascending = self.client.get(reverse('bookkeeping:transaction_list'), {'sort': 'date', 'order': 'asc'})
         descending = self.client.get(reverse('bookkeeping:transaction_list'), {'sort': 'date', 'order': 'desc'})

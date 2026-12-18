@@ -127,6 +127,11 @@ def build_site_url(path: str) -> str:
     return f"{scheme}://{host}{path}"
 
 
+def query_fields(params, names):
+    """Return allowlisted GET fields for a form, keeping repeated values."""
+    return [(name, value) for name in names for value in params.getlist(name)]
+
+
 def normalize_sort_order(params, valid_sorts, *, default_sort='date', default_order='desc'):
     """Normalize shared toolbar sort parameters for list views."""
     sort = params.get('sort', default_sort)

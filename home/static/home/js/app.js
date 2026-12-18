@@ -53,7 +53,8 @@
         window.initSidebarControls?.();
         window.initFileSizeValidation?.(document);
         window.initResponsiveControls?.(document);
-        window.PagePrefs?.init();
+        const saveUrl = Boolean(event.detail.requestConfig?.elt?.closest('[data-prefs-save-url]'));
+        window.PagePrefs?.init(saveUrl);
         window.PagePrefs?.patchSidebarLinks();
         document.dispatchEvent(new CustomEvent('wk:page-content-loaded'));
     });
@@ -921,7 +922,7 @@ window.wkOnReady(function() {
         if (hasLegacyScope) writeData(currentScope, scopeData);
     }
 
-    function init() {
+    function init(forceSaveUrl) {
         if (!scope()) return;
 
         // 1. Widok lista/grid/compact per zakładka, fallback na globalny view
@@ -938,7 +939,7 @@ window.wkOnReady(function() {
 
         // URL changes are saved explicitly by their owner or after an HTMX page swap.
         var migratedLegacyUrl = migrateLegacyCurrentFilters();
-        if (!migratedLegacyUrl) saveCurrentUrl();
+        if (!migratedLegacyUrl) saveCurrentUrl(forceSaveUrl);
         restoreTabUrls();
 
         // 4. Auto-wire view toggle buttons

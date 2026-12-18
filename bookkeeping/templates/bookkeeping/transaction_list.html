@@ -1,6 +1,5 @@
 {% extends 'bookkeeping/menu.html' %}
 {% load i18n %}
-{% load static %}
 
 {% block prefs_scope %}bookkeeping{% endblock %}
 {% block prefs_tab %}transactions{% endblock %}
@@ -18,8 +17,4 @@
     {% endif %}
   </div>
   {% include 'bookkeeping/_category_manager.html' %}
-{% endblock %}
-
-{% block extra_js %}
-<script src="{% static 'home/js/category-filter.js' %}"></script>
 {% endblock %}

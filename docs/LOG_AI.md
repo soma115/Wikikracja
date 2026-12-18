@@ -2,6 +2,13 @@
 
 {% raw %}
 
+## 2026-12-18: Jeden filtr kategorii dla Dokumentów, Działań i Transakcji
+
+- **Zakres:** wspólny formularz GET w toolbarze, listy w `board`, `tasks` i `bookkeeping`, preferencje URL, testy i dokumentacja UI.
+- **Uzasadnienie:** wcześniejsze trzy ścieżki (ukrywanie grup w DOM, ręczne pobieranie HTML i nawigacja) pozwalały na rozjazd adresu, zaznaczenia, listy i linków do szczegółów. Django renderuje teraz cały stan listy z tego samego żądania. Usunięto skrypt filtra i używany wyłącznie przez niego wariant AJAX widoku Działań.
+- **Spodziewany efekt:** można zaznaczyć kilka kategorii i zatwierdzić je jednym żądaniem; czyszczenie usuwa tylko kategorie. Linki do szczegółów, historia przeglądarki i zapisany adres listy pozostają spójne. Zachowano format parametrów, sposób liczenia zakładek i wspólną nawigację HTMX.
+- **Weryfikacja:** wszystkie etapy `scripts/run_tests.py` w dwóch przebiegach: kontrole statyczne i Django, 1750 testów pytest, 426 Jest, 55 Playwright (18 pominiętych). Nowe testy Playwright obejmują trzy listy na desktopie i mobile, stosowanie kilku kategorii bez przeładowania dokumentu, czyszczenie oraz powrót przyciskiem Wstecz.
+
 ## 2026-12-18: Umiejętności i nauka jako zasoby — usunięcie pól profilu
 
 - **Zmienione obszary:** migracja `obywatele/0066_migrate_skills_to_resources` (dane + schemat), model `Uzytkownik`, `ProfileForm` i `OnboardingDetailsForm`, szablony `my_profile`, `onboarding_details`, `candidate_edit`, `dodaj`, `szczegoly`, `_citizens_list_content`, kafelek dashboardu „Skills and resources", `obywatele/dashboard.py`, `seed_demo_data`, testy, `docs/ONBOARDING_PROCESS.md`.

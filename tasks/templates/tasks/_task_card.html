@@ -6,7 +6,7 @@
   Oczekiwana zmienna: task — obiekt Task (z with_metrics + chat_msg_count + chat_unread_count)
 {% endcomment %}
 
-<div class="tw-content-card" data-card-type="task" data-category="{{ task.category.slug }}" data-task-phase="{{ task.phase }}" data-task-status="{{ task.status }}">
+<div class="tw-content-card" data-card-type="task" data-task-phase="{{ task.phase }}" data-task-status="{{ task.status }}">
 
   {# ── NAGŁÓWEK (klikalny → szczegóły) ── #}
   <div class="tw-content-card-header" data-detail-url="{% url 'tasks:detail' pk=task.pk %}{% if detail_query %}?{{ detail_query }}{% endif %}" role="link" tabindex="0">

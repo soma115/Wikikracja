@@ -69,13 +69,6 @@ class TaskListViewTest(TestCase):
         response = self.client.get(reverse("tasks:list"))
         self.assertEqual(response.status_code, 200)
 
-    def test_ajax_returns_partial(self):
-        self.client.login(username=self.user.username, password=self.user._plain_password)
-        response = self.client.get(reverse("tasks:list"), HTTP_X_REQUESTED_WITH="XMLHttpRequest")
-        self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, "tasks/_task_list_partial.html")
-        self.assertNotContains(response, "<html")
-
     def test_chat_room_pulse_tracks_seen_state_without_room_visibility_filters(self):
         unread = make_task(title="Unread", created_by=self.user)
         read = make_task(title="Read", created_by=self.user)
@@ -183,6 +176,9 @@ class TaskListFilteringTest(TestCase):
         titles = [t.title for t in response.context["awaiting_tasks"]]
         self.assertIn("W kategorii", titles)
         self.assertNotIn("Bez kategorii", titles)
+        self.assertEqual(response.context["task_counts"]["awaiting"], 1)
+        self.assertContains(response, f'name="category" value="{self.cat.slug}" class="tw-form-check-input" checked')
+        self.assertContains(response, f'data-detail-url="{reverse("tasks:detail", args=[in_cat.pk])}?tab=awaiting&amp;category={self.cat.slug}"')
 
     def test_sort_by_score_uses_votes_up_not_votes_score(self):
         # 'Poparcie' = liczba helpers (votes_up); głosy sprzeciwu nie obniżają rankingu.

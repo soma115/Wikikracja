@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 15:48+0100\n"
+"POT-Creation-Date: 2026-12-18 17:43+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -493,16 +493,16 @@ msgstr "Tylko ja"
 #: .\board\migrations\0020_post_visibility.py:44 .\board\models.py:41
 #: .\board\templates\board\_post_detail_meta.html:64
 #: .\board\templates\board\_post_detail_meta.html:66
-#: .\board\templates\board\board.html:73 .\board\templates\board\board.html:97
-#: .\board\views.py:214
+#: .\board\templates\board\board.html:72 .\board\templates\board\board.html:96
+#: .\board\views.py:213
 msgid "Group"
 msgstr "Grupa"
 
 #: .\board\migrations\0020_post_visibility.py:44 .\board\models.py:42
 #: .\board\templates\board\_post_detail_meta.html:59
 #: .\board\templates\board\_post_detail_meta.html:61
-#: .\board\templates\board\board.html:72 .\board\templates\board\board.html:96
-#: .\board\views.py:215 .\chat\templates\chat\chat.html:82
+#: .\board\templates\board\board.html:71 .\board\templates\board\board.html:95
+#: .\board\views.py:214 .\chat\templates\chat\chat.html:82
 #: .\events\models.py:31 .\events\templates\events\_event_detail_badges.html:15
 msgid "Public"
 msgstr "Publiczne"
@@ -566,7 +566,7 @@ msgstr "Utworzone"
 
 #: .\board\models.py:51 .\board\templates\board\_post_detail_meta.html:41
 #: .\board\templates\board\_post_detail_meta.html:43
-#: .\board\templates\board\board.html:106
+#: .\board\templates\board\board.html:105
 #: .\events\templates\events\event_detail.html:85
 msgid "Updated"
 msgstr "Zaktualizowane"
@@ -584,7 +584,8 @@ msgstr "Zaktualizowane"
 #: .\bookkeeping\templates\bookkeeping\payment_due_detail.html:29
 #: .\bookkeeping\templates\bookkeeping\payment_plan_detail.html:18
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:46
-#: .\categories\templates\categories\_category_filter.html:5
+#: .\categories\templates\categories\_category_filter.html:6
+#: .\categories\templates\categories\_category_filter.html:15
 #: .\categories\templates\categories\_category_manager_init.html:29
 #: .\tasks\templates\tasks\_task_card.html:57
 #: .\tasks\templates\tasks\_task_detail_meta.html:31
@@ -596,8 +597,8 @@ msgstr "Kategoria"
 #: .\board\models.py:54 .\board\models.py:177
 #: .\board\templates\board\_post_detail_meta.html:54
 #: .\board\templates\board\_post_detail_meta.html:55
-#: .\board\templates\board\board.html:75 .\board\templates\board\board.html:99
-#: .\board\views.py:220 .\tasks\templates\tasks\_task_card.html:65
+#: .\board\templates\board\board.html:74 .\board\templates\board\board.html:98
+#: .\board\views.py:219 .\tasks\templates\tasks\_task_card.html:65
 #: .\tasks\views\lists.py:34
 msgid "Important"
 msgstr "Ważne"
@@ -705,7 +706,7 @@ msgid "Document"
 msgstr "Dokument"
 
 #: .\board\templates\board\_post_detail_meta.html:12
-#: .\board\templates\board\board.html:76 .\board\templates\board\board.html:100
+#: .\board\templates\board\board.html:75 .\board\templates\board\board.html:99
 #: .\chat\search.py:25 .\chat\templates\chat\room_link.html:57
 #: .\core\notifications.py:741
 msgid "System"
@@ -713,12 +714,12 @@ msgstr "System"
 
 #: .\board\templates\board\_post_detail_meta.html:69
 #: .\board\templates\board\_post_detail_meta.html:71
-#: .\board\templates\board\board.html:74 .\board\templates\board\board.html:98
-#: .\board\views.py:224
+#: .\board\templates\board\board.html:73 .\board\templates\board\board.html:97
+#: .\board\views.py:223
 msgid "Trash"
 msgstr "Kosz"
 
-#: .\board\templates\board\board.html:18
+#: .\board\templates\board\board.html:17
 #, python-format
 msgid "Documents in the trash are deleted %(days)s day after their last update."
 msgid_plural "Documents in the trash are deleted %(days)s days after their last update."
@@ -727,31 +728,35 @@ msgstr[1] "Dokumenty w koszu są usuwane po upływie %(days)s dni od ostatniej a
 msgstr[2] "Dokumenty w koszu są usuwane po upływie %(days)s dni od ostatniej aktualizacji."
 msgstr[3] "Dokumenty w koszu są usuwane po upływie %(days)s dni od ostatniej aktualizacji."
 
-#: .\board\templates\board\board.html:25
+#: .\board\templates\board\board.html:24
 msgid "Create document"
 msgstr "Utwórz dokument"
 
-#: .\board\templates\board\board.html:38
+#: .\board\templates\board\board.html:37
 msgid "Uncategorized"
 msgstr "Bez kategorii"
 
-#: .\board\templates\board\board.html:42
+#: .\board\templates\board\board.html:41
 msgid "Create"
 msgstr "Utwórz"
 
-#: .\board\templates\board\board.html:126
+#: .\board\templates\board\board.html:125 .\home\templates\home\search.html:58
+msgid "No results"
+msgstr "Brak wyników"
+
+#: .\board\templates\board\board.html:128
 msgid "No documents yet."
 msgstr "Nie ma jeszcze dokumentów."
 
-#: .\board\templates\board\board.html:126
+#: .\board\templates\board\board.html:128
 msgid "Add the first document"
 msgstr "Dodaj pierwszy dokument"
 
-#: .\board\templates\board\board.html:141
+#: .\board\templates\board\board.html:143
 msgid "documents"
 msgstr "dokumenty"
 
-#: .\board\templates\board\board.html:142
+#: .\board\templates\board\board.html:144
 #, python-brace-format
 msgid "This category has {n} document(s). Deleting it will leave those documents without a category. Continue?"
 msgstr "Ta kategoria ma {n} dokument(ów). Usunięcie jej pozostawi te dokumenty bez kategorii. Kontynuować?"
@@ -905,11 +910,11 @@ msgstr "Nie ma jeszcze publikacji."
 msgid "Back to publications"
 msgstr "Powrót do publikacji"
 
-#: .\board\views.py:254
+#: .\board\views.py:253
 msgid "A-Z"
 msgstr "A-Z"
 
-#: .\board\views.py:262
+#: .\board\views.py:261
 #: .\bookkeeping\templates\bookkeeping\confirm_delete.html:24
 #: .\bookkeeping\templates\bookkeeping\transaction_confirm_delete.html:17
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:35
@@ -919,7 +924,7 @@ msgid "Date"
 msgstr "Data"
 
 #: .\board\views.py:354 .\bookkeeping\views\base.py:100
-#: .\bookkeeping\views\transactions.py:299 .\events\views.py:192
+#: .\bookkeeping\views\transactions.py:300 .\events\views.py:192
 #: .\glosowania\views\parameters.py:152 .\glosowania\views\proposals.py:108
 #: .\obywatele\views\profile.py:144 .\tasks\views\crud.py:130
 msgid "Saved."
@@ -1538,7 +1543,7 @@ msgid "Close"
 msgstr "Zamknij"
 
 #: .\bookkeeping\templates\bookkeeping\_resource_owner_actions.html:10
-#: .\bookkeeping\tests\test_views.py:604
+#: .\bookkeeping\tests\test_views.py:608
 msgid "Archive listing"
 msgstr "Archiwizuj wpis"
 
@@ -1571,6 +1576,7 @@ msgid "Assignment"
 msgstr "Przypisanie"
 
 #: .\bookkeeping\templates\bookkeeping\_resource_search.html:59
+#: .\categories\templates\categories\_category_filter.html:29
 msgid "Clear"
 msgstr "Wyczyść"
 
@@ -1882,8 +1888,6 @@ msgid "All Years Summary"
 msgstr "Podsumowanie wszystkich lat"
 
 #: .\bookkeeping\templates\bookkeeping\report_list.html:38
-#: .\categories\templates\categories\_category_filter.html:9
-#: .\categories\templates\categories\_category_filter.html:11
 #: .\home\templates\home\activity.html:30 .\home\views.py:37
 #: .\obywatele\templates\obywatele\_citizens_filter.html:11
 #: .\obywatele\templates\obywatele\_citizens_filter.html:18
@@ -2005,7 +2009,7 @@ msgstr "Zaktualizuj Transakcję"
 msgid "New Transaction"
 msgstr "Nowa Transakcja"
 
-#: .\bookkeeping\templates\bookkeeping\transaction_list.html:17
+#: .\bookkeeping\templates\bookkeeping\transaction_list.html:16
 msgid "No transactions yet."
 msgstr "Nie ma jeszcze transakcji."
 
@@ -2093,7 +2097,7 @@ msgid "Add category"
 msgstr "Dodaj kategorię"
 
 #: .\bookkeeping\views\categories.py:121
-#: .\categories\templates\categories\_category_filter.html:23
+#: .\categories\templates\categories\_category_filter.html:35
 #: .\categories\templates\categories\_category_modal.html:5
 msgid "Manage categories"
 msgstr "Zarządzaj kategoriami"
@@ -2159,6 +2163,10 @@ msgstr "Przypisane członkowi"
 #: .\core\services\transcription_analysis.py:397 .\resources\models.py:21
 msgid "Unassigned"
 msgstr "Nieprzypisane"
+
+#: .\categories\templates\categories\_category_filter.html:25
+msgid "Apply filters"
+msgstr "Zastosuj filtry"
 
 #: .\categories\templates\categories\_category_manager_init.html:32
 msgid "Protected — cannot be deleted"
@@ -4792,10 +4800,6 @@ msgid "Select categories and press Search."
 msgstr "Wybierz kategorie i kliknij Szukaj."
 
 #: .\home\templates\home\search.html:58
-msgid "No results"
-msgstr "Brak wyników"
-
-#: .\home\templates\home\search.html:58
 msgid "No results for the specified phrase in the selected categories."
 msgstr "Brak wyników dla podanej frazy w wybranych kategoriach."
 
@@ -4940,13 +4944,13 @@ msgid "Wants to help"
 msgstr "Chce pomóc"
 
 #: .\home\test_feed.py:78 .\tasks\activity.py:14
-#: .\tasks\templatetags\tasks_extras.py:42 .\tasks\tests\test_views.py:368
+#: .\tasks\templatetags\tasks_extras.py:42 .\tasks\tests\test_views.py:364
 msgid "Awaiting"
 msgstr "Oczekujące"
 
 #: .\home\test_feed.py:79 .\tasks\activity.py:13
 #: .\tasks\templates\tasks\task_help.html:29
-#: .\tasks\templatetags\tasks_extras.py:43 .\tasks\tests\test_views.py:381
+#: .\tasks\templatetags\tasks_extras.py:43 .\tasks\tests\test_views.py:377
 msgid "In progress"
 msgstr "W realizacji"
 
@@ -6524,7 +6528,7 @@ msgstr "Nieprawidłowy status zamknięcia."
 #: .\tasks\models.py:57 .\tasks\templates\tasks\_task_card.html:72
 #: .\tasks\templates\tasks\_task_list_partial.html:36
 #: .\tasks\templates\tasks\task_help.html:38
-#: .\tasks\templates\tasks\task_stats.html:71 .\tasks\tests\test_views.py:390
+#: .\tasks\templates\tasks\task_stats.html:71 .\tasks\tests\test_views.py:386
 msgid "Completed"
 msgstr "Ukończone"
 
@@ -6705,8 +6709,8 @@ msgstr "Skasuj działanie"
 #: .\tasks\templates\tasks\_task_detail_actions.html:17
 #: .\tasks\templates\tasks\_task_detail_actions.html:18
 #: .\tasks\templates\tasks\task_detail.html:47
-#: .\tasks\templates\tasks\task_form.html:14 .\tasks\tests\test_views.py:426
-#: .\tasks\tests\test_views.py:475
+#: .\tasks\templates\tasks\task_form.html:14 .\tasks\tests\test_views.py:422
+#: .\tasks\tests\test_views.py:471
 msgid "Edit notes"
 msgstr "Edytuj notatki"
 
@@ -6757,7 +6761,7 @@ msgstr "Specyfikacja zadania"
 msgid "What will be achieved? (measure of success)"
 msgstr "Co zostanie osiągnięte? (miara sukcesu)"
 
-#: .\tasks\templates\tasks\task_detail.html:59 .\tasks\tests\test_views.py:348
+#: .\tasks\templates\tasks\task_detail.html:59 .\tasks\tests\test_views.py:344
 msgid "Tasks"
 msgstr "Zadania"
 
@@ -6787,7 +6791,7 @@ msgstr "Dodaj zadanie"
 msgid "Team"
 msgstr "Zespół"
 
-#: .\tasks\templates\tasks\task_detail.html:170 .\tasks\tests\test_views.py:345
+#: .\tasks\templates\tasks\task_detail.html:170 .\tasks\tests\test_views.py:341
 #, python-format
 msgid "Realization starts automatically when the vote balance reaches %(threshold)s and the full team is assembled."
 msgstr "Realizacja rozpoczyna się automatycznie, gdy bilans głosów osiągnie %(threshold)s, a zespół będzie w pełnym składzie."
@@ -6800,7 +6804,7 @@ msgstr "Zrezygnuj z koordynacji — działanie wróci do puli oczekujących"
 msgid "Mark activity as completed or cancelled"
 msgstr "Oznacz działanie jako zakończone lub anulowane"
 
-#: .\tasks\templates\tasks\task_detail.html:217 .\tasks\tests\test_views.py:356
+#: .\tasks\templates\tasks\task_detail.html:217 .\tasks\tests\test_views.py:352
 msgid "The activity automatically returns to proposal if vote, coordinator, or team requirements are no longer met; votes and team are kept."
 msgstr "Działanie automatycznie wraca do propozycji, jeśli przestaną być spełnione wymagania dotyczące głosowania, koordynatora lub zespołu; głosy i zespół pozostają bez zmian."
 
@@ -6936,33 +6940,33 @@ msgstr "Deklaracja pomocy"
 msgid "The \"I want to help\" button is a declaration of commitment - not a like. The number of people who clicked it is visible on the activity tile. The coordinator and approved volunteers carry out the activity, not the whole group. Realization starts automatically when the vote balance reaches 2 and the required approved team size is met."
 msgstr "Przycisk „Pomogę” to deklaracja zaangażowania — nie lajk. Liczba osób, które go kliknęły, jest widoczna na kafelku działania. Działanie realizują koordynator i zatwierdzone osoby, które się zgłosiły, a nie cała grupa. Realizacja rozpoczyna się automatycznie po osiągnięciu bilansu głosów 2 i wymaganego składu zatwierdzonego zespołu."
 
-#: .\tasks\templates\tasks\task_list.html:26
+#: .\tasks\templates\tasks\task_list.html:25
 msgid "No one helps yet"
 msgstr "Nikt jeszcze nie pomaga"
 
-#: .\tasks\templates\tasks\task_list.html:27
-#: .\tasks\templates\tasks\task_list.html:32
+#: .\tasks\templates\tasks\task_list.html:26
+#: .\tasks\templates\tasks\task_list.html:31
 #, python-brace-format
 msgid "and {n} more — see all"
 msgstr "…i jeszcze {n} — zobacz wszystkich"
 
-#: .\tasks\templates\tasks\task_list.html:28
+#: .\tasks\templates\tasks\task_list.html:27
 msgid "Could not load helpers"
 msgstr "Nie udało się załadować listy"
 
-#: .\tasks\templates\tasks\task_list.html:31
+#: .\tasks\templates\tasks\task_list.html:30
 msgid "No one is against yet"
 msgstr "Nikt jeszcze nie zgłosił sprzeciwu"
 
-#: .\tasks\templates\tasks\task_list.html:33
+#: .\tasks\templates\tasks\task_list.html:32
 msgid "Could not load opponents"
 msgstr "Nie udało się załadować listy"
 
-#: .\tasks\templates\tasks\task_list.html:39
+#: .\tasks\templates\tasks\task_list.html:38
 msgid "activities"
 msgstr "działania"
 
-#: .\tasks\templates\tasks\task_list.html:40
+#: .\tasks\templates\tasks\task_list.html:39
 #, python-brace-format
 msgid "This category has {n} activity(ies). Deleting it will leave those activities without a category. Continue?"
 msgstr "Ta kategoria ma {n} działanie/działań. Usunięcie jej pozostawi te działania bez kategorii. Kontynuować?"

@@ -8,7 +8,7 @@ from django.utils.translation import gettext_lazy
 from django.views.generic import TemplateView
 
 from chat.room_repository import ChatRoomRepository
-from core.utils import default_toolbar_views
+from core.utils import default_toolbar_views, query_fields
 
 from ..models import Category, Task, TaskVote
 from .common import _task_sort_context
@@ -148,11 +148,6 @@ def _task_toolbar_data(sort, order, tab, categories, search_query=''):
 class TaskListView(LoginRequiredMixin, TemplateView):
     template_name = "tasks/task_list.html"
 
-    def get_template_names(self):
-        if self.request.headers.get("X-Requested-With") == "XMLHttpRequest":
-            return ["tasks/_task_list_partial.html"]
-        return [self.template_name]
-
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         sort, order, tab, categories = _task_sort_context(self.request)
@@ -197,6 +192,7 @@ class TaskListView(LoginRequiredMixin, TemplateView):
                 "current_sort": sort,
                 "current_order": order,
                 "current_categories": categories,
+                "category_filter_fields": query_fields(self.request.GET, ('tab', 'sort', 'order', 'q')),
                 "search_query": search_query,
                 "task_counts": _task_tab_counts(user, categories, search_query),
                 "category_list": list(Category.objects.values("id", "slug", "name", "description", "order", "is_protected")),
