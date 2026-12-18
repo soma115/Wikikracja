@@ -3,6 +3,7 @@ from datetime import date
 from importlib import import_module
 from types import SimpleNamespace
 from unittest.mock import patch
+from urllib.parse import urlencode
 
 # Third party imports
 from django.apps import apps
@@ -10,6 +11,7 @@ from django.contrib.messages import SUCCESS, get_messages
 from django.db import connection
 from django.test import Client, TestCase
 from django.urls import reverse
+from django.utils.html import escape
 from django.utils.translation import gettext
 
 # Local folder imports
@@ -154,6 +156,40 @@ class TaskListFilteringTest(TestCase):
                 response = self.get_list(f"?tab={tab}")
                 detail_url = reverse("tasks:detail", kwargs={"pk": task.pk})
                 self.assertContains(response, f'<a href="{detail_url}?tab={tab}" class="tw-content-card-title">')
+
+    def assert_detail_navigation_follows_list(self, params, tasks):
+        query = '?' + urlencode(params, doseq=True)
+        urls = [reverse('tasks:detail', args=[task.pk]) + query for task in tasks]
+        html = self.get_list(query).content.decode()
+        positions = [html.index(f'<a href="{escape(url)}" class="tw-content-card-title">') for url in urls]
+        self.assertEqual(positions, sorted(positions))
+
+        for index, url in enumerate(urls):
+            with self.subTest(url=url):
+                detail = self.client.get(url)
+                self.assertEqual(detail.status_code, 200)
+                self.assertEqual(detail.context['previous_url'], urls[index - 1] if index > 0 else None)
+                self.assertEqual(detail.context['next_url'], urls[index + 1] if index + 1 < len(urls) else None)
+
+    def test_mine_navigation_follows_sections_and_preserves_filters(self):
+        second_category = Category.objects.create(name='Garden')
+        own_older = Task.objects.create(title='Garden own older', assigned_to=self.user, category=self.cat)
+        supporting = Task.objects.create(title='Garden supported', assigned_to=self.other, category=second_category)
+        own_newer = Task.objects.create(title='Garden own newer', assigned_to=self.user, category=self.cat)
+        Task.objects.create(title='Other own task', assigned_to=self.user, category=self.cat)
+        Task.objects.create(title='Garden outside selected categories', assigned_to=self.user)
+        self.upvote(supporting, self.user)
+        self.upvote(own_newer, self.user)
+
+        self.assert_detail_navigation_follows_list({'tab': 'mine', 'sort': 'date', 'order': 'desc', 'category': [self.cat.slug, second_category.slug], 'q': 'Garden'}, [own_newer, own_older, supporting])
+
+    def test_finished_navigation_follows_all_three_sections(self):
+        rejected = make_task(title='Rejected task', status=Task.Status.CANCELLED)
+        cancelled = make_task(title='Cancelled task', status=Task.Status.CANCELLED)
+        completed = make_task(title='Completed task', status=Task.Status.COMPLETED)
+        self.upvote(rejected, self.user, TaskVote.Value.DOWN)
+
+        self.assert_detail_navigation_follows_list({'tab': 'finished', 'sort': 'date', 'order': 'asc'}, [completed, cancelled, rejected])
 
     def test_finished_tab_collects_tasks_with_one_more_opposing_vote(self):
         rejected = make_task(title="Odrzucone")

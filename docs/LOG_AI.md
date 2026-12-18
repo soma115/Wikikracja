@@ -2,6 +2,13 @@
 
 {% raw %}
 
+## 2026-12-18: Wspólna kolejność listy i szczegółów Działań
+
+- **Zakres:** lista i strzałki w szczegółach korzystają z tych samych uporządkowanych sekcji; liczniki używają tych samych kryteriów przynależności do zakładek.
+- **Uzasadnienie:** szczegóły wcześniej pomijały grupowanie, więc „Poprzednie” mogło prowadzić do karty niżej na liście „Moje” lub „Zakończone”.
+- **Spodziewany efekt:** strzałki przechodzą między kartami w kolejności z listy, także między sekcjami, bez utraty wyszukiwania, sortowania i wielokrotnego wyboru kategorii.
+- **Weryfikacja:** nowe regresje odtwarzają błąd w zakładkach „Moje” i „Zakończone”. Runner: 1757 pytest, 428 Jest i 59 Playwright (18 pominiętych; etap E2E powtórzony po uruchomieniu serwera z aktualnym kodem).
+
 ## 2026-12-18: Natywna nawigacja i przyciski Aktywności
 
 - **Zakres:** tytuły wpisów Aktywności i kafla Pulpitu korzystają z natywnych linków, a przełączniki przeczytania i zakładek z przycisków. Jeden delegat obsługuje zapis na obu ekranach bez inicjalizacji przy każdej podmianie HTMX.

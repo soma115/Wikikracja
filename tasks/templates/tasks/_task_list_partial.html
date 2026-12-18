@@ -1,50 +1,24 @@
 {% load i18n %}
 
-{# ══ MOJE ══ #}
-{% if current_tab == 'mine' %}
-  {% if my_tasks_own %}
+{% for section, tasks in task_sections.items %}
+  {% if section == 'my_tasks_own' %}
     <div class="tw-tasks-section-label"><i class="fas fa-user"></i> {% trans 'My activities' %}</div>
-    {% for task in my_tasks_own %}{% include 'tasks/_task_card.html' %}{% endfor %}
-  {% endif %}
-  {% if my_tasks_supporting %}
+  {% elif section == 'my_tasks_supporting' %}
     <div class="tw-tasks-section-label"><i class="fas fa-thumbs-up"></i> {% trans 'Supporting' %}</div>
-    {% for task in my_tasks_supporting %}{% include 'tasks/_task_card.html' %}{% endfor %}
-  {% endif %}
-  {% if not my_tasks_own and not my_tasks_supporting %}
-    {% include 'tasks/_empty_state.html' with icon='fa-list-check' %}
-  {% endif %}
-
-{# ══ OCZEKUJĄCE ══ #}
-{% elif current_tab == 'awaiting' %}
-  {% if awaiting_tasks %}
-    {% for task in awaiting_tasks %}{% include 'tasks/_task_card.html' %}{% endfor %}
-  {% else %}
-    {% include 'tasks/_empty_state.html' with icon='fa-inbox' %}
-  {% endif %}
-
-{# ══ W REALIZACJI ══ #}
-{% elif current_tab == 'active' %}
-  {% if active_tasks %}
-    {% for task in active_tasks %}{% include 'tasks/_task_card.html' %}{% endfor %}
-  {% else %}
-    {% include 'tasks/_empty_state.html' with icon='fa-spinner' %}
-  {% endif %}
-
-{# ══ ZAKOŃCZONE ══ #}
-{% elif current_tab == 'finished' %}
-  {% if finished_completed %}
+  {% elif section == 'finished_completed' %}
     <div class="tw-tasks-section-label"><i class="fas fa-check-circle tw-text-success"></i> {% trans 'Completed' %}</div>
-    {% for task in finished_completed %}{% include 'tasks/_task_card.html' %}{% endfor %}
-  {% endif %}
-  {% if finished_cancelled %}
+  {% elif section == 'finished_cancelled' %}
     <div class="tw-tasks-section-label"><i class="fas fa-ban tw-text-danger"></i> {% trans 'Cancelled' %}</div>
-    {% for task in finished_cancelled %}{% include 'tasks/_task_card.html' %}{% endfor %}
-  {% endif %}
-  {% if finished_rejected %}
+  {% elif section == 'finished_rejected' %}
     <div class="tw-tasks-section-label"><i class="fas fa-thumbs-down tw-text-danger"></i> {% trans 'Rejected' %}</div>
-    {% for task in finished_rejected %}{% include 'tasks/_task_card.html' %}{% endfor %}
   {% endif %}
-  {% if not finished_completed and not finished_cancelled and not finished_rejected %}
+  {% for task in tasks %}{% include 'tasks/_task_card.html' %}{% endfor %}
+{% empty %}
+  {% if current_tab == 'mine' %}
+    {% include 'tasks/_empty_state.html' with icon='fa-list-check' %}
+  {% elif current_tab == 'active' %}
+    {% include 'tasks/_empty_state.html' with icon='fa-spinner' %}
+  {% else %}
     {% include 'tasks/_empty_state.html' with icon='fa-inbox' %}
   {% endif %}
-{% endif %}
+{% endfor %}

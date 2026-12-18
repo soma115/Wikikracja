@@ -63,6 +63,39 @@ def _task_list_queryset(user, categories, sort, order, search_query=''):
     return qs.order_by(direction + TASK_SORT_FIELDS[sort], *TASK_SORT_TIEBREAK)
 
 
+def _task_tab_queryset(qs, user, tab):
+    if tab == 'mine':
+        # A join to votes here would narrow the aggregates in with_metrics().
+        supported = TaskVote.objects.filter(user=user, value=TaskVote.Value.UP).values('task_id')
+        return qs.filter(Q(assigned_to=user) | Q(pk__in=supported), status=Task.Status.ACTIVE)
+    if tab == 'awaiting':
+        return qs.filter(status=Task.Status.ACTIVE, phase=Task.Phase.PROPOSAL)
+    if tab == 'active':
+        return qs.filter(status=Task.Status.ACTIVE, phase=Task.Phase.REALIZATION)
+    return qs.filter(Q(status__in=(Task.Status.COMPLETED, Task.Status.CANCELLED), votes_score__gt=TASK_REJECTION_SCORE) | Q(votes_score__lte=TASK_REJECTION_SCORE))
+
+
+def _task_sections(qs, user, tab):
+    """Group sorted tasks in the order used by both cards and detail navigation."""
+    tasks = list(_task_tab_queryset(qs, user, tab))
+    if tab == 'mine':
+        return {'my_tasks_own': [task for task in tasks if task.assigned_to_id == user.id], 'my_tasks_supporting': [task for task in tasks if task.assigned_to_id != user.id]}
+    if tab == 'awaiting':
+        return {'awaiting_tasks': tasks}
+    if tab == 'active':
+        return {'active_tasks': tasks}
+
+    sections = {'finished_completed': [], 'finished_cancelled': [], 'finished_rejected': []}
+    for task in tasks:
+        if task.votes_score <= TASK_REJECTION_SCORE:
+            sections['finished_rejected'].append(task)
+        elif task.status == Task.Status.COMPLETED:
+            sections['finished_completed'].append(task)
+        else:
+            sections['finished_cancelled'].append(task)
+    return sections
+
+
 def _task_tab_counts(user, categories, search_query=''):
     """Return counts for the task list tabs using the same filters as the list."""
     qs = Task.objects.with_metrics()
@@ -71,13 +104,7 @@ def _task_tab_counts(user, categories, search_query=''):
     if search_query:
         qs = qs.filter(Q(title__icontains=search_query) | Q(description__icontains=search_query))
 
-    supported = TaskVote.objects.filter(user=user, value=TaskVote.Value.UP).values('task_id')
-    return {
-        'mine': qs.filter(status=Task.Status.ACTIVE).filter(Q(assigned_to=user) | Q(pk__in=supported)).distinct().count(),
-        'awaiting': qs.filter(status=Task.Status.ACTIVE, phase=Task.Phase.PROPOSAL).count(),
-        'active': qs.filter(status=Task.Status.ACTIVE, phase=Task.Phase.REALIZATION).count(),
-        'finished': qs.filter(Q(status__in=(Task.Status.COMPLETED, Task.Status.CANCELLED), votes_score__gt=TASK_REJECTION_SCORE) | Q(votes_score__lte=TASK_REJECTION_SCORE)).count(),
-    }
+    return {tab: _task_tab_queryset(qs, user, tab).count() for tab in ('mine', 'awaiting', 'active', 'finished')}
 
 
 def _compute_priority_map(task_ids):
@@ -127,31 +154,16 @@ class TaskListView(LoginRequiredMixin, TemplateView):
         user = self.request.user
 
         qs = _task_list_queryset(user, categories, sort, order, search_query)
+        sections = _task_sections(qs, user, tab)
+        displayed_tasks = [task for tasks in sections.values() for task in tasks]
         room_repository = ChatRoomRepository(user)
         pulse_room_ids = room_repository.get_unseen_room_ids_sync()
+        priority_map = _priority_map(active=tab != 'finished') if tab != 'mine' else None
+        _prepare_task_cards(displayed_tasks, pulse_room_ids, priority_map)
+        for task in sections.get('finished_rejected', ()):
+            task.priority_label = PRIORITY_LABELS['rejected']
+            task.priority_category = 'rejected'
 
-        # Szablon renderuje wyłącznie aktywną zakładkę — budujemy tylko jej listy.
-        lists = {}
-        if tab == "mine":
-            # pk__in zamiast joina na votes: filtr relacji nie może zawęzić agregatów with_metrics().
-            supported = TaskVote.objects.filter(user=user, value=TaskVote.Value.UP).values("task_id")
-            mine = _prepare_task_cards(list(qs.filter(Q(assigned_to=user) | Q(pk__in=supported), status=Task.Status.ACTIVE)), pulse_room_ids)
-            lists = {"my_tasks_own": [t for t in mine if t.assigned_to_id == user.id], "my_tasks_supporting": [t for t in mine if t.assigned_to_id != user.id]}
-        elif tab == "awaiting":
-            lists["awaiting_tasks"] = _prepare_task_cards(list(qs.filter(status=Task.Status.ACTIVE, phase=Task.Phase.PROPOSAL)), pulse_room_ids, _priority_map(active=True))
-        elif tab == "active":
-            lists["active_tasks"] = _prepare_task_cards(list(qs.filter(status=Task.Status.ACTIVE, phase=Task.Phase.REALIZATION)), pulse_room_ids, _priority_map(active=True))
-        else:  # finished
-            priority_map = _priority_map(active=False)
-            lists["finished_completed"] = _prepare_task_cards(list(qs.filter(status=Task.Status.COMPLETED, votes_score__gt=TASK_REJECTION_SCORE)), pulse_room_ids, priority_map)
-            lists["finished_cancelled"] = _prepare_task_cards(list(qs.filter(status=Task.Status.CANCELLED, votes_score__gt=TASK_REJECTION_SCORE)), pulse_room_ids, priority_map)
-            rejected = _prepare_task_cards(list(qs.filter(votes_score__lte=TASK_REJECTION_SCORE)), pulse_room_ids)
-            for task in rejected:
-                task.priority_label = PRIORITY_LABELS["rejected"]
-                task.priority_category = "rejected"
-            lists["finished_rejected"] = rejected
-
-        displayed_tasks = [task for task_list in lists.values() for task in task_list]
         unread_counts = room_repository.get_unread_message_counts_for_rooms_sync([task.chat_room_id for task in displayed_tasks])
         for task in displayed_tasks:
             task.chat_unread_count = unread_counts.get(task.chat_room_id, 0)
@@ -163,7 +175,8 @@ class TaskListView(LoginRequiredMixin, TemplateView):
             params['q'] = search_query
         context.update(
             {
-                **lists,
+                **sections,
+                "task_sections": {section: tasks for section, tasks in sections.items() if tasks},
                 "current_tab": tab,
                 "current_sort": sort,
                 "current_order": order,

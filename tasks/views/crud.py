@@ -2,7 +2,6 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Q
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
@@ -18,7 +17,7 @@ from ..activity import get_task_status_label
 from ..forms import TaskForm, TaskMetadataForm, TaskNotesForm, TaskStatusForm
 from ..models import Category, Task, TaskVote
 from .common import _task_sort_context
-from .lists import TASK_REJECTION_SCORE, _priority_map, _task_list_queryset, _task_tab_counts
+from .lists import _priority_map, _task_list_queryset, _task_sections, _task_tab_counts
 
 
 class CategoryContextMixin:
@@ -87,20 +86,11 @@ class TaskDetailView(LoginRequiredMixin, DetailView):
         context["subtask_roots"] = task.subtasks.filter(parent__isnull=True).prefetch_related("children")
         sort, order, tab, categories = _task_sort_context(self.request)
         search_query = self.request.GET.get("q", "").strip()
-        navigation_queryset = _task_list_queryset(self.request.user, categories, sort, order, search_query)
-        if tab == "mine":
-            supported = TaskVote.objects.filter(user=self.request.user, value=TaskVote.Value.UP).values("task_id")
-            navigation_queryset = navigation_queryset.filter(Q(assigned_to=self.request.user) | Q(pk__in=supported), status=Task.Status.ACTIVE).distinct()
-        elif tab == "awaiting":
-            navigation_queryset = navigation_queryset.filter(status=Task.Status.ACTIVE, phase=Task.Phase.PROPOSAL)
-        elif tab == "active":
-            navigation_queryset = navigation_queryset.filter(status=Task.Status.ACTIVE, phase=Task.Phase.REALIZATION)
-        else:
-            navigation_queryset = navigation_queryset.filter(
-                Q(status=Task.Status.COMPLETED, votes_score__gt=TASK_REJECTION_SCORE) | Q(status=Task.Status.CANCELLED, votes_score__gt=TASK_REJECTION_SCORE) | Q(votes_score__lte=TASK_REJECTION_SCORE)
-            )
+        qs = _task_list_queryset(self.request.user, categories, sort, order, search_query)
+        sections = _task_sections(qs, self.request.user, tab)
+        ordered_tasks = (task for tasks in sections.values() for task in tasks)
         context.update({"current_tab": tab, "current_sort": sort, "current_order": order, "current_categories": categories, "task_counts": _task_tab_counts(self.request.user, categories, search_query)})
-        context.update(build_detail_navigation(self.request, navigation_queryset, task.pk, "tasks:detail"))
+        context.update(build_detail_navigation(self.request, ordered_tasks, task.pk, "tasks:detail"))
         context["MESSAGE_MAX_LENGTH"] = settings.MESSAGE_MAX_LENGTH
         context["ec_translations"] = get_chat_translations()
         return context
