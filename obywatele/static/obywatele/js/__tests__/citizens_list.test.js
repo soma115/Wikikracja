@@ -18,7 +18,25 @@ function loadPresenceScript(getSharedWebSocket) {
 }
 
 describe('citizens list presence refresh', () => {
+    let originalDocumentAddEventListener;
+    let originalWindowAddEventListener;
+    let documentListeners = [];
+    let windowListeners = [];
+
     beforeEach(() => {
+        documentListeners = [];
+        windowListeners = [];
+        originalDocumentAddEventListener = document.addEventListener;
+        originalWindowAddEventListener = window.addEventListener;
+        document.addEventListener = function (type, listener, options) {
+            documentListeners.push([type, listener, options]);
+            return originalDocumentAddEventListener.call(this, type, listener, options);
+        };
+        window.addEventListener = function (type, listener, options) {
+            windowListeners.push([type, listener, options]);
+            return originalWindowAddEventListener.call(this, type, listener, options);
+        };
+        Object.defineProperty(document, 'hidden', {configurable: true, value: false});
         jest.useFakeTimers();
         window.history.replaceState({}, '', '/obywatele/?aktywnosc=online');
         window.wkOnReady = callback => callback();
@@ -36,6 +54,10 @@ describe('citizens list presence refresh', () => {
     });
 
     afterEach(() => {
+        documentListeners.forEach(([type, listener, options]) => document.removeEventListener(type, listener, options));
+        windowListeners.forEach(([type, listener, options]) => window.removeEventListener(type, listener, options));
+        document.addEventListener = originalDocumentAddEventListener;
+        window.addEventListener = originalWindowAddEventListener;
         jest.clearAllTimers();
         jest.useRealTimers();
         jest.restoreAllMocks();
@@ -48,6 +70,9 @@ describe('citizens list presence refresh', () => {
         delete window.wkCitizensAudioQualities;
         delete window.performance.getEntriesByType;
         delete window.navigator.mediaDevices;
+        delete window.navigator.wakeLock;
+        delete window.showToast;
+        Object.defineProperty(document, 'hidden', {configurable: true, value: false});
         document.getElementById('citizens-audio-tracks')?.remove();
     });
 
@@ -823,6 +848,7 @@ describe('citizens list presence refresh', () => {
         ParticipantConnected: 'participantConnected',
         ParticipantDisconnected: 'participantDisconnected',
         Disconnected: 'disconnected',
+        Reconnected: 'reconnected',
     };
 
     const joinPassiveAudioRoom = async ({sessionOwner, tokenOwner}) => {
@@ -896,6 +922,154 @@ describe('citizens list presence refresh', () => {
 
         expect(microphoneTrack.stop).toHaveBeenCalled();
         expect(room.disconnect).toHaveBeenCalledWith(false);
+    });
+
+    test('uses a screen wake lock while joined to an active room and reacquires it after visibility returns', async () => {
+        document.body.innerHTML = passiveAudioDom;
+        const sentinels = [];
+        const requestWakeLock = jest.fn(() => {
+            const sentinel = {
+                released: false,
+                addEventListener: jest.fn(),
+                release: jest.fn(function () {
+                    this.released = true;
+                    return Promise.resolve();
+                }),
+            };
+            sentinels.push(sentinel);
+            return Promise.resolve(sentinel);
+        });
+        Object.defineProperty(window.navigator, 'wakeLock', {configurable: true, value: {request: requestWakeLock}});
+
+        await joinPassiveAudioRoom({sessionOwner: () => true, tokenOwner: true});
+        for (let index = 0; index < 4; index++) await Promise.resolve();
+
+        expect(requestWakeLock).toHaveBeenCalledWith('screen');
+        expect(requestWakeLock).toHaveBeenCalledTimes(1);
+        expect(sentinels).toHaveLength(1);
+
+        Object.defineProperty(document, 'hidden', {configurable: true, value: true});
+        document.dispatchEvent(new Event('visibilitychange'));
+        expect(sentinels[0].release).toHaveBeenCalledTimes(1);
+
+        Object.defineProperty(document, 'hidden', {configurable: true, value: false});
+        document.dispatchEvent(new Event('visibilitychange'));
+        for (let index = 0; index < 4; index++) await Promise.resolve();
+        expect(requestWakeLock).toHaveBeenCalledTimes(2);
+
+        document.getElementById('global-citizens-audio-join').click();
+        for (let index = 0; index < 12; index++) await Promise.resolve();
+        expect(sentinels[1].release).toHaveBeenCalledTimes(1);
+    });
+
+    const unmuteOwnedMicrophone = async (roomRef, restartImplementation) => {
+        const room = roomRef.room;
+        const mediaTrack = {readyState: 'live', muted: false, enabled: true};
+        const localTrack = {mediaStreamTrack: mediaTrack, restartTrack: jest.fn(restartImplementation || (async () => {
+            mediaTrack.muted = false;
+            mediaTrack.readyState = 'live';
+        }))};
+        room.localParticipant.getTrackPublication = jest.fn(() => ({track: localTrack}));
+        room.localParticipant.setMicrophoneEnabled.mockImplementation(async (enabled) => {
+            mediaTrack.enabled = enabled;
+        });
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-mute', {detail: false}));
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(true);
+        return {mediaTrack, localTrack};
+    };
+
+    const hideAndRestoreDocument = (whileHidden) => {
+        Object.defineProperty(document, 'hidden', {configurable: true, value: true});
+        document.dispatchEvent(new Event('visibilitychange'));
+        if (whileHidden) whileHidden();
+        Object.defineProperty(document, 'hidden', {configurable: true, value: false});
+        document.dispatchEvent(new Event('visibilitychange'));
+    };
+
+    test('restarts unhealthy microphone capture after returning from the background', async () => {
+        document.body.innerHTML = passiveAudioDom;
+        const {roomRef} = await joinPassiveAudioRoom({sessionOwner: () => true, tokenOwner: true});
+        const {mediaTrack, localTrack} = await unmuteOwnedMicrophone(roomRef);
+
+        hideAndRestoreDocument(() => {
+            mediaTrack.muted = true;
+        });
+        await jest.advanceTimersByTimeAsync(2000);
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+
+        expect(localTrack.restartTrack).toHaveBeenCalledTimes(1);
+    });
+
+    test('reunmutes logically muted microphone capture after returning from the background', async () => {
+        document.body.innerHTML = passiveAudioDom;
+        const {roomRef} = await joinPassiveAudioRoom({sessionOwner: () => true, tokenOwner: true});
+        const {mediaTrack, localTrack} = await unmuteOwnedMicrophone(roomRef);
+        roomRef.room.localParticipant.setMicrophoneEnabled.mockClear();
+
+        hideAndRestoreDocument(() => {
+            mediaTrack.muted = true;
+            mediaTrack.enabled = false;
+        });
+        await jest.advanceTimersByTimeAsync(2000);
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+
+        expect(localTrack.restartTrack).toHaveBeenCalledTimes(1);
+        expect(roomRef.room.localParticipant.setMicrophoneEnabled).toHaveBeenCalledWith(true);
+        expect(mediaTrack.enabled).toBe(true);
+    });
+
+    test('checks unhealthy microphone capture again after the room reconnects', async () => {
+        document.body.innerHTML = passiveAudioDom;
+        const {handlers, roomRef} = await joinPassiveAudioRoom({sessionOwner: () => true, tokenOwner: true});
+        const {mediaTrack, localTrack} = await unmuteOwnedMicrophone(roomRef);
+
+        hideAndRestoreDocument(() => {
+            mediaTrack.muted = true;
+        });
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        roomRef.room.state = 'reconnecting';
+        await jest.advanceTimersByTimeAsync(2000);
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        expect(localTrack.restartTrack).not.toHaveBeenCalled();
+
+        roomRef.room.state = 'connected';
+        expect(handlers[passiveAudioRoomEvent.Reconnected]).toBeDefined();
+        handlers[passiveAudioRoomEvent.Reconnected]();
+        await jest.advanceTimersByTimeAsync(2000);
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        expect(localTrack.restartTrack).toHaveBeenCalledTimes(1);
+    });
+
+    test('does not restart healthy microphone capture after returning from the background', async () => {
+        document.body.innerHTML = passiveAudioDom;
+        const {roomRef} = await joinPassiveAudioRoom({sessionOwner: () => true, tokenOwner: true});
+        const {localTrack} = await unmuteOwnedMicrophone(roomRef);
+
+        hideAndRestoreDocument();
+        await jest.advanceTimersByTimeAsync(2000);
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+
+        expect(localTrack.restartTrack).not.toHaveBeenCalled();
+    });
+
+    test('warns when microphone capture cannot be recovered after backgrounding', async () => {
+        jest.spyOn(console, 'warn').mockImplementation(() => {});
+        document.body.innerHTML = passiveAudioDom;
+        document.getElementById('global-citizens-audio-mute').dataset.microphoneRecoveryFailedLabel = 'Rejoin the group conversation.';
+        window.showToast = jest.fn();
+        const {roomRef} = await joinPassiveAudioRoom({sessionOwner: () => true, tokenOwner: true});
+        const {mediaTrack} = await unmuteOwnedMicrophone(roomRef, async () => {
+            throw new Error('microphone unavailable');
+        });
+
+        hideAndRestoreDocument(() => {
+            mediaTrack.muted = true;
+        });
+        await jest.advanceTimersByTimeAsync(2000);
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+
+        expect(window.showToast).toHaveBeenCalledWith('Rejoin the group conversation.');
     });
 
     test('shows room and microphone icons without joining LiveKit', async () => {

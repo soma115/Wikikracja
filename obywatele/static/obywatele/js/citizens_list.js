@@ -13,6 +13,7 @@ window.wkOnReady(function () {
         const poorPacketLossPercent = 5;
         const audioRequestTimeoutMs = 30000;
         const roomInactiveGraceMs = 8000;
+        const microphoneBackgroundRecoveryDelayMs = 2000;
         const voiceActivityPollMs = 100;
         const voiceActivityReleaseMs = 300;
         const voiceActivityLevelThreshold = 0.015;
@@ -137,6 +138,9 @@ window.wkOnReady(function () {
         let roomTeardownTimer;
         let leavingPage = false;
         let idleDisconnectTimer;
+        let screenWakeLockSentinel = null;
+        let screenWakeLockRequestPending = false;
+        let microphoneRecoveryTimer;
         let lastActivityAt = Date.now();
         let voiceActivity = false;
         const activeSpeakerPresenceKeys = new Set();
@@ -424,6 +428,84 @@ window.wkOnReady(function () {
             return reportedQualityValues.includes(quality) ? quality : getDownlinkAudioQuality();
         };
 
+        const shouldKeepScreenAwake = () => joined && roomActive && !leavingPage;
+
+        const releaseScreenWakeLock = () => {
+            const sentinel = screenWakeLockSentinel;
+            screenWakeLockSentinel = null;
+            if (!sentinel || sentinel.released) return;
+            try {
+                sentinel.release()?.catch?.(() => {});
+            } catch (_) {
+            }
+        };
+
+        const syncScreenWakeLock = () => {
+            if (screenWakeLockSentinel?.released) screenWakeLockSentinel = null;
+            if (!shouldKeepScreenAwake() || document.hidden) {
+                releaseScreenWakeLock();
+                return;
+            }
+            if (!navigator.wakeLock || typeof navigator.wakeLock.request !== 'function' || screenWakeLockSentinel || screenWakeLockRequestPending) return;
+            screenWakeLockRequestPending = true;
+            navigator.wakeLock.request('screen').then((sentinel) => {
+                screenWakeLockRequestPending = false;
+                if (!shouldKeepScreenAwake() || document.hidden) {
+                    try {
+                        sentinel.release()?.catch?.(() => {});
+                    } catch (_) {
+                    }
+                    return;
+                }
+                screenWakeLockSentinel = sentinel;
+                sentinel.addEventListener?.('release', () => {
+                    if (screenWakeLockSentinel === sentinel) screenWakeLockSentinel = null;
+                });
+            }).catch(() => {
+                screenWakeLockRequestPending = false;
+            });
+        };
+
+        const getLocalMicrophoneCapture = () => {
+            const publication = room?.localParticipant?.getTrackPublication?.('microphone');
+            const track = publication?.track || null;
+            const mediaTrack = track?.mediaStreamTrack || null;
+            return {
+                track,
+                healthy: Boolean(mediaTrack && mediaTrack.readyState === 'live' && mediaTrack.muted !== true && mediaTrack.enabled !== false),
+            };
+        };
+
+        const isMicrophoneCaptureExpected = () => joined && isAudioOwner && !requestedMuted && room?.state === 'connected';
+
+        const recoverMicrophoneCaptureAfterBackground = async () => {
+            if (document.hidden || !isMicrophoneCaptureExpected()) return;
+            const beforeRecovery = getLocalMicrophoneCapture();
+            if (beforeRecovery.healthy) return;
+
+            let recoveryError = null;
+            try {
+                if (beforeRecovery.track && typeof beforeRecovery.track.restartTrack === 'function') {
+                    await beforeRecovery.track.restartTrack();
+                }
+                await room.localParticipant.setMicrophoneEnabled(true);
+            } catch (error) {
+                recoveryError = error;
+            }
+            if (!isMicrophoneCaptureExpected() || getLocalMicrophoneCapture().healthy) return;
+            console.warn('[citizens-audio] Microphone capture did not recover after the browser returned to the foreground.', recoveryError || '');
+            const label = configButton.dataset.microphoneRecoveryFailedLabel;
+            if (label) window.showToast?.(label);
+        };
+
+        const scheduleMicrophoneCaptureRecovery = () => {
+            if (microphoneRecoveryTimer) return;
+            microphoneRecoveryTimer = window.setTimeout(() => {
+                microphoneRecoveryTimer = null;
+                void recoverMicrophoneCaptureAfterBackground();
+            }, microphoneBackgroundRecoveryDelayMs);
+        };
+
         const reconcileAudioOwnership = (state) => {
             if (!state || typeof state.is_owner !== 'boolean' || state.is_owner === isAudioOwner) return;
             isAudioOwner = state.is_owner;
@@ -509,6 +591,7 @@ window.wkOnReady(function () {
                 button.querySelector('[data-audio-room-off]')?.classList.toggle('tw-d-none', joined);
             });
             updatePresence();
+            syncScreenWakeLock();
         };
 
         const saveMutedPreference = (isMuted) => {
@@ -1584,6 +1667,7 @@ window.wkOnReady(function () {
                 if (joined && room?.state !== 'connected') void connect();
             }
             syncScreenShareButton();
+            syncScreenWakeLock();
         };
 
         const scheduleReconnect = () => {
@@ -1790,6 +1874,9 @@ window.wkOnReady(function () {
                         updatePresence();
                         scheduleReconnect();
                     });
+                if (sdk.RoomEvent.Reconnected) {
+                    room.on(sdk.RoomEvent.Reconnected, scheduleMicrophoneCaptureRecovery);
+                }
                 if (sdk.RoomEvent.LocalTrackPublished) {
                     room.on(sdk.RoomEvent.LocalTrackPublished, (publication) => {
                         const source = publication?.source || '';
@@ -1991,6 +2078,9 @@ window.wkOnReady(function () {
 
         window.addEventListener('pagehide', () => {
             leavingPage = true;
+            releaseScreenWakeLock();
+            window.clearTimeout(microphoneRecoveryTimer);
+            microphoneRecoveryTimer = null;
             saveJoinedSession();
             document.dispatchEvent(new CustomEvent('wk:citizens-audio-mic', {detail: {track: null, active: false}}));
             if (joined) void publishReadyState(true, true).catch(() => {});
@@ -2020,7 +2110,21 @@ window.wkOnReady(function () {
         window.addEventListener('pointerdown', retryAudioPlayback, {capture: true, passive: true});
         window.addEventListener('keydown', retryAudioPlayback, {capture: true});
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) retryAudioPlayback();
+            if (document.hidden) {
+                syncScreenWakeLock();
+                return;
+            }
+            syncScreenWakeLock();
+            retryAudioPlayback();
+            scheduleMicrophoneCaptureRecovery();
+            if (joined && !leavingPage) {
+                if (!voiceActivity && Date.now() - lastActivityAt >= audioInactivityTimeoutMs) {
+                    leaveLocalSession();
+                    return;
+                }
+                void publishReadyState(true).then(applyRoomState).catch(() => {});
+            }
+            scheduleIdleDisconnect();
         });
         document.addEventListener('wk:citizens-list-refreshed', () => {
             updatePresence();
@@ -2037,17 +2141,6 @@ window.wkOnReady(function () {
         });
         ['click', 'input', 'keydown', 'pointerdown', 'scroll'].forEach((eventName) => {
             window.addEventListener(eventName, markAudioActivity, {capture: true, passive: true});
-        });
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden) return;
-            if (joined && !leavingPage) {
-                if (!voiceActivity && Date.now() - lastActivityAt >= audioInactivityTimeoutMs) {
-                    leaveLocalSession();
-                    return;
-                }
-                void publishReadyState(true).then(applyRoomState).catch(() => {});
-            }
-            scheduleIdleDisconnect();
         });
         window.setInterval(retryAudioPlayback, 5000);
         window.setInterval(() => {

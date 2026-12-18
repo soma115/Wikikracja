@@ -4391,6 +4391,10 @@ msgstr "Mikrofon włączony"
 msgid "Microphone off"
 msgstr "Mikrofon wyłączony"
 
+#: .\home\templates\home\base.html:269
+msgid "Microphone capture did not resume after returning to the browser. Check the microphone permission or rejoin the group conversation."
+msgstr "Przechwytywanie mikrofonu nie wznowiło się po powrocie do przeglądarki. Sprawdź uprawnienie mikrofonu albo dołącz ponownie do rozmowy grupowej."
+
 #: .\home\templates\home\base.html:281
 msgid "System default microphone"
 msgstr "Domyślny mikrofon systemowy"

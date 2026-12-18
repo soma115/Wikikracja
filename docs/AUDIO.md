@@ -169,6 +169,33 @@ Obok dźwięku użytkownicy połączeni z pokojem mogą udostępniać ekran
   (`markAudioActivity`), więc 30-minutowy idle timeout nie rozłącza
   oglądającego prezentację.
 
+## Telefon i minimalizacja przeglądarki
+
+Android może odebrać mikrofon przeglądarce kilka sekund po zminimalizowaniu
+aplikacji, przełączeniu się do innej aplikacji albo zablokowaniu ekranu. To
+ograniczenie systemu i Chrome/WebRTC, nie ustawienie LiveKit: strona WWW nie
+może uruchomić natywnej usługi foreground typu `microphone`, a Service Worker
+nie ma dostępu do mikrofonu. Dlatego nie da się zapewnić nieprzerwanego
+nadawania z zminimalizowanej przeglądarki. Podczas rozmowy trzeba trzymać
+kartę na wierzchu albo użyć podziału ekranu; prawdziwe obejście wymagałoby
+natywnej aplikacji/wrappera z usługą foreground.
+
+Łagodzenie w aplikacji webowej:
+
+- podczas dołączenia do aktywnego pokoju klient prosi o `screen` Wake Lock,
+  żeby telefon nie gasł automatycznie, gdy strona pozostaje widoczna;
+- blokada jest zwalniana przy ukryciu strony, wyjściu z rozmowy i `pagehide`;
+  system może też odrzucić żądanie (np. przy oszczędzaniu baterii), więc jest
+  to tylko zmniejszenie przypadkowych przerwań, nie gwarancja;
+- po powrocie strony do widoczności LiveKit sam ponownie pozyskuje tor
+  mikrofonu, a klient po krótkiej chwili dodatkowo sprawdza, czy capture jest
+  żywy; gdy tor wygląda na ucięty, próbuje go zrestartować. Jeżeli to się nie
+  powiedzie, użytkownik dostaje komunikat zalecający ponowne dołączenie do
+  rozmowy.
+
+Wake Lock nie działa po zminimalizowaniu przeglądarki — zgodnie ze specyfikacją
+jest automatycznie zwalniany, gdy dokument staje się niewidoczny.
+
 ## Praktyczne uwagi
 
 - `echoCancellation`, `noiseSuppression` i `autoGainControl` są **domyślnie
