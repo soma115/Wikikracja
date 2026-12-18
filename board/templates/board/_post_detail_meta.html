@@ -43,11 +43,11 @@
     <span class="tw-detail-meta-label">{% trans 'Updated' %}</span>
     <strong class="tw-detail-meta-value">{% if selected_version %}{{ selected_version.created_at|date:"Y-m-d" }}{% else %}{{ post.updated|date:"Y-m-d" }}{% endif %}</strong>
   </span>
-  {% if selected_version and selected_version.category_name %}
+  {% if document_category_name %}
     <span class="tw-detail-meta-item" title="{% trans 'Category' %}">
       <i class="fas fa-tag tw-detail-meta-icon" aria-hidden="true"></i>
       <span class="tw-detail-meta-label">{% trans 'Category' %}</span>
-      <strong class="tw-detail-meta-value">{{ selected_version.category_name }}</strong>
+      <strong class="tw-detail-meta-value">{{ document_category_name }}</strong>
     </span>
   {% endif %}
   {% if selected_version and selected_version.is_important %}

@@ -493,6 +493,7 @@ def _post_detail_context(request: HttpRequest, post: Post):
     if version_id and selected_version is None:
         raise Http404
     document = selected_version or post
+    document_category_name = selected_version.category_name if selected_version else (post.category.name if post.category else '')
     if selected_version:
         featured_image_url = reverse('board:serve_version_featured_image', kwargs={'version_id': selected_version.pk}) if selected_version.featured_image else None
         document_attachments = [
@@ -506,6 +507,7 @@ def _post_detail_context(request: HttpRequest, post: Post):
         'post': post,
         'document': document,
         'document_title': selected_version.title if selected_version else post.get_display_title(),
+        'document_category_name': document_category_name,
         'document_featured_image_url': featured_image_url,
         'document_attachments': document_attachments,
         'versions': versions,

@@ -2,6 +2,13 @@
 
 {% raw %}
 
+## 2026-12-18: Kategoria w metadanych aktualnego dokumentu
+
+- **Zakres:** szczegóły dokumentu otrzymują `document_category_name` dla aktualnej treści i zapisanej wersji; wspólny fragment metadanych wyświetla kategorię z ikoną tak jak w szczegółach Działań.
+- **Uzasadnienie:** kategoria była pokazywana wyłącznie dla historycznej wersji, mimo że aktualny dokument miał przypisaną kategorię.
+- **Spodziewany efekt:** `/board/view/<id>/` pokazuje kategorię aktualnego dokumentu, podgląd wersji nadal pokazuje kategorię zapisaną w tej wersji, a dokumenty bez kategorii nie dostają pustego pola.
+- **Weryfikacja:** 29 testów `board/test_views.py`; Ruff check/format dla zmienionych plików; `npm run build:css`, `regression_scan.py`, `ui_guard.py` i `check_generated_css.py` przechodzą.
+
 ## 2026-12-18: Jedno renderowanie miesiąca w Kalendarzu
 
 - **Zakres:** strzałki miesiąca i wybór roku na stronie Kalendarza korzystają z żądań GET do widoku listy, który zwraca mini-kalendarz, agendę i siatkę razem. Usunięto wewnętrzny endpoint agendy, duplikowany fragment siatki, ręczne zastępowanie DOM i stan oczekującego miesiąca. Kafelek Pulpitu zachowuje lekkie przeładowanie samego kalendarza. Filtrowanie dnia pozostaje lokalne, a Ctrl/środkowy klik dnia korzysta z natywnego otwierania karty.
