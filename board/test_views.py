@@ -51,6 +51,13 @@ class BoardDetailNavigationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Public document')
 
+    def test_detail_shows_current_document_category(self):
+        post = self._post('Categorized document', category=self.category)
+
+        response = self.client.get(reverse('board:view_post', kwargs={'pk': post.pk}))
+
+        self.assertContains(response, '<strong class="tw-detail-meta-value">Documents</strong>', html=True)
+
     def test_new_visible_document_emits_push_event(self):
         with patch('core.notifications._dispatch_notification') as dispatch:
             with self.captureOnCommitCallbacks(execute=True):

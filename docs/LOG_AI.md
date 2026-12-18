@@ -2,6 +2,13 @@
 
 {% raw %}
 
+## 2026-12-18: Jedno renderowanie miesiąca w Kalendarzu
+
+- **Zakres:** strzałki miesiąca i wybór roku na stronie Kalendarza korzystają z żądań GET do widoku listy, który zwraca mini-kalendarz, agendę i siatkę razem. Usunięto wewnętrzny endpoint agendy, duplikowany fragment siatki, ręczne zastępowanie DOM i stan oczekującego miesiąca. Kafelek Pulpitu zachowuje lekkie przeładowanie samego kalendarza. Filtrowanie dnia pozostaje lokalne, a Ctrl/środkowy klik dnia korzysta z natywnego otwierania karty.
+- **Uzasadnienie:** zmiana miesiąca wcześniej synchronizowała dwa niezależne fragmenty; niepowodzenie drugiego żądania zostawiało nowy miesiąc w kalendarzu i adresie przy agendzie oraz siatce poprzedniego miesiąca.
+- **Spodziewany efekt:** adres, kalendarz, agenda i siatka zmieniają się jako jeden stan, a Wstecz przywraca poprzedni miesiąc i filtr dnia. Bez zmian w zakresie widocznych wydarzeń, adresach dni ani zachowaniu kafelka Pulpitu.
+- **Weryfikacja:** 27 testów `events`; pełny runner bez etapu pytest: Ruff, regression scan, UI guard, kontrola Tailwind, Django check, tłumaczenia, collectstatic, 428 Jest i 61 Playwright (18 pominiętych). Pełny pytest: 1757 przeszło; niezależnie dodany w drzewie roboczym test `board/test_views.py::BoardDetailNavigationTests::test_detail_shows_current_document_category` nadal nie przechodzi, ponieważ oczekuje jeszcze niezaimplementowanej zmiany dokumentu.
+
 ## 2026-12-18: Wspólna kolejność listy i szczegółów Działań
 
 - **Zakres:** lista i strzałki w szczegółach korzystają z tych samych uporządkowanych sekcji; liczniki używają tych samych kryteriów przynależności do zakładek.

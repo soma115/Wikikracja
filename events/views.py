@@ -68,7 +68,6 @@ class EventListView(ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         now = timezone.now()
-        local_now = timezone.localtime(now)
         context['now'] = now
 
         # Pre-render the selected month's mini-calendar grid.
@@ -77,32 +76,15 @@ class EventListView(ListView):
         toolbar_views = default_toolbar_views()
         calendar_context = build_month_calendar_context(cal_year, cal_month, events_qs, include_year_options=True)
 
-        context.update(
-            {'current_month_iso': f'{cal_year}-{cal_month:02d}', 'today_month_iso': f'{local_now.year}-{local_now.month:02d}', 'toolbar_views': toolbar_views, 'stepper': _events_stepper(), **calendar_context}
-        )
+        context.update({'current_month_iso': f'{cal_year}-{cal_month:02d}', 'toolbar_views': toolbar_views, 'stepper': _events_stepper(), 'calendar_list_navigation': True, **calendar_context})
         return context
 
 
-def events_agenda_chunk(request: HttpRequest):
-    """AJAX: returns the agenda partial for the selected month and future window."""
-    year, month = parse_month_param(request.GET.get('month', ''))
-    occurrences = _list_occurrences(request, year, month)
-    return render(request, 'events/_agenda_chunk.html', {'occurrences': occurrences, 'now': timezone.now(), 'include_grid_chunk': True})
-
-
-def calendar_partial_context(request: HttpRequest, events_qs=None):
-    """Build context dict for the shared month-grid partial."""
-    cal_year, cal_month = parse_month_param(request.GET.get('month', ''))
-    if events_qs is None:
-        events_qs = _visible_events(request)
-    elif not request.user.is_authenticated:
-        events_qs = events_qs.filter(is_public=True)
-    return build_month_calendar_context(cal_year, cal_month, events_qs, include_year_options=request.GET.get('picker') == '1')
-
-
 def events_calendar(request: HttpRequest):
-    """Renders just the month-grid partial. AJAX-loaded by the events list page and the desktop calendar tile."""
-    return render(request, 'obywatele/_calendar_partial.html', calendar_partial_context(request))
+    """Renders just the month-grid partial. AJAX-loaded by the desktop calendar tile."""
+    cal_year, cal_month = parse_month_param(request.GET.get('month', ''))
+    calendar_context = build_month_calendar_context(cal_year, cal_month, _visible_events(request))
+    return render(request, 'obywatele/_calendar_partial.html', calendar_context)
 
 
 class EventDetailView(DetailView):

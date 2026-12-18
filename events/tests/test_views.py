@@ -250,17 +250,3 @@ class EventViewTest(TestCase):
         future_event = self.create_event_at_offset('Outside Event', 32)
         response = self.client.get(reverse('events:list'))
         self.assertNotContains(response, future_event.title)
-
-    def test_agenda_chunk_uses_selected_month_and_31_future_days(self):
-        today = timezone.localdate()
-        month_start = today.replace(day=1)
-        past_event = self.create_event_on_date('Month Start Event', month_start)
-        older_event = self.create_event_on_date('Previous Month Event', month_start - timedelta(days=1))
-        future_event = self.create_event_at_offset('Future Boundary Event', 31)
-        outside_event = self.create_event_at_offset('Outside Future Event', 32)
-        response = self.client.get(reverse('events:agenda_chunk'), {'month': today.strftime('%Y-%m')}, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, past_event.title)
-        self.assertContains(response, future_event.title)
-        self.assertNotContains(response, older_event.title)
-        self.assertNotContains(response, outside_event.title)

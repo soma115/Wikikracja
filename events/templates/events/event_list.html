@@ -13,8 +13,8 @@
 {% include 'home/includes/toolbar.html' with cta_url=cta_url cta_icon='plus' cta_label=_('Add Event') cta_end=True %}
 {% endif %}
 
-{# Stały mini-kalendarz — nawigacja zmienia tylko jego miesiąc. #}
-<div id="events-calendar" class="tw-w-full" data-month="{{ current_month_iso }}" data-today-month="{{ today_month_iso }}">
+{# Stały mini-kalendarz — nawigacja prowadzi do widoku wybranego miesiąca. #}
+<div id="events-calendar" class="tw-w-full" data-month="{{ current_month_iso }}">
   {% include 'obywatele/_calendar_partial.html' %}
 </div>
 
@@ -44,27 +44,24 @@
 {% endif %}
 {% include 'home/includes/empty_state.html' with icon='fa-calendar-xmark' title=events_empty_title cta_url=events_empty_cta cta_label=events_empty_cta_label cta_icon='fa-plus' extra_class='tw-events-empty' hidden=occurrences %}
 
-{# ── JS: view switching, calendar navigation, day-click filter+highlight+hash, lazy chunk loading ── #}
+{# ── JS: day-click filter+highlight+hash and year auto-submit ── #}
 <script>
 (function(){
-  var gridEl     = document.querySelector('[data-view-only="grid"]');
   var emptyEl    = document.querySelector('.tw-events-empty');
   var calendarEl = document.getElementById('events-calendar');
-  var calUrl          = '{% url "events:calendar" %}';
-  var agendaChunkUrl  = '{% url "events:agenda_chunk" %}';
   var createEventPath = new URL('{% url "events:create" %}', window.location.href).pathname;
-  var activeDate  = null;
-  var pendingFetch    = null;
+
+  function dayUrl(iso) {
+    return window.location.pathname + '?month=' + iso.slice(0, 7) + '#day-' + iso;
+  }
 
   function highlightSelectedDay(iso) {
     document.querySelectorAll('.tw-cal-day-link.tw-cal-day-link--selected').forEach(function(el){
       el.classList.remove('tw-cal-day-link--selected');
     });
-    if (iso) {
-      document.querySelectorAll('[data-day="' + iso + '"]').forEach(function(el){
-        el.classList.add('tw-cal-day-link--selected');
-      });
-    }
+    document.querySelectorAll('[data-day="' + iso + '"]').forEach(function(el){
+      el.classList.add('tw-cal-day-link--selected');
+    });
   }
 
   function updateEmptyState() {
@@ -75,20 +72,9 @@
     document.querySelectorAll('a[href]').forEach(function(link){
       if (link.pathname !== createEventPath) return;
       var url = new URL(link.href, window.location.href);
-      if (iso) url.searchParams.set('date', iso);
-      else url.searchParams.delete('date');
+      url.searchParams.set('date', iso);
       link.href = url.pathname + url.search + url.hash;
     });
-  }
-
-  function resetDateFilter() {
-    activeDate = null;
-    updateCreateEventLinks(null);
-    highlightSelectedDay(null);
-    document.querySelectorAll('.tw-agenda-day, [data-view-only="grid"] [data-date]').forEach(function(el){
-      el.classList.remove('tw-d-none');
-    });
-    updateEmptyState();
   }
 
   function setDateFilter(iso) {
@@ -101,137 +87,41 @@
     updateEmptyState();
   }
 
-  function insertChunkIntoAgenda(wrapper) {
-    var agenda = document.querySelector('.tw-events-agenda');
-    if (!agenda) return;
-    agenda.innerHTML = '';
-
-    Array.from(wrapper.childNodes).forEach(function(node) {
-      if (node.nodeType === 1 && node.dataset && 'chunkGrid' in node.dataset) return;
-      agenda.appendChild(node.cloneNode(true));
-    });
-
-    updateEmptyState();
-  }
-
-  function insertChunkIntoGrid(wrapper) {
-    if (!gridEl) return;
-    var gridChunk = wrapper.querySelector('[data-chunk-grid]');
-    if (!gridChunk) return;
-
-    gridEl.innerHTML = '';
-    gridChunk.querySelectorAll('[data-date]').forEach(function(el) {
-      gridEl.appendChild(el.cloneNode(true));
-    });
-  }
-
-  function loadChunk(month) {
-    if (pendingFetch) { try { pendingFetch.abort(); } catch(e) {} }
-    var ctrl = window.AbortController ? new AbortController() : null;
-    pendingFetch = ctrl;
-    var opts = { headers: { 'X-Requested-With': 'XMLHttpRequest' } };
-    if (ctrl) opts.signal = ctrl.signal;
-
-    return fetch(agendaChunkUrl + '?month=' + month, opts)
-      .then(function(r) { return r.text(); })
-      .then(function(html) {
-        pendingFetch = null;
-        var wrapper = document.createElement('div');
-        wrapper.innerHTML = html;
-        insertChunkIntoAgenda(wrapper);
-        insertChunkIntoGrid(wrapper);
-      })
-      .catch(function(e) {
-        if (e.name !== 'AbortError') console.error('agenda chunk load failed', e);
-      });
-  }
-
   function jumpToDay(iso) {
-    activeDate = iso;
     updateCreateEventLinks(iso);
     highlightSelectedDay(iso);
-
-    if (calendarEl.dataset.month === iso.slice(0, 7)) {
-      setDateFilter(iso);
-      history.replaceState(null, '', window.location.pathname + '?month=' + iso.slice(0, 7) + '#day-' + iso);
-    } else {
-      loadChunk(iso.slice(0, 7)).then(function() {
-        setDateFilter(iso);
-        history.replaceState(null, '', window.location.pathname + '?month=' + iso.slice(0, 7) + '#day-' + iso);
-      });
+    setDateFilter(iso);
+    var url = dayUrl(iso);
+    if (window.location.pathname + window.location.search + window.location.hash !== url) {
+      history.replaceState(null, '', url);
     }
-  }
-
-  function bindCalLinks(rootEl) {
-    rootEl.querySelectorAll('.tw-cal-nav').forEach(function(btn){
-      btn.addEventListener('click', function(e){
-        e.preventDefault();
-        loadMonth(btn.dataset.month);
-      });
-    });
-    rootEl.querySelectorAll('.tw-cal-year-select').forEach(function(select){
-      select.addEventListener('change', function(){
-        loadMonth(select.value + '-' + String(select.dataset.month).padStart(2, '0'));
-      });
-    });
-    rootEl.querySelectorAll('[data-day]').forEach(function(a){
-      a.addEventListener('click', function(e){
-        e.preventDefault();
-        jumpToDay(a.dataset.day);
-      });
-    });
-  }
-
-  function loadMonth(month) {
-    if (!calendarEl) return;
-    var targetMonth = month;
-    if (!targetMonth) targetMonth = calendarEl.dataset.todayMonth;
-    if (calendarEl.dataset.month === targetMonth) {
-      resetDateFilter();
-      history.replaceState(null, '', window.location.pathname + '?month=' + targetMonth);
-      return;
-    }
-    if (calendarEl.dataset.pendingMonth === targetMonth) return;
-    calendarEl.dataset.pendingMonth = targetMonth;
-    calendarEl.classList.add('tw-events-calendar--loading');
-    return fetch(calUrl + '?picker=1&month=' + targetMonth, {headers:{'X-Requested-With':'XMLHttpRequest'}})
-      .then(function(r){ return r.text(); })
-      .then(function(html){
-        if (calendarEl.dataset.pendingMonth !== targetMonth) return;
-        calendarEl.innerHTML = html;
-        calendarEl.dataset.month = targetMonth;
-        delete calendarEl.dataset.pendingMonth;
-        calendarEl.classList.remove('tw-events-calendar--loading');
-        bindCalLinks(calendarEl);
-        resetDateFilter();
-        history.replaceState(null, '', window.location.pathname + '?month=' + targetMonth);
-        return loadChunk(targetMonth);
-      })
-      .catch(function(e){
-        if (calendarEl.dataset.pendingMonth !== targetMonth) return;
-        delete calendarEl.dataset.pendingMonth;
-        calendarEl.classList.remove('tw-events-calendar--loading');
-        console.error('calendar month load failed', e);
-      });
   }
 
   window.wkOnReady(function(){
-    document.querySelectorAll('[data-view]').forEach(function(b){
-      b.addEventListener('click', function(){
-        if (b.dataset.view === 'grid' && activeDate) setDateFilter(activeDate);
-      });
+    if (!calendarEl) return;
+
+    calendarEl.addEventListener('click', function(e){
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      var dayLink = e.target.closest ? e.target.closest('[data-day]') : null;
+      if (!dayLink || !calendarEl.contains(dayLink)) return;
+      e.preventDefault();
+      jumpToDay(dayLink.dataset.day);
     });
 
-    if (calendarEl) bindCalLinks(calendarEl);
+    var yearSelect = calendarEl.querySelector('.tw-cal-year-select');
+    if (yearSelect && yearSelect.form) {
+      yearSelect.addEventListener('change', function(){
+        if (typeof yearSelect.form.requestSubmit === 'function') yearSelect.form.requestSubmit();
+        else yearSelect.form.submit();
+      });
+    }
 
     var hash = window.location.hash;
-    if (hash.indexOf('#day-') === 0) {
-      var iso = hash.slice(5);
-      if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
-        if (calendarEl.dataset.month === iso.slice(0, 7)) jumpToDay(iso);
-        else loadMonth(iso.slice(0, 7)).then(function(){ jumpToDay(iso); });
-      }
-    }
+    if (hash.indexOf('#day-') !== 0) return;
+    var iso = hash.slice(5);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
+    if (calendarEl.dataset.month === iso.slice(0, 7)) jumpToDay(iso);
+    else window.location.replace(dayUrl(iso));
   });
 })();
 </script>

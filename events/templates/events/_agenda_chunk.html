@@ -31,12 +31,3 @@
     </section>
   {% endfor %}
 {% endwith %}
-{% if include_grid_chunk %}
-  <div class="tw-d-none" data-chunk-grid>
-    {% for occ in occurrences %}
-      <div data-date="{{ occ.date|date:'Y-m-d' }}">
-        {% include 'events/_event_card.html' %}
-      </div>
-    {% endfor %}
-  </div>
-{% endif %}

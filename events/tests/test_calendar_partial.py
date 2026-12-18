@@ -38,21 +38,30 @@ class CalendarPartialEmptyDayTest(TestCase):
         self.assertContains(response, f'href="{events_url}?month=2026-06#day-2026-06-10"')
 
     def test_previous_and_next_months_cross_year_boundary(self):
-        response = self.client.get(reverse('events:calendar') + '?picker=1&month=2026-01', HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        response = self.client.get(reverse('events:calendar') + '?month=2026-01', HTTP_X_REQUESTED_WITH='XMLHttpRequest')
         self.assertContains(response, 'data-month="2025-12"')
         self.assertContains(response, 'data-month="2026-02"')
 
+    def test_events_list_month_navigation_uses_list_links(self):
+        response = self.client.get(reverse('events:list'), {'month': '2026-01'})
+        events_url = reverse('events:list')
+        self.assertContains(response, f'href="{events_url}?month=2025-12"')
+        self.assertContains(response, f'href="{events_url}?month=2026-02"')
+        self.assertNotContains(response, 'data-month="2025-12"')
+
     def test_year_picker_selects_requested_year(self):
-        response = self.client.get(reverse('events:calendar') + '?picker=1&month=2026-06', HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        response = self.client.get(reverse('events:list'), {'month': '2026-06'})
         self.assertContains(response, '<select class="tw-cal-year-select"')
-        self.assertContains(response, '<option value="2026" selected>')
+        self.assertContains(response, 'name="month"')
+        self.assertContains(response, '<option value="2026-06" selected>')
+        self.assertContains(response, '<option value="2027-06">')
 
     def test_dashboard_event_list_and_calendar_partial_share_month_context(self):
         month = '2026-06'
         Event.objects.create(title='Shared calendar event', start_date=timezone.make_aware(datetime(2026, 6, 15, 10)), frequency='once')
 
         list_response = self.client.get(reverse('events:list'), {'month': month})
-        partial_response = self.client.get(reverse('events:calendar'), {'picker': '1', 'month': month}, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        partial_response = self.client.get(reverse('events:calendar'), {'month': month}, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
         dashboard_context = get_events_dashboard_context(self.user, month)
 
         for key in ('cal_weeks', 'cal_year', 'cal_month', 'cal_first_day', 'prev_month', 'next_month'):

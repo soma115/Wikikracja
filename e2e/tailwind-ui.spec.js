@@ -351,6 +351,111 @@ for (const [module, listPath, categoryApi] of [
     });
 }
 
+test('Events: month navigation keeps one server-rendered state and follows Back', async ({ page, isMobile }) => {
+    const now = new Date();
+    const previous = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const pad = value => String(value).padStart(2, '0');
+    const currentMonth = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+    const previousMonth = `${previous.getFullYear()}-${pad(previous.getMonth() + 1)}`;
+    const eventDay = `${previousMonth}-${isMobile ? '15' : '16'}`;
+    const title = `E2E calendar event ${Date.now()}`;
+
+    await page.goto(`/events/?month=${currentMonth}`);
+    await waitForLayout(page);
+    const csrf = (await page.context().cookies()).find(cookie => cookie.name === 'csrftoken');
+    const created = await page.request.post('/events/create/', {
+        headers: { 'X-CSRFToken': csrf.value },
+        maxRedirects: 0,
+        form: {
+            title,
+            description: '',
+            link: '',
+            place: '',
+            start_date: `${eventDay}T12:00`,
+            end_date: '',
+            frequency: 'once',
+            ordinal: '',
+            weekday: '',
+            is_active: 'on',
+            is_public: 'on',
+        },
+    });
+    expect(created.status()).toBe(302);
+
+    const partialRequests = [];
+    const recordPartialRequests = request => {
+        const path = new URL(request.url()).pathname;
+        if (path === '/events/agenda/' || path === '/events/calendar/') partialRequests.push(path);
+    };
+    page.on('request', recordPartialRequests);
+
+    const agenda = page.locator('.tw-events-agenda');
+    const grid = page.locator('[data-view-only="grid"]');
+    const eventGridItem = grid.locator(`[data-date="${eventDay}"]`).filter({ hasText: title });
+    const navigationLinks = page.locator('#events-calendar .tw-cal-toolbar-nav a.tw-cal-nav');
+    await expect(page.locator('#events-calendar')).toHaveAttribute('data-month', currentMonth);
+    await expect(navigationLinks).toHaveCount(3);
+    await expect(agenda).not.toContainText(title);
+    await expect(grid).not.toContainText(title);
+    await page.evaluate(() => { window.__eventsNavigationProbe = true; });
+
+    await navigationLinks.nth(0).click();
+    await expect(page).toHaveURL(url => url.pathname === '/events/' && url.searchParams.get('month') === previousMonth);
+    await expect(page.locator('#events-calendar')).toHaveAttribute('data-month', previousMonth);
+    await expect(agenda).toContainText(title);
+    await expect(grid).toContainText(title);
+    expect(await page.evaluate(() => window.__eventsNavigationProbe)).toBe(true);
+    expect(partialRequests).toEqual([]);
+
+    const dayLink = page.locator(`#events-calendar [data-day="${eventDay}"]`);
+    if (!isMobile) {
+        for (const options of [{ modifiers: ['ControlOrMeta'] }, { button: 'middle' }]) {
+            const [tab, response] = await Promise.all([
+                page.context().waitForEvent('page'),
+                page.context().waitForEvent('response', response =>
+                    response.request().isNavigationRequest()
+                    && new URL(response.url()).pathname === '/events/'
+                    && new URL(response.url()).searchParams.get('month') === previousMonth),
+                dayLink.click(options),
+            ]);
+            expect(response.ok()).toBe(true);
+            await tab.close();
+            await expect(page).toHaveURL(url => url.searchParams.get('month') === previousMonth && !url.hash);
+        }
+    }
+
+    await dayLink.click();
+    await expect(page).toHaveURL(url => url.searchParams.get('month') === previousMonth && url.hash === `#day-${eventDay}`);
+    await expect(page.locator('.tw-agenda-day:not(.tw-d-none)')).toHaveCount(1);
+    await expect(eventGridItem).toHaveCount(1);
+    await expect(eventGridItem).not.toHaveClass(/tw-d-none/);
+
+    await navigationLinks.nth(1).click();
+    await expect(page).toHaveURL(url => url.pathname === '/events/' && url.searchParams.get('month') === currentMonth && !url.hash);
+    await expect(agenda).not.toContainText(title);
+    await expect(grid).not.toContainText(title);
+
+    await page.goBack();
+    await expect(page).toHaveURL(url => url.searchParams.get('month') === previousMonth && url.hash === `#day-${eventDay}`);
+    await expect(page.locator('.tw-agenda-day:not(.tw-d-none)')).toHaveCount(1);
+    await expect(eventGridItem).toHaveCount(1);
+    await expect(eventGridItem).not.toHaveClass(/tw-d-none/);
+
+    const selectedYear = previous.getFullYear();
+    const targetMonth = `${selectedYear + 1}-${pad(previous.getMonth() + 1)}`;
+    await page.locator('.tw-cal-year-select').selectOption(targetMonth);
+    await expect(page).toHaveURL(url => url.pathname === '/events/' && url.searchParams.get('month') === targetMonth);
+    await expect(page.locator('#events-calendar')).toHaveAttribute('data-month', targetMonth);
+    expect(await page.evaluate(() => window.__eventsNavigationProbe)).toBe(true);
+    expect(partialRequests).toEqual([]);
+
+    await page.goto(`/events/?month=${currentMonth}#day-${eventDay}`);
+    await expect(page).toHaveURL(url => url.searchParams.get('month') === previousMonth && url.hash === `#day-${eventDay}`);
+    await expect(page.locator('.tw-agenda-day:not(.tw-d-none)')).toHaveCount(1);
+    await expect(eventGridItem).toHaveCount(1);
+    await expect(eventGridItem).not.toHaveClass(/tw-d-none/);
+});
+
 test('Activity links and keyboard actions keep read and bookmark state in sync', async ({ page, isMobile }) => {
     await page.goto('/aktywnosc/');
     const csrf = (await page.context().cookies()).find(cookie => cookie.name === 'csrftoken');

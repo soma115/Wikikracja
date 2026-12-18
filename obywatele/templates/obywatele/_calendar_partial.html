@@ -1,4 +1,5 @@
 {% load i18n %}
+{% url 'events:list' as events_list_url %}
 <div class="tw-cal-container tw-w-full">
 <div class="tw-cal-toolbar tw-w-full">
   <div class="tw-cal-month-controls">
@@ -6,24 +7,47 @@
       <i class="fas fa-calendar-days"></i> {{ cal_first_day|date:"F" }}{% if not year_options %} {{ cal_first_day|date:"Y" }}{% endif %}
     </span>
     {% if year_options %}
-      <label class="tw-sr-only" for="tw-cal-year-select">{% trans "Select year" %}</label>
-      <select class="tw-cal-year-select" id="tw-cal-year-select" data-month="{{ cal_month }}" aria-label="{% trans 'Select year' %}">
-        {% for option in year_options %}
-          <option value="{{ option }}"{% if option == cal_year %} selected{% endif %}>{{ option }}</option>
-        {% endfor %}
-      </select>
+      {% if calendar_list_navigation %}
+        <form method="get" action="{{ events_list_url }}" class="tw-flex tw-items-center tw-mb-0">
+          <label class="tw-sr-only" for="tw-cal-year-select">{% trans "Select year" %}</label>
+          <select class="tw-cal-year-select" id="tw-cal-year-select" name="month" aria-label="{% trans 'Select year' %}">
+            {% for option in year_options %}
+              <option value="{{ option }}-{{ cal_month_padded }}"{% if option == cal_year %} selected{% endif %}>{{ option }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      {% else %}
+        <label class="tw-sr-only" for="tw-cal-year-select">{% trans "Select year" %}</label>
+        <select class="tw-cal-year-select" id="tw-cal-year-select" data-month="{{ cal_month }}" aria-label="{% trans 'Select year' %}">
+          {% for option in year_options %}
+            <option value="{{ option }}"{% if option == cal_year %} selected{% endif %}>{{ option }}</option>
+          {% endfor %}
+        </select>
+      {% endif %}
     {% endif %}
   </div>
   <div class="tw-cal-toolbar-nav">
-    <button type="button" class="tw-view-toggle-btn tw-cal-nav" data-month="{{ prev_month }}" title="{% trans 'Previous month' %}">
-      <i class="fas fa-chevron-left"></i>
-    </button>
-    <button type="button" class="tw-view-toggle-btn tw-cal-nav" data-month="{{ next_month }}" title="{% trans 'Next month' %}">
-      <i class="fas fa-chevron-right"></i>
-    </button>
-    <button type="button" class="tw-view-toggle-btn tw-cal-nav tw-calendar-nav" data-month="" title="{% trans 'Return to the current month' %}">
-      {% trans "Today" %}
-    </button>
+    {% if calendar_list_navigation %}
+      <a href="{{ events_list_url }}?month={{ prev_month }}" class="tw-view-toggle-btn tw-cal-nav" title="{% trans 'Previous month' %}">
+        <i class="fas fa-chevron-left"></i>
+      </a>
+      <a href="{{ events_list_url }}?month={{ next_month }}" class="tw-view-toggle-btn tw-cal-nav" title="{% trans 'Next month' %}">
+        <i class="fas fa-chevron-right"></i>
+      </a>
+      <a href="{{ events_list_url }}?month={{ cal_today_month }}" class="tw-view-toggle-btn tw-cal-nav tw-calendar-nav" title="{% trans 'Return to the current month' %}">
+        {% trans "Today" %}
+      </a>
+    {% else %}
+      <button type="button" class="tw-view-toggle-btn tw-cal-nav" data-month="{{ prev_month }}" title="{% trans 'Previous month' %}">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      <button type="button" class="tw-view-toggle-btn tw-cal-nav" data-month="{{ next_month }}" title="{% trans 'Next month' %}">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+      <button type="button" class="tw-view-toggle-btn tw-cal-nav tw-calendar-nav" data-month="" title="{% trans 'Return to the current month' %}">
+        {% trans "Today" %}
+      </button>
+    {% endif %}
   </div>
 </div>
 

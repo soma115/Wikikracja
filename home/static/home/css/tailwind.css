@@ -1878,24 +1878,6 @@
     flex-direction: column;
     gap: .15rem;
   }
-  .tw-events-calendar--loading {min-height: 80px;
-    position: relative;
-  }
-  .tw-events-calendar--loading::after {content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 24px;
-    height: 24px;
-    margin: -12px 0 0 -12px;
-    border: 2px solid var(--border);
-    border-top-color: var(--accent);
-    border-radius: 50%;
-    animation: agenda-spin .8s linear infinite;
-  }
-  @keyframes agenda-spin {
-    to { transform: rotate(360deg); }
-  }
   .tw-agenda-day {display: grid;
     grid-template-columns: 64px 1fr;
     gap: .9rem;
