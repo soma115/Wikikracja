@@ -12,6 +12,7 @@ window.wkOnReady(function () {
         const degradedPacketLossPercent = 1;
         const poorPacketLossPercent = 5;
         const audioRequestTimeoutMs = 30000;
+        const roomInactiveGraceMs = 8000;
         const voiceActivityPollMs = 100;
         const voiceActivityReleaseMs = 300;
         const voiceActivityLevelThreshold = 0.015;
@@ -133,6 +134,7 @@ window.wkOnReady(function () {
         let liveKitSdkPromise;
         let retryTimer;
         let retryDelayMs = 1000;
+        let roomTeardownTimer;
         let leavingPage = false;
         let idleDisconnectTimer;
         let lastActivityAt = Date.now();
@@ -157,6 +159,8 @@ window.wkOnReady(function () {
         let screenShareSuppressed = false;
         const screenShareTiles = new Map();
         const remoteScreenShareClaims = new Map();
+        let screenShareTracks = [];
+        let screenShareCaptureEpoch = 0;
         let myScreenShareStartedAt = 0;
         const getPacketLossPercentByPresenceKey = () => {
             const now = Date.now();
@@ -427,7 +431,10 @@ window.wkOnReady(function () {
             // Reconnect so the microphone and remote audio are renegotiated with
             // the correct role: a fresh token re-establishes ownership server-side
             // and the subscribe handlers apply the new ownership state.
-            if (room) room.disconnect();
+            if (room) {
+                console.warn('[citizens-audio] Audio ownership changed; reconnecting room for renegotiation.');
+                disconnectRoomPreservingScreenShare(room, 'audio ownership change');
+            }
         };
 
         const publishReadyState = async (isReady, handoff = false, generation = joinedGeneration) => {
@@ -609,7 +616,7 @@ window.wkOnReady(function () {
             const publication = room.localParticipant?.getTrackPublication?.('microphone');
             if (!publication?.track) return;
             try {
-                await room.localParticipant.unpublishTrack(publication.track);
+                await room.localParticipant.unpublishTrack(publication.track, true);
                 if (!muted && isAudioOwner) await room.localParticipant.setMicrophoneEnabled(true);
             } catch (error) {
                 console.warn('Could not switch the microphone device.', error);
@@ -1159,7 +1166,18 @@ window.wkOnReady(function () {
             updateScreenShareIndicator();
         };
 
-        const resetScreenShareState = () => {
+        const stopScreenShareCapture = () => {
+            screenShareTracks.forEach((track) => {
+                try {
+                    if (typeof track?.stop === 'function') track.stop();
+                    else track?.mediaStreamTrack?.stop?.();
+                } catch (_) {
+                }
+            });
+            screenShareTracks = [];
+        };
+
+        const clearScreenShareConnectionState = () => {
             screenShareTiles.forEach((tile) => {
                 try {
                     tile.video?.pause?.();
@@ -1170,32 +1188,92 @@ window.wkOnReady(function () {
             screenShareTiles.clear();
             remoteScreenShareClaims.clear();
             myScreenShareStartedAt = 0;
-            sharingScreen = false;
-            sharingScreenPending = false;
-            screenShareSuppressed = false;
             screenShareOverlayOpen = false;
             shareOverlay?.classList.add('tw-d-none');
             updateScreenShareIndicator();
             syncScreenShareButton();
         };
 
+        const resetScreenShareState = () => {
+            screenShareCaptureEpoch += 1;
+            sharingScreen = false;
+            sharingScreenPending = false;
+            screenShareSuppressed = false;
+            clearScreenShareConnectionState();
+            stopScreenShareCapture();
+        };
+
+        const hookScreenShareTrackEnded = (track) => {
+            if (track?.kind !== 'video') return;
+            const mediaTrack = track?.mediaStreamTrack;
+            if (!mediaTrack || mediaTrack.__wkScreenShareEndedHooked || typeof mediaTrack.addEventListener !== 'function') return;
+            mediaTrack.__wkScreenShareEndedHooked = true;
+            mediaTrack.addEventListener('ended', () => {
+                if (!sharingScreen) return;
+                console.warn('[citizens-audio] Screen share track ended; stopping screen sharing.');
+                sharingScreen = false;
+                void stopScreenShare();
+            });
+        };
+
+        const publishScreenShareTracks = async (targetRoom) => {
+            if (!targetRoom || targetRoom.state !== 'connected' || !screenShareTracks.length) return false;
+            const participant = targetRoom.localParticipant;
+            if (!participant || typeof participant.publishTrack !== 'function') return false;
+            await withTimeout(
+                Promise.all(screenShareTracks.map((track) => participant.publishTrack(track))),
+                'Screen share publish timed out.',
+            );
+            return true;
+        };
+
+        const unpublishScreenShareTracks = async (targetRoom) => {
+            const participant = targetRoom?.localParticipant;
+            if (!targetRoom || targetRoom.state !== 'connected' || !participant || typeof participant.unpublishTrack !== 'function') return;
+            await Promise.all(screenShareTracks.map((track) => participant.unpublishTrack(track, true)));
+        };
+
         const startScreenShare = async () => {
             if (!screenSharePublishing || !room || room.state !== 'connected' || sharingScreen || sharingScreenPending) return false;
+            const captureRoom = room;
+            const captureEpoch = screenShareCaptureEpoch;
+            if (typeof captureRoom.localParticipant?.createScreenTracks !== 'function') return false;
             sharingScreenPending = true;
             syncScreenShareButton();
             markAudioActivity();
+            let createdTracks = [];
             try {
-                const publication = await withTimeout(
-                    room.localParticipant.setScreenShareEnabled(true, {
+                createdTracks = await withTimeout(
+                    captureRoom.localParticipant.createScreenTracks({
                         audio: {restrictOwnAudio: true},
                         systemAudio: 'include',
                         contentHint: 'detail',
                     }),
                     'Screen share request timed out.',
                 );
-                if (!publication) throw new Error('Screen share was not started.');
+                if (!createdTracks.some((track) => track?.kind === 'video')) throw new Error('Screen share was not started.');
+                screenShareTracks = createdTracks;
+                screenShareTracks.forEach(hookScreenShareTrackEnded);
+                if (captureEpoch !== screenShareCaptureEpoch) {
+                    stopScreenShareCapture();
+                    return false;
+                }
+                sharingScreen = true;
+                if (room === captureRoom && room?.state === 'connected') {
+                    const published = await publishScreenShareTracks(captureRoom);
+                    if (!published) throw new Error('Screen share was not published.');
+                }
                 return true;
             } catch (error) {
+                const publishInterrupted = sharingScreen && captureEpoch === screenShareCaptureEpoch && (room !== captureRoom || captureRoom.state !== 'connected');
+                if (publishInterrupted) {
+                    console.warn('[citizens-audio] Initial screen share publish interrupted by room reconnect; will republish after reconnect.');
+                    return true;
+                }
+                sharingScreen = false;
+                screenShareTracks = createdTracks;
+                await unpublishScreenShareTracks(captureRoom).catch(() => {});
+                stopScreenShareCapture();
                 console.warn('Could not start screen sharing.', error);
                 return false;
             } finally {
@@ -1205,13 +1283,54 @@ window.wkOnReady(function () {
         };
 
         const stopScreenShare = async () => {
-            if (!screenSharePublishing || !room || sharingScreenPending) return;
+            if (!screenSharePublishing || sharingScreenPending || (!sharingScreen && !screenShareTracks.length)) return;
             sharingScreenPending = true;
+            sharingScreen = false;
             syncScreenShareButton();
+            const targetRoom = room;
             try {
-                await withTimeout(room.localParticipant.setScreenShareEnabled(false), 'Screen share stop timed out.');
+                await withTimeout(unpublishScreenShareTracks(targetRoom), 'Screen share stop timed out.');
             } catch (error) {
                 console.warn('Could not stop screen sharing.', error);
+            } finally {
+                stopScreenShareCapture();
+                sharingScreenPending = false;
+                myScreenShareStartedAt = 0;
+                removeScreenShareTile(LOCAL_SCREEN_SHARE_TILE_KEY);
+                syncScreenShareButton();
+            }
+        };
+
+        const republishScreenShareAfterConnect = async () => {
+            if (!sharingScreen || sharingScreenPending || !room || room.state !== 'connected') return;
+            const videoTrack = screenShareTracks.find((track) => track?.kind === 'video');
+            if (!videoTrack || videoTrack.mediaStreamTrack?.readyState !== 'live') {
+                console.warn('[citizens-audio] Screen share capture ended before republication; clearing screen sharing.');
+                sharingScreen = false;
+                stopScreenShareCapture();
+                removeScreenShareTile(LOCAL_SCREEN_SHARE_TILE_KEY);
+                syncScreenShareButton();
+                return;
+            }
+            screenShareTracks = screenShareTracks.filter((track) => track?.mediaStreamTrack?.readyState !== 'ended');
+            sharingScreenPending = true;
+            syncScreenShareButton();
+            const targetRoom = room;
+            try {
+                const published = await publishScreenShareTracks(targetRoom);
+                if (!published) throw new Error('Screen share was not republished.');
+                if (room === targetRoom && targetRoom.state === 'connected') myScreenShareStartedAt = Date.now();
+                console.warn('[citizens-audio] Republished screen sharing after reconnect.');
+            } catch (error) {
+                const publishInterrupted = sharingScreen && (room !== targetRoom || targetRoom.state !== 'connected');
+                if (publishInterrupted) {
+                    console.warn('[citizens-audio] Screen share republication interrupted by room reconnect; will retry after reconnect.', error);
+                    return;
+                }
+                console.warn('[citizens-audio] Could not republish screen sharing after reconnect.', error);
+                sharingScreen = false;
+                stopScreenShareCapture();
+                removeScreenShareTile(LOCAL_SCREEN_SHARE_TILE_KEY);
             } finally {
                 sharingScreenPending = false;
                 syncScreenShareButton();
@@ -1240,6 +1359,8 @@ window.wkOnReady(function () {
             clearSavedSession();
             window.clearTimeout(retryTimer);
             retryTimer = null;
+            window.clearTimeout(roomTeardownTimer);
+            roomTeardownTimer = null;
             window.clearTimeout(idleDisconnectTimer);
             idleDisconnectTimer = null;
             resetVoiceActivity();
@@ -1399,19 +1520,55 @@ window.wkOnReady(function () {
             updateVoiceQualityMarkers();
         };
 
+        const stopNonScreenShareLocalTracks = (targetRoom) => {
+            const publications = targetRoom?.localParticipant?.trackPublications;
+            if (!publications || typeof publications.forEach !== 'function') return;
+            publications.forEach((publication) => {
+                const track = publication?.track;
+                if (!track || screenShareTracks.includes(track)) return;
+                try {
+                    track.stop?.();
+                } catch (_) {
+                }
+            });
+        };
+
+        const disconnectRoomPreservingScreenShare = (targetRoom, source) => {
+            if (!targetRoom) return;
+            console.warn(`[citizens-audio] Transient room disconnect requested by ${source}; preserving live screen share tracks.`);
+            stopNonScreenShareLocalTracks(targetRoom);
+            targetRoom.disconnect?.(false);
+        };
+
+        const cancelRoomTeardown = () => {
+            window.clearTimeout(roomTeardownTimer);
+            roomTeardownTimer = null;
+        };
+
         const disconnectLocalRoom = () => {
+            cancelRoomTeardown();
             roomActivationGeneration += 1;
             window.clearTimeout(retryTimer);
             retryTimer = null;
             resetAudioQuality();
-            resetScreenShareState();
+            clearScreenShareConnectionState();
             const activeRoom = room;
             room = null;
-            activeRoom?.disconnect?.();
+            disconnectRoomPreservingScreenShare(activeRoom, 'applyRoomState');
             resetVoiceActivity();
             setControlsDisabled(false);
             setMicrophoneState(joined ? requestedMuted : true);
             updatePresence();
+        };
+
+        const scheduleRoomTeardown = () => {
+            if (roomTeardownTimer) return;
+            roomTeardownTimer = window.setTimeout(() => {
+                roomTeardownTimer = null;
+                if (roomActive) return;
+                console.warn('[citizens-audio] applyRoomState room_active=false persisted; disconnecting local room after grace.');
+                disconnectLocalRoom();
+            }, roomInactiveGraceMs);
         };
 
         const applyRoomState = (state) => {
@@ -1421,9 +1578,10 @@ window.wkOnReady(function () {
             roomActive = state.room_active;
             if (changed && roomActive) roomActivationGeneration += 1;
             if (!roomActive) {
-                if (changed || room || retryTimer) disconnectLocalRoom();
-            } else if (joined && room?.state !== 'connected') {
-                void connect();
+                if (changed || room || retryTimer) scheduleRoomTeardown();
+            } else {
+                cancelRoomTeardown();
+                if (joined && room?.state !== 'connected') void connect();
             }
             syncScreenShareButton();
         };
@@ -1621,9 +1779,10 @@ window.wkOnReady(function () {
                         updatePresence();
                     })
                     .on(sdk.RoomEvent.ActiveSpeakersChanged, updateVoiceActivity)
-                    .on(sdk.RoomEvent.Disconnected, () => {
+                    .on(sdk.RoomEvent.Disconnected, (reason) => {
+                        console.warn('[citizens-audio] LiveKit room disconnected.', reason || 'unknown reason');
                         resetAudioQuality();
-                        resetScreenShareState();
+                        clearScreenShareConnectionState();
                         setControlsDisabled(false);
                         setJoinState(joined);
                         resetVoiceActivity();
@@ -1634,16 +1793,7 @@ window.wkOnReady(function () {
                 if (sdk.RoomEvent.LocalTrackPublished) {
                     room.on(sdk.RoomEvent.LocalTrackPublished, (publication) => {
                         const source = publication?.source || '';
-                        if (source === TRACK_SOURCE_SCREEN_SHARE && publication.track?.kind === 'video') {
-                            const mediaTrack = publication.track?.mediaStreamTrack;
-                            if (mediaTrack && !mediaTrack.__wkScreenShareEndedHooked) {
-                                mediaTrack.__wkScreenShareEndedHooked = true;
-                                mediaTrack.addEventListener('ended', () => {
-                                    if (!sharingScreen || !room || room.state !== 'connected') return;
-                                    void room.localParticipant.setScreenShareEnabled(false).catch(() => {});
-                                });
-                            }
-                            sharingScreen = true;
+                        if (source === TRACK_SOURCE_SCREEN_SHARE && publication.track?.kind === 'video' && sharingScreen) {
                             myScreenShareStartedAt = Date.now();
                             sharingScreenPending = false;
                             syncScreenShareButton();
@@ -1664,7 +1814,6 @@ window.wkOnReady(function () {
                         stopVoiceActivityTracking(publication?.track);
                         if (publication?.source !== TRACK_SOURCE_SCREEN_SHARE) notifyTranscriptionMic();
                         if (publication?.source === TRACK_SOURCE_SCREEN_SHARE) {
-                            sharingScreen = false;
                             myScreenShareStartedAt = 0;
                             removeScreenShareTile(LOCAL_SCREEN_SHARE_TILE_KEY);
                             syncScreenShareButton();
@@ -1682,7 +1831,7 @@ window.wkOnReady(function () {
 
                 await withTimeout(room.connect(credentials.url, credentials.token), 'Voice room connection timed out.');
                 if (!joined || !roomActive || activationAtStart !== roomActivationGeneration || generationAtStart !== joinedGeneration) {
-                    room.disconnect();
+                    disconnectRoomPreservingScreenShare(room, 'stale connection activation');
                     room = null;
                     return;
                 }
@@ -1716,10 +1865,11 @@ window.wkOnReady(function () {
                     requestedMuted = true;
                     setMicrophoneState(true);
                 }
+                await republishScreenShareAfterConnect();
             } catch (_) {
                 resetAudioQuality();
                 if (room) {
-                    room.disconnect();
+                    disconnectRoomPreservingScreenShare(room, 'connection failure');
                     room = null;
                 }
                 resetVoiceActivity();
@@ -1848,6 +1998,8 @@ window.wkOnReady(function () {
             restoreRetryTimer = null;
             window.clearTimeout(retryTimer);
             retryTimer = null;
+            window.clearTimeout(roomTeardownTimer);
+            roomTeardownTimer = null;
             resetAudioQuality();
             resetScreenShareState();
             room?.disconnect?.();

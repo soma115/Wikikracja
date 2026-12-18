@@ -804,7 +804,7 @@ describe('citizens list presence refresh', () => {
             constructor() {
                 this.state = 'connected';
                 this.remoteParticipants = new Map();
-                this.localParticipant = {setMicrophoneEnabled: jest.fn().mockResolvedValue(undefined)};
+                this.localParticipant = {setMicrophoneEnabled: jest.fn().mockResolvedValue(undefined), trackPublications: new Map()};
                 this.connect = jest.fn().mockResolvedValue(undefined);
                 this.disconnect = jest.fn();
                 roomRef.room = this;
@@ -886,13 +886,16 @@ describe('citizens list presence refresh', () => {
         let sessionOwner = true;
         const {roomRef} = await joinPassiveAudioRoom({sessionOwner: () => sessionOwner, tokenOwner: true});
         const room = roomRef.room;
+        const microphoneTrack = {stop: jest.fn()};
+        room.localParticipant.trackPublications.set('microphone', {track: microphoneTrack});
         expect(room.disconnect).not.toHaveBeenCalled();
 
         sessionOwner = false;
         document.dispatchEvent(new Event('visibilitychange'));
         for (let index = 0; index < 12; index++) await Promise.resolve();
 
-        expect(room.disconnect).toHaveBeenCalled();
+        expect(microphoneTrack.stop).toHaveBeenCalled();
+        expect(room.disconnect).toHaveBeenCalledWith(false);
     });
 
     test('shows room and microphone icons without joining LiveKit', async () => {
@@ -948,7 +951,8 @@ describe('citizens list presence refresh', () => {
         for (let index = 0; index < 8; index++) await Promise.resolve();
 
         expect(fetchMock).toHaveBeenCalledWith('/obywatele/audio/presence/', expect.objectContaining({cache: 'no-store'}));
-        expect(publishedPresenceDetail).toEqual(expect.objectContaining({room_active: false, ready_account_count: 0}));
+        expect(publishedPresenceDetail).toEqual(expect.objectContaining({ready_account_count: 0}));
+        expect(publishedPresenceDetail).not.toHaveProperty('room_active');
         expect(publishedPresenceDetail).not.toHaveProperty('roomActive');
         expect(publishedPresenceDetail).not.toHaveProperty('readyAccountCount');
         expect(intervalSpy).toHaveBeenCalledWith(expect.any(Function), 5000);
@@ -971,6 +975,38 @@ describe('citizens list presence refresh', () => {
         expect(document.getElementById('global-citizens-audio-join').getAttribute('aria-pressed')).toBe('false');
         expect(window.LivekitClient).toBeUndefined();
         expect(getSharedWebSocket).toHaveBeenCalledTimes(2);
+    });
+
+    test('failed audio presence polls do not publish room state or hide the sidebar indicator', async () => {
+        document.body.innerHTML = `
+            <a data-audio-presence-url="/obywatele/audio/presence/">
+                <span id="citizens-audio-sidebar-indicator"></span>
+            </a>
+        `;
+        const websocket = {
+            isOpen: () => false,
+            sendJson: jest.fn(),
+            subscribeMessages: jest.fn(),
+            subscribeConnection: jest.fn(),
+        };
+        const getSharedWebSocket = jest.fn(() => websocket);
+        const fetchMock = jest.fn().mockResolvedValueOnce({ok: false}).mockRejectedValueOnce(new Error('offline'));
+        window.fetch = fetchMock;
+        global.fetch = fetchMock;
+        let publishedEvents = 0;
+        document.addEventListener('wk:citizens-audio-presence', () => {
+            publishedEvents += 1;
+        });
+
+        loadPresenceScript(getSharedWebSocket);
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        expect(publishedEvents).toBe(0);
+        expect(document.getElementById('citizens-audio-sidebar-indicator').classList.contains('tw-d-none')).toBe(false);
+
+        await jest.advanceTimersByTimeAsync(5000);
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        expect(publishedEvents).toBe(0);
+        expect(document.getElementById('citizens-audio-sidebar-indicator').classList.contains('tw-d-none')).toBe(false);
     });
 
     test('marks one participant ready without opening LiveKit until the quorum starts the room', async () => {
@@ -1553,6 +1589,25 @@ describe('citizens list presence refresh', () => {
         <div id="citizens-audio-tracks"></div>
     `;
 
+    const createMockScreenShareTracks = () => {
+        const mediaStreamTrack = {
+            readyState: 'live',
+            addEventListener: jest.fn(),
+            stop: jest.fn(),
+        };
+        const videoTrack = {
+            kind: 'video',
+            source: 'screen_share',
+            mediaStreamTrack,
+            attach: () => document.createElement('video'),
+            stop: jest.fn(() => {
+                mediaStreamTrack.readyState = 'ended';
+                mediaStreamTrack.stop();
+            }),
+        };
+        return [videoTrack];
+    };
+
     const mockScreenShareRoom = (handlers, roomRef) => {
         class MockRoom {
             constructor() {
@@ -1561,14 +1616,26 @@ describe('citizens list presence refresh', () => {
                 this.localParticipant = {
                     connectionQuality: 'excellent',
                     sid: 'PA_local',
+                    trackPublications: new Map(),
                     setMicrophoneEnabled: jest.fn().mockResolvedValue(undefined),
-                    setScreenShareEnabled: jest.fn().mockResolvedValue({
-                        source: 'screen_share',
-                        kind: 'video',
-                        track: {kind: 'video', mediaStreamTrack: {addEventListener: jest.fn()}},
+                    createScreenTracks: jest.fn().mockImplementation(async () => {
+                        await navigator.mediaDevices.getDisplayMedia({video: true, audio: true});
+                        roomRef.screenShareTracks = createMockScreenShareTracks();
+                        return roomRef.screenShareTracks;
+                    }),
+                    publishTrack: jest.fn((track) => {
+                        const publication = {source: track.source, kind: track.kind, track};
+                        this.localParticipant.trackPublications.set(track, publication);
+                        return Promise.resolve(publication);
+                    }),
+                    unpublishTrack: jest.fn((track) => {
+                        this.localParticipant.trackPublications.delete(track);
+                        return Promise.resolve({track});
                     }),
                 };
                 roomRef.room = this;
+                roomRef.rooms = roomRef.rooms || [];
+                roomRef.rooms.push(this);
             }
             on(event, callback) {
                 handlers[event] = callback;
@@ -1630,6 +1697,39 @@ describe('citizens list presence refresh', () => {
         expect(shareButton.classList.contains('tw-btn-primary')).toBe(true);
     });
 
+    test('presence reads without a room-active boolean do not tear down a connected room', async () => {
+        const {roomRef} = await joinScreenShareRoom();
+        const room = roomRef.room;
+
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-presence', {
+            detail: {presenceKeys: [], microphoneStates: {}, qualities: {}, ready_account_count: 0},
+        }));
+        await jest.advanceTimersByTimeAsync(8000);
+
+        expect(room.disconnect).not.toHaveBeenCalled();
+    });
+
+    test('inactive room reads use a grace period and active reads cancel pending teardown', async () => {
+        const {roomRef} = await joinScreenShareRoom();
+        const room = roomRef.room;
+
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-presence', {
+            detail: {presenceKeys: [], microphoneStates: {}, qualities: {}, room_active: false, ready_account_count: 0},
+        }));
+        await jest.advanceTimersByTimeAsync(7999);
+        expect(room.disconnect).not.toHaveBeenCalled();
+
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-room-state', {detail: {room_active: true, ready_account_count: 2}}));
+        await jest.advanceTimersByTimeAsync(1000);
+        expect(room.disconnect).not.toHaveBeenCalled();
+
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-room-state', {detail: {room_active: false, ready_account_count: 0}}));
+        await jest.advanceTimersByTimeAsync(7999);
+        expect(room.disconnect).not.toHaveBeenCalled();
+        await jest.advanceTimersByTimeAsync(1);
+        expect(room.disconnect).toHaveBeenCalledWith(false);
+    });
+
     test('screen share button stays hidden without display-media support', async () => {
         Object.defineProperty(window.navigator, 'mediaDevices', {
             configurable: true,
@@ -1671,15 +1771,16 @@ describe('citizens list presence refresh', () => {
         const shareButton = document.getElementById('global-citizens-screen-share');
         expect(shareButton.disabled).toBe(false);
         shareButton.click();
-        for (let index = 0; index < 32; index++) await Promise.resolve();
+        for (let index = 0; index < 48; index++) await Promise.resolve();
 
         expect(roomRef.room).toBeDefined();
         expect(roomRef.room.connect).toHaveBeenCalled();
-        expect(roomRef.room.localParticipant.setScreenShareEnabled).toHaveBeenCalledWith(true, {
+        expect(roomRef.room.localParticipant.createScreenTracks).toHaveBeenCalledWith({
             audio: {restrictOwnAudio: true},
             systemAudio: 'include',
             contentHint: 'detail',
         });
+        expect(roomRef.room.localParticipant.publishTrack).toHaveBeenCalledWith(roomRef.screenShareTracks[0]);
     });
 
     test('publishes and stops screen sharing from the topbar button', async () => {
@@ -1720,17 +1821,19 @@ describe('citizens list presence refresh', () => {
         expect(shareButton.classList.contains('tw-d-none')).toBe(false);
         shareButton.click();
         for (let index = 0; index < 12; index++) await Promise.resolve();
-        expect(roomRef.room.localParticipant.setScreenShareEnabled).toHaveBeenCalledWith(true, {
+        expect(roomRef.room.localParticipant.createScreenTracks).toHaveBeenCalledWith({
             audio: {restrictOwnAudio: true},
             systemAudio: 'include',
             contentHint: 'detail',
         });
+        expect(roomRef.room.localParticipant.publishTrack).toHaveBeenCalledWith(roomRef.screenShareTracks[0]);
 
         const localVideoEl = document.createElement('video');
+        roomRef.screenShareTracks[0].attach = () => localVideoEl;
         handlers.localTrackPublished({
             source: 'screen_share',
             kind: 'video',
-            track: {kind: 'video', attach: () => localVideoEl, mediaStreamTrack: {addEventListener: jest.fn()}},
+            track: roomRef.screenShareTracks[0],
         });
         expect(shareButton.getAttribute('aria-pressed')).toBe('true');
         expect(shareButton.getAttribute('aria-label')).toBe('Stop sharing screen');
@@ -1744,12 +1847,122 @@ describe('citizens list presence refresh', () => {
 
         shareButton.click();
         for (let index = 0; index < 12; index++) await Promise.resolve();
-        expect(roomRef.room.localParticipant.setScreenShareEnabled).toHaveBeenLastCalledWith(false);
-        handlers.localTrackUnpublished({source: 'screen_share', kind: 'video', track: {kind: 'video'}});
+        expect(roomRef.room.localParticipant.unpublishTrack).toHaveBeenCalledWith(roomRef.screenShareTracks[0], true);
+        expect(roomRef.screenShareTracks[0].stop).toHaveBeenCalled();
+        handlers.localTrackUnpublished({source: 'screen_share', kind: 'video', track: roomRef.screenShareTracks[0]});
         expect(grid.querySelectorAll('.tw-screen-share-tile')).toHaveLength(0);
         expect(shareButton.getAttribute('aria-pressed')).toBe('false');
         expect(shareButton.getAttribute('aria-label')).toBe('Share screen');
         expect(document.getElementById('citizens-screen-share-indicator').classList.contains('tw-d-none')).toBe(true);
+    });
+
+    test('republishes an uninterrupted screen share after transient room teardown without recapturing', async () => {
+        const getDisplayMedia = jest.fn().mockResolvedValue({});
+        Object.defineProperty(window.navigator, 'mediaDevices', {
+            configurable: true,
+            value: {getDisplayMedia},
+        });
+        const {handlers, roomRef} = await joinScreenShareRoom();
+        await startLocalScreenShare(handlers, roomRef);
+        const sharedTrack = roomRef.screenShareTracks[0];
+        const firstRoom = findRoomPublishingTrack(roomRef, sharedTrack);
+        const shareButton = document.getElementById('global-citizens-screen-share');
+        expect(document.getElementById('citizens-screen-share-grid').querySelectorAll('.tw-screen-share-tile')).toHaveLength(1);
+
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-room-state', {detail: {room_active: false, ready_account_count: 0}}));
+        await jest.advanceTimersByTimeAsync(8000);
+
+        expect(firstRoom.disconnect).toHaveBeenCalledWith(false);
+        expect(sharedTrack.stop).not.toHaveBeenCalled();
+        expect(shareButton.getAttribute('aria-pressed')).toBe('true');
+        expect(shareButton.classList.contains('tw-btn-success')).toBe(true);
+        expect(document.getElementById('citizens-screen-share-grid').querySelectorAll('.tw-screen-share-tile')).toHaveLength(0);
+
+        window.fetch = jest.fn().mockResolvedValue({
+            ok: true,
+            json: async () => ({url: 'wss://voice.example.test', token: 'reconnect-token', presence_key: 'b'.repeat(32), muted: true, preference_configured: true, disconnect_generation: 0}),
+        });
+        global.fetch = window.fetch;
+        const captureCountBeforeReconnect = getDisplayMedia.mock.calls.length;
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-room-state', {detail: {room_active: true, ready_account_count: 2}}));
+        for (let index = 0; index < 48; index++) await Promise.resolve();
+
+        const republishingRoom = roomRef.rooms.find((candidate) =>
+            candidate !== firstRoom && candidate.localParticipant.publishTrack.mock.calls.some(([publishedTrack]) => publishedTrack === sharedTrack));
+        expect(republishingRoom).toBeDefined();
+        expect(republishingRoom.localParticipant.createScreenTracks).not.toHaveBeenCalled();
+        expect(getDisplayMedia).toHaveBeenCalledTimes(captureCountBeforeReconnect);
+        expect(sharedTrack.stop).not.toHaveBeenCalled();
+        expect(shareButton.getAttribute('aria-pressed')).toBe('true');
+        expect(shareButton.classList.contains('tw-btn-success')).toBe(true);
+
+        handlers.localTrackPublished({source: 'screen_share', kind: 'video', track: sharedTrack});
+        expect(document.getElementById('citizens-screen-share-grid').querySelectorAll('.tw-screen-share-tile')).toHaveLength(1);
+    });
+
+    test('ended screen share capture is not republished after reconnect', async () => {
+        Object.defineProperty(window.navigator, 'mediaDevices', {
+            configurable: true,
+            value: {getDisplayMedia: jest.fn().mockResolvedValue({})},
+        });
+        const {handlers, roomRef} = await joinScreenShareRoom();
+        await startLocalScreenShare(handlers, roomRef);
+        const sharedTrack = roomRef.screenShareTracks[0];
+        const firstRoom = findRoomPublishingTrack(roomRef, sharedTrack);
+        const shareButton = document.getElementById('global-citizens-screen-share');
+
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-room-state', {detail: {room_active: false, ready_account_count: 0}}));
+        await jest.advanceTimersByTimeAsync(8000);
+        expect(firstRoom.disconnect).toHaveBeenCalledWith(false);
+        sharedTrack.mediaStreamTrack.readyState = 'ended';
+
+        window.fetch = jest.fn().mockResolvedValue({
+            ok: true,
+            json: async () => ({url: 'wss://voice.example.test', token: 'reconnect-token', presence_key: 'b'.repeat(32), muted: true, preference_configured: true, disconnect_generation: 0}),
+        });
+        global.fetch = window.fetch;
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-room-state', {detail: {room_active: true, ready_account_count: 2}}));
+        for (let index = 0; index < 48; index++) await Promise.resolve();
+
+        expect(roomRef.rooms.some((candidate) =>
+            candidate !== firstRoom && candidate.localParticipant.publishTrack.mock.calls.some(([publishedTrack]) => publishedTrack === sharedTrack))).toBe(false);
+        expect(sharedTrack.stop).toHaveBeenCalled();
+        expect(shareButton.getAttribute('aria-pressed')).toBe('false');
+        expect(shareButton.classList.contains('tw-btn-success')).toBe(false);
+    });
+
+    test('leaving the voice room stops screen share capture', async () => {
+        Object.defineProperty(window.navigator, 'mediaDevices', {
+            configurable: true,
+            value: {getDisplayMedia: jest.fn().mockResolvedValue({})},
+        });
+        const {handlers, roomRef} = await joinScreenShareRoom();
+        await startLocalScreenShare(handlers, roomRef);
+        const sharedTrack = roomRef.screenShareTracks[0];
+        const firstRoom = findRoomPublishingTrack(roomRef, sharedTrack);
+
+        document.getElementById('global-citizens-audio-join').click();
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+
+        expect(sharedTrack.stop).toHaveBeenCalled();
+        expect(firstRoom.disconnect.mock.calls[0]).toEqual([]);
+        expect(document.getElementById('global-citizens-screen-share').getAttribute('aria-pressed')).toBe('false');
+    });
+
+    test('pagehide stops screen share capture', async () => {
+        Object.defineProperty(window.navigator, 'mediaDevices', {
+            configurable: true,
+            value: {getDisplayMedia: jest.fn().mockResolvedValue({})},
+        });
+        const {handlers, roomRef} = await joinScreenShareRoom();
+        await startLocalScreenShare(handlers, roomRef);
+        const sharedTrack = roomRef.screenShareTracks[0];
+
+        window.dispatchEvent(new Event('pagehide'));
+
+        expect(sharedTrack.stop).toHaveBeenCalled();
+        expect(findRoomPublishingTrack(roomRef, sharedTrack).disconnect.mock.calls[0]).toEqual([]);
+        expect(document.getElementById('global-citizens-screen-share').getAttribute('aria-pressed')).toBe('false');
     });
 
     test('auto-opens the overlay for remote screen shares and respects manual dismissal', async () => {
@@ -2085,16 +2298,19 @@ describe('citizens list presence refresh', () => {
         return {handlers, roomRef};
     };
 
-    const startLocalScreenShare = async (handlers) => {
+    const startLocalScreenShare = async (handlers, roomRef) => {
         document.getElementById('global-citizens-screen-share').click();
         for (let index = 0; index < 12; index++) await Promise.resolve();
         handlers.localTrackPublished({
             source: 'screen_share',
             kind: 'video',
-            track: {kind: 'video', attach: () => document.createElement('video'), mediaStreamTrack: {addEventListener: jest.fn()}},
+            track: roomRef.screenShareTracks[0],
         });
         for (let index = 0; index < 4; index++) await Promise.resolve();
     };
+
+    const findRoomPublishingTrack = (roomRef, track) => roomRef.rooms.find((candidate) =>
+        candidate.localParticipant.publishTrack.mock.calls.some(([publishedTrack]) => publishedTrack === track));
 
     test('stops own screen share when a clearly newer remote share appears', async () => {
         Object.defineProperty(window.navigator, 'mediaDevices', {
@@ -2103,8 +2319,8 @@ describe('citizens list presence refresh', () => {
         });
         window.showToast = jest.fn();
         const {handlers, roomRef} = await joinScreenShareRoom();
-        await startLocalScreenShare(handlers);
-        expect(roomRef.room.localParticipant.setScreenShareEnabled).toHaveBeenCalledTimes(1);
+        await startLocalScreenShare(handlers, roomRef);
+        expect(roomRef.room.localParticipant.createScreenTracks).toHaveBeenCalledTimes(1);
 
         await jest.advanceTimersByTimeAsync(2000);
         const sharer = {sid: 'PA_older', identity: 'citizens-audio-bbb-ccc', name: 'Bob'};
@@ -2115,10 +2331,10 @@ describe('citizens list presence refresh', () => {
         );
         for (let index = 0; index < 12; index++) await Promise.resolve();
 
-        expect(roomRef.room.localParticipant.setScreenShareEnabled).toHaveBeenLastCalledWith(false);
+        expect(roomRef.room.localParticipant.unpublishTrack).toHaveBeenCalledWith(roomRef.screenShareTracks[0], true);
         expect(window.showToast).toHaveBeenCalledWith('Bob is now sharing their screen — your share was stopped');
 
-        handlers.localTrackUnpublished({source: 'screen_share', kind: 'video', track: {kind: 'video'}});
+        handlers.localTrackUnpublished({source: 'screen_share', kind: 'video', track: roomRef.screenShareTracks[0]});
         const grid = document.getElementById('citizens-screen-share-grid');
         expect(grid.querySelectorAll('.tw-screen-share-tile')).toHaveLength(1);
         expect(grid.querySelector('.tw-screen-share-name').textContent).toBe('Bob');
@@ -2142,8 +2358,8 @@ describe('citizens list presence refresh', () => {
         );
 
         await jest.advanceTimersByTimeAsync(2000);
-        await startLocalScreenShare(handlers);
-        expect(roomRef.room.localParticipant.setScreenShareEnabled).toHaveBeenCalledTimes(1);
+        await startLocalScreenShare(handlers, roomRef);
+        expect(roomRef.room.localParticipant.createScreenTracks).toHaveBeenCalledTimes(1);
         expect(document.getElementById('global-citizens-screen-share').getAttribute('aria-pressed')).toBe('true');
         expect(document.getElementById('citizens-screen-share-grid').querySelectorAll('.tw-screen-share-tile')).toHaveLength(2);
 
@@ -2154,7 +2370,7 @@ describe('citizens list presence refresh', () => {
             bob,
         );
         for (let index = 0; index < 8; index++) await Promise.resolve();
-        expect(roomRef.room.localParticipant.setScreenShareEnabled).toHaveBeenCalledTimes(1);
+        expect(roomRef.room.localParticipant.unpublishTrack).not.toHaveBeenCalled();
         expect(document.getElementById('global-citizens-screen-share').getAttribute('aria-pressed')).toBe('true');
 
         const carol = {sid: 'PB_carol', identity: 'citizens-audio-ccc-333', name: 'Carol'};
@@ -2165,7 +2381,7 @@ describe('citizens list presence refresh', () => {
         );
         for (let index = 0; index < 12; index++) await Promise.resolve();
 
-        expect(roomRef.room.localParticipant.setScreenShareEnabled).toHaveBeenLastCalledWith(false);
+        expect(roomRef.room.localParticipant.unpublishTrack).toHaveBeenCalledWith(roomRef.screenShareTracks[0], true);
         expect(window.showToast).toHaveBeenCalledWith('Carol is now sharing their screen — your share was stopped');
         delete window.showToast;
     });
@@ -2404,7 +2620,7 @@ describe('citizens list presence refresh', () => {
         document.querySelectorAll('[data-citizens-audio-device-option]')[1].click();
         for (let index = 0; index < 12; index++) await Promise.resolve();
         expect(room.options.audioCaptureDefaults.deviceId).toEqual({ideal: 'mic-1'});
-        expect(room.localParticipant.unpublishTrack).toHaveBeenCalledWith(micTrack);
+        expect(room.localParticipant.unpublishTrack).toHaveBeenCalledWith(micTrack, true);
         expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(true);
         expect(JSON.parse(window.localStorage.getItem('wikikracja:citizens-audio:device:devpick3'))).toEqual({id: 'mic-1', label: 'USB Microphone'});
 
@@ -2412,7 +2628,7 @@ describe('citizens list presence refresh', () => {
         document.querySelectorAll('[data-citizens-audio-device-option]')[0].click();
         for (let index = 0; index < 12; index++) await Promise.resolve();
         expect(room.options.audioCaptureDefaults.deviceId).toBeUndefined();
-        expect(room.localParticipant.unpublishTrack).toHaveBeenCalledWith(micTrack);
+        expect(room.localParticipant.unpublishTrack).toHaveBeenCalledWith(micTrack, true);
         expect(window.localStorage.getItem('wikikracja:citizens-audio:device:devpick3')).toBeNull();
     });
 

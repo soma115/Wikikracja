@@ -156,11 +156,13 @@ function initializeCitizensAudioPresence() {
     if (!citizensLink || !indicator) return;
 
     let inFlight = false;
-    const publishPresence = (keys, microphoneStates, qualities = {}, roomActive = false, readyAccountCount = 0) => {
+    const publishPresence = (keys, microphoneStates, qualities = {}, roomActive = null, readyAccountCount = 0) => {
         window.wkCitizensAudioPresenceKeys = keys;
         window.wkCitizensAudioMicrophoneStates = microphoneStates;
         window.wkCitizensAudioQualities = qualities;
-        document.dispatchEvent(new CustomEvent('wk:citizens-audio-presence', {detail: {presenceKeys: keys, microphoneStates, qualities, room_active: roomActive, ready_account_count: readyAccountCount}}));
+        const detail = {presenceKeys: keys, microphoneStates, qualities, ready_account_count: readyAccountCount};
+        if (typeof roomActive === 'boolean') detail.room_active = roomActive;
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-presence', {detail}));
     };
     const refresh = async () => {
         if (document.hidden || inFlight) return;
@@ -171,11 +173,7 @@ function initializeCitizensAudioPresence() {
                 cache: 'no-store',
                 headers: {Accept: 'application/json'},
             });
-            if (!response.ok) {
-                indicator.classList.add('tw-d-none');
-                publishPresence([], {}, {}, false, 0);
-                return;
-            }
+            if (!response.ok) return;
             const data = await response.json();
             const presenceKeys = Array.isArray(data.presence_keys)
                 ? data.presence_keys.filter((key) => typeof key === 'string' && /^[a-f0-9]{32}$/.test(key))
@@ -193,15 +191,13 @@ function initializeCitizensAudioPresence() {
                     if (validKeys.has(key) && ['excellent', 'good', 'poor', 'lost'].includes(quality)) qualities[key] = quality;
                 });
             }
-            publishPresence(presenceKeys, microphoneStates, qualities, data.room_active === true, Number.isInteger(data.ready_account_count) ? data.ready_account_count : 0);
+            publishPresence(presenceKeys, microphoneStates, qualities, data.room_active, Number.isInteger(data.ready_account_count) ? data.ready_account_count : 0);
             if (typeof data.present === 'boolean') {
                 indicator.classList.toggle('tw-d-none', !data.present);
             } else {
                 indicator.classList.add('tw-d-none');
             }
         } catch (_) {
-            indicator.classList.add('tw-d-none');
-            publishPresence([], {}, {}, false, 0);
         } finally {
             inFlight = false;
         }

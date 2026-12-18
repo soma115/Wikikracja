@@ -24,17 +24,17 @@ Udostępnianie ekranu (i w ogóle pokój głosowy) nie może być zrywane przez 
 
 Plik: `chat/static/chat/js/presence.js` (funkcja `refresh`, linie ~165-208)
 
-- [ ] Ścieżka błędu (`!response.ok` oraz `catch`) nie publikuje już `publishPresence([], {}, {}, false, 0)` — zamiast tego nie publikuje stanu pokoju wcale (transjentny błąd sieci nie może udawać wiedzy o stanie pokoju). `applyRoomState` już ignoruje wartości nie-booleowskie, więc autorytetem pozostają dokładne broadcasty websocketowe.
-- [ ] Odpowiedź 200 bez pola `room_active` (stary backend) traktowana jako „nieznane", nie jako `false` — propagować wyłącznie prawdziwe booleany.
-- [ ] Wskaźnik sidebara przy błędzie zachowuje poprzedni stan zamiast znikać (kosmetyka, spójna z fail-open).
+- [x] Ścieżka błędu (`!response.ok` oraz `catch`) nie publikuje już `publishPresence([], {}, {}, false, 0)` — zamiast tego nie publikuje stanu pokoju wcale (transjentny błąd sieci nie może udawać wiedzy o stanie pokoju). `applyRoomState` już ignoruje wartości nie-booleowskie, więc autorytetem pozostają dokładne broadcasty websocketowe.
+- [x] Odpowiedź 200 bez pola `room_active` (stary backend) traktowana jako „nieznane", nie jako `false` — propagować wyłącznie prawdziwe booleany.
+- [x] Wskaźnik sidebara przy błędzie zachowuje poprzedni stan zamiast znikać (kosmetyka, spójna z fail-open).
 
 ### Faza 2 — histereza przy teardown pokoju (obrona w głąb)
 
 Plik: `obywatele/static/obywatele/js/citizens_list.js` (`applyRoomState`, linie ~1417-1429)
 
-- [ ] Odczyt `room_active: false` nie zrywa pokoju natychmiast — uruchamia timer łaski (8 s, nazwana stała u góry pliku). Odczyt `true` przed upływem kasuje timer.
-- [ ] Dopiero upływ timera przy niezmienionym `false` wywołuje `disconnectLocalRoom()`.
-- [ ] Odczyt `true` zachowuje natychmiastowość (connect bez opóźnienia). Łaska dotyczy wszystkich źródeł stanu (poll, broadcasty, heartbeaty) jednolicie.
+- [x] Odczyt `room_active: false` nie zrywa pokoju natychmiast — uruchamia timer łaski (8 s, nazwana stała u góry pliku). Odczyt `true` przed upływem kasuje timer.
+- [x] Dopiero upływ timera przy niezmienionym `false` wywołuje `disconnectLocalRoom()`.
+- [x] Odczyt `true` zachowuje natychmiastowość (connect bez opóźnienia). Łaska dotyczy wszystkich źródeł stanu (poll, broadcasty, heartbeaty) jednolicie.
 
 ### Faza 3 — zachowanie przechwytywania przez transjentne rozłączenia
 
@@ -42,26 +42,26 @@ Plik: `obywatele/static/obywatele/js/citizens_list.js`
 
 Rozdzielenie intencji użytkownika („udostępniam") od stanu połączenia („pokój połączony"):
 
-- [ ] `disconnectLocalRoom()` i ścieżka flipu własności w `reconcileAudioOwnership` wywołują `room.disconnect(false)` — tory ekranu nie są zatrzymywane przy transjentnym rozłączeniu. Świadome opuszczenie (`leaveLocalSession`, `pagehide`) zatrzymuje tory jak dotychczas.
-- [ ] `resetScreenShareState()` rozszczepione: część połączeniowa (kafelki, claims) czyszczona przy disconnect, ale `sharingScreen` (intencja) i referencje torów przeżywają transjentne rozłączenie.
-- [ ] Przejście z `setScreenShareEnabled` na jawne `createScreenTracks` + `publishTrack` (te same opcje: `audio` z `restrictOwnAudio`, `systemAudio: 'include'`, `contentHint: 'detail'`), żeby mieć referencje do torów niezależne od cyklu życia pokoju.
-- [ ] Po udanym reconnect w `connectToRoom`: jeśli `sharingScreen` trwa i tor żyje (`readyState === 'live'`), republikacja przez `publishTrack` bez ponownego `getDisplayMedia` — brak systemowego pickera, użytkownik zauważa tylko ciągłość. Jeśli tor umarł (`ended` — użytkownik zatrzymał z paska przeglądarki), intencja czyszczona, nic nie republikowane. Integracja z przejmowaniem: `myScreenShareStartedAt` liczone od republikacji.
-- [ ] Audyt mikrofonu: ścieżki unpublish mikrofonu (przełączanie urządzenia) muszą jawnie przekazywać `stopOnUnpublish = true` — zachowanie zwalniania urządzenia bez zmian. Bez globalnego `stopLocalTrackOnUnpublish: false` (patrz diagnoza).
+- [x] `disconnectLocalRoom()` i ścieżka flipu własności w `reconcileAudioOwnership` wywołują `room.disconnect(false)` — tory ekranu nie są zatrzymywane przy transjentnym rozłączeniu. Świadome opuszczenie (`leaveLocalSession`, `pagehide`) zatrzymuje tory jak dotychczas.
+- [x] `resetScreenShareState()` rozszczepione: część połączeniowa (kafelki, claims) czyszczona przy disconnect, ale `sharingScreen` (intencja) i referencje torów przeżywają transjentne rozłączenie.
+- [x] Przejście z `setScreenShareEnabled` na jawne `createScreenTracks` + `publishTrack` (te same opcje: `audio` z `restrictOwnAudio`, `systemAudio: 'include'`, `contentHint: 'detail'`), żeby mieć referencje do torów niezależne od cyklu życia pokoju.
+- [x] Po udanym reconnect w `connectToRoom`: jeśli `sharingScreen` trwa i tor żyje (`readyState === 'live'`), republikacja przez `publishTrack` bez ponownego `getDisplayMedia` — brak systemowego pickera, użytkownik zauważa tylko ciągłość. Jeśli tor umarł (`ended` — użytkownik zatrzymał z paska przeglądarki), intencja czyszczona, nic nie republikowane. Integracja z przejmowaniem: `myScreenShareStartedAt` liczone od republikacji.
+- [x] Audyt mikrofonu: ścieżki unpublish mikrofonu (przełączanie urządzenia) muszą jawnie przekazywać `stopOnUnpublish = true` — zachowanie zwalniania urządzenia bez zmian. Bez globalnego `stopLocalTrackOnUnpublish: false` (patrz diagnoza).
 
 ### Faza 4 — instrumentacja diagnostyczna
 
-- [ ] `console.warn` z oznaczeniem źródła przy: teardown z `applyRoomState`, flipie własności, `Disconnected` (z powodem SDK), republikacji udostępniania. Małe, zostaje na stałe — kolejne zgłoszenie z produkcji od razu wskaże strzelającą ścieżkę.
+- [x] `console.warn` z oznaczeniem źródła przy: teardown z `applyRoomState`, flipie własności, `Disconnected` (z powodem SDK), republikacji udostępniania. Małe, zostaje na stałe — kolejne zgłoszenie z produkcji od razu wskaże strzelającą ścieżkę.
 
 ## Weryfikacja
 
-- [ ] **Jest** (`obywatele/static/obywatele/js/__tests__/citizens_list.test.js` + testy presence):
+- [x] **Jest** (`obywatele/static/obywatele/js/__tests__/citizens_list.test.js` + testy presence):
   - nieudany poll / poll bez `room_active` nie powoduje teardown pokoju (test przy linii ~951 oczekuje starego zachowania — do aktualizacji);
   - pojedynczy `false` nie zrywa; utrzymany `false` zrywa po łasce; `true` w trakcie łaski anuluje teardown;
   - po symulowanym disconnect+reconnect udostępnianie republikowane bez ponownego `getDisplayMedia`, guzik nie traci zieleni;
   - `leaveLocalSession`/`pagehide` nadal zatrzymują przechwytywanie.
-- [ ] **Pełny runner:** `.venv\Scripts\python.exe scripts\run_tests.py`.
+- [x] **Pełny runner:** `.venv\Scripts\python.exe scripts\run_tests.py`.
 - [ ] **Test manualny przez internet** (z drugim uczestnikiem): udostępnianie + kilka minut klikania po podstronach + chwilowe problemy sieci; kontrola logów z fazy 4.
-- [ ] Wpis w `docs/LOG_AI.md` po implementacji.
+- [x] Wpis w `docs/LOG_AI.md` po implementacji.
 
 ## Spostrzeżenia poboczne (poza zakresem)
 

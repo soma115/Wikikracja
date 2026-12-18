@@ -30,8 +30,10 @@ klucz `<room>:audio-ownership:<user_id>` przechowujący `session_id`):
 - **Transfer:** gdy właściciel zniknie (zamknięcie zakładki, crash, utrata
   sieci), lease wygasa i najbliższy heartbeat pasywnej sesji przejmuje
   własność. Klient wykrywa zmianę `is_owner` w odpowiedzi heartbeatu
-  (`reconcileAudioOwnership`), rozłącza pokój i łączy się ponownie —
-  reconnect pobiera świeży token i aplikuje nową rolę.
+  (`reconcileAudioOwnership`), rozłącza pokój przez `disconnect(false)` i
+  łączy się ponownie — reconnect pobiera świeży token i aplikuje nową rolę.
+  Przejściowe rozłączenie nie zatrzymuje przechwytywania ekranu, natomiast
+  tor mikrofonu jest zatrzymywany przed odłączeniem starego pokoju.
 - **Token:** `citizens_audio_token` zwraca `is_owner` w JSON. Dla sesji
   pasywnej grant `canPublishSources` nie zawiera `microphone`, więc serwer
   LiveKit odrzuciłby publikację mikrofonu nawet przy błędnym kliencie.
@@ -125,14 +127,22 @@ Obok dźwięku użytkownicy połączeni z pokojem mogą udostępniać ekran
   dołączyć użytkownika do rozmowy; w tej ścieżce klient czeka na
   połączenie LiveKit przed rozpoczęciem publikacji. Gotowość tego
   samego konta na innym urządzeniu nie liczy się jako druga osoba.
-  `setScreenShareEnabled(true, {audio: {restrictOwnAudio: true},
+  `createScreenTracks({audio: {restrictOwnAudio: true},
   systemAudio: 'include', contentHint: 'detail'})` pozwala wybrać
   dźwięk systemowy tam, gdzie przeglądarka go oferuje;
   `contentHint: 'detail'` prosi system o maksymalną jakość tekstu.
+  Uzyskane `LocalTrack` są publikowane jawnie przez `publishTrack`, więc
+  referencje do przechwytywania nie zależą od cyklu życia obiektu pokoju.
   Zatrzymanie: ponowny klik, przycisk stop w chooserze przeglądarki
   albo zakończenie ścieżki — `ended` na `MediaStreamTrack` jest
-  nasłuchiwane i wyłącza publikację. Udostępnianie **nigdy** nie
-  wznawia się automatycznie po reloadzie.
+  nasłuchiwane i wyłącza publikację. Transjentne rozłączenie pokoju
+  (chwilowy błąd odczytu stanu albo flip własności) zdejmuje publikację,
+  ale nie zatrzymuje żywych torów; po reconnect są one republikowane bez
+  ponownego systemowego pickera. Odczyt `room_active: false` ma też
+  8-sekundową histerezę, żeby pojedynczy błąd sieci nie zrywał pokoju.
+  Świadome wyjście z rozmowy, `pagehide` i martwy (`ended`) tor nadal
+  kończą przechwytywanie. Udostępnianie **nigdy** nie wznawia się
+  automatycznie po reloadzie.
 - **Pokój:** `new Room({adaptiveStream: true, dynacast: true})` —
   subskrypcja wideo jest zarządzana dynamicznie (niższa jakość
   dla nieaktywnego kafelka, pause dla całkowicie niewidocznego).
