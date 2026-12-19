@@ -24,11 +24,6 @@ class RichTextWidget(forms.Textarea):
     Allowed tags are defined centrally in `core.richtext.ALLOWED_TAGS`.
     """
 
-    class Media:
-        # DOMPurify is loaded globally by home/base.html (used by both chat and
-        # this widget), so we only declare the widget-specific JS here.
-        js = ('common/js/richtext-input.js',)
-
     def __init__(self, attrs=None, max_length=None, placeholder=''):
         super().__init__(attrs)
         self.max_length = max_length
@@ -73,10 +68,6 @@ class CounterTextarea(forms.Textarea):
     tags, no sanitization round-trip — so the on-screen counter always
     matches the backend's ``max_length`` validation exactly.
     """
-
-    class Media:
-        js = ('common/js/textarea-counter.js',)
-        # .tw-msg-counter/.tw-msg-counter--warn/.tw-msg-counter--error styles are in tailwind.css (global).
 
     def __init__(self, attrs=None, max_length=None):
         self.max_length = max_length

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 13:11+0100\n"
+"POT-Creation-Date: 2026-12-19 14:32+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -94,7 +94,7 @@ msgstr "Tytuł"
 #: .\categories\templates\categories\_category_manager_init.html:30
 #: .\events\models.py:20 .\events\templates\events\_event_card.html:67
 #: .\resources\models.py:27 .\tasks\templates\tasks\_task_card.html:79
-#: .\tasks\templates\tasks\task_detail.html:15 .\zzz\scheduler.py:211
+#: .\tasks\templates\tasks\task_detail.html:16 .\zzz\scheduler.py:211
 msgid "Description"
 msgstr "Opis"
 
@@ -229,7 +229,9 @@ msgstr "Usuń"
 #: .\home\templates\home\site_admin.html:58
 #: .\obywatele\templates\obywatele\_citizen_detail_actions.html:4
 #: .\obywatele\templates\obywatele\my_profile.html:220
-#: .\tasks\templates\tasks\task_detail.html:48
+#: .\tasks\templates\tasks\task_detail.html:34
+#: .\tasks\templates\tasks\task_detail.html:53
+#: .\tasks\templates\tasks\task_detail.html:70
 msgid "Edit"
 msgstr "Edytuj"
 
@@ -245,9 +247,9 @@ msgstr "Czy na pewno chcesz usunąć tą ankietę?"
 #: .\ankiety\templates\ankiety\_survey_detail_meta.html:9
 #: .\ankiety\templates\ankiety\_survey_detail_meta.html:11
 #: .\ankiety\templates\ankiety\survey_list.html:47
-#: .\tasks\templates\tasks\task_detail.html:21
-#: .\tasks\templates\tasks\task_detail.html:119
-#: .\tasks\templates\tasks\task_detail.html:156
+#: .\tasks\templates\tasks\task_detail.html:22
+#: .\tasks\templates\tasks\task_detail.html:142
+#: .\tasks\templates\tasks\task_detail.html:179
 msgid "Votes"
 msgstr "Głosy"
 
@@ -299,8 +301,8 @@ msgstr "Brak opcji."
 #: .\bookkeeping\templates\bookkeeping\_list_search.html:3
 #: .\bookkeeping\templates\bookkeeping\_resource_search.html:58
 #: .\glosowania\templates\glosowania\_search.html:5
-#: .\home\templates\home\base.html:338 .\home\templates\home\base.html:340
-#: .\home\templates\home\base.html:350 .\home\templates\home\search.html:15
+#: .\home\templates\home\base.html:340 .\home\templates\home\base.html:342
+#: .\home\templates\home\base.html:352 .\home\templates\home\search.html:15
 #: .\home\templates\home\search.html:37
 #: .\tasks\templates\tasks\_task_search.html:7
 msgid "Search"
@@ -365,7 +367,7 @@ msgstr "Dodaj ankietę"
 #: .\obywatele\templates\obywatele\my_profile.html:188
 #: .\obywatele\templates\obywatele\my_profile.html:208
 #: .\obywatele\templates\obywatele\szczegoly.html:129
-#: .\tasks\templates\tasks\task_detail.html:301
+#: .\tasks\templates\tasks\task_detail.html:324
 #: .\tasks\templates\tasks\task_form.html:21
 msgid "Save"
 msgstr "Zapisz"
@@ -588,7 +590,8 @@ msgstr "Zaktualizowane"
 #: .\tasks\templates\tasks\_task_card.html:46
 #: .\tasks\templates\tasks\_task_detail_meta.html:31
 #: .\tasks\templates\tasks\_task_detail_meta.html:33
-#: .\tasks\templates\tasks\task_form.html:88
+#: .\tasks\templates\tasks\task_detail.html:60
+#: .\tasks\templates\tasks\task_form.html:88 .\tasks\tests\test_views.py:573
 msgid "Category"
 msgstr "Kategoria"
 
@@ -821,9 +824,9 @@ msgstr "Utwórz ogłoszenie"
 #: .\obywatele\templates\obywatele\my_profile.html:207
 #: .\obywatele\templates\obywatele\my_profile.html:439
 #: .\tasks\templates\tasks\task_close.html:22
-#: .\tasks\templates\tasks\task_detail.html:74
-#: .\tasks\templates\tasks\task_detail.html:94
-#: .\tasks\templates\tasks\task_detail.html:289
+#: .\tasks\templates\tasks\task_detail.html:96
+#: .\tasks\templates\tasks\task_detail.html:116
+#: .\tasks\templates\tasks\task_detail.html:312
 #: .\templates\allauth\account\confirm_login_code.html:26
 msgid "Cancel"
 msgstr "Anuluj"
@@ -1190,7 +1193,7 @@ msgstr "Miejscowość"
 #: .\bookkeeping\templates\bookkeeping\_partner_card.html:26
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:47
 #: .\bookkeeping\views\partners.py:13 .\tasks\forms.py:17 .\tasks\models.py:67
-#: .\tasks\templates\tasks\task_detail.html:45
+#: .\tasks\templates\tasks\task_detail.html:67
 #: .\tasks\templates\tasks\task_form.html:106
 msgid "Notes"
 msgstr "Notatki"
@@ -1305,7 +1308,7 @@ msgstr "E-mail"
 msgid "Push"
 msgstr "Push"
 
-#: .\bookkeeping\models.py:189 .\tasks\templates\tasks\task_detail.html:236
+#: .\bookkeeping\models.py:189 .\tasks\templates\tasks\task_detail.html:259
 #: .\tasks\templates\tasks\task_help.html:20
 msgid "Pending"
 msgstr "Oczekujące"
@@ -1505,7 +1508,7 @@ msgstr "Wspólna własność społeczności"
 
 #: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:28
 #: .\chat\i18n.py:18 .\chat\templates\chat\chat.html:307
-#: .\chat\templates\chat\chat.html:391 .\home\templates\home\base.html:386
+#: .\chat\templates\chat\chat.html:391 .\home\templates\home\base.html:388
 #: .\home\templates\home\includes\modal_header.html:14
 msgid "Close"
 msgstr "Zamknij"
@@ -1598,7 +1601,7 @@ msgstr "Jest walutą"
 #: .\glosowania\templates\glosowania\szczegoly.html:62
 #: .\obywatele\templates\obywatele\szczegoly.html:74
 #: .\site_settings\params.py:133 .\tasks\forms.py:15
-#: .\tasks\templates\tasks\task_detail.html:36
+#: .\tasks\templates\tasks\task_detail.html:42
 msgid "Yes"
 msgstr "Tak"
 
@@ -1608,7 +1611,7 @@ msgstr "Tak"
 #: .\glosowania\templates\glosowania\szczegoly.html:63
 #: .\obywatele\templates\obywatele\szczegoly.html:74
 #: .\site_settings\params.py:133 .\tasks\forms.py:15
-#: .\tasks\templates\tasks\task_detail.html:36
+#: .\tasks\templates\tasks\task_detail.html:42
 msgid "No"
 msgstr "Nie"
 
@@ -1676,8 +1679,8 @@ msgstr "Działania"
 #: .\bookkeeping\templates\bookkeeping\confirm_delete.html:68
 #: .\categories\templates\categories\_category_manager_init.html:31
 #: .\home\templates\home\includes\delete_modal.html:11
-#: .\tasks\templates\tasks\task_detail.html:74
-#: .\tasks\templates\tasks\task_detail.html:94
+#: .\tasks\templates\tasks\task_detail.html:96
+#: .\tasks\templates\tasks\task_detail.html:116
 msgid "This action cannot be undone."
 msgstr "To działanie nie może być odwrócone."
 
@@ -2048,8 +2051,8 @@ msgstr "Nie można usunąć zasobu, ponieważ jest w użyciu. Usuń najpierw wsz
 #: .\glosowania\templatetags\glosowania_stepper.py:53
 #: .\home\templates\home\site_admin.html:38
 #: .\home\templates\home\site_admin.html:186
-#: .\tasks\templates\tasks\task_detail.html:290
-#: .\tasks\templates\tasks\task_detail.html:300
+#: .\tasks\templates\tasks\task_detail.html:313
+#: .\tasks\templates\tasks\task_detail.html:323
 msgid "Add"
 msgstr "Dodaj"
 
@@ -2233,7 +2236,7 @@ msgstr "Jutro"
 msgid "Anonymous"
 msgstr "Anonim"
 
-#: .\chat\i18n.py:13 .\home\templates\home\base.html:446
+#: .\chat\i18n.py:13 .\home\templates\home\base.html:448
 msgid "Enable Notifications"
 msgstr "Włącz powiadomienia"
 
@@ -3086,7 +3089,7 @@ msgid "Add to Google Calendar"
 msgstr "Dodaj do swojego Kalendarza Google"
 
 #: .\events\templates\events\_event_card.html:56 .\events\views.py:29
-#: .\home\navigation.py:13 .\home\templates\home\base.html:413
+#: .\home\navigation.py:13 .\home\templates\home\base.html:415
 #: .\home\templates\home\home.html:474 .\home\views.py:42
 #: .\obywatele\views\profile.py:98
 msgid "Calendar"
@@ -3893,7 +3896,7 @@ msgstr "Za"
 
 #: .\glosowania\templates\glosowania\szczegoly.html:85 .\tasks\models.py:191
 #: .\tasks\templates\tasks\_task_card.html:127
-#: .\tasks\templates\tasks\task_detail.html:147
+#: .\tasks\templates\tasks\task_detail.html:170
 msgid "Against"
 msgstr "Przeciw"
 
@@ -4190,14 +4193,14 @@ msgstr "Głosowania"
 msgid "…"
 msgstr "…"
 
-#: .\home\navigation.py:41 .\home\templates\home\base.html:366
+#: .\home\navigation.py:41 .\home\templates\home\base.html:368
 #: .\home\templates\home\home.html:87 .\home\templates\home\home.html:118
 #: .\home\templates\home\home.html:463
-#: .\tasks\templates\tasks\task_detail.html:344
+#: .\tasks\templates\tasks\task_detail.html:367
 msgid "Activity"
 msgstr "Aktywność"
 
-#: .\home\navigation.py:43 .\home\templates\home\base.html:172
+#: .\home\navigation.py:43 .\home\templates\home\base.html:174
 #: .\home\tests.py:66
 msgid "Settings"
 msgstr "Ustawienia"
@@ -4253,271 +4256,271 @@ msgstr "Oznacz jako przeczytane"
 msgid "No activity"
 msgstr "Brak aktywności"
 
-#: .\home\templates\home\base.html:103 .\home\templates\home\base.html:112
+#: .\home\templates\home\base.html:105 .\home\templates\home\base.html:114
 #: .\zzz\templatetags\citizen_filters.py:21
 msgid "Active now"
 msgstr "Aktywny teraz"
 
-#: .\home\templates\home\base.html:104
+#: .\home\templates\home\base.html:106
 msgid "Active 1 minute ago"
 msgstr "Aktywny 1 minutę temu"
 
-#: .\home\templates\home\base.html:105
+#: .\home\templates\home\base.html:107
 #, python-format
 msgid "Active %%s minutes ago"
 msgstr "Aktywny %%s minut temu"
 
-#: .\home\templates\home\base.html:106
+#: .\home\templates\home\base.html:108
 msgid "Active 1 hour ago"
 msgstr "Aktywny 1 godzinę temu"
 
-#: .\home\templates\home\base.html:107
+#: .\home\templates\home\base.html:109
 #, python-format
 msgid "Active %%s hours ago"
 msgstr "Aktywny %%s godzin temu"
 
-#: .\home\templates\home\base.html:108
+#: .\home\templates\home\base.html:110
 #, python-format
 msgid "Active yesterday at %%s"
 msgstr "Aktywny wczoraj o %%s"
 
-#: .\home\templates\home\base.html:109
+#: .\home\templates\home\base.html:111
 #, python-format
 msgid "Active %%s days ago"
 msgstr "Aktywny %%s dni temu"
 
-#: .\home\templates\home\base.html:110
+#: .\home\templates\home\base.html:112
 #, python-format
 msgid "Active on %%s"
 msgstr "Aktywny %%s"
 
-#: .\home\templates\home\base.html:113 .\zzz\templatetags\citizen_filters.py:21
+#: .\home\templates\home\base.html:115 .\zzz\templatetags\citizen_filters.py:21
 msgid "Active recently"
 msgstr "Aktywny niedawno"
 
-#: .\home\templates\home\base.html:114 .\zzz\templatetags\citizen_filters.py:21
+#: .\home\templates\home\base.html:116 .\zzz\templatetags\citizen_filters.py:21
 #: .\zzz\templatetags\citizen_filters.py:26
 msgid "No recent activity"
 msgstr "Brak świeżej aktywności"
 
-#: .\home\templates\home\base.html:117 .\home\templates\home\base.html:119
+#: .\home\templates\home\base.html:119 .\home\templates\home\base.html:121
 #: .\zzz\templatetags\citizen_filters.py:26
 msgid "Application activity"
 msgstr "Aktywność w aplikacji"
 
-#: .\home\templates\home\base.html:118 .\zzz\templatetags\citizen_filters.py:26
+#: .\home\templates\home\base.html:120 .\zzz\templatetags\citizen_filters.py:26
 msgid "Push notification received"
 msgstr "Odebrano powiadomienie push"
 
-#: .\home\templates\home\base.html:162
+#: .\home\templates\home\base.html:164
 msgid "Someone else is ready for a group conversation"
 msgstr "Ktoś jest gotowy do rozmowy grupowej"
 
-#: .\home\templates\home\base.html:178
+#: .\home\templates\home\base.html:180
 msgid "Log out"
 msgstr "Wyloguj"
 
-#: .\home\templates\home\base.html:184
+#: .\home\templates\home\base.html:186
 msgid "Close menu"
 msgstr "Zwiń menu"
 
-#: .\home\templates\home\base.html:190
+#: .\home\templates\home\base.html:192
 msgid "Collapse/expand menu"
 msgstr "Zwiń/rozwiń menu"
 
-#: .\home\templates\home\base.html:220
+#: .\home\templates\home\base.html:222
 msgid "Open navigation"
 msgstr "Otwórz nawigację"
 
-#: .\home\templates\home\base.html:223 .\home\templates\home\base.html:402
+#: .\home\templates\home\base.html:225 .\home\templates\home\base.html:404
 msgid "Home"
 msgstr "Strona główna"
 
-#: .\home\templates\home\base.html:246 .\home\templates\home\base.html:255
-#: .\home\templates\home\base.html:256
+#: .\home\templates\home\base.html:248 .\home\templates\home\base.html:257
+#: .\home\templates\home\base.html:258
 msgid "Join group conversation"
 msgstr "Dołącz do rozmowy"
 
-#: .\home\templates\home\base.html:247
+#: .\home\templates\home\base.html:249
 msgid "Leave group conversation on all devices"
 msgstr "Opuść rozmowę na wszystkich urządzeniach"
 
-#: .\home\templates\home\base.html:248
+#: .\home\templates\home\base.html:250
 msgid "Very good connection"
 msgstr "Bardzo dobra jakość połączenia"
 
-#: .\home\templates\home\base.html:249
+#: .\home\templates\home\base.html:251
 msgid "Good connection"
 msgstr "Dobra jakość połączenia"
 
-#: .\home\templates\home\base.html:250
+#: .\home\templates\home\base.html:252
 msgid "Connection quality degraded"
 msgstr "Pogorszona jakość połączenia"
 
-#: .\home\templates\home\base.html:251
+#: .\home\templates\home\base.html:253
 msgid "Poor connection"
 msgstr "Słaba jakość połączenia"
 
-#: .\home\templates\home\base.html:252
+#: .\home\templates\home\base.html:254
 msgid "Connection lost"
 msgstr "Połączenie utracone"
 
-#: .\home\templates\home\base.html:253
+#: .\home\templates\home\base.html:255
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:12
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:45
 msgid "Connection quality unknown"
 msgstr "Nieznana jakość połączenia"
 
-#: .\home\templates\home\base.html:254
+#: .\home\templates\home\base.html:256
 msgid "Incoming audio packet loss"
 msgstr "Utrata pakietów przy odbiorze audio"
 
-#: .\home\templates\home\base.html:267
+#: .\home\templates\home\base.html:269
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:12
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:44
 msgid "Microphone on"
 msgstr "Mikrofon włączony"
 
-#: .\home\templates\home\base.html:268 .\home\templates\home\base.html:270
-#: .\home\templates\home\base.html:271
+#: .\home\templates\home\base.html:270 .\home\templates\home\base.html:272
+#: .\home\templates\home\base.html:273
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:12
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:44
 msgid "Microphone off"
 msgstr "Mikrofon wyłączony"
 
-#: .\home\templates\home\base.html:269
+#: .\home\templates\home\base.html:271
 msgid "Microphone capture did not resume after returning to the browser. Check the microphone permission or rejoin the group conversation."
 msgstr "Przechwytywanie mikrofonu nie wznowiło się po powrocie do przeglądarki. Sprawdź uprawnienie mikrofonu albo dołącz ponownie do rozmowy grupowej."
 
-#: .\home\templates\home\base.html:282
+#: .\home\templates\home\base.html:284
 msgid "System default microphone"
 msgstr "Domyślny mikrofon systemowy"
 
-#: .\home\templates\home\base.html:283
+#: .\home\templates\home\base.html:285
 msgid "Microphone"
 msgstr "Mikrofon"
 
-#: .\home\templates\home\base.html:284 .\home\templates\home\base.html:285
+#: .\home\templates\home\base.html:286 .\home\templates\home\base.html:287
 msgid "Choose microphone"
 msgstr "Wybierz mikrofon"
 
-#: .\home\templates\home\base.html:298
+#: .\home\templates\home\base.html:300
 msgid "Meeting transcription on"
 msgstr "Transkrypcja spotkania włączona"
 
-#: .\home\templates\home\base.html:299 .\home\templates\home\base.html:302
-#: .\home\templates\home\base.html:303
+#: .\home\templates\home\base.html:301 .\home\templates\home\base.html:304
+#: .\home\templates\home\base.html:305
 msgid "Meeting transcription off"
 msgstr "Transkrypcja spotkania wyłączona"
 
-#: .\home\templates\home\base.html:300
+#: .\home\templates\home\base.html:302
 msgid "Transcription is available when at least two people are in the group conversation"
 msgstr "Transkrypcja jest dostępna, gdy w rozmowie grupowej są co najmniej dwie osoby"
 
-#: .\home\templates\home\base.html:301
+#: .\home\templates\home\base.html:303
 msgid "Meeting transcription is not configured"
 msgstr "Transkrypcja spotkania nie jest skonfigurowana"
 
-#: .\home\templates\home\base.html:311 .\home\templates\home\base.html:314
-#: .\home\templates\home\base.html:315
+#: .\home\templates\home\base.html:313 .\home\templates\home\base.html:316
+#: .\home\templates\home\base.html:317
 msgid "Share screen"
 msgstr "Udostępnij ekran"
 
-#: .\home\templates\home\base.html:312
+#: .\home\templates\home\base.html:314
 msgid "Stop sharing screen"
 msgstr "Zatrzymaj udostępnianie ekranu"
 
-#: .\home\templates\home\base.html:313
+#: .\home\templates\home\base.html:315
 msgid "Screen sharing is available when another person is in the group conversation"
 msgstr "Udostępnianie ekranu jest dostępne, gdy w rozmowie grupowej jest jeszcze jedna osoba"
 
-#: .\home\templates\home\base.html:325 .\home\templates\home\base.html:327
-#: .\home\templates\home\base.html:328
+#: .\home\templates\home\base.html:327 .\home\templates\home\base.html:329
+#: .\home\templates\home\base.html:330
 msgid "Watch shared screen"
 msgstr "Obejrzyj udostępniony ekran"
 
-#: .\home\templates\home\base.html:326
+#: .\home\templates\home\base.html:328
 msgid "Hide shared screen"
 msgstr "Ukryj udostępniony ekran"
 
-#: .\home\templates\home\base.html:357
+#: .\home\templates\home\base.html:359
 msgid "Toggle light / dark mode"
 msgstr "Przełącz tryb jasny/ciemny"
 
-#: .\home\templates\home\base.html:377
+#: .\home\templates\home\base.html:379
 msgid "You"
 msgstr "Ty"
 
-#: .\home\templates\home\base.html:378
+#: .\home\templates\home\base.html:380
 msgid "Participant"
 msgstr "Uczestnik"
 
-#: .\home\templates\home\base.html:379
+#: .\home\templates\home\base.html:381
 msgid "Fullscreen"
 msgstr "Pełny ekran"
 
-#: .\home\templates\home\base.html:380
+#: .\home\templates\home\base.html:382
 msgid "Exit fullscreen"
 msgstr "Wyjdź z pełnego ekranu"
 
-#: .\home\templates\home\base.html:381
+#: .\home\templates\home\base.html:383
 msgid "is now sharing their screen — your share was stopped"
 msgstr "udostępnia teraz ekran — Twoje udostępnianie zostało zatrzymane"
 
-#: .\home\templates\home\base.html:384
+#: .\home\templates\home\base.html:386
 msgid "Shared screen"
 msgstr "Udostępniony ekran"
 
-#: .\home\templates\home\base.html:393
+#: .\home\templates\home\base.html:395
 msgid "Resize shared screen"
 msgstr "Zmień rozmiar udostępnionego ekranu"
 
-#: .\home\templates\home\base.html:409
+#: .\home\templates\home\base.html:411
 msgid "Announcements"
 msgstr "Ogłoszenia"
 
-#: .\home\templates\home\base.html:419
+#: .\home\templates\home\base.html:421
 msgid "Open menu"
 msgstr "Otwórz menu"
 
-#: .\home\templates\home\base.html:422 .\home\templates\home\home.html:16
+#: .\home\templates\home\base.html:424 .\home\templates\home\home.html:16
 msgid "Login"
 msgstr "Zaloguj"
 
-#: .\home\templates\home\base.html:423 .\home\templates\home\home.html:18
+#: .\home\templates\home\base.html:425 .\home\templates\home\home.html:18
 msgid "Join"
 msgstr "Dołącz"
 
-#: .\home\templates\home\base.html:424 .\home\templates\home\home.html:21
+#: .\home\templates\home\base.html:426 .\home\templates\home\home.html:21
 #: .\obywatele\models.py:274
 msgid "Contact"
 msgstr "Kontakt"
 
-#: .\home\templates\home\base.html:431 .\zzz\settings.py:178
+#: .\home\templates\home\base.html:433 .\zzz\settings.py:178
 msgid "English"
 msgstr "Angielski"
 
-#: .\home\templates\home\base.html:431 .\zzz\settings.py:178
+#: .\home\templates\home\base.html:433 .\zzz\settings.py:178
 msgid "Polish"
 msgstr "Polski"
 
-#: .\home\templates\home\base.html:434 .\obywatele\models.py:174
+#: .\home\templates\home\base.html:436 .\obywatele\models.py:174
 msgid "Theme"
 msgstr "Motyw"
 
-#: .\home\templates\home\base.html:444
+#: .\home\templates\home\base.html:446
 msgid "Enable notifications to stay updated with new messages and activities"
 msgstr "Włącz powiadomienia, aby być na bieżąco z nowymi wiadomościami i aktywnościami"
 
-#: .\home\templates\home\base.html:449
+#: .\home\templates\home\base.html:451
 msgid "Not now"
 msgstr "Nie teraz"
 
-#: .\home\templates\home\base.html:456
+#: .\home\templates\home\base.html:458
 msgid "Notifications are blocked. Please enable them in your browser settings"
 msgstr "Powiadomienia są zablokowane. Włącz je w ustawieniach przeglądarki"
 
-#: .\home\templates\home\base.html:458
+#: .\home\templates\home\base.html:460
 msgid "Dismiss"
 msgstr "Odrzuć"
 
@@ -4740,8 +4743,8 @@ msgid "no activity for over 30 days"
 msgstr "brak aktywności od ponad 30 dni"
 
 #: .\home\templates\home\includes\delete_modal.html:8
-#: .\tasks\templates\tasks\task_detail.html:74
-#: .\tasks\templates\tasks\task_detail.html:94
+#: .\tasks\templates\tasks\task_detail.html:96
+#: .\tasks\templates\tasks\task_detail.html:116
 msgid "Item"
 msgstr "Element"
 
@@ -6519,7 +6522,7 @@ msgid "— no category —"
 msgstr "- brak kategorii -"
 
 #: .\tasks\forms.py:12 .\tasks\models.py:70
-#: .\tasks\templates\tasks\task_detail.html:34
+#: .\tasks\templates\tasks\task_detail.html:40
 msgid "Estimated cost and currency"
 msgstr "Szacowany koszt i waluta"
 
@@ -6546,12 +6549,12 @@ msgstr "Ukończone"
 msgid "Realization"
 msgstr "Realizacja"
 
-#: .\tasks\models.py:71 .\tasks\templates\tasks\task_detail.html:35
+#: .\tasks\models.py:71 .\tasks\templates\tasks\task_detail.html:41
 #: .\tasks\templates\tasks\task_form.html:50
 msgid "People required"
 msgstr "Wymagana liczba osób"
 
-#: .\tasks\models.py:72 .\tasks\templates\tasks\task_detail.html:36
+#: .\tasks\models.py:72 .\tasks\templates\tasks\task_detail.html:42
 msgid "External approval required"
 msgstr "Wymaga zgody kogoś spoza grupy"
 
@@ -6559,7 +6562,8 @@ msgstr "Wymaga zgody kogoś spoza grupy"
 msgid "Success criteria"
 msgstr "Miara sukcesu"
 
-#: .\tasks\models.py:74 .\tasks\templates\tasks\task_detail.html:38
+#: .\tasks\models.py:74 .\tasks\templates\tasks\task_detail.html:59
+#: .\tasks\tests\test_views.py:570 .\tasks\tests\test_views.py:571
 msgid "Due date"
 msgstr "Termin wykonania"
 
@@ -6583,15 +6587,15 @@ msgstr "Zadanie i jego zadania zagnieżdżone muszą należeć do tego samego dz
 msgid "Tasks can only be nested one level deep."
 msgstr "Zadania mogą być zagnieżdżone tylko na jednym poziomie."
 
-#: .\tasks\models.py:229 .\tasks\templates\tasks\task_detail.html:22
-#: .\tasks\templates\tasks\task_detail.html:325
+#: .\tasks\models.py:229 .\tasks\templates\tasks\task_detail.html:23
+#: .\tasks\templates\tasks\task_detail.html:348
 #: .\tasks\templates\tasks\task_stats.html:20
 #: .\tasks\templates\tasks\task_stats.html:91
 msgid "Success"
 msgstr "Sukces"
 
-#: .\tasks\models.py:230 .\tasks\templates\tasks\task_detail.html:23
-#: .\tasks\templates\tasks\task_detail.html:333
+#: .\tasks\models.py:230 .\tasks\templates\tasks\task_detail.html:24
+#: .\tasks\templates\tasks\task_detail.html:356
 #: .\tasks\templates\tasks\task_stats.html:26
 #: .\tasks\templates\tasks\task_stats.html:92
 msgid "Failure"
@@ -6612,9 +6616,9 @@ msgstr "Spróbuj zmienić ustawienia filtrów, żeby zobaczyć działania, jeśl
 #: .\tasks\templates\tasks\_task_card.html:24
 #: .\tasks\templates\tasks\_task_detail_meta.html:11
 #: .\tasks\templates\tasks\_task_detail_meta.html:13
-#: .\tasks\templates\tasks\task_detail.html:165
-#: .\tasks\templates\tasks\task_detail.html:227
-#: .\tasks\templates\tasks\task_detail.html:228
+#: .\tasks\templates\tasks\task_detail.html:188
+#: .\tasks\templates\tasks\task_detail.html:250
+#: .\tasks\templates\tasks\task_detail.html:251
 #: .\tasks\templates\tasks\task_stats.html:70
 msgid "Coordinator"
 msgstr "Koordynator"
@@ -6645,33 +6649,33 @@ msgstr "brak"
 
 #: .\tasks\templates\tasks\_task_card.html:109
 #: .\tasks\templates\tasks\_task_card.html:125
-#: .\tasks\templates\tasks\task_detail.html:129
-#: .\tasks\templates\tasks\task_detail.html:145
+#: .\tasks\templates\tasks\task_detail.html:152
+#: .\tasks\templates\tasks\task_detail.html:168
 msgid "Click to withdraw your vote"
 msgstr "Kliknij, aby cofnąć głos"
 
 #: .\tasks\templates\tasks\_task_card.html:109
-#: .\tasks\templates\tasks\task_detail.html:129
+#: .\tasks\templates\tasks\task_detail.html:152
 msgid "Vote to help with this activity. Click again to withdraw."
 msgstr "Zgłoś chęć pomocy przy działaniu. Kliknij ponownie, aby cofnąć."
 
 #: .\tasks\templates\tasks\_task_card.html:111
-#: .\tasks\templates\tasks\task_detail.html:131
+#: .\tasks\templates\tasks\task_detail.html:154
 msgid "Helping"
 msgstr "Pomagam"
 
 #: .\tasks\templates\tasks\_task_card.html:113
-#: .\tasks\templates\tasks\task_detail.html:133
+#: .\tasks\templates\tasks\task_detail.html:156
 msgid "I want to help"
 msgstr "Pomogę"
 
 #: .\tasks\templates\tasks\_task_card.html:125
-#: .\tasks\templates\tasks\task_detail.html:145
+#: .\tasks\templates\tasks\task_detail.html:168
 msgid "Vote to block this activity. It is rejected when votes against outnumber votes for by at least one."
 msgstr "Zagłosuj, aby zablokować działanie. Zostanie odrzucone, gdy głosów przeciw będzie co najmniej o jeden więcej niż głosów za."
 
 #: .\tasks\templates\tasks\_task_card.html:129
-#: .\tasks\templates\tasks\task_detail.html:149
+#: .\tasks\templates\tasks\task_detail.html:172
 msgid "Block"
 msgstr "Blokuj"
 
@@ -6680,47 +6684,29 @@ msgid "Step down from coordinating this activity"
 msgstr "Zrezygnuj z koordynacji tego działania"
 
 #: .\tasks\templates\tasks\_task_card.html:142
-#: .\tasks\templates\tasks\task_detail.html:175
+#: .\tasks\templates\tasks\task_detail.html:198
 msgid "Resign as coordinator"
 msgstr "Zrezygnuj z koordynacji"
 
 #: .\tasks\templates\tasks\_task_card.html:151
-#: .\tasks\templates\tasks\task_detail.html:191
+#: .\tasks\templates\tasks\task_detail.html:214
 msgid "Take responsibility for coordinating this activity"
 msgstr "Przejmij koordynację tego działania"
 
 #: .\tasks\templates\tasks\_task_card.html:152
-#: .\tasks\templates\tasks\task_detail.html:192
+#: .\tasks\templates\tasks\task_detail.html:215
 msgid "Become coordinator"
 msgstr "Zostań koordynatorem"
 
 #: .\tasks\templates\tasks\_task_detail_actions.html:8
 #: .\tasks\templates\tasks\_task_detail_actions.html:9
-#: .\tasks\templates\tasks\task_detail.html:342
+#: .\tasks\templates\tasks\task_detail.html:365
 msgid "Delete activity"
 msgstr "Skasuj działanie"
 
-#: .\tasks\templates\tasks\_task_detail_actions.html:17
-#: .\tasks\templates\tasks\_task_detail_actions.html:18
-#: .\tasks\templates\tasks\task_detail.html:47
-#: .\tasks\templates\tasks\task_form.html:14 .\tasks\tests\test_views.py:458
-#: .\tasks\tests\test_views.py:507
-msgid "Edit notes"
-msgstr "Edytuj notatki"
-
-#: .\tasks\templates\tasks\_task_detail_actions.html:17
-#: .\tasks\templates\tasks\_task_detail_actions.html:18
-msgid "Edit deadline and category"
-msgstr "Edytuj termin i kategorię"
-
-#: .\tasks\templates\tasks\_task_detail_actions.html:17
-#: .\tasks\templates\tasks\_task_detail_actions.html:18
-msgid "Edit task specification"
-msgstr "Edytuj specyfikację zadania"
-
 #: .\tasks\templates\tasks\_task_detail_meta.html:24
 #: .\tasks\templates\tasks\_task_detail_meta.html:26
-#: .\tasks\templates\tasks\task_detail.html:202
+#: .\tasks\templates\tasks\task_detail.html:225
 msgid "Phase"
 msgstr "Faza"
 
@@ -6733,7 +6719,7 @@ msgid "Back to activity"
 msgstr "Powrót do działania"
 
 #: .\tasks\templates\tasks\task_close.html:10
-#: .\tasks\templates\tasks\task_detail.html:182
+#: .\tasks\templates\tasks\task_detail.html:205
 msgid "Close activity"
 msgstr "Zamknij działanie"
 
@@ -6745,121 +6731,140 @@ msgstr "Wybierz końcowy status tego działania."
 msgid "Confirm close"
 msgstr "Potwierdź zamknięcie"
 
-#: .\tasks\templates\tasks\task_detail.html:30
+#: .\tasks\templates\tasks\task_detail.html:31
 #: .\tasks\templates\tasks\task_form.html:28
 msgid "Task specification"
 msgstr "Specyfikacja zadania"
 
-#: .\tasks\templates\tasks\task_detail.html:37
+#: .\tasks\templates\tasks\task_detail.html:33
+msgid "Edit task specification"
+msgstr "Edytuj specyfikację zadania"
+
+#: .\tasks\templates\tasks\task_detail.html:43
 #: .\tasks\templates\tasks\task_form.html:67
 msgid "What will be achieved? (measure of success)"
 msgstr "Co zostanie osiągnięte? (miara sukcesu)"
 
-#: .\tasks\templates\tasks\task_detail.html:59 .\tasks\tests\test_views.py:380
+#: .\tasks\templates\tasks\task_detail.html:50
+#: .\tasks\templates\tasks\task_form.html:79
+msgid "Planning details"
+msgstr "Szczegóły planowania"
+
+#: .\tasks\templates\tasks\task_detail.html:52
+msgid "Edit deadline and category"
+msgstr "Edytuj termin i kategorię"
+
+#: .\tasks\templates\tasks\task_detail.html:69
+#: .\tasks\templates\tasks\task_form.html:14 .\tasks\tests\test_views.py:458
+#: .\tasks\tests\test_views.py:507
+msgid "Edit notes"
+msgstr "Edytuj notatki"
+
+#: .\tasks\templates\tasks\task_detail.html:81 .\tasks\tests\test_views.py:380
 msgid "Tasks"
 msgstr "Zadania"
 
-#: .\tasks\templates\tasks\task_detail.html:73
-#: .\tasks\templates\tasks\task_detail.html:93
-#: .\tasks\templates\tasks\task_detail.html:299
+#: .\tasks\templates\tasks\task_detail.html:95
+#: .\tasks\templates\tasks\task_detail.html:115
+#: .\tasks\templates\tasks\task_detail.html:322
 msgid "Edit task"
 msgstr "Edytuj zadanie"
 
-#: .\tasks\templates\tasks\task_detail.html:74
-#: .\tasks\templates\tasks\task_detail.html:94
+#: .\tasks\templates\tasks\task_detail.html:96
+#: .\tasks\templates\tasks\task_detail.html:116
 msgid "Delete task"
 msgstr "Usuń zadanie"
 
-#: .\tasks\templates\tasks\task_detail.html:74
-#: .\tasks\templates\tasks\task_detail.html:94
+#: .\tasks\templates\tasks\task_detail.html:96
+#: .\tasks\templates\tasks\task_detail.html:116
 msgid "Are you sure you want to delete this task?"
 msgstr "Czy na pewno chcesz usunąć to zadanie?"
 
-#: .\tasks\templates\tasks\task_detail.html:74
-#: .\tasks\templates\tasks\task_detail.html:94
-#: .\tasks\templates\tasks\task_detail.html:345
+#: .\tasks\templates\tasks\task_detail.html:96
+#: .\tasks\templates\tasks\task_detail.html:116
+#: .\tasks\templates\tasks\task_detail.html:368
 msgid "Yes, delete"
 msgstr "Tak, skasuj"
 
-#: .\tasks\templates\tasks\task_detail.html:104
+#: .\tasks\templates\tasks\task_detail.html:126
 msgid "No tasks yet."
 msgstr "Brak zadań."
 
-#: .\tasks\templates\tasks\task_detail.html:109
-#: .\tasks\templates\tasks\task_detail.html:277
-#: .\tasks\templates\tasks\task_detail.html:298
+#: .\tasks\templates\tasks\task_detail.html:131
+#: .\tasks\templates\tasks\task_detail.html:300
+#: .\tasks\templates\tasks\task_detail.html:321
 msgid "Add a task"
 msgstr "Dodaj zadanie"
 
-#: .\tasks\templates\tasks\task_detail.html:157
+#: .\tasks\templates\tasks\task_detail.html:180
 msgid "Team"
 msgstr "Zespół"
 
-#: .\tasks\templates\tasks\task_detail.html:158 .\tasks\tests\test_views.py:377
+#: .\tasks\templates\tasks\task_detail.html:181 .\tasks\tests\test_views.py:377
 #, python-format
 msgid "Realization starts automatically when the vote balance reaches %(threshold)s and the full team is assembled."
 msgstr "Realizacja rozpoczyna się automatycznie, gdy bilans głosów osiągnie %(threshold)s, a zespół będzie w pełnym składzie."
 
-#: .\tasks\templates\tasks\task_detail.html:174
+#: .\tasks\templates\tasks\task_detail.html:197
 msgid "Step down and release this activity back to the waiting pool"
 msgstr "Zrezygnuj z koordynacji — działanie wróci do puli oczekujących"
 
-#: .\tasks\templates\tasks\task_detail.html:181
+#: .\tasks\templates\tasks\task_detail.html:204
 msgid "Mark activity as completed or cancelled"
 msgstr "Oznacz działanie jako zakończone lub anulowane"
 
-#: .\tasks\templates\tasks\task_detail.html:205 .\tasks\tests\test_views.py:388
+#: .\tasks\templates\tasks\task_detail.html:228 .\tasks\tests\test_views.py:388
 msgid "The activity automatically returns to proposal if vote, coordinator, or team requirements are no longer met; votes and team are kept."
 msgstr "Działanie automatycznie wraca do propozycji, jeśli przestaną być spełnione wymagania dotyczące głosowania, koordynatora lub zespołu; głosy i zespół pozostają bez zmian."
 
-#: .\tasks\templates\tasks\task_detail.html:217
+#: .\tasks\templates\tasks\task_detail.html:240
 msgid "Willing to help"
 msgstr "Chętni do pomocy"
 
-#: .\tasks\templates\tasks\task_detail.html:218
+#: .\tasks\templates\tasks\task_detail.html:241
 msgid "The coordinator and approved volunteers carry out the activity; the whole group does not."
 msgstr "Działanie realizują koordynator i zatwierdzone osoby, które się zgłosiły — nie cała grupa."
 
-#: .\tasks\templates\tasks\task_detail.html:231
-#: .\tasks\templates\tasks\task_detail.html:232
+#: .\tasks\templates\tasks\task_detail.html:254
+#: .\tasks\templates\tasks\task_detail.html:255
 msgid "In team"
 msgstr "W zespole"
 
-#: .\tasks\templates\tasks\task_detail.html:235
+#: .\tasks\templates\tasks\task_detail.html:258
 msgid "Pending approval"
 msgstr "Oczekujące"
 
-#: .\tasks\templates\tasks\task_detail.html:242
-#: .\tasks\templates\tasks\task_detail.html:245
+#: .\tasks\templates\tasks\task_detail.html:265
+#: .\tasks\templates\tasks\task_detail.html:268
 msgid "Approve for team"
 msgstr "Zatwierdź do zespołu"
 
-#: .\tasks\templates\tasks\task_detail.html:252
+#: .\tasks\templates\tasks\task_detail.html:275
 msgid "No one wants to help at the moment"
 msgstr "Nikt nie chce pomóc w tym momencie"
 
-#: .\tasks\templates\tasks\task_detail.html:260
+#: .\tasks\templates\tasks\task_detail.html:283
 msgid "Against this activity"
 msgstr "Przeciw temu działaniu"
 
-#: .\tasks\templates\tasks\task_detail.html:269
+#: .\tasks\templates\tasks\task_detail.html:292
 msgid "No one is against at the moment"
 msgstr "Nikt nie jest przeciw w tym momencie"
 
-#: .\tasks\templates\tasks\task_detail.html:285
+#: .\tasks\templates\tasks\task_detail.html:308
 msgid "Task title"
 msgstr "Tytuł zadania"
 
-#: .\tasks\templates\tasks\task_detail.html:312
+#: .\tasks\templates\tasks\task_detail.html:335
 msgid "Reopen activity"
 msgstr "Otwórz ponownie działanie"
 
-#: .\tasks\templates\tasks\task_detail.html:318
+#: .\tasks\templates\tasks\task_detail.html:341
 #, python-format
 msgid "Was it good that this activity was %(status)s?"
 msgstr "Czy dobrze się stało, że to działanie zostało %(status)s?"
 
-#: .\tasks\templates\tasks\task_detail.html:343
+#: .\tasks\templates\tasks\task_detail.html:366
 msgid "Are you sure you want to delete this activity?"
 msgstr "Czy na pewno chcesz usunąć to działanie?"
 
@@ -6882,10 +6887,6 @@ msgstr "Te kluczowe informacje określają, czego dotyczą głosy."
 #: .\tasks\templates\tasks\task_form.html:38
 msgid "Main description"
 msgstr "Opis zasadniczy"
-
-#: .\tasks\templates\tasks\task_form.html:79
-msgid "Planning details"
-msgstr "Szczegóły planowania"
 
 #: .\tasks\templates\tasks\task_form.html:80
 msgid "Changing the due date or category does not reset votes."

@@ -7,7 +7,8 @@
 <div class="tw-container tw-my-4">
   {% include 'home/includes/detail_header.html' with title=task.title navigation_include='home/includes/detail_navigation.html' meta_include='tasks/_task_detail_meta.html' actions_include='tasks/_task_detail_actions.html' %}
 
-  <div class="tw-card tw-mb-4">
+  <div class="tw-grid tw-grid-cols-1 lg:tw-grid-cols-2 tw-gap-4 tw-mb-4">
+  <div class="tw-card">
     <div class="tw-card-body">
 
       <div class="tw-detail-subsection">
@@ -25,22 +26,43 @@
     </div>
   </div>
 
-  <section class="tw-card tw-mb-4" aria-labelledby="task-specification-heading">
-    <div class="tw-card-header">
+  <section class="tw-card" aria-labelledby="task-specification-heading">
+    <div class="tw-card-header tw-flex tw-items-center tw-justify-between tw-gap-2">
       <h2 id="task-specification-heading" class="tw-text-lg tw-font-semibold tw-mb-0">{% trans "Task specification" %}</h2>
+      {% if can_edit_notes and is_coordinator and task.phase == 'proposal' %}
+        <a href="{% url 'tasks:edit' task.pk %}#task-specification-heading" class="tw-btn tw-btn-sm tw-btn-outline-secondary" title="{% trans 'Edit task specification' %}" aria-label="{% trans 'Edit task specification' %}">
+          <i class="fas fa-pen fa-fw tw-me-1" aria-hidden="true"></i>{% trans "Edit" %}
+        </a>
+      {% endif %}
     </div>
     <div class="tw-card-body">
-      <div class="tw-grid tw-grid-cols-1 sm:tw-grid-cols-2 lg:tw-grid-cols-3 tw-gap-3">
+      <div class="tw-grid tw-grid-cols-1 sm:tw-grid-cols-2 tw-gap-3">
         <div><strong>{% trans "Estimated cost and currency" %}</strong><p class="tw-mb-0">{{ task.cost_estimate|default:"—" }}</p></div>
         <div><strong>{% trans "People required" %}</strong><p class="tw-mb-0">{% if task.required_people %}{{ task.required_people }}{% else %}—{% endif %}</p></div>
         <div><strong>{% trans "External approval required" %}</strong><p class="tw-mb-0">{% if task.requires_external_approval == None %}—{% elif task.requires_external_approval %}{% trans "Yes" %}{% else %}{% trans "No" %}{% endif %}</p></div>
-        <div class="sm:tw-col-span-2 lg:tw-col-span-3"><strong>{% trans "What will be achieved? (measure of success)" %}</strong><p class="tw-mb-0">{{ task.success_criteria|default:"—"|linebreaksbr }}</p></div>
-        <div><strong>{% trans "Due date" %}</strong><p class="tw-mb-0">{% if task.due_date %}{{ task.due_date|date:"Y-m-d" }}{% else %}—{% endif %}</p></div>
+        <div class="sm:tw-col-span-2"><strong>{% trans "What will be achieved? (measure of success)" %}</strong><p class="tw-mb-0">{{ task.success_criteria|default:"—"|linebreaksbr }}</p></div>
       </div>
     </div>
   </section>
 
-  <section class="tw-card tw-mb-4" aria-labelledby="task-notes-heading">
+  <section class="tw-card" aria-labelledby="task-planning-heading">
+    <div class="tw-card-header tw-flex tw-items-center tw-justify-between tw-gap-2">
+      <h2 id="task-planning-heading" class="tw-text-lg tw-font-semibold tw-mb-0">{% trans "Planning details" %}</h2>
+      {% if can_edit_notes and is_coordinator %}
+        <a href="{% url 'tasks:edit' task.pk %}#task-planning-heading" class="tw-btn tw-btn-sm tw-btn-outline-secondary" title="{% trans 'Edit deadline and category' %}" aria-label="{% trans 'Edit deadline and category' %}">
+          <i class="fas fa-pen fa-fw tw-me-1" aria-hidden="true"></i>{% trans "Edit" %}
+        </a>
+      {% endif %}
+    </div>
+    <div class="tw-card-body">
+      <div class="tw-grid tw-grid-cols-1 sm:tw-grid-cols-2 tw-gap-3">
+        <div><strong>{% trans "Due date" %}</strong><p class="tw-mb-0">{% if task.due_date %}{{ task.due_date|date:"Y-m-d" }}{% else %}—{% endif %}</p></div>
+        <div><strong>{% trans "Category" %}</strong><p class="tw-mb-0">{% if task.category %}{{ task.category.name }}{% else %}—{% endif %}</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tw-card" aria-labelledby="task-notes-heading">
     <div class="tw-card-header tw-flex tw-items-center tw-justify-between tw-gap-2">
       <h2 id="task-notes-heading" class="tw-text-lg tw-font-semibold tw-mb-0">{% trans "Notes" %}</h2>
       {% if can_edit_notes %}
@@ -54,7 +76,7 @@
     </div>
   </section>
 
-  <section class="tw-card tw-mb-4" aria-labelledby="task-items-heading">
+  <section class="tw-card" aria-labelledby="task-items-heading">
     <div class="tw-card-header">
       <h2 id="task-items-heading" class="tw-text-lg tw-font-semibold tw-mb-0">{% trans "Tasks" %}</h2>
     </div>
@@ -112,6 +134,7 @@
       {% endif %}
     </div>
   </section>
+  </div>
 
   <div class="tw-mb-4 tw-space-y-3">
     {% if task.is_active %}

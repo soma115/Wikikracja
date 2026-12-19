@@ -521,6 +521,58 @@ class TaskEditViewTest(TestCase):
         self.assertFalse(response.context["can_edit_notes"])
         self.assertNotContains(response, reverse("tasks:edit", kwargs={"pk": self.task.pk}))
 
+    def test_detail_shows_planning_edit_action_to_coordinator_in_both_phases(self):
+        self.client.force_login(self.owner)
+        edit_url = reverse("tasks:edit", kwargs={"pk": self.task.pk})
+        response = self.client.get(reverse("tasks:detail", kwargs={"pk": self.task.pk}))
+        self.assertContains(response, f'href="{edit_url}#task-planning-heading"')
+        self.task.phase = Task.Phase.REALIZATION
+        self.task.save(update_fields=["phase"])
+        response = self.client.get(reverse("tasks:detail", kwargs={"pk": self.task.pk}))
+        self.assertContains(response, f'href="{edit_url}#task-planning-heading"')
+
+    def test_detail_shows_specification_edit_action_to_coordinator_in_proposal_only(self):
+        self.client.force_login(self.owner)
+        edit_url = reverse("tasks:edit", kwargs={"pk": self.task.pk})
+        response = self.client.get(reverse("tasks:detail", kwargs={"pk": self.task.pk}))
+        self.assertContains(response, f'href="{edit_url}#task-specification-heading"')
+        self.task.phase = Task.Phase.REALIZATION
+        self.task.save(update_fields=["phase"])
+        response = self.client.get(reverse("tasks:detail", kwargs={"pk": self.task.pk}))
+        self.assertNotContains(response, f'href="{edit_url}#task-specification-heading"')
+
+    def test_detail_hides_planning_and_specification_edit_actions_from_team_member(self):
+        member = make_user("team-member")
+        self.approve_team_member(member)
+        self.client.force_login(member)
+        edit_url = reverse("tasks:edit", kwargs={"pk": self.task.pk})
+        response = self.client.get(reverse("tasks:detail", kwargs={"pk": self.task.pk}))
+        self.assertNotContains(response, f'href="{edit_url}#task-planning-heading"')
+        self.assertNotContains(response, f'href="{edit_url}#task-specification-heading"')
+        self.assertContains(response, f'href="{edit_url}#task-notes-heading"')
+
+    def test_detail_has_no_bare_edit_link_without_section_anchor(self):
+        self.client.force_login(self.owner)
+        response = self.client.get(reverse("tasks:detail", kwargs={"pk": self.task.pk}))
+        edit_url = reverse("tasks:edit", kwargs={"pk": self.task.pk})
+        self.assertNotContains(response, f'href="{edit_url}"')
+
+    def test_detail_places_due_date_and_category_in_planning_section(self):
+        category = Category.objects.create(name="Infrastruktura")
+        self.task.due_date = date(2026, 11, 20)
+        self.task.category = category
+        self.task.save(update_fields=["due_date", "category"])
+        self.client.force_login(self.owner)
+        response = self.client.get(reverse("tasks:detail", kwargs={"pk": self.task.pk}))
+        content = response.content.decode()
+        spec_section = content.split('id="task-specification-heading"', 1)[1].split('id="task-planning-heading"', 1)[0]
+        planning_section = content.split('id="task-planning-heading"', 1)[1].split('id="task-notes-heading"', 1)[0]
+        self.assertNotIn(gettext("Due date"), spec_section)
+        self.assertIn(gettext("Due date"), planning_section)
+        self.assertIn("2026-11-20", planning_section)
+        self.assertIn(gettext("Category"), planning_section)
+        self.assertIn("Infrastruktura", planning_section)
+
     def test_anonymous_user_cannot_access_edit(self):
         client = Client()
         url = reverse("tasks:edit", kwargs={"pk": self.task.pk})
