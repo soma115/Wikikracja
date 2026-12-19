@@ -72,6 +72,12 @@
       margin-bottom: 0;
     }
 
+    .email-critical-link {
+      color: #b71c1c;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
     @media only screen and (max-width: 620px) {
       .email-container { padding: 20px 10px; }
       .email-header { padding: 20px; }
@@ -92,8 +98,12 @@
             <td class="email-content">
               <div class="email-critical" role="alert">
                 <h1 class="email-critical-title">{{ title }}</h1>
-                <p class="email-critical-text">{{ reason }}</p>
-                <p class="email-critical-text">{{ reactivation }}</p>
+                {% for paragraph in paragraphs %}
+                <p class="email-critical-text">{{ paragraph }}</p>
+                {% endfor %}
+                {% if action_url %}
+                <p class="email-critical-text"><a class="email-critical-link" href="{{ action_url }}">{{ action_label }}</a></p>
+                {% endif %}
               </div>
             </td>
           </tr>

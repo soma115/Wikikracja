@@ -26,6 +26,7 @@ from core.services.notifications import notifications_unsubscribed, unsubscribe_
 from core.signals import (
     citizen_accepted,
     citizen_blocked,
+    citizen_deletion_reminder,
     citizen_proposed,
     document_created,
     event_created,
@@ -588,6 +589,36 @@ def on_citizen_blocked(sender, user, was_previously_active=False, title=None, bo
         recipient_ids=recipient_ids,
         strip_html=strip_html,
         citizen_id=user.id,
+    )
+
+
+@receiver(citizen_deletion_reminder)
+def on_citizen_deletion_reminder(sender, user, **kwargs):
+    """Send the transactional reminder email before a user-requested account deletion."""
+    kwargs.pop('signal', None)
+    recipient_email = kwargs.pop('recipient_email', None) or getattr(user, 'email', None)
+    recipient_subject = kwargs.pop('recipient_subject', None)
+    recipient_body = kwargs.pop('recipient_body', None)
+    recipient_html_body = kwargs.pop('recipient_html_body', None)
+    sleep_before = kwargs.pop('sleep_before', 0)
+
+    if not (recipient_email and recipient_subject and recipient_body):
+        return
+
+    _dispatch_notification(
+        recipient_subject,
+        recipient_body,
+        '',
+        f'citizen-deletion-reminder-{user.id}',
+        send_push=False,
+        send_websocket=False,
+        send_email=True,
+        recipient_email=recipient_email,
+        recipient_user=user,
+        recipient_html_body=recipient_html_body,
+        transactional=True,
+        sleep_before=sleep_before,
+        raise_on_error=True,
     )
 
 

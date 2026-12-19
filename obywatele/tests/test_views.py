@@ -2515,3 +2515,102 @@ class AccountDeletionFeedbackTest(TestCase):
         self.client.force_login(other)
         response = self.client.get(reverse('glosowania:details', kwargs={'pk': decision.pk}))
         self.assertContains(response, 'LM')
+
+
+@override_settings(EMAIL_SEND_DELAY_SECONDS=0)
+class DeletionReminderTest(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='reminded', email='reminded@example.com', password='secret')
+
+    def make_request(self, **kwargs):
+        defaults = {'user': self.user, 'scheduled_for': django_timezone.now() + timedelta(days=2)}
+        defaults.update(kwargs)
+        return DeletionRequest.objects.create(**defaults)
+
+    def run_reminders(self):
+        from obywatele.management.commands.count_citizens import Command
+
+        Command().send_deletion_reminders()
+
+    def language_patch(self):
+        return patch('obywatele.management.commands.count_citizens.get_user_language', return_value='en')
+
+    def test_reminder_sent_within_window_with_full_content(self):
+        deletion = self.make_request()
+        deletion_date = django_timezone.localtime(deletion.scheduled_for).strftime('%Y-%m-%d')
+
+        with self.language_patch():
+            self.run_reminders()
+
+        deletion.refresh_from_db()
+        self.assertIsNotNone(deletion.reminder_sent_at)
+        self.assertEqual(len(mail.outbox), 1)
+        email = mail.outbox[0]
+        self.assertEqual(email.to, ['reminded@example.com'])
+        self.assertIn('Your account will be deleted in 3 days', email.subject)
+        self.assertIn(deletion_date, email.body)
+        self.assertIn('All your data will be permanently removed from the site.', email.body)
+        self.assertIn('/obywatele/settings/', email.body)
+        self.assertEqual(len(email.alternatives), 1)
+        html_body, mimetype = email.alternatives[0]
+        self.assertEqual(mimetype, 'text/html')
+        self.assertIn(deletion_date, html_body)
+        self.assertIn('permanently removed', html_body)
+        self.assertIn('href="http', html_body)
+        self.assertIn('/obywatele/settings/', html_body)
+
+    def test_reminder_not_sent_before_window(self):
+        deletion = self.make_request(scheduled_for=django_timezone.now() + timedelta(days=10))
+
+        with self.language_patch():
+            self.run_reminders()
+
+        deletion.refresh_from_db()
+        self.assertIsNone(deletion.reminder_sent_at)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_reminder_sent_exactly_once(self):
+        self.make_request()
+
+        with self.language_patch():
+            self.run_reminders()
+            self.run_reminders()
+
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_reminder_not_sent_when_overdue(self):
+        deletion = self.make_request(scheduled_for=django_timezone.now() - timedelta(hours=1))
+
+        with self.language_patch():
+            self.run_reminders()
+
+        deletion.refresh_from_db()
+        self.assertIsNone(deletion.reminder_sent_at)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_reminder_still_sent_when_window_partially_missed(self):
+        deletion = self.make_request(scheduled_for=django_timezone.now() + timedelta(days=1))
+
+        with self.language_patch():
+            self.run_reminders()
+
+        deletion.refresh_from_db()
+        self.assertIsNotNone(deletion.reminder_sent_at)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_failed_send_is_retried_without_marking(self):
+        deletion = self.make_request()
+
+        with self.language_patch(), patch('obywatele.management.commands.count_citizens.citizen_deletion_reminder.send', side_effect=RuntimeError('smtp down')):
+            self.run_reminders()
+
+        deletion.refresh_from_db()
+        self.assertIsNone(deletion.reminder_sent_at)
+        self.assertEqual(len(mail.outbox), 0)
+
+        with self.language_patch():
+            self.run_reminders()
+
+        deletion.refresh_from_db()
+        self.assertIsNotNone(deletion.reminder_sent_at)
+        self.assertEqual(len(mail.outbox), 1)

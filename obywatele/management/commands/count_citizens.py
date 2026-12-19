@@ -13,18 +13,20 @@ from django.db import transaction as db_transaction
 from django.db.models import Sum
 from django.template.loader import render_to_string
 from django.urls import reverse
-from django.utils.timezone import now
+from django.utils.timezone import localtime, now
 from django.utils.translation import gettext as _
 from django.utils.translation import override
 
 from board.models import Post
-from core.signals import citizen_accepted, citizen_blocked, citizen_deleted
+from core.signals import citizen_accepted, citizen_blocked, citizen_deleted, citizen_deletion_reminder
 from core.utils import build_site_url, get_site_domain, get_user_language
 from obywatele.models import DEFAULT_HIDDEN_DASHBOARD_TILES, CitizenActivity, DeletionRequest, Rate, Uzytkownik
 from obywatele.services import invalidate_user_sessions, publish_deletion_feedback, release_blocked_user_resources
 from obywatele.views import population, required_reputation
 
 log = logging.getLogger(__name__)
+
+DELETION_REMINDER_DAYS = 3
 
 
 def _delete_legacy_admin_log_entries(user_id):
@@ -62,6 +64,9 @@ class Command(BaseCommand):
 
         # Delete inactive users after grace period
         self.delete_inactive_users()
+
+        # Warn users whose requested deletion enters the final reminder window
+        self.send_deletion_reminders()
 
         # Process user-requested deletions (30-day delay)
         self.process_deletion_requests()
@@ -254,7 +259,7 @@ class Command(BaseCommand):
                     personal_reactivation = _('If your reputation rises above the required threshold again, your account will be reactivated automatically.')
                     personal_message = f'{personal_reason}\n\n{personal_reactivation}\n'
                     personal_html = render_to_string(
-                        'obywatele/emails/account_blocked.html', {'site_name': host, 'title': blocked_title, 'reason': personal_reason, 'reactivation': personal_reactivation, 'language': user_language}
+                        'obywatele/emails/account_alert.html', {'site_name': host, 'title': blocked_title, 'paragraphs': [personal_reason, personal_reactivation], 'language': user_language}
                     )
 
                     citizen_blocked.send(
@@ -273,6 +278,41 @@ class Command(BaseCommand):
                         strip_html=True,
                         was_previously_active=was_active,
                     )
+
+    def send_deletion_reminders(self):
+        """Email users whose requested deletion enters the final reminder window, exactly once per request."""
+        reminder_window_end = now() + td(days=DELETION_REMINDER_DAYS)
+        due = DeletionRequest.objects.filter(reminder_sent_at__isnull=True, scheduled_for__gt=now(), scheduled_for__lte=reminder_window_end).select_related('user')
+        for dr in due:
+            user = dr.user
+            host = get_site_domain()
+            deletion_date = localtime(dr.scheduled_for).strftime('%Y-%m-%d')
+            profile_url = build_site_url(reverse('obywatele:my_profile'))
+            user_language = get_user_language(user)
+            try:
+                with override(user_language):
+                    reminder_title = _('Your account will be deleted in %(days)s days') % {'days': DELETION_REMINDER_DAYS}
+                    warning = _('Your account on %(host)s is scheduled for permanent deletion on %(date)s. All your data will be permanently removed from the site.') % {'host': host, 'date': deletion_date}
+                    cancellation = _('If you want to keep your account, you can cancel the deletion at any time before then in your profile settings.')
+                    cancellation_label = _('Open profile settings')
+                    html_body = render_to_string(
+                        'obywatele/emails/account_alert.html',
+                        {'site_name': host, 'title': reminder_title, 'paragraphs': [warning, cancellation], 'action_url': profile_url, 'action_label': cancellation_label, 'language': user_language},
+                    )
+                    citizen_deletion_reminder.send(
+                        sender='count_citizens',
+                        user=user,
+                        recipient_email=user.email,
+                        recipient_subject='[' + host + '] ' + reminder_title,
+                        recipient_body=f'{warning}\n\n{cancellation}\n{profile_url}\n',
+                        recipient_html_body=html_body,
+                        sleep_before=s.EMAIL_SEND_DELAY_SECONDS,
+                    )
+                dr.reminder_sent_at = now()
+                dr.save(update_fields=['reminder_sent_at'])
+                log.info(f'Sent deletion reminder to user {user.username} (id={user.pk}), deletion scheduled for {deletion_date}')
+            except Exception as e:
+                log.exception(f'Failed to send deletion reminder to user {user.username} (id={user.pk}): {e}')
 
     def process_deletion_requests(self):
         """Delete accounts where the 30-day grace period has expired."""

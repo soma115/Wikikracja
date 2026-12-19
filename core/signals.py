@@ -36,6 +36,18 @@ Provides arguments:
     user: The User being deleted.
 """
 
+citizen_deletion_reminder = Signal()
+"""Sent when a user-requested account deletion enters its final reminder window.
+
+Provides arguments:
+    user: The User whose account will be deleted.
+    recipient_email: Optional recipient override for the personal transactional email.
+    recipient_subject: Subject of the personal transactional email.
+    recipient_body: Plain-text body of the personal transactional email.
+    recipient_html_body: Optional HTML body of the personal transactional email.
+    sleep_before: Optional delay before sending the personal transactional email.
+"""
+
 
 vote_started = Signal()
 """Sent when a referendum/discussion transitions to voting phase.

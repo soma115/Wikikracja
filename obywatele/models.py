@@ -326,6 +326,7 @@ class DeletionRequest(models.Model):
     reason = models.TextField(blank=True, null=True, verbose_name=_('Reason for deletion'))
     publish_after_deletion = models.BooleanField(default=False, verbose_name=_('Publish feedback after deletion'))
     publish_anonymously = models.BooleanField(default=True, verbose_name=_('Publish feedback anonymously'))
+    reminder_sent_at = models.DateTimeField(null=True, blank=True, verbose_name=_('Reminder sent at'))
 
     class Meta:
         verbose_name = _('Deletion request')
