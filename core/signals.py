@@ -20,6 +20,13 @@ citizen_blocked = Signal()
 
 Provides arguments:
     user: The blocked User.
+    was_previously_active: Whether this is an active-to-blocked transition.
+    recipient_email: Optional recipient override for the personal transactional email.
+    recipient_subject: Optional subject of the personal transactional email.
+    recipient_body: Optional plain-text body of the personal transactional email.
+    recipient_html_body: Optional HTML body of the personal transactional email.
+    sleep_before: Optional delay before sending the personal transactional email.
+    title/body/click_action/tag: Optional notification content for other citizens.
 """
 
 citizen_deleted = Signal()

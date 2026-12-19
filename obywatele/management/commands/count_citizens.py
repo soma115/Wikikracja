@@ -11,6 +11,7 @@ from django.db import IntegrityError
 from django.db import connection as db_connection
 from django.db import transaction as db_transaction
 from django.db.models import Sum
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.timezone import now
 from django.utils.translation import gettext as _
@@ -245,18 +246,23 @@ class Command(BaseCommand):
 
                 uname = str(i.uid.username)
 
-                with override(get_user_language(i.uid)):
-                    personal_subject = '[' + host + '] ' + _('Your account has been blocked')
-                    personal_message = f"""\
-{_('Welcome')} {uname} \n\
-{_('Your account on')} {host} {_('has been blocked')}\n\n\
-"""
+                user_language = get_user_language(i.uid)
+                with override(user_language):
+                    blocked_title = _('Your account has been blocked')
+                    personal_subject = '[' + host + '] ' + blocked_title
+                    personal_reason = _('Your account on %(host)s has been blocked because your reputation is below the required threshold.') % {'host': host}
+                    personal_reactivation = _('If your reputation rises above the required threshold again, your account will be reactivated automatically.')
+                    personal_message = f'{personal_reason}\n\n{personal_reactivation}\n'
+                    personal_html = render_to_string(
+                        'obywatele/emails/account_blocked.html', {'site_name': host, 'title': blocked_title, 'reason': personal_reason, 'reactivation': personal_reactivation, 'language': user_language}
+                    )
 
                     citizen_blocked.send(
                         sender='count_citizens',
                         user=i.uid,
                         recipient_subject=personal_subject,
                         recipient_body=personal_message,
+                        recipient_html_body=personal_html,
                         sleep_before=s.EMAIL_SEND_DELAY_SECONDS,
                         title=_('Citizen has been banned'),
                         body=f"{_('User')} {uname} {_('has been blocked')}",

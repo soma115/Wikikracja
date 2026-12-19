@@ -526,6 +526,17 @@ def test_email_requires_enabled_channel_and_explicit_recipient(transport, send_e
     transport.thread.assert_not_called()
 
 
+def test_email_dispatch_includes_html_alternative(transport, settings):
+    with patch.object(notify, 'EmailMultiAlternatives') as email_class:
+        notify._dispatch_notification('Title', 'Body', '/', 'email', send_push=False, send_websocket=False, recipient_email='recipient@example.test', recipient_html_body='<p>Body</p>')
+
+    email_class.assert_called_once_with(subject='Title', body='Body', from_email=settings.DEFAULT_FROM_EMAIL, to=['recipient@example.test'])
+    email_message = email_class.return_value
+    email_message.attach_alternative.assert_called_once_with('<p>Body</p>', 'text/html')
+    email_message.send.assert_called_once_with(fail_silently=False)
+    transport.mail.assert_not_called()
+
+
 @pytest.mark.parametrize('raise_on_error', [False, True])
 def test_email_backend_failure_respects_raise_on_error(transport, raise_on_error):
     transport.mail.side_effect = RuntimeError('local email failure')

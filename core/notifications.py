@@ -11,7 +11,7 @@ from channels.layers import get_channel_layer
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
-from django.core.mail import send_mail
+from django.core.mail import EmailMultiAlternatives, send_mail
 from django.db.models import Q
 from django.db.utils import DatabaseError
 from django.dispatch import receiver
@@ -438,6 +438,7 @@ def _dispatch_notification(title, body, click_action, tag, **kwargs):
     recipient_user = kwargs.pop('recipient_user', None)
     recipient_subject = kwargs.pop('recipient_subject', None)
     recipient_body = kwargs.pop('recipient_body', None)
+    recipient_html_body = kwargs.pop('recipient_html_body', None)
     send_push = kwargs.pop('send_push', True)
     send_websocket = kwargs.pop('send_websocket', True)
     send_email = kwargs.pop('send_email', True)
@@ -490,7 +491,12 @@ def _dispatch_notification(title, body, click_action, tag, **kwargs):
         try:
             with override(get_user_language(recipient_user) if recipient_user else settings.LANGUAGE_CODE):
                 mail_options = {'headers': unsubscribe_headers(recipient_user)} if not transactional and recipient_user else {}
-                send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [recipient_email], fail_silently=False, **mail_options)
+                if recipient_html_body:
+                    email_message = EmailMultiAlternatives(subject=subject, body=message, from_email=settings.DEFAULT_FROM_EMAIL, to=[recipient_email], **mail_options)
+                    email_message.attach_alternative(recipient_html_body, 'text/html')
+                    email_message.send(fail_silently=False)
+                else:
+                    send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [recipient_email], fail_silently=False, **mail_options)
             log.debug(f'{log_tag} Email sent to {recipient_email}; subject: {subject}')
         except Exception as e:
             log.error(f'{log_tag} Failed to send email to {recipient_email}: {e}', exc_info=True)
@@ -539,7 +545,33 @@ def on_citizen_accepted(sender, user, **kwargs):
 
 @receiver(citizen_blocked)
 def on_citizen_blocked(sender, user, was_previously_active=False, title=None, body=None, click_action=None, tag=None, strip_html=False, **kwargs):
-    if not (was_previously_active and title and body and click_action and tag):
+    kwargs.pop('signal', None)
+    if not was_previously_active:
+        return
+
+    recipient_email = kwargs.pop('recipient_email', None) or getattr(user, 'email', None)
+    recipient_subject = kwargs.pop('recipient_subject', None)
+    recipient_body = kwargs.pop('recipient_body', None)
+    recipient_html_body = kwargs.pop('recipient_html_body', None)
+    sleep_before = kwargs.pop('sleep_before', 0)
+
+    if recipient_email and recipient_subject and recipient_body:
+        _dispatch_notification(
+            recipient_subject,
+            recipient_body,
+            '',
+            f'citizen-blocked-{user.id}',
+            send_push=False,
+            send_websocket=False,
+            send_email=True,
+            recipient_email=recipient_email,
+            recipient_user=user,
+            recipient_html_body=recipient_html_body,
+            transactional=True,
+            sleep_before=sleep_before,
+        )
+
+    if not (title and body and click_action and tag):
         return
 
     recipient_ids = _push_user_ids('obywatele') - {user.id}

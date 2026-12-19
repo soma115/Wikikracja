@@ -605,7 +605,45 @@ class DomainNotificationSignalTest(TestCase):
         self.assertEqual(self.dispatch.call_args.kwargs['push_event'], 'citizen.blocked')
         self.assertEqual(self.dispatch.call_args.kwargs['recipient_ids'], {42})
 
-    def test_citizen_blocked_does_not_dispatch_personal_email(self):
+    def test_citizen_blocked_dispatches_personal_transactional_email(self):
+        signals.citizen_blocked.send(
+            sender=type(self), user=self.user, recipient_subject="Membership ended", recipient_body="Personal body", recipient_html_body="<p>Personal body</p>", sleep_before=2, was_previously_active=True
+        )
+
+        self.dispatch.assert_called_once()
+        args, kwargs = self.dispatch.call_args
+        self.assertEqual(args, ("Membership ended", "Personal body", "", "citizen-blocked-41"))
+        self.assertEqual(kwargs["recipient_email"], self.user.email)
+        self.assertEqual(kwargs["recipient_html_body"], "<p>Personal body</p>")
+        self.assertTrue(kwargs["send_email"])
+        self.assertFalse(kwargs["send_push"])
+        self.assertFalse(kwargs["send_websocket"])
+        self.assertTrue(kwargs["transactional"])
+        self.assertEqual(kwargs["sleep_before"], 2)
+
+    def test_citizen_blocked_dispatches_personal_email_and_member_notification(self):
+        with patch('core.notifications._push_user_ids', return_value={self.user.id, 42}):
+            signals.citizen_blocked.send(
+                sender=type(self),
+                user=self.user,
+                recipient_subject='Membership ended',
+                recipient_body='Personal body',
+                title='Citizen blocked',
+                body='Blocked body',
+                click_action='https://example.com/citizens',
+                tag='citizen-blocked-41',
+                was_previously_active=True,
+            )
+
+        self.assertEqual(self.dispatch.call_count, 2)
+        personal_call = next(call for call in self.dispatch.call_args_list if call.kwargs['send_email'])
+        public_call = next(call for call in self.dispatch.call_args_list if not call.kwargs['send_email'])
+        self.assertFalse(personal_call.kwargs['send_push'])
+        self.assertTrue(public_call.kwargs.get('send_push', True))
+        self.assertTrue(public_call.kwargs.get('send_websocket', True))
+        self.assertEqual(public_call.kwargs['recipient_ids'], {42})
+
+    def test_citizen_blocked_without_transition_does_not_dispatch_personal_email(self):
         signals.citizen_blocked.send(sender=type(self), user=self.user, recipient_subject="Membership ended", recipient_body="Personal body", was_previously_active=False)
         self.dispatch.assert_not_called()
 

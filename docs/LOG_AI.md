@@ -2,6 +2,13 @@
 
 {% raw %}
 
+## 2026-12-19: Transakcyjny e-mail o zablokowaniu obywatela
+
+- **Zakres:** `count_citizens` przygotowuje zlokalizowaną treść tekstową i HTML informacji o blokadzie, `citizen_blocked` wysyła ją natychmiast jako osobny e-mail transakcyjny do zablokowanej osoby, a wspólny dispatcher e-maili obsługuje alternatywę HTML przez `EmailMultiAlternatives`. Dodany jest czytelny czerwony szablon `obywatele/emails/account_blocked.html` z powodem blokady i zasadą automatycznego odblokowania. Powiadomienie push/WebSocket dla pozostałych obywateli pozostaje zachowane. Zaktualizowano tłumaczenia, `docs/ONBOARDING_PROCESS.md` i `docs/POWIADOMIENIA_EMAIL_PUSH_AKTYWNOSC.md`.
+- **Uzasadnienie:** zablokowana osoba nie otrzymywała żadnej wiadomości, mimo że komenda przygotowywała już pola osobistego e-maila przekazywane w sygnale. Blokada jest zdarzeniem cyklu życia konta, nie wpisem aktywności społeczności, więc osobny natychmiastowy e-mail jest prostszy i bardziej spójny z istniejącą wiadomością powitalną niż umieszczanie tego komunikatu w cyklicznym digeście wysyłanym do aktywnych użytkowników.
+- **Spodziewany efekt:** przy przejściu aktywny → zablokowany użytkownik dostaje jeden wyraźnie wyróżniony e-mail z powodem blokady i informacją, że wzrost reputacji ponad wymagany próg automatycznie odblokuje konto. Zgodnie z decyzją produktową wiadomość transakcyjna jest wysyłana niezależnie od częstotliwości digestu i globalnego wypisania; pozostali obywatele nadal dostają powiadomienie zgodnie z własnymi preferencjami, a sygnał bez realnej zmiany stanu nie wysyła nic.
+- **Weryfikacja:** pełny `scripts/run_tests.py --no-playwright` zielony na finalnym diffie: Ruff check/format, regression scan, UI guard, kontrola Tailwind, Django check, compilemessages, collectstatic, 1767 testów pytest i 428 testów Jest. Ukierunkowane testy obejmują wysyłkę HTML, wysyłkę mimo globalnego wypisania dla e-maila transakcyjnego, jednoczesne zachowanie powiadomienia pozostałych obywateli, brak wysyłki bez przejścia stanu oraz treść przygotowywaną przez `count_citizens`. Dodatkowo sprawdzono render szablonu i polskie tłumaczenia przez `gettext`.
+
 ## 2026-12-18: Wspólna nawigacja szczegółów w Głosowaniach, Partnerach i Obywatelach
 
 - **Zakres:** Głosowania, Partnerzy, aktywni Obywatele i poczekalnia korzystają z jednego uporządkowanego źródła listy oraz wspólnych `build_detail_navigation` i `home/includes/detail_navigation.html`. Linki kart przenoszą wyszukiwanie, sortowanie i filtr aktywności, a kolejność poczekalni jest ustalona w widoku zamiast w szablonie. Usunięto trzy modułowe szablony nawigacji. Dodatkowo linki dni w kalendarzu nie są boostowane przez HTMX, więc lokalny filtr dnia nie uruchamia równoległego żądania i nie nadpisuje historii miesiąca.

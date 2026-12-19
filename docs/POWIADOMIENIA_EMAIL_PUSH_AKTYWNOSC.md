@@ -7,6 +7,7 @@ Dokument opisuje obowiązujące zachowanie i kontrakty systemu powiadomień. To 
 ### E-mail
 
 - Potwierdzenie adresu e-mail, reset hasła, wiadomość onboardingowa po potwierdzeniu oraz wiadomość powitalna po przyjęciu obywatela pozostają natychmiastowymi e-mailami w swoich dotychczasowych przepływach. Nie są częścią digestu.
+- Zablokowanie obywatela powoduje natychmiastowy, osobny e-mail transakcyjny do zablokowanej osoby. Zawiera on wyraźny komunikat o blokadzie, powód oraz zasadę automatycznego odblokowania po wzroście reputacji; jako wiadomość transakcyjna jest wysyłany niezależnie od częstotliwości digestu i globalnego wypisania. Powiadomienie push/WebSocket dla pozostałych obywateli pozostaje niezależne i respektuje ich preferencje.
 - Digest aktywności jest osobnym, cyklicznym e-mailem. Użytkownik wybiera częstotliwość: codziennie, tygodniowo, miesięcznie albo nigdy.
 - Granice okresów digestu są liczone od 08:00 czasu lokalnego: dzień, tydzień rozpoczynający się w sobotę albo miesiąc rozpoczynający się pierwszego dnia. Wysyłkę uruchamia scheduler. Gdy w okresie nie ma wpisów, znacznik ostatniego digestu jest aktualizowany, by nie przetwarzać ponownie tego samego okresu.
 - Wiadomości e-mail z powiadomieniami subskrypcyjnymi udostępniają nagłówki `List-Unsubscribe`; wspólne wypisanie jest przechowywane w profilu i blokuje kolejne subskrypcyjne digesty oraz powiadomienia.
@@ -96,7 +97,7 @@ Wysłanie wiadomości przez użytkownika ponownie włącza powiadomienia w tym p
 - Feed i agregacja digestu: `core/services/feed.py` oraz providery `board/feed.py`, `bookkeeping/feed.py`, `chat/feed.py`, `events/feed.py`, `glosowania/feed.py`, `tasks/feed.py`, `ankiety/feed.py` i `obywatele/feed.py`.
 - Wysyłka digestu: `home/management/commands/send_email_digest.py`; harmonogram: `zzz/scheduler.py`.
 - Kolejka i zachowanie powiadomień czatu: `chat/notification_queue.py`, `chat/notifications.py`, `chat/command_handlers.py`.
-- Testy regresji: `home/test_email_digest.py`, `home/test_feed.py`, `core/test_feed.py`, `core/test_notifications.py`, `core/test_unsubscribe.py`, `glosowania/tests/test_vote_command.py`, `glosowania/tests/test_views.py`, `chat/tests/test_notifications.py` oraz testy providerów w odpowiednich modułach.
+- Testy regresji: `home/test_email_digest.py`, `home/test_feed.py`, `core/test_feed.py`, `core/test_notifications.py`, `core/test_unsubscribe.py`, `obywatele/tests/test_reputation.py`, `glosowania/tests/test_vote_command.py`, `glosowania/tests/test_views.py`, `chat/tests/test_notifications.py` oraz testy providerów w odpowiednich modułach.
 
 Przy zmianie funkcjonalności uruchamiaj testy dotkniętych modułów zgodnie z `AGENTS.md`; dla zmian UI obowiązują dodatkowo wskazane tam kontrole UI.
 

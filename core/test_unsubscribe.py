@@ -113,3 +113,13 @@ def test_unsubscribed_user_does_not_receive_email_or_push(users, payload, transp
 
     transport.fcm.assert_not_called()
     transport.mail.assert_not_called()
+
+
+def test_transactional_email_reaches_globally_unsubscribed_user(users, transport):
+    user = users('transactional')
+    unsubscribe_user_notifications(user, source='gmail_one_click')
+
+    notify._dispatch_notification('Title', 'Body', '/events/1/', 'event-1', send_push=False, send_websocket=False, recipient_email=user.email, recipient_user=user, transactional=True)
+
+    transport.mail.assert_called_once()
+    assert not transport.mail.call_args.kwargs.get('headers')

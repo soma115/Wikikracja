@@ -176,7 +176,7 @@ msgstr "Opcje ankiety"
 msgid "Survey options"
 msgstr "Opcje ankiety"
 
-#: .\ankiety\models.py:61 .\obywatele\management\commands\count_citizens.py:262
+#: .\ankiety\models.py:61 .\obywatele\management\commands\count_citizens.py:268
 #: .\obywatele\models.py:323
 msgid "User"
 msgstr "Użytkownik"
@@ -5150,26 +5150,25 @@ msgstr ""
 "\n"
 "Link można wykorzystać tylko raz i wygasa automatycznie."
 
-#: .\obywatele\management\commands\count_citizens.py:249
+#: .\obywatele\management\commands\count_citizens.py:251
 msgid "Your account has been blocked"
 msgstr "Twoje konto zostało zablokowane"
 
-#: .\obywatele\management\commands\count_citizens.py:251
-msgid "Welcome"
-msgstr "Witaj"
+#: .\obywatele\management\commands\count_citizens.py:253
+msgid "Your account on %(host)s has been blocked because your reputation is below the required threshold."
+msgstr "Twoje konto w serwisie %(host)s zostało zablokowane, ponieważ Twoja reputacja jest poniżej wymaganego progu."
 
-#: .\obywatele\management\commands\count_citizens.py:252
-msgid "Your account on"
-msgstr "Twoje konto na"
+#: .\obywatele\management\commands\count_citizens.py:254
+msgid "If your reputation rises above the required threshold again, your account will be reactivated automatically."
+msgstr "Jeśli Twoja reputacja ponownie przekroczy wymagany próg, konto zostanie automatycznie odblokowane."
 
-#: .\obywatele\management\commands\count_citizens.py:252
-#: .\obywatele\management\commands\count_citizens.py:262
-msgid "has been blocked"
-msgstr "został zablokowany"
-
-#: .\obywatele\management\commands\count_citizens.py:261
+#: .\obywatele\management\commands\count_citizens.py:267
 msgid "Citizen has been banned"
 msgstr "Ta osoba została zbanowana"
+
+#: .\obywatele\management\commands\count_citizens.py:268
+msgid "has been blocked"
+msgstr "został zablokowany"
 
 #: .\obywatele\models.py:21
 msgid "Country name"

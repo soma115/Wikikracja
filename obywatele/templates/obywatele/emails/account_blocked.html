@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="{{ language|default:"en" }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title }}</title>
+  <style type="text/css">
+    .email-body {
+      margin: 0;
+      padding: 0;
+      background-color: #f0f2f5;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #1e2030;
+    }
+
+    .email-wrapper {
+      width: 100%;
+      background-color: #f0f2f5;
+    }
+
+    .email-container {
+      padding: 40px 16px;
+    }
+
+    .email-card {
+      width: 100%;
+      max-width: 600px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 0, 0, .1);
+      border-radius: 10px;
+      background-color: #ffffff;
+      box-shadow: 0 12px 32px rgba(30, 32, 48, .12);
+    }
+
+    .email-header {
+      padding: 24px 32px;
+      border-bottom: 1px solid rgba(0, 0, 0, .08);
+      color: #37306b;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .email-content {
+      padding: 32px;
+    }
+
+    .email-critical {
+      padding: 20px 22px;
+      border: 3px solid #c62828;
+      border-radius: 8px;
+      background-color: #fff1f1;
+      color: #8b0000;
+    }
+
+    .email-critical-title {
+      margin: 0 0 14px;
+      color: #b71c1c;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .email-critical-text {
+      margin: 0 0 12px;
+      color: #8b0000;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .email-critical-text:last-child {
+      margin-bottom: 0;
+    }
+
+    @media only screen and (max-width: 620px) {
+      .email-container { padding: 20px 10px; }
+      .email-header { padding: 20px; }
+      .email-content { padding: 20px; }
+      .email-critical-title { font-size: 21px; }
+    }
+  </style>
+</head>
+<body class="email-body">
+  <table class="email-wrapper" role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+    <tr>
+      <td class="email-container" align="center">
+        <table class="email-card" role="presentation" width="600" cellspacing="0" cellpadding="0" border="0">
+          <tr>
+            <td class="email-header">{{ site_name }}</td>
+          </tr>
+          <tr>
+            <td class="email-content">
+              <div class="email-critical" role="alert">
+                <h1 class="email-critical-title">{{ title }}</h1>
+                <p class="email-critical-text">{{ reason }}</p>
+                <p class="email-critical-text">{{ reactivation }}</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

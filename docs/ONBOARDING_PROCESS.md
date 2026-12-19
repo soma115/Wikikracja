@@ -232,6 +232,7 @@ System wysyła powiadomienia w następujących sytuacjach:
 2. **Potwierdzenie email** — Drugi email z linkiem do formularzu onboarding
 3. **Polecenie osoby** — Powiadomienie do wszystkich aktywnych obywateli (`citizen_proposed`, kategoria `obywatele`)
 4. **Akceptacja kandydata** — Email powitalny z linkiem do ustawienia hasła przez reset hasła
+5. **Zablokowanie obywatela** — Natychmiastowy osobny e-mail transakcyjny z wyraźnym komunikatem o blokadzie, jej powodzie i automatycznym odblokowaniu po wzroście reputacji; jest wysyłany niezależnie od częstotliwości digestu i globalnego wypisania, a pozostali obywatele otrzymują powiadomienie push/WebSocket
 
 Użytkownicy mogą zarządzać preferencjami powiadomień w swoim profilu (`/obywatele/settings/`):
 

@@ -207,7 +207,7 @@ class ReputationBlockedGracePeriodTest(TestCase):
             patch('obywatele.management.commands.count_citizens.get_site_domain', return_value='example.test'),
             patch('obywatele.management.commands.count_citizens.get_user_language', return_value='en'),
             patch('obywatele.management.commands.count_citizens.build_site_url', side_effect=lambda path: f'https://example.test{path}'),
-            patch('obywatele.management.commands.count_citizens.citizen_blocked.send'),
+            patch('obywatele.management.commands.count_citizens.citizen_blocked.send') as blocked_signal,
             patch('site_settings.params.get_param', return_value=30),
             patch('obywatele.management.commands.count_citizens.citizen_deleted.send') as deleted_signal,
         ):
@@ -222,6 +222,14 @@ class ReputationBlockedGracePeriodTest(TestCase):
         self.assertGreaterEqual(profile.reputation_blocked_at, started_before)
         self.assertTrue(User.objects.filter(pk=user.pk).exists())
         deleted_signal.assert_not_called()
+        blocked_signal.assert_called_once()
+        email_kwargs = blocked_signal.call_args.kwargs
+        self.assertEqual(email_kwargs['recipient_subject'], '[example.test] Your account has been blocked')
+        self.assertIn('because your reputation is below the required threshold', email_kwargs['recipient_body'])
+        self.assertIn('reactivated automatically', email_kwargs['recipient_body'])
+        self.assertIn('email-critical', email_kwargs['recipient_html_body'])
+        self.assertIn('#c62828', email_kwargs['recipient_html_body'])
+        self.assertIn('<html lang="en">', email_kwargs['recipient_html_body'])
 
     def test_cleanup_uses_reputation_block_time_and_preserves_candidate_cleanup(self):
         current_time = timezone.now()
