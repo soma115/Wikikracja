@@ -10,22 +10,34 @@ window.wkOnReady(function () {
   });
 });
 (function () {
-  var KEY = 'scroll_restore:' + location.pathname;
+  function key() {
+    return 'scroll_restore:' + location.pathname;
+  }
 
-  // restore po window.load — layout musi być stabilny zanim scrollujemy
-  window.addEventListener('load', function () {
-    var saved = sessionStorage.getItem(KEY);
+  function restore() {
+    var saved = sessionStorage.getItem(key());
     if (saved !== null) {
-      sessionStorage.removeItem(KEY);
+      sessionStorage.removeItem(key());
       window.scrollTo({ top: parseInt(saved, 10), left: 0, behavior: 'instant' });
+    }
+  }
+
+  // Restore po pełnym przeładowaniu — layout musi być stabilny zanim scrollujemy.
+  window.addEventListener('load', restore);
+
+  // Delegated zapis — nie wymaga wiązania per formularz, więc działa też dla
+  // elementów doprowadzonych późniejszymi podmianami <body> przez HTMX.
+  document.addEventListener('submit', function (e) {
+    if (e.target.matches && e.target.matches('form[data-preserve-scroll]')) {
+      sessionStorage.setItem(key(), window.scrollY);
     }
   });
 
-  window.wkOnReady(function () {
-    document.querySelectorAll('form[data-preserve-scroll]').forEach(function (form) {
-      form.addEventListener('submit', function () {
-        sessionStorage.setItem(KEY, window.scrollY);
-      });
-    });
+  // Po podmianie <body> przez HTMX nie ma zdarzenia load. HTMX przewija stronę
+  // do góry synchronicznie po settle, więc restore musi być odroczony o tick.
+  document.addEventListener('htmx:afterSettle', function (event) {
+    if (event.detail.target !== document.body) return;
+    if (sessionStorage.getItem(key()) === null) return;
+    setTimeout(restore, 0);
   });
 })();

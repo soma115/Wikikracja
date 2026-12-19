@@ -284,6 +284,14 @@ Use the existing interaction primitives and their `data-tw-*` contracts:
 - `tw-popover.js`;
 - `tw-tab.js`.
 
+`dom-utils.js` adds declarative form contracts that keep simple state-changing actions free of module JavaScript:
+
+- `data-tw-autosubmit` on a checkbox or select submits its form on `change` and disables the control while the request is in flight — use it for toggle switches backed by a plain POST endpoint;
+- `data-vote-submit` on a form guards against double submission and, when the clicked submitter carries `data-vote-confirm-message`/`data-vote-confirm-action`, first asks in a shared `TwModal.confirm`; optional extras are `data-vote-confirm-title`/`data-vote-confirm-cancel`/`data-vote-confirm-item-label` on the form and `data-vote-confirm-item-title`/`data-vote-confirm-irreversible` on the submitter;
+- `data-preserve-scroll` on a form keeps the scroll position across the resulting full-page reload or HTMX body swap.
+
+Ordinary CRUD actions (votes, approvals, toggles, small deletes) are plain POST forms with a redirect back to the `next` URL, re-rendered server-side. Do not rebuild their resulting DOM state in JavaScript; POST forms are excluded from HTMX boosting on purpose, so the browser performs the submission and the shared contracts above cover confirmation, double-submit protection and scroll restoration.
+
 Do not use inline `onclick`.
 
 ### Clickable cards and rows

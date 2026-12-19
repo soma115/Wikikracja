@@ -68,22 +68,17 @@ def toggle_subtask(request: HttpRequest, pk: int, subtask_pk: int) -> HttpRespon
         subtask = get_object_or_404(TaskSubtask.objects.select_for_update(), pk=subtask_pk, task=task)
         subtask.is_completed = not subtask.is_completed
         subtask.save(update_fields=["is_completed"])
-        updated = {subtask.pk: subtask}
         if subtask.parent_id:
             parent = get_object_or_404(TaskSubtask.objects.select_for_update(), pk=subtask.parent_id, task=task)
             parent.is_completed = not parent.children.filter(is_completed=False).exists()
             parent.save(update_fields=["is_completed"])
-            updated[parent.pk] = parent
         else:
             children = list(subtask.children.select_for_update())
             for child in children:
                 child.is_completed = subtask.is_completed
                 child.save(update_fields=["is_completed"])
-                updated[child.pk] = child
         task.save(update_fields=["updated_at"])
 
-    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
-        return JsonResponse({"ok": True, "states": [{"id": item.pk, "is_completed": item.is_completed} for item in updated.values()]})
     return redirect(_safe_next_url(request) or "tasks:detail", pk=task.pk)
 
 

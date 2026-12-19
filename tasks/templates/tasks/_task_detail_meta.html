@@ -11,7 +11,7 @@
   <span class="tw-detail-meta-item" title="{% trans 'Coordinator' %}">
     <i class="fas fa-user-shield tw-detail-meta-icon" aria-hidden="true"></i>
     <span class="tw-detail-meta-label">{% trans "Coordinator" %}</span>
-    <strong class="tw-detail-meta-value tw-flex tw-items-center tw-gap-1" data-coord-label>
+    <strong class="tw-detail-meta-value tw-flex tw-items-center tw-gap-1">
       {% if task.assigned_to %}{% include "home/_user_avatar.html" with user=task.assigned_to size="xs" %}{{ task.assigned_to|display_name }}{% else %}{% trans "None" %}{% endif %}
     </strong>
   </span>

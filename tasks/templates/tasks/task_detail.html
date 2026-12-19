@@ -4,7 +4,7 @@
 {% load feed_filters %}
 
 {% block tasks %}
-<div class="tw-container tw-my-4" data-task-phase="{{ task.phase }}" data-task-status="{{ task.status }}">
+<div class="tw-container tw-my-4">
   {% include 'home/includes/detail_header.html' with title=task.title navigation_include='home/includes/detail_navigation.html' meta_include='tasks/_task_detail_meta.html' actions_include='tasks/_task_detail_actions.html' %}
 
   <div class="tw-card tw-mb-4">
@@ -18,7 +18,7 @@
       </div>
 
       <div class="tw-mt-3 tw-flex tw-flex-wrap tw-gap-2">
-        <span class="tw-badge-status tw-badge-light" data-votes-badge="{% trans "Votes" %}: ">{% trans "Votes" %}: {{ task.votes_score|default:0 }}</span>
+        <span class="tw-badge-status tw-badge-light">{% trans "Votes" %}: {{ task.votes_score|default:0 }}</span>
         <span class="tw-badge-status tw-badge-light">{% trans "Success" %}: {{ task.eval_success|default:0 }}</span>
         <span class="tw-badge-status tw-badge-light">{% trans "Failure" %}: {{ task.eval_failure|default:0 }}</span>
       </div>
@@ -64,14 +64,14 @@
             <div class="tw-flex tw-flex-wrap tw-items-center tw-gap-2">
               {% if can_manage_subtasks %}<span class="tw-drag-handle" data-subtask-handle aria-hidden="true"><i class="fas fa-grip-vertical" aria-hidden="true"></i></span>{% endif %}
               {% if can_manage_subtasks %}
-                <form method="post" action="{% url 'tasks:subtask_toggle' task.pk subtask.pk %}" class="tw-flex tw-items-center tw-gap-2" data-subtask-toggle-form>
+                <form method="post" action="{% url 'tasks:subtask_toggle' task.pk subtask.pk %}" class="tw-flex tw-items-center tw-gap-2" data-preserve-scroll>
                   {% csrf_token %}
-                  <input type="checkbox" id="subtask-{{ subtask.pk }}" data-subtask-toggle{% if subtask.is_completed %} checked{% endif %}>
+                  <input type="checkbox" id="subtask-{{ subtask.pk }}" data-tw-autosubmit{% if subtask.is_completed %} checked{% endif %}>
                   <label for="subtask-{{ subtask.pk }}" class="{% if subtask.is_completed %}tw-line-through tw-text-muted{% endif %}">{{ subtask.title }}</label>
                 </form>
                 <div class="tw-flex tw-items-center tw-flex-wrap tw-gap-1 tw-ms-auto">
                   <button type="button" class="tw-btn tw-btn-secondary" data-subtask-edit data-edit-url="{% url 'tasks:subtask_edit' task.pk subtask.pk %}" data-subtask-title="{{ subtask.title }}" data-tw-toggle="modal" data-tw-target="#editSubtaskModal" aria-label="{% trans 'Edit task' %}"><i class="fas fa-pen fa-fw" aria-hidden="true"></i></button>
-                  <form method="post" action="{% url 'tasks:subtask_delete' task.pk subtask.pk %}">{% csrf_token %}<button type="button" class="tw-btn tw-btn-outline-danger" data-subtask-delete data-subtask-title="{{ subtask.title }}" aria-label="{% trans 'Delete task' %}"{% if subtask.children.all %} disabled{% endif %}><i class="fas fa-trash fa-fw" aria-hidden="true"></i></button></form>
+                  <form method="post" action="{% url 'tasks:subtask_delete' task.pk subtask.pk %}" data-vote-submit data-preserve-scroll data-vote-confirm-title="{% trans 'Delete task' %}" data-vote-confirm-cancel="{% trans 'Cancel' %}" data-vote-confirm-item-label="{% trans 'Item' %}">{% csrf_token %}<button type="submit" class="tw-btn tw-btn-outline-danger" data-vote-confirm-message="{% trans 'Are you sure you want to delete this task?' %}" data-vote-confirm-action="{% trans 'Yes, delete' %}" data-vote-confirm-item-title="{{ subtask.title }}" data-vote-confirm-irreversible="{% trans 'This action cannot be undone.' %}" aria-label="{% trans 'Delete task' %}"{% if subtask.children.all %} disabled{% endif %}><i class="fas fa-trash fa-fw" aria-hidden="true"></i></button></form>
                 </div>
               {% else %}
                 <div class="tw-flex tw-items-center tw-gap-2">
@@ -84,14 +84,14 @@
               <ul class="tw-list-unstyled{% if subtask.children.all %} tw-space-y-2 tw-mt-2 tw-ms-6 tw-border-l tw-border-subtle tw-ps-3{% elif can_manage_subtasks %} tw-hidden tw-min-h-10 tw-mt-2 tw-ms-6 tw-border-l tw-border-subtle tw-ps-3 tw-rounded{% endif %}"{% if can_manage_subtasks %} data-subtask-sort-list data-parent-id="{{ subtask.pk }}" data-subtask-drop-target{% endif %}>{% for child in subtask.children.all %}<li class="tw-flex tw-flex-wrap tw-items-center tw-gap-2 tw-p-2 tw-border tw-rounded" data-id="{{ child.pk }}" data-parent-id="{{ subtask.pk }}">
                     {% if can_manage_subtasks %}
                       <span class="tw-drag-handle" data-subtask-handle aria-hidden="true"><i class="fas fa-grip-vertical" aria-hidden="true"></i></span>
-                      <form method="post" action="{% url 'tasks:subtask_toggle' task.pk child.pk %}" class="tw-flex tw-items-center tw-gap-2" data-subtask-toggle-form>
+                      <form method="post" action="{% url 'tasks:subtask_toggle' task.pk child.pk %}" class="tw-flex tw-items-center tw-gap-2" data-preserve-scroll>
                         {% csrf_token %}
-                        <input type="checkbox" id="subtask-{{ child.pk }}" data-subtask-toggle{% if child.is_completed %} checked{% endif %}>
+                        <input type="checkbox" id="subtask-{{ child.pk }}" data-tw-autosubmit{% if child.is_completed %} checked{% endif %}>
                         <label for="subtask-{{ child.pk }}" class="{% if child.is_completed %}tw-line-through tw-text-muted{% endif %}">{{ child.title }}</label>
                       </form>
                       <div class="tw-flex tw-items-center tw-flex-wrap tw-gap-1 tw-ms-auto">
                         <button type="button" class="tw-btn tw-btn-secondary" data-subtask-edit data-edit-url="{% url 'tasks:subtask_edit' task.pk child.pk %}" data-subtask-title="{{ child.title }}" data-tw-toggle="modal" data-tw-target="#editSubtaskModal" aria-label="{% trans 'Edit task' %}"><i class="fas fa-pen fa-fw" aria-hidden="true"></i></button>
-                        <form method="post" action="{% url 'tasks:subtask_delete' task.pk child.pk %}">{% csrf_token %}<button type="button" class="tw-btn tw-btn-outline-danger" data-subtask-delete data-subtask-title="{{ child.title }}" aria-label="{% trans 'Delete task' %}"><i class="fas fa-trash fa-fw" aria-hidden="true"></i></button></form>
+                        <form method="post" action="{% url 'tasks:subtask_delete' task.pk child.pk %}" data-vote-submit data-preserve-scroll data-vote-confirm-title="{% trans 'Delete task' %}" data-vote-confirm-cancel="{% trans 'Cancel' %}" data-vote-confirm-item-label="{% trans 'Item' %}">{% csrf_token %}<button type="submit" class="tw-btn tw-btn-outline-danger" data-vote-confirm-message="{% trans 'Are you sure you want to delete this task?' %}" data-vote-confirm-action="{% trans 'Yes, delete' %}" data-vote-confirm-item-title="{{ child.title }}" data-vote-confirm-irreversible="{% trans 'This action cannot be undone.' %}" aria-label="{% trans 'Delete task' %}"><i class="fas fa-trash fa-fw" aria-hidden="true"></i></button></form>
                       </div>
                     {% else %}
                       <div class="tw-flex tw-items-center tw-gap-2">
@@ -119,19 +119,13 @@
         <div class="tw-detail-section-label tw-shrink-0 sm:tw-w-32">{% trans "Votes" %}</div>
         <div class="tw-flex tw-flex-wrap tw-items-center tw-gap-2">
           {% with vote_value=user_vote_value %}
-      <form class="tw-inline" method="post" action="{% url 'tasks:vote' task.pk %}">
+      <form class="tw-inline" method="post" action="{% url 'tasks:vote' task.pk %}" data-vote-submit data-preserve-scroll>
         {% csrf_token %}
         <input type="hidden" name="value" value="1">
         <input type="hidden" name="next" value="{{ request.get_full_path }}">
         <button type="submit"
                 class="tw-btn tw-btn-outline-success tw-task-vote-btn tw-task-vote-btn--up{% if vote_value == 1 %} tw-active{% endif %}"
                 data-tw-toggle="tooltip"
-                data-text-active="{% trans 'Helping' %}"
-                data-text-inactive="{% trans 'I want to help' %}"
-                data-icon-active="fa-check"
-                data-icon-inactive="fa-plus"
-                data-tooltip-active="{% trans 'Click to withdraw your vote' %}"
-                data-tooltip-inactive="{% trans 'Vote to help with this activity. Click again to withdraw.' %}"
                 title="{% if vote_value == 1 %}{% trans "Click to withdraw your vote" %}{% else %}{% trans "Vote to help with this activity. Click again to withdraw." %}{% endif %}">
           {% if vote_value == 1 %}
             <i class="fas fa-check fa-fw"></i> {% trans "Helping" %}
@@ -141,19 +135,13 @@
         </button>
       </form>
 
-      <form class="tw-inline" method="post" action="{% url 'tasks:vote' task.pk %}">
+      <form class="tw-inline" method="post" action="{% url 'tasks:vote' task.pk %}" data-vote-submit data-preserve-scroll>
         {% csrf_token %}
         <input type="hidden" name="value" value="-1">
         <input type="hidden" name="next" value="{{ request.get_full_path }}">
         <button type="submit"
                 class="tw-btn tw-btn-outline-secondary tw-task-vote-btn tw-task-vote-btn--down{% if vote_value == -1 %} tw-active{% endif %}"
                 data-tw-toggle="tooltip"
-                data-text-active="{% trans 'Against' %}"
-                data-text-inactive="{% trans 'Block' %}"
-                data-icon-active="fa-check"
-                data-icon-inactive="fa-minus"
-                data-tooltip-active="{% trans 'Click to withdraw your vote' %}"
-                data-tooltip-inactive="{% trans 'Vote to block this activity. It is rejected when votes against outnumber votes for by at least one.' %}"
                 title="{% if vote_value == -1 %}{% trans "Click to withdraw your vote" %}{% else %}{% trans 'Vote to block this activity. It is rejected when votes against outnumber votes for by at least one.' %}{% endif %}">
           {% if vote_value == -1 %}
             <i class="fas fa-check fa-fw"></i> {% trans "Against" %}
@@ -165,8 +153,8 @@
           {% endwith %}
           {% if task.phase == 'proposal' %}
             <span class="tw-badge-status tw-badge-light">{{ task.get_phase_display }}</span>
-            <span class="tw-badge-status tw-badge-light">{% trans "Votes" %}: <span data-realization-vote-score>{{ task.votes_score|default:0 }}</span>/{{ realization_vote_threshold }}</span>
-            <span class="tw-badge-status tw-badge-light">{% trans "Team" %}: <span data-team-size>{{ team_size }}</span>/{{ required_team_size }}</span>
+            <span class="tw-badge-status tw-badge-light">{% trans "Votes" %}: {{ task.votes_score|default:0 }}/{{ realization_vote_threshold }}</span>
+            <span class="tw-badge-status tw-badge-light">{% trans "Team" %}: {{ team_size }}/{{ required_team_size }}</span>
             <span class="tw-text-muted tw-text-sm">{% blocktrans with threshold=realization_vote_threshold %}Realization starts automatically when the vote balance reaches {{ threshold }} and the full team is assembled.{% endblocktrans %}</span>
           {% endif %}
         </div>
@@ -176,35 +164,35 @@
       <section class="tw-flex tw-flex-col sm:tw-flex-row sm:tw-items-center tw-gap-2 tw-border-b tw-border-subtle tw-pb-3">
         <div class="tw-detail-section-label tw-shrink-0 sm:tw-w-32">{% trans "Coordinator" %}</div>
         <div class="tw-flex tw-flex-wrap tw-items-center tw-gap-2">
-        {# Pre-render both states; JS toggles `hidden` after AJAX take/resign #}
-        <form class="tw-inline" method="post" action="{% url 'tasks:take' task.pk %}" data-coord-state="empty"{% if task.assigned_to %} hidden{% endif %}>
-          {% csrf_token %}
-          <input type="hidden" name="next" value="{{ request.get_full_path }}">
-          <button type="submit"
-                  class="tw-btn tw-btn-outline-primary"
-                  data-tw-toggle="tooltip"
-                  title="{% trans "Take responsibility for coordinating this activity" %}">
-            <i class="fas fa-user-gear fa-fw"></i> {% trans "Become coordinator" %}
-          </button>
-        </form>
-
-        <form class="tw-inline" method="post" action="{% url 'tasks:resign' task.pk %}" data-coord-state="me"{% if not task.assigned_to %} hidden{% endif %}>
-          {% csrf_token %}
-          <input type="hidden" name="next" value="{{ request.get_full_path }}">
-          <button type="submit"
-                  class="tw-btn tw-btn-outline-danger"
-                  data-tw-toggle="tooltip"
-                  title="{% trans "Step down and release this activity back to the waiting pool" %}">
-            <i class="fas fa-right-from-bracket fa-fw"></i> {% trans "Resign as coordinator" %}
-          </button>
-        </form>
-        <a class="tw-btn tw-btn-primary"
-           href="{% url 'tasks:close' task.pk %}"
-           data-coord-state="me"{% if not task.assigned_to %} hidden{% endif %}
-           data-tw-toggle="tooltip"
-           title="{% trans "Mark activity as completed or cancelled" %}">
-          <i class="fas fa-check-circle fa-fw"></i> {% trans "Close activity" %}
-        </a>
+        {% if task.assigned_to %}
+          <form class="tw-inline" method="post" action="{% url 'tasks:resign' task.pk %}" data-preserve-scroll>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit"
+                    class="tw-btn tw-btn-outline-danger"
+                    data-tw-toggle="tooltip"
+                    title="{% trans "Step down and release this activity back to the waiting pool" %}">
+              <i class="fas fa-right-from-bracket fa-fw"></i> {% trans "Resign as coordinator" %}
+            </button>
+          </form>
+          <a class="tw-btn tw-btn-primary"
+             href="{% url 'tasks:close' task.pk %}"
+             data-tw-toggle="tooltip"
+             title="{% trans "Mark activity as completed or cancelled" %}">
+            <i class="fas fa-check-circle fa-fw"></i> {% trans "Close activity" %}
+          </a>
+        {% else %}
+          <form class="tw-inline" method="post" action="{% url 'tasks:take' task.pk %}" data-preserve-scroll>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit"
+                    class="tw-btn tw-btn-outline-primary"
+                    data-tw-toggle="tooltip"
+                    title="{% trans "Take responsibility for coordinating this activity" %}">
+              <i class="fas fa-user-gear fa-fw"></i> {% trans "Become coordinator" %}
+            </button>
+          </form>
+        {% endif %}
         </div>
       </section>
       {% endif %}
@@ -228,9 +216,9 @@
         <div class="tw-card-body">
           <h2 class="tw-text-lg tw-font-semibold tw-mb-1">{% trans "Willing to help" %}</h2>
           <p class="tw-text-muted tw-mb-3">{% trans "The coordinator and approved volunteers carry out the activity; the whole group does not." %}</p>
-          <div class="tw-helpers-voter-list" data-voter-list="helpers"{% if not helping_votes %} hidden{% endif %}>
+          <div class="tw-helpers-voter-list"{% if not helping_votes %} hidden{% endif %}>
             {% for vote in helping_votes %}
-              <div class="tw-helpers-voter-item" data-user-id="{{ vote.user_id }}">
+              <div class="tw-helpers-voter-item">
                 <a class="tw-helpers-popover-item" href="{% url 'obywatele:obywatele_szczegoly' vote.user_id %}">
                   {% include "home/_user_avatar.html" with user=vote.user size="xl" %}
                   <span class="tw-helpers-popover-name">{{ vote.user|display_name }}</span>
@@ -249,10 +237,10 @@
                   </span>
                 {% endif %}
                 {% if is_coordinator and not vote.is_coordinator %}
-                  <form class="tw-helper-toggle-form" method="post" action="{% url 'tasks:toggle_helper' task.pk vote.user_id %}" data-user-id="{{ vote.user_id }}">
+                  <form class="tw-helper-toggle-form" method="post" action="{% url 'tasks:toggle_helper' task.pk vote.user_id %}" data-preserve-scroll>
                     {% csrf_token %}
                     <label class="tw-helper-switch" for="helper-toggle-{{ vote.user_id }}" title="{% trans 'Approve for team' %}">
-                      <input id="helper-toggle-{{ vote.user_id }}" type="checkbox" data-helper-toggle {% if vote.is_approved %}checked{% endif %}>
+                      <input id="helper-toggle-{{ vote.user_id }}" type="checkbox" data-tw-autosubmit{% if vote.is_approved %} checked{% endif %}>
                       <span class="tw-helper-switch-slider"></span>
                       <span class="tw-sr-only">{% trans "Approve for team" %}</span>
                     </label>
@@ -261,7 +249,7 @@
               </div>
             {% endfor %}
           </div>
-          <p class="tw-text-muted tw-mb-0" data-voter-empty="helpers"{% if helping_votes %} hidden{% endif %}>{% trans "No one wants to help at the moment" %}</p>
+          <p class="tw-text-muted tw-mb-0"{% if helping_votes %} hidden{% endif %}>{% trans "No one wants to help at the moment" %}</p>
         </div>
       </div>
     </div>
@@ -270,15 +258,15 @@
       <div class="tw-card tw-h-full">
         <div class="tw-card-body">
           <h2 class="tw-text-lg tw-font-semibold tw-mb-3">{% trans "Against this activity" %}</h2>
-          <div class="tw-helpers-popover-list" data-voter-list="against"{% if not against_votes %} hidden{% endif %}>
+          <div class="tw-helpers-popover-list"{% if not against_votes %} hidden{% endif %}>
             {% for vote in against_votes %}
-              <a class="tw-helpers-popover-item" href="{% url 'obywatele:obywatele_szczegoly' vote.user_id %}" data-user-id="{{ vote.user_id }}">
+              <a class="tw-helpers-popover-item" href="{% url 'obywatele:obywatele_szczegoly' vote.user_id %}">
                 {% include "home/_user_avatar.html" with user=vote.user size="xl" %}
                 <span class="tw-helpers-popover-name">{{ vote.user|display_name }}</span>
               </a>
             {% endfor %}
           </div>
-          <p class="tw-text-muted tw-mb-0" data-voter-empty="against"{% if against_votes %} hidden{% endif %}>{% trans "No one is against at the moment" %}</p>
+          <p class="tw-text-muted tw-mb-0"{% if against_votes %} hidden{% endif %}>{% trans "No one is against at the moment" %}</p>
         </div>
       </div>
     </div>
@@ -311,12 +299,6 @@
         edit_title: "{% trans 'Edit task' %}",
         add_label: "{% trans 'Add' %}",
         save_label: "{% trans 'Save' %}",
-        delete_title: "{% trans 'Delete task' %}",
-        delete_message: "{% trans 'Are you sure you want to delete this task?' %}",
-        delete_confirm_label: "{% trans 'Yes, delete' %}",
-        cancel_label: "{% trans 'Cancel' %}",
-        item_title_label: "{% trans 'Item' %}",
-        irreversible_message: "{% trans 'This action cannot be undone.' %}",
       };
     </script>
   {% endif %}
@@ -373,24 +355,12 @@
 
 {% load static %}
 {% block extra_js %}
-{% if can_manage_subtasks %}{% include 'home/includes/sortable_scripts.html' %}{% endif %}
+{% if can_manage_subtasks %}
+{% include 'home/includes/sortable_scripts.html' %}
 <script>
-  window.CURRENT_USER = {};
-  const currentUserId = "{{ request.user.id|default:'' }}";
-  window.CURRENT_USER.id = currentUserId ? Number(currentUserId) : null;
-  window.CURRENT_USER.username = "{{ request.user.username|escapejs }}";
-  window.CURRENT_USER.avatar_url = "{% if request.user.uzytkownik.avatar %}{{ request.user.uzytkownik.avatar.url|escapejs }}{% endif %}";
-  window.CURRENT_USER.profile_url = "{% url 'obywatele:obywatele_szczegoly' request.user.id %}";
-  window.TASK_COORD_I18N = { none_label: "{% trans 'None' %}" };
-  window.TASK_HELPERS_I18N = {
-    in_team: "{% trans 'In team' %}",
-    pending: "{% trans 'Pending' %}",
-    coordinator: "{% trans 'Coordinator' %}",
-    approve_for_team: "{% trans 'Approve for team' %}",
-  };
-  window.IS_COORDINATOR = "{{ is_coordinator|yesno:'true,false' }}" === "true";
   window.TASK_ID = Number("{{ task.pk }}");
-  {% if can_manage_subtasks %}window.TASK_SUBTASK_REORDER_URL = "{% url 'tasks:subtask_reorder' task.pk %}";{% endif %}
+  window.TASK_SUBTASK_REORDER_URL = "{% url 'tasks:subtask_reorder' task.pk %}";
 </script>
 <script src="{% static 'tasks/js/tasks.js' %}"></script>
+{% endif %}
 {% endblock %}

@@ -9,6 +9,13 @@
  *     referrer contains the given fragment
  *   data-tw-remove="selector"         - removes closest matching ancestor
  *   data-tw-submit-once               - disables the button and submits its form
+ *   data-tw-autosubmit                - submits the control's form on change and
+ *     disables the control while the request is in flight (checkboxes, selects)
+ *   data-vote-submit (on a form)      - guards against double submission and,
+ *     when the submitter carries data-vote-confirm-message/action, asks first
+ *     in a shared TwModal.confirm; optional extras: data-vote-confirm-title /
+ *     data-vote-confirm-cancel / data-vote-confirm-item-label on the form,
+ *     data-vote-confirm-item-title / data-vote-confirm-irreversible on the submitter
  */
 (function () {
     'use strict';
@@ -169,6 +176,14 @@
         }
     });
 
+    document.addEventListener('change', function (e) {
+        const el = e.target.closest && e.target.closest('[data-tw-autosubmit]');
+        if (!el || el.disabled || !el.form) return;
+        el.disabled = true;
+        if (typeof el.form.requestSubmit === 'function') el.form.requestSubmit();
+        else el.form.submit();
+    });
+
     document.addEventListener('submit', function (e) {
         const voteForm = e.target.matches && e.target.matches('[data-vote-submit]') ? e.target : null;
         if (!voteForm) return;
@@ -181,6 +196,10 @@
                     message: submitter.dataset.voteConfirmMessage,
                     confirmLabel: submitter.dataset.voteConfirmAction,
                     cancelLabel: voteForm.dataset.voteConfirmCancel,
+                    itemTitle: submitter.dataset.voteConfirmItemTitle,
+                    itemTitleLabel: voteForm.dataset.voteConfirmItemLabel,
+                    irreversible: submitter.dataset.voteConfirmIrreversible !== undefined,
+                    irreversibleLabel: submitter.dataset.voteConfirmIrreversible || undefined,
                     onConfirm: function () {
                         voteForm.dataset.confirmed = 'true';
                         if (typeof voteForm.requestSubmit === 'function') voteForm.requestSubmit(submitter);

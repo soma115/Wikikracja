@@ -1,5 +1,4 @@
 from django.contrib.auth import get_user_model
-from django.http import JsonResponse
 from django.shortcuts import redirect
 from django.utils.http import url_has_allowed_host_and_scheme
 
@@ -17,9 +16,7 @@ def _safe_next_url(request):
     return None
 
 
-def _task_action_denied(request, task, error="action not allowed"):
-    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
-        return JsonResponse({"ok": False, "error": error}, status=403)
+def _task_action_denied(request, task):
     return redirect(_safe_next_url(request) or "tasks:detail", pk=task.pk)
 
 

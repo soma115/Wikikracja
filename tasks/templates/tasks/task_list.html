@@ -1,6 +1,5 @@
 {% extends 'tasks/menu.html' %}
 {% load i18n %}
-{% load static %}
 
 {% block prefs_scope %}tasks{% endblock %}
 
@@ -20,19 +19,6 @@
 {% endblock tasks %}
 
 {% block extra_js %}
-<script>
-  window.TASK_HELPERS_I18N = {
-    empty: "{% trans 'No one helps yet' %}",
-    more:  "{% trans 'and {n} more — see all' %}",
-    error: "{% trans 'Could not load helpers' %}",
-  };
-  window.TASK_AGAINST_I18N = {
-    empty: "{% trans 'No one is against yet' %}",
-    more:  "{% trans 'and {n} more — see all' %}",
-    error: "{% trans 'Could not load opponents' %}",
-  };
-</script>
-<script src="{% static 'tasks/js/tasks.js' %}"></script>
 {% url 'tasks:api_categories' as cat_list_url %}
 {% url 'tasks:api_category_reorder' as cat_reorder_url %}
 {% trans "activities" as cat_items_suffix %}

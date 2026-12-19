@@ -123,3 +123,60 @@ describe('vote submit state', () => {
     expect(form.querySelector('[data-vote-submit-status]').classList.contains('tw-hidden')).toBe(true);
   });
 });
+
+describe('autosubmit controls', () => {
+  test('submits the form of the control on change and disables it', () => {
+    document.body.innerHTML = '<form><input type="checkbox" data-tw-autosubmit></form>';
+    const form = document.querySelector('form');
+    const checkbox = form.querySelector('input');
+    form.requestSubmit = jest.fn();
+
+    checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(form.requestSubmit).toHaveBeenCalledTimes(1);
+    expect(checkbox.disabled).toBe(true);
+  });
+
+  test('ignores changes on elements without the attribute', () => {
+    document.body.innerHTML = '<form><input type="checkbox"></form>';
+    const form = document.querySelector('form');
+    form.requestSubmit = jest.fn();
+
+    form.querySelector('input').dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(form.requestSubmit).not.toHaveBeenCalled();
+  });
+});
+
+describe('vote submit confirmation extras', () => {
+  test('passes item title and irreversible flag through to the modal', () => {
+    document.body.innerHTML = `
+      <form data-vote-submit>
+        <button type="submit">Delete</button>
+      </form>
+    `;
+    const form = document.querySelector('form');
+    const button = form.querySelector('button');
+    form.dataset.voteConfirmTitle = 'Delete task';
+    form.dataset.voteConfirmCancel = 'Cancel';
+    form.dataset.voteConfirmItemLabel = 'Item';
+    button.dataset.voteConfirmMessage = 'Are you sure?';
+    button.dataset.voteConfirmAction = 'Yes, delete';
+    button.dataset.voteConfirmItemTitle = 'Some title';
+    button.dataset.voteConfirmIrreversible = '';
+    const confirmCalls = [];
+    window.TwModal = { confirm: (options) => confirmCalls.push(options) };
+    const submitEvent = new Event('submit', { bubbles: true, cancelable: true });
+    Object.defineProperty(submitEvent, 'submitter', { value: button });
+
+    form.dispatchEvent(submitEvent);
+
+    expect(submitEvent.defaultPrevented).toBe(true);
+    expect(confirmCalls).toHaveLength(1);
+    expect(confirmCalls[0].itemTitle).toBe('Some title');
+    expect(confirmCalls[0].itemTitleLabel).toBe('Item');
+    expect(confirmCalls[0].irreversible).toBe(true);
+    expect(confirmCalls[0].irreversibleLabel).toBeUndefined();
+    delete window.TwModal;
+  });
+});

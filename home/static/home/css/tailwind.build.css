@@ -2134,20 +2134,6 @@ a.tw-content-card-header:focus-visible {
   opacity: .8;
 }
 
-.tw-helpers-popover {
-  --popover-bg: var(--bg-card);
-  --popover-border-color: var(--border);
-  --popover-header-bg: var(--bg-card);
-  --popover-header-color: var(--text-primary);
-  --popover-body-color: var(--text-primary);
-  --popover-max-width: 260px;
-  max-width: var(--popover-max-width);
-  background: var(--popover-bg);
-  border: 1px solid var(--popover-border-color);
-  color: var(--popover-body-color);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
-}
-
 .tw-helpers-popover .tw-popover-header {
   font-size: .75rem;
   font-weight: 600;
@@ -2185,29 +2171,6 @@ a.tw-content-card-header:focus-visible {
 .tw-helpers-popover-name {
   font-size: .85rem;
   font-weight: 500;
-}
-
-.tw-helpers-popover-more {
-  display: block;
-  margin-top: .25rem;
-  padding: .35rem .5rem;
-  font-size: .75rem;
-  color: var(--accent);
-  text-decoration: none;
-  border-top: 1px solid var(--border);
-  text-align: center;
-}
-
-.tw-helpers-popover-more:hover {
-  background: var(--accent-muted);
-}
-
-.tw-helpers-popover-empty {
-  padding: .5rem;
-  font-size: .8rem;
-  color: var(--text-muted);
-  text-align: center;
-  font-style: italic;
 }
 
 .tw-content-card-body,

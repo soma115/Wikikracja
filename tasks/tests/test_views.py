@@ -677,33 +677,6 @@ class TakeResignTaskTest(TestCase):
         self.task.refresh_from_db()
         self.assertEqual(self.task.assigned_to, self.other)
 
-    def test_take_task_ajax_returns_user_data(self):
-        self.client.login(username=self.user.username, password=self.user._plain_password)
-        response = self.client.post(reverse("tasks:take", kwargs={"pk": self.task.pk}), HTTP_X_REQUESTED_WITH="XMLHttpRequest")
-        self.assertEqual(response.status_code, 200)
-        data = response.json()
-        self.assertTrue(data["ok"])
-        self.assertIsNotNone(data["assigned_to"])
-        self.assertEqual(data["assigned_to"]["id"], self.user.id)
-        self.assertEqual(data["assigned_to"]["username"], self.user.username)
-
-    def test_resign_task_ajax_returns_null_assigned_to(self):
-        self.task.assigned_to = self.user
-        self.task.save()
-        self.client.login(username=self.user.username, password=self.user._plain_password)
-        response = self.client.post(reverse("tasks:resign", kwargs={"pk": self.task.pk}), HTTP_X_REQUESTED_WITH="XMLHttpRequest")
-        self.assertEqual(response.status_code, 200)
-        data = response.json()
-        self.assertTrue(data["ok"])
-        self.assertIsNone(data["assigned_to"])
-
-    def test_resign_task_ajax_403_if_not_coordinator(self):
-        self.task.assigned_to = self.other
-        self.task.save()
-        self.client.login(username=self.user.username, password=self.user._plain_password)
-        response = self.client.post(reverse("tasks:resign", kwargs={"pk": self.task.pk}), HTTP_X_REQUESTED_WITH="XMLHttpRequest")
-        self.assertEqual(response.status_code, 403)
-
     def test_resign_unassigned_task_does_nothing(self):
         # assigned_to=None — nikomu nie przypisane, resign nie powinien crashować
         self.assertIsNone(self.task.assigned_to)
@@ -725,16 +698,12 @@ class TakeResignTaskTest(TestCase):
         self.task.save()
         self.client.login(username=self.user.username, password=self.user._plain_password)
 
-        response = self.client.post(reverse("tasks:resign", kwargs={"pk": self.task.pk}), HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        response = self.client.post(reverse("tasks:resign", kwargs={"pk": self.task.pk}))
 
-        self.assertEqual(response.status_code, 200)
-        data = response.json()
+        self.assertEqual(response.status_code, 302)
         self.task.refresh_from_db()
         self.assertIsNone(self.task.assigned_to)
         self.assertEqual(self.task.phase, Task.Phase.PROPOSAL)
-        self.assertIsNone(data["assigned_to"])
-        self.assertFalse(data["is_coordinator"])
-        self.assertFalse(data["in_team"])
         self.assertTrue(self.task.votes.filter(user=helper, value=TaskVote.Value.UP).exists())
         self.assertTrue(self.task.approved_helpers.filter(pk=later_helper.pk).exists())
 
@@ -766,11 +735,10 @@ class TakeResignTaskTest(TestCase):
         self.task.assigned_to = self.user
         self.task.save()
         self.client.login(username=self.user.username, password=self.user._plain_password)
-        response = self.client.post(reverse("tasks:resign", kwargs={"pk": self.task.pk}), HTTP_X_REQUESTED_WITH="XMLHttpRequest")
-        self.assertEqual(response.status_code, 200)
+        response = self.client.post(reverse("tasks:resign", kwargs={"pk": self.task.pk}))
+        self.assertEqual(response.status_code, 302)
         self.task.refresh_from_db()
         self.assertIsNone(self.task.assigned_to)
-        self.assertTrue(response.json()["in_team"])
         self.assertTrue(self.task.approved_helpers.filter(pk=self.user.pk).exists())
 
 
@@ -923,7 +891,7 @@ class TaskPhaseTransitionTest(TestCase):
 
     def cast_support_vote(self, user):
         self.client.force_login(user)
-        return self.client.post(reverse("tasks:vote", kwargs={"pk": self.task.pk}), {"value": TaskVote.Value.UP}, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        return self.client.post(reverse("tasks:vote", kwargs={"pk": self.task.pk}), {"value": TaskVote.Value.UP})
 
     def test_vote_threshold_automatically_starts_when_team_is_ready(self):
         self.task.required_people = 1
@@ -932,10 +900,9 @@ class TaskPhaseTransitionTest(TestCase):
         self.task.refresh_from_db()
         self.assertEqual(self.task.phase, Task.Phase.PROPOSAL)
 
-        response = self.cast_support_vote(self.helper)
+        self.cast_support_vote(self.helper)
         self.task.refresh_from_db()
         self.assertEqual(self.task.phase, Task.Phase.REALIZATION)
-        self.assertEqual(response.json()["phase"], Task.Phase.REALIZATION)
 
     def test_waits_for_approved_team_then_starts_automatically(self):
         self.cast_support_vote(self.coordinator)
@@ -944,10 +911,9 @@ class TaskPhaseTransitionTest(TestCase):
         self.assertEqual(self.task.phase, Task.Phase.PROPOSAL)
 
         self.client.force_login(self.coordinator)
-        response = self.client.post(reverse("tasks:toggle_helper", kwargs={"pk": self.task.pk, "user_id": self.helper.pk}), HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        self.client.post(reverse("tasks:toggle_helper", kwargs={"pk": self.task.pk, "user_id": self.helper.pk}))
         self.task.refresh_from_db()
         self.assertEqual(self.task.phase, Task.Phase.REALIZATION)
-        self.assertEqual(response.json()["phase"], Task.Phase.REALIZATION)
 
     def test_legacy_task_without_people_requirement_uses_coordinator_as_team(self):
         self.task.required_people = None
@@ -968,10 +934,9 @@ class TaskPhaseTransitionTest(TestCase):
         self.assertEqual(self.task.phase, Task.Phase.PROPOSAL)
 
         self.client.force_login(self.coordinator)
-        response = self.client.post(reverse("tasks:take", kwargs={"pk": self.task.pk}), HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        self.client.post(reverse("tasks:take", kwargs={"pk": self.task.pk}))
         self.task.refresh_from_db()
         self.assertEqual(self.task.phase, Task.Phase.REALIZATION)
-        self.assertEqual(response.json()["phase"], Task.Phase.REALIZATION)
 
     def test_editing_team_size_can_complete_start_requirements(self):
         self.cast_support_vote(self.coordinator)
@@ -996,18 +961,16 @@ class TaskPhaseTransitionTest(TestCase):
         TaskVote.objects.create(task=self.task, user=self.helper, value=TaskVote.Value.UP)
         self.task.approved_helpers.add(self.helper)
 
-        response = self.cast_support_vote(self.helper)
+        self.cast_support_vote(self.helper)
         self.task.refresh_from_db()
         self.assertEqual(self.task.phase, Task.Phase.PROPOSAL)
-        self.assertEqual(response.json()["phase"], Task.Phase.PROPOSAL)
         self.assertEqual(self.task.assigned_to, self.coordinator)
         self.assertTrue(self.task.approved_helpers.filter(pk=self.helper.pk).exists())
         self.assertEqual(TaskVote.objects.filter(task=self.task).count(), 1)
 
-        response = self.cast_support_vote(self.helper)
+        self.cast_support_vote(self.helper)
         self.task.refresh_from_db()
         self.assertEqual(self.task.phase, Task.Phase.REALIZATION)
-        self.assertEqual(response.json()["phase"], Task.Phase.REALIZATION)
 
     def test_losing_approved_team_member_returns_to_proposal_and_preserves_votes(self):
         self.task.phase = Task.Phase.REALIZATION
@@ -1017,11 +980,10 @@ class TaskPhaseTransitionTest(TestCase):
         TaskVote.objects.create(task=self.task, user=self.helper, value=TaskVote.Value.UP)
         self.client.force_login(self.coordinator)
 
-        response = self.client.post(reverse("tasks:toggle_helper", kwargs={"pk": self.task.pk, "user_id": self.helper.pk}), HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        self.client.post(reverse("tasks:toggle_helper", kwargs={"pk": self.task.pk, "user_id": self.helper.pk}))
 
         self.task.refresh_from_db()
         self.assertEqual(self.task.phase, Task.Phase.PROPOSAL)
-        self.assertEqual(response.json()["phase"], Task.Phase.PROPOSAL)
         self.assertEqual(self.task.assigned_to, self.coordinator)
         self.assertFalse(self.task.approved_helpers.exists())
         self.assertEqual(TaskVote.objects.filter(task=self.task).count(), 2)
@@ -1074,7 +1036,8 @@ class TaskSubtaskViewTest(TestCase):
         response = self.client.get(reverse("tasks:detail", kwargs={"pk": self.task.pk}))
         self.assertContains(response, 'id="editSubtaskModal"')
         self.assertContains(response, "data-subtask-edit")
-        self.assertContains(response, "data-subtask-delete")
+        self.assertContains(response, 'action="%s"' % reverse("tasks:subtask_delete", kwargs={"pk": self.task.pk, "subtask_pk": self.subtask.pk}))
+        self.assertContains(response, "data-vote-confirm-message")
         self.assertContains(response, f'id="editSubtaskForm" method="post" action="{reverse("tasks:subtask_add", kwargs={"pk": self.task.pk})}" data-preserve-scroll')
         self.assertContains(response, 'id="editSubtaskTitle" class="tw-form-control" type="text" name="title" maxlength="240" required autofocus')
         self.assertContains(response, 'data-parent-id=""><li')
@@ -1163,8 +1126,8 @@ class TaskSubtaskViewTest(TestCase):
 
     def test_unapproved_member_cannot_change_subtasks(self):
         self.client.force_login(self.outsider)
-        response = self.client.post(reverse("tasks:subtask_toggle", kwargs={"pk": self.task.pk, "subtask_pk": self.subtask.pk}), HTTP_X_REQUESTED_WITH="XMLHttpRequest")
-        self.assertEqual(response.status_code, 403)
+        response = self.client.post(reverse("tasks:subtask_toggle", kwargs={"pk": self.task.pk, "subtask_pk": self.subtask.pk}))
+        self.assertEqual(response.status_code, 302)
         self.subtask.refresh_from_db()
         self.assertFalse(self.subtask.is_completed)
 
@@ -1394,38 +1357,6 @@ class CategoryAPITest(TestCase):
         self.assertIsNone(task.category)
 
 
-class TaskAgainstJsonTest(TestCase):
-    def setUp(self):
-        self.client = Client()
-        self.user = make_user("requester")
-        self.task = make_task(created_by=self.user)
-
-    def test_requires_login(self):
-        response = self.client.get(reverse("tasks:against_json", kwargs={"pk": self.task.pk}))
-        self.assertEqual(response.status_code, 302)
-
-    def test_returns_only_down_voters(self):
-        helper = make_user("helper")
-        opponent = make_user("opponent")
-        TaskVote.objects.create(task=self.task, user=helper, value=TaskVote.Value.UP)
-        TaskVote.objects.create(task=self.task, user=opponent, value=TaskVote.Value.DOWN)
-        self.client.login(username=self.user.username, password=self.user._plain_password)
-        response = self.client.get(reverse("tasks:against_json", kwargs={"pk": self.task.pk}))
-        data = response.json()
-        self.assertEqual(data["total"], 1)
-        self.assertEqual(len(data["helpers"]), 1)
-        self.assertEqual(data["helpers"][0]["username"], "opponent")
-
-    def test_returns_empty_when_no_down_votes(self):
-        helper = make_user("helper")
-        TaskVote.objects.create(task=self.task, user=helper, value=TaskVote.Value.UP)
-        self.client.login(username=self.user.username, password=self.user._plain_password)
-        response = self.client.get(reverse("tasks:against_json", kwargs={"pk": self.task.pk}))
-        data = response.json()
-        self.assertEqual(data["total"], 0)
-        self.assertEqual(data["helpers"], [])
-
-
 class TaskCreateTeamModeTest(TestCase):
     def setUp(self):
         self.client = Client()
@@ -1455,46 +1386,42 @@ class HelperApprovalTest(TestCase):
 
     def test_coordinator_approves_helper(self):
         self.client.login(username=self.coordinator.username, password=self.coordinator._plain_password)
-        response = self.client.post(reverse("tasks:approve_helper", kwargs={"pk": self.task.pk, "user_id": self.helper.pk}), HTTP_X_REQUESTED_WITH="XMLHttpRequest")
-        self.assertEqual(response.status_code, 200)
-        data = response.json()
-        self.assertTrue(data["ok"])
+        response = self.client.post(reverse("tasks:approve_helper", kwargs={"pk": self.task.pk, "user_id": self.helper.pk}))
+        self.assertEqual(response.status_code, 302)
         self.assertTrue(self.task.is_user_approved(self.helper))
 
     def test_non_coordinator_cannot_approve(self):
         self.client.login(username=self.intruder.username, password=self.intruder._plain_password)
-        response = self.client.post(reverse("tasks:approve_helper", kwargs={"pk": self.task.pk, "user_id": self.helper.pk}), HTTP_X_REQUESTED_WITH="XMLHttpRequest")
-        self.assertEqual(response.status_code, 403)
+        response = self.client.post(reverse("tasks:approve_helper", kwargs={"pk": self.task.pk, "user_id": self.helper.pk}))
+        self.assertEqual(response.status_code, 302)
         self.assertFalse(self.task.is_user_approved(self.helper))
 
     def test_coordinator_removes_helper_from_team_keeps_vote(self):
         self.task.approve_helper(self.helper)
         self.client.login(username=self.coordinator.username, password=self.coordinator._plain_password)
-        response = self.client.post(reverse("tasks:remove_helper", kwargs={"pk": self.task.pk, "user_id": self.helper.pk}), HTTP_X_REQUESTED_WITH="XMLHttpRequest")
-        self.assertEqual(response.status_code, 200)
-        data = response.json()
-        self.assertTrue(data["ok"])
+        response = self.client.post(reverse("tasks:remove_helper", kwargs={"pk": self.task.pk, "user_id": self.helper.pk}))
+        self.assertEqual(response.status_code, 302)
         self.assertFalse(self.task.is_user_approved(self.helper))
         self.assertTrue(self.task.is_user_helper(self.helper))
 
     def test_approve_non_helper_fails(self):
         self.client.login(username=self.coordinator.username, password=self.coordinator._plain_password)
-        response = self.client.post(reverse("tasks:approve_helper", kwargs={"pk": self.task.pk, "user_id": self.intruder.pk}), HTTP_X_REQUESTED_WITH="XMLHttpRequest")
-        self.assertEqual(response.status_code, 400)
+        response = self.client.post(reverse("tasks:approve_helper", kwargs={"pk": self.task.pk, "user_id": self.intruder.pk}))
+        self.assertEqual(response.status_code, 302)
         self.assertFalse(self.task.is_user_approved(self.intruder))
 
     def test_coordinator_cannot_approve_self(self):
         TaskVote.objects.create(task=self.task, user=self.coordinator, value=TaskVote.Value.UP)
         self.client.login(username=self.coordinator.username, password=self.coordinator._plain_password)
-        response = self.client.post(reverse("tasks:approve_helper", kwargs={"pk": self.task.pk, "user_id": self.coordinator.pk}), HTTP_X_REQUESTED_WITH="XMLHttpRequest")
-        self.assertEqual(response.status_code, 400)
+        response = self.client.post(reverse("tasks:approve_helper", kwargs={"pk": self.task.pk, "user_id": self.coordinator.pk}))
+        self.assertEqual(response.status_code, 302)
         self.assertTrue(self.task.is_user_approved(self.coordinator))
 
     def test_coordinator_cannot_remove_self(self):
         TaskVote.objects.create(task=self.task, user=self.coordinator, value=TaskVote.Value.UP)
         self.client.login(username=self.coordinator.username, password=self.coordinator._plain_password)
-        response = self.client.post(reverse("tasks:remove_helper", kwargs={"pk": self.task.pk, "user_id": self.coordinator.pk}), HTTP_X_REQUESTED_WITH="XMLHttpRequest")
-        self.assertEqual(response.status_code, 400)
+        response = self.client.post(reverse("tasks:remove_helper", kwargs={"pk": self.task.pk, "user_id": self.coordinator.pk}))
+        self.assertEqual(response.status_code, 302)
         self.assertTrue(self.task.is_user_approved(self.coordinator))
 
 
@@ -1557,36 +1484,32 @@ class HelperToggleTest(TestCase):
 
     def test_coordinator_toggle_approves_helper(self):
         self.client.login(username=self.coordinator.username, password=self.coordinator._plain_password)
-        response = self.client.post(reverse("tasks:toggle_helper", kwargs={"pk": self.task.pk, "user_id": self.helper.pk}), HTTP_X_REQUESTED_WITH="XMLHttpRequest")
-        self.assertEqual(response.status_code, 200)
-        data = response.json()
-        self.assertTrue(data["ok"])
-        self.assertTrue(data["approved"])
+        response = self.client.post(reverse("tasks:toggle_helper", kwargs={"pk": self.task.pk, "user_id": self.helper.pk}))
+        self.assertEqual(response.status_code, 302)
         self.assertTrue(self.task.is_user_approved(self.helper))
 
     def test_coordinator_toggle_removes_helper(self):
         self.task.approve_helper(self.helper)
         self.client.login(username=self.coordinator.username, password=self.coordinator._plain_password)
-        response = self.client.post(reverse("tasks:toggle_helper", kwargs={"pk": self.task.pk, "user_id": self.helper.pk}), HTTP_X_REQUESTED_WITH="XMLHttpRequest")
-        self.assertEqual(response.status_code, 200)
-        data = response.json()
-        self.assertTrue(data["ok"])
-        self.assertFalse(data["approved"])
+        response = self.client.post(reverse("tasks:toggle_helper", kwargs={"pk": self.task.pk, "user_id": self.helper.pk}))
+        self.assertEqual(response.status_code, 302)
         self.assertFalse(self.task.is_user_approved(self.helper))
 
     def test_non_coordinator_cannot_toggle(self):
         self.client.login(username=self.intruder.username, password=self.intruder._plain_password)
-        response = self.client.post(reverse("tasks:toggle_helper", kwargs={"pk": self.task.pk, "user_id": self.helper.pk}), HTTP_X_REQUESTED_WITH="XMLHttpRequest")
-        self.assertEqual(response.status_code, 403)
+        response = self.client.post(reverse("tasks:toggle_helper", kwargs={"pk": self.task.pk, "user_id": self.helper.pk}))
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(self.task.is_user_approved(self.helper))
 
     def test_toggle_non_helper_fails(self):
         self.client.login(username=self.coordinator.username, password=self.coordinator._plain_password)
-        response = self.client.post(reverse("tasks:toggle_helper", kwargs={"pk": self.task.pk, "user_id": self.intruder.pk}), HTTP_X_REQUESTED_WITH="XMLHttpRequest")
-        self.assertEqual(response.status_code, 400)
+        response = self.client.post(reverse("tasks:toggle_helper", kwargs={"pk": self.task.pk, "user_id": self.intruder.pk}))
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(self.task.is_user_approved(self.intruder))
 
     def test_coordinator_cannot_toggle_self(self):
         TaskVote.objects.create(task=self.task, user=self.coordinator, value=TaskVote.Value.UP)
         self.client.login(username=self.coordinator.username, password=self.coordinator._plain_password)
-        response = self.client.post(reverse("tasks:toggle_helper", kwargs={"pk": self.task.pk, "user_id": self.coordinator.pk}), HTTP_X_REQUESTED_WITH="XMLHttpRequest")
-        self.assertEqual(response.status_code, 400)
+        response = self.client.post(reverse("tasks:toggle_helper", kwargs={"pk": self.task.pk, "user_id": self.coordinator.pk}))
+        self.assertEqual(response.status_code, 302)
         self.assertTrue(self.task.is_user_approved(self.coordinator))
