@@ -274,6 +274,22 @@ jest automatycznie zwalniany, gdy dokument staje się niewidoczny.
   resetuje preferencję mikrofonu na wyciszoną, więc kolejne dołączenie
   zawsze zaczyna się bez mikrofonu. Wyjątek: odtworzenie zapisanej
   sesji po przeładowaniu strony zachowuje bieżący stan mikrofonu.
+- **Pytanie o zgodę na mikrofon bez kworum:** pokój LiveKit łączy się
+  dopiero przy dwóch gotowych kontach, więc włączenie mikrofonu w
+  oczekiwaniu samo w sobie nigdy nie dociera do `getUserMedia` —
+  przeglądarka zapytałaby o zgodę dopiero w trakcie późniejszej
+  rozmowy. Kliknięcie włączenia mikrofonu przy niepołączonym pokoju
+  wywołuje więc preflight `getUserMedia({audio: true})` i natychmiast
+  zwalnia strumień; przeglądarka zapamiętuje decyzję, a LiveKit
+  pozyskuje mikrofon ponownie przy połączeniu. Preflight uruchamia się
+  wyłącznie po bezpośrednim kliknięciu przycisku mikrofonu —
+  automatyczne synchronizacje stanu (przywracanie sesji, broadcasty
+  `wk:citizens-audio-mute`) nie wywołują promptu bez gestu użytkownika.
+  Gdy pokój jest aktywny albo łączy się właśnie, preflight jest
+  pomijany, bo prompt obsługuje prawdziwe przechwytywanie LiveKit.
+  Odmowa zgody albo brak `navigator.mediaDevices` (kontekst bez
+  HTTPS/localhost) cofa stan mikrofonu na wyciszony i pokazuje toast —
+  wcześniej taka sytuacja failowała w ciszy tylko z `console.warn`.
 - Przykład jawnego ustawienia w `livekit-client`:
 
   ```js

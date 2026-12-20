@@ -1248,6 +1248,94 @@ describe('citizens list presence refresh', () => {
         expect(room.connect).toHaveBeenCalled();
     });
 
+    const soloAudioDom = `
+        <button id="global-citizens-audio-join" data-citizens-audio-join
+            data-preference-url="/obywatele/audio/preference/" data-session-url="/obywatele/audio/session/"
+            data-leave-url="/obywatele/audio/leave/" data-join-label="Join" data-leave-label="Leave">
+            <i data-audio-room-on class="tw-d-none"></i><i data-audio-room-off></i>
+        </button>
+        <button id="global-citizens-audio-mute" data-citizens-audio-mute
+            data-token-url="/obywatele/audio/token/" data-preference-url="/obywatele/audio/preference/"
+            data-label-on="Microphone on" data-label-off="Microphone off"
+            data-microphone-permission-failed-label="Microphone could not be enabled. Check the microphone permission in your browser.">
+            <i data-microphone-on class="tw-d-none"></i><i data-microphone-off></i>
+        </button>
+        <div id="citizens-audio-tracks"></div>
+    `;
+
+    const mockSoloAudioNetwork = () => {
+        window.fetch = jest.fn().mockResolvedValue({
+            ok: true,
+            json: async () => ({disconnect_generation: 0, muted: true, preference_configured: true}),
+        });
+        global.fetch = window.fetch;
+        window.apiFetch = jest.fn((url, {body}) => Promise.resolve({
+            ok: true,
+            json: async () => url.endsWith('/session/')
+                ? {room_active: false, ready_account_count: 1}
+                : {muted: body.muted, preference_configured: true, joined: body.joined === true},
+        }));
+    };
+
+    test('asks for microphone permission when enabling the microphone while waiting for participants', async () => {
+        const stopMock = jest.fn();
+        const getUserMediaMock = jest.fn().mockResolvedValue({getTracks: () => [{stop: stopMock}]});
+        Object.defineProperty(window.navigator, 'mediaDevices', {
+            configurable: true,
+            value: {getUserMedia: getUserMediaMock},
+        });
+        window.showToast = jest.fn();
+        document.body.innerHTML = soloAudioDom;
+        mockSoloAudioNetwork();
+
+        loadCitizensList();
+        document.getElementById('global-citizens-audio-mute').click();
+        for (let index = 0; index < 30; index++) await Promise.resolve();
+
+        expect(document.getElementById('global-citizens-audio-mute').getAttribute('aria-pressed')).toBe('true');
+        expect(getUserMediaMock).toHaveBeenCalledWith({audio: true});
+        expect(stopMock).toHaveBeenCalled();
+        expect(window.showToast).not.toHaveBeenCalled();
+    });
+
+    test('reverts the microphone and shows a toast when the permission is denied while waiting', async () => {
+        const getUserMediaMock = jest.fn().mockRejectedValue(new Error('denied'));
+        Object.defineProperty(window.navigator, 'mediaDevices', {
+            configurable: true,
+            value: {getUserMedia: getUserMediaMock},
+        });
+        window.showToast = jest.fn();
+        document.body.innerHTML = soloAudioDom;
+        mockSoloAudioNetwork();
+
+        loadCitizensList();
+        document.getElementById('global-citizens-audio-mute').click();
+        for (let index = 0; index < 30; index++) await Promise.resolve();
+
+        expect(getUserMediaMock).toHaveBeenCalledWith({audio: true});
+        expect(document.getElementById('global-citizens-audio-mute').getAttribute('aria-pressed')).toBe('false');
+        expect(window.showToast).toHaveBeenCalledWith('Microphone could not be enabled. Check the microphone permission in your browser.');
+    });
+
+    test('does not ask for microphone permission when the mute state syncs without a click', async () => {
+        const getUserMediaMock = jest.fn().mockResolvedValue({getTracks: () => []});
+        Object.defineProperty(window.navigator, 'mediaDevices', {
+            configurable: true,
+            value: {getUserMedia: getUserMediaMock},
+        });
+        document.body.innerHTML = soloAudioDom;
+        mockSoloAudioNetwork();
+
+        loadCitizensList();
+        document.getElementById('global-citizens-audio-join').click();
+        for (let index = 0; index < 20; index++) await Promise.resolve();
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-mute', {detail: false}));
+        for (let index = 0; index < 12; index++) await Promise.resolve();
+
+        expect(document.getElementById('global-citizens-audio-mute').getAttribute('aria-pressed')).toBe('true');
+        expect(getUserMediaMock).not.toHaveBeenCalled();
+    });
+
     test('restores a recent room session after reload without overriding the mute preference', async () => {
         window.performance.getEntriesByType = jest.fn().mockReturnValue([{type: 'reload'}]);
         const generation = 7;

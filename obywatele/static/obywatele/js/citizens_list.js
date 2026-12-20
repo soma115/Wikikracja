@@ -776,6 +776,41 @@ window.wkOnReady(function () {
             }
         };
 
+        const liveKitCaptureHandlesPrompt = () => roomActive || connecting || room?.state === 'connected';
+
+        const revertMicrophoneAfterPreflightFailure = () => {
+            if (requestedMuted || liveKitCaptureHandlesPrompt()) return;
+            requestedMuted = true;
+            saveMutedPreference(true);
+            setMicrophoneState(true);
+            const label = configButton.dataset.microphonePermissionFailedLabel;
+            if (label) window.showToast?.(label);
+        };
+
+        const preflightMicrophonePermission = async () => {
+            // While the room is not connected (e.g. still waiting for a second
+            // participant), enabling the microphone never reaches getUserMedia, so
+            // the browser would otherwise ask for permission in the middle of a
+            // later conversation. Asking right after the user's click makes the
+            // prompt predictable; the stream is released immediately and LiveKit
+            // re-acquires the microphone when the room connects.
+            if (requestedMuted || liveKitCaptureHandlesPrompt()) return;
+            if (!navigator.mediaDevices?.getUserMedia) {
+                console.warn('[citizens-audio] Microphone capture is unavailable in this browser context.');
+                revertMicrophoneAfterPreflightFailure();
+                return;
+            }
+            let stream;
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({audio: true});
+            } catch (error) {
+                console.warn('[citizens-audio] Microphone permission request failed.', error);
+                revertMicrophoneAfterPreflightFailure();
+                return;
+            }
+            stream.getTracks().forEach((track) => track.stop());
+        };
+
         const syncMutedPreference = async () => {
             try {
                 const state = await fetchAudioPreferenceState();
@@ -2016,6 +2051,7 @@ window.wkOnReady(function () {
                     try {
                         const state = await withTimeout(postMutedPreference(false), 'Audio preference request timed out.');
                         await applyMutedPreference(state.muted);
+                        void preflightMicrophonePermission();
                     } catch (error) {
                         console.warn('Could not enable the microphone.', error);
                     }
@@ -2028,6 +2064,7 @@ window.wkOnReady(function () {
                 if (nextMuted) await applyMutedPreference(true);
                 const state = await withTimeout(postMutedPreference(nextMuted), 'Audio preference request timed out.');
                 await applyMutedPreference(state.muted);
+                if (!nextMuted) void preflightMicrophonePermission();
             } catch (error) {
                 console.warn('Could not update the microphone preference.', error);
                 if (nextMuted) await applyMutedPreference(true);
