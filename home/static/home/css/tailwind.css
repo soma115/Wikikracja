@@ -946,6 +946,13 @@
     gap: .55rem;
     align-items: stretch;
   }
+  .tw-detail-meta-pair {display: inline-flex;
+    flex-wrap: wrap;
+    gap: inherit;
+    align-items: stretch;
+    min-width: 0;
+    max-width: 100%;
+  }
   .tw-detail-meta-item {display: inline-flex;
     align-items: center;
     min-width: 0;

@@ -2,6 +2,21 @@
 
 {% raw %}
 
+## 2026-12-20: Metadane dokumentu — pary autor/utworzenie i aktualizacja
+
+- **Zakres:** w `_post_detail_meta.html` etykiety metadane szczegółów dokumentu pogrupowano w pary `(Autor, Utworzenie)` i `(Zaktualizowane przez, Zaktualizowane)`, a kolejne etykiety (kategoria, ważny, widoczność) pozostają pojedynczymi elementami w tym samym rzędzie. W `tailwind.css` dodano klasę `tw-detail-meta-pair` — wewnętrzny kontener `inline-flex` z `gap: inherit`, dzięki czemu para etykiet zawija się jako całość względem pozostałych elementów, a na bardzo wąskich ekranach jej elementy mogą przejść na osobne linie.
+- **Uzasadnienie:** poprzednia kolejność oddzielała autora od daty utworzenia i osobę aktualizującą od daty aktualizacji, co utrudniało skojarzenie „kto / kiedy". Nawiasy w żądaniu określały jedynie jednostki zawijania — stąd para jest kontenerem elastycznym, a nie nienaruszalnym blokiem.
+- **Spodziewany efekt:** na szczegółach dokumentu autor stoi obok daty utworzenia, a edytor obok daty aktualizacji; para nie rozdziela się między wierszami przy zwykłym zwężaniu ekranu, lecz na bardzo małych ekranach każda etykieta może zająć osobną linię. Widok publiczny (bez autora i edytora) renderuje te same daty w niezmienionej kolejności logicznej.
+- **Weryfikacja:** `npm run build:css`, `scripts/regression_scan.py`, `scripts/ui_guard.py` oraz `pytest board/test_views.py` (29 testów) zielone.
+
+## 2026-12-20: Etykieta „Updated by" → „Editor" w metadanych dokumentu
+
+- **Zakres:** widoczna etykieta osoby ostatnio edytującej dokument w `_post_detail_meta.html` zmieniona z „Updated by" na „Editor" (w lokalizacji polskiej „Redaktor"); `title` atrybutów analogicznie. `verbose_name` pól `updated_by` w modelach pozostaje bez zmian — to nazwa pola w panelu, nie etykieta UI.
+- **Uzasadnienie:** „Zaktualizowane przez" było nieintuicyjne dla użytkownika; „Redaktor" krócej i jaśniej oddaje rolę.
+- **Spodziewany efekt:** etykieta czytelniejsza; `django.po` zregenerowany przez `makemessages` (stąd normalizacja zawijania wierszy w całym pliku) z ręcznie ustawionym `msgstr "Redaktor"` dla nowego `msgid "Editor"` — makermessages nadał mu fuzzy „Edytuj".
+- **Weryfikacja:** `compilemessages` i sprawdzenie `gettext('Editor') == 'Redaktor'`.
+- **Uzupełnienie:** etykieta daty zmieniona z „Updated" na „Update" (w polskim „Aktualizacja"), wyłącznie w metadanych dokumentu — `msgid "Updated"` pozostaje używany w liście dokumentów i szczegółach wydarzeń.
+
 ## 2026-12-20: Pytanie o zgodę na mikrofon przy włączeniu bez kworum
 
 - **Zakres:** `citizens_list.js` — kliknięcie włączenia mikrofonu przy niepołączonym pokoju (typowo: oczekiwanie na drugie konto, bo LiveKit łączy się dopiero przy kworum dwóch gotowych kont) wywołuje preflight `getUserMedia({audio: true})` i natychmiast zwalnia strumień, więc przeglądarka pyta o zgodę w momencie kliknięcia zamiast w środku późniejszej rozmowy. Preflight jest pomijany, gdy pokój jest aktywny albo właśnie się łączy (prompt obsługuje wtedy prawdziwe przechwytywanie LiveKit), i nigdy nie uruchamia się z automatycznych przepływów (przywracanie sesji, synchronizacje `wk:citizens-audio-mute`), więc prompt nie może pojawić się bez gestu użytkownika. Odmowa zgody albo brak `navigator.mediaDevices` (kontekst bez HTTPS/localhost) cofa stan mikrofonu na wyciszony i pokazuje toast z nowym tłumaczonym komunikatem (`data-microphone-permission-failed-label` w `base.html`) — wcześniej niepowodzenie pozyskania mikrofonu failowało w ciszy tylko z `console.warn`. Zachowanie udokumentowane w `docs/AUDIO.md`.
