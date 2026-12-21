@@ -999,6 +999,8 @@ window.wkOnReady(function () {
                 shareIndicatorButton.setAttribute('aria-label', label);
                 shareIndicatorButton.setAttribute('title', label);
             }
+            shareIndicatorButton.querySelector('[data-screen-share-indicator-icon="visible"]')?.classList.toggle('tw-d-none', !open);
+            shareIndicatorButton.querySelector('[data-screen-share-indicator-icon="hidden"]')?.classList.toggle('tw-d-none', open);
         };
 
         const updateScreenShareIndicator = () => {
@@ -1035,8 +1037,19 @@ window.wkOnReady(function () {
         const screenShareGesturesEnabled = screenShareViewing &&
             Boolean(window.matchMedia?.('(pointer: fine) and (min-width: 700px)')?.matches);
         const screenShareEdge = 8;
+        const screenShareResizeHitSize = 10;
         const screenShareMinWidth = 260;
         const screenShareMinHeight = 180;
+        const screenShareResizeCursors = {
+            n: 'ns-resize',
+            s: 'ns-resize',
+            e: 'ew-resize',
+            w: 'ew-resize',
+            ne: 'nesw-resize',
+            sw: 'nesw-resize',
+            nw: 'nwse-resize',
+            se: 'nwse-resize',
+        };
         let screenShareGesture = null;
 
         const clampScreenSharePosition = (left, top, width, height) => ({
@@ -1051,6 +1064,79 @@ window.wkOnReady(function () {
                 width: Math.round(Math.min(Math.max(width, screenShareMinWidth), maxWidth)),
                 height: Math.round(Math.min(Math.max(height, screenShareMinHeight), maxHeight)),
             };
+        };
+
+        const getScreenShareResizeDirection = (event) => {
+            if (!screenShareGesturesEnabled) return '';
+            const rect = shareOverlay.getBoundingClientRect();
+            if (
+                event.clientX < rect.left || event.clientX > rect.right ||
+                event.clientY < rect.top || event.clientY > rect.bottom
+            ) return '';
+            const horizontal = event.clientX - rect.left <= screenShareResizeHitSize
+                ? 'w'
+                : rect.right - event.clientX <= screenShareResizeHitSize
+                    ? 'e'
+                    : '';
+            const vertical = event.clientY - rect.top <= screenShareResizeHitSize
+                ? 'n'
+                : rect.bottom - event.clientY <= screenShareResizeHitSize
+                    ? 's'
+                    : '';
+            return `${vertical}${horizontal}`;
+        };
+
+        const canResizeScreenShareFromEvent = (event) => {
+            const button = event.target.closest?.('button');
+            return !button || button === shareResizeHandle;
+        };
+
+        const setScreenShareResizeCursor = (direction) => {
+            if (!direction) {
+                delete shareOverlay.dataset.resizeDirection;
+                shareOverlay.style.cursor = '';
+                return;
+            }
+            shareOverlay.dataset.resizeDirection = direction;
+            shareOverlay.style.cursor = screenShareResizeCursors[direction] || 'nwse-resize';
+        };
+
+        const constrainScreenShareLength = (value, minimum, maximum) =>
+            Math.round(Math.min(Math.max(value, minimum), Math.max(minimum, maximum)));
+
+        const getResizedScreenShareBox = (origin, direction, dx, dy) => {
+            const right = origin.left + origin.width;
+            const bottom = origin.top + origin.height;
+            let {left, top, width, height} = origin;
+            if (direction.includes('e')) {
+                width = constrainScreenShareLength(
+                    origin.width + dx,
+                    screenShareMinWidth,
+                    window.innerWidth - screenShareEdge - origin.left,
+                );
+            } else if (direction.includes('w')) {
+                width = constrainScreenShareLength(
+                    origin.width - dx,
+                    screenShareMinWidth,
+                    right - screenShareEdge,
+                );
+                left = right - width;
+            }
+            if (direction.includes('s')) {
+                height = constrainScreenShareLength(
+                    origin.height + dy,
+                    screenShareMinHeight,
+                    window.innerHeight - screenShareEdge - origin.top,
+                );
+            } else if (direction.includes('n')) {
+                height = constrainScreenShareLength(
+                    origin.height - dy,
+                    screenShareMinHeight,
+                    bottom - screenShareEdge,
+                );
+                top = bottom - height;
+            }
+            return {left, top, width, height};
         };
 
         const applyScreenShareBox = ({left, top, width, height}, {size = false} = {}) => {
@@ -1071,12 +1157,13 @@ window.wkOnReady(function () {
             return {left: rect.left, top: rect.top, width: rect.width, height: rect.height};
         };
 
-        const beginScreenShareGesture = (mode, event) => {
+        const beginScreenShareGesture = (mode, event, resizeDirection = 'se') => {
             if (!screenShareGesturesEnabled || screenShareGesture) return;
             if (event.isPrimary === false || (event.pointerType === 'mouse' && event.button !== 0)) return;
             const origin = anchorScreenShareBox();
             screenShareGesture = {
                 mode,
+                resizeDirection,
                 pointerId: event.pointerId,
                 startX: event.clientX,
                 startY: event.clientY,
@@ -1084,13 +1171,22 @@ window.wkOnReady(function () {
             };
             shareOverlay.setPointerCapture?.(event.pointerId);
             shareOverlay.classList.add('tw-screen-share-overlay--gesture');
-            shareOverlay.style.cursor = mode === 'resize' ? 'nwse-resize' : 'grabbing';
+            if (mode === 'resize') {
+                setScreenShareResizeCursor(resizeDirection);
+            } else {
+                setScreenShareResizeCursor('');
+                shareOverlay.style.cursor = 'grabbing';
+            }
             if (mode === 'move') event.preventDefault();
         };
 
         const onScreenSharePointerMove = (event) => {
             const gesture = screenShareGesture;
-            if (!gesture || (gesture.pointerId !== undefined && event.pointerId !== gesture.pointerId)) return;
+            if (!gesture) {
+                setScreenShareResizeCursor(canResizeScreenShareFromEvent(event) ? getScreenShareResizeDirection(event) : '');
+                return;
+            }
+            if (gesture.pointerId !== undefined && event.pointerId !== gesture.pointerId) return;
             const dx = event.clientX - gesture.startX;
             const dy = event.clientY - gesture.startY;
             if (gesture.mode === 'move') {
@@ -1100,12 +1196,10 @@ window.wkOnReady(function () {
                 ));
                 return;
             }
-            const size = clampScreenShareSize(gesture.origin.width + dx, gesture.origin.height + dy);
-            applyScreenShareBox({
-                ...clampScreenSharePosition(gesture.origin.left, gesture.origin.top, size.width, size.height),
-                width: size.width,
-                height: size.height,
-            }, {size: true});
+            applyScreenShareBox(
+                getResizedScreenShareBox(gesture.origin, gesture.resizeDirection, dx, dy),
+                {size: true},
+            );
         };
 
         const endScreenShareGesture = (event) => {
@@ -1113,7 +1207,7 @@ window.wkOnReady(function () {
             if (!gesture || (gesture.pointerId !== undefined && event.pointerId !== gesture.pointerId)) return;
             screenShareGesture = null;
             shareOverlay.classList.remove('tw-screen-share-overlay--gesture');
-            shareOverlay.style.cursor = '';
+            setScreenShareResizeCursor('');
             if (gesture.pointerId !== undefined && shareOverlay.hasPointerCapture?.(gesture.pointerId)) {
                 shareOverlay.releasePointerCapture(gesture.pointerId);
             }
@@ -2191,11 +2285,20 @@ window.wkOnReady(function () {
             const shareHeader = shareOverlay.querySelector('.tw-screen-share-header');
             shareHeader?.addEventListener('pointerdown', (event) => {
                 if (event.target.closest('button')) return;
-                beginScreenShareGesture('move', event);
+                const resizeDirection = getScreenShareResizeDirection(event);
+                beginScreenShareGesture(resizeDirection ? 'resize' : 'move', event, resizeDirection);
             });
-            shareResizeHandle?.addEventListener('pointerdown', (event) => beginScreenShareGesture('resize', event));
+            shareResizeHandle?.addEventListener('pointerdown', (event) => beginScreenShareGesture('resize', event, 'se'));
             shareResizeHandle?.addEventListener('keydown', onScreenShareResizeKeydown);
+            shareOverlay.addEventListener('pointerdown', (event) => {
+                if (screenShareGesture || !canResizeScreenShareFromEvent(event)) return;
+                const resizeDirection = getScreenShareResizeDirection(event);
+                if (resizeDirection) beginScreenShareGesture('resize', event, resizeDirection);
+            });
             shareOverlay.addEventListener('pointermove', onScreenSharePointerMove);
+            shareOverlay.addEventListener('pointerleave', () => {
+                if (!screenShareGesture) setScreenShareResizeCursor('');
+            });
             shareOverlay.addEventListener('pointerup', endScreenShareGesture);
             shareOverlay.addEventListener('pointercancel', endScreenShareGesture);
             shareOverlay.addEventListener('lostpointercapture', endScreenShareGesture);

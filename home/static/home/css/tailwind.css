@@ -5402,6 +5402,9 @@
   .tw-screen-share-overlay--gesture {
     user-select: none;
   }
+  .tw-screen-share-overlay[data-resize-direction] * {
+    cursor: inherit;
+  }
   .tw-screen-share-resize {
     display: none;
     position: absolute;

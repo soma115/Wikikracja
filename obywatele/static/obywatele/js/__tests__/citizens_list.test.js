@@ -1834,7 +1834,9 @@ describe('citizens list presence refresh', () => {
             <i data-screen-share-off></i><i data-screen-share-on class="tw-d-none"></i><i data-screen-share-busy class="tw-d-none"></i>
         </button>
         <button id="citizens-screen-share-indicator" data-citizens-screen-share-indicator
-            data-label="Watch shared screen" data-label-hide="Hide shared screen" class="tw-d-none"></button>
+            data-label="Watch shared screen" data-label-hide="Hide shared screen" class="tw-d-none">
+            <i data-screen-share-indicator-icon="visible" class="fas fa-eye tw-d-none"></i><i data-screen-share-indicator-icon="hidden" class="fas fa-eye-slash"></i>
+        </button>
         <div id="citizens-screen-share-overlay" class="tw-screen-share-overlay tw-d-none"
             data-self-label="You" data-unknown-label="Participant" data-fullscreen-label="Fullscreen"
             data-fullscreen-exit-label="Exit fullscreen"
@@ -2258,6 +2260,8 @@ describe('citizens list presence refresh', () => {
         const overlay = document.getElementById('citizens-screen-share-overlay');
         const grid = document.getElementById('citizens-screen-share-grid');
         const indicator = document.getElementById('citizens-screen-share-indicator');
+        const visibleIcon = indicator.querySelector('[data-screen-share-indicator-icon="visible"]');
+        const hiddenIcon = indicator.querySelector('[data-screen-share-indicator-icon="hidden"]');
         const sharer = {identity: 'citizens-audio-aaa-bbb', name: 'Alice'};
         const shareVideoEl = document.createElement('video');
         const shareTrack = {kind: 'video', source: 'screen_share', attach: () => shareVideoEl};
@@ -2265,6 +2269,10 @@ describe('citizens list presence refresh', () => {
 
         expect(overlay.classList.contains('tw-d-none')).toBe(false);
         expect(indicator.classList.contains('tw-d-none')).toBe(false);
+        expect(visibleIcon.classList.contains('fa-eye')).toBe(true);
+        expect(hiddenIcon.classList.contains('fa-eye-slash')).toBe(true);
+        expect(visibleIcon.classList.contains('tw-d-none')).toBe(false);
+        expect(hiddenIcon.classList.contains('tw-d-none')).toBe(true);
         expect(grid.querySelectorAll('.tw-screen-share-tile')).toHaveLength(1);
         expect(grid.querySelector('.tw-screen-share-name').textContent).toBe('Alice');
 
@@ -2311,11 +2319,15 @@ describe('citizens list presence refresh', () => {
         expect(overlay.classList.contains('tw-d-none')).toBe(true);
         expect(indicator.getAttribute('aria-pressed')).toBe('false');
         expect(indicator.getAttribute('aria-label')).toBe('Watch shared screen');
+        expect(visibleIcon.classList.contains('tw-d-none')).toBe(true);
+        expect(hiddenIcon.classList.contains('tw-d-none')).toBe(false);
 
         indicator.click();
         expect(overlay.classList.contains('tw-d-none')).toBe(false);
         expect(indicator.getAttribute('aria-pressed')).toBe('true');
         expect(indicator.getAttribute('aria-label')).toBe('Hide shared screen');
+        expect(visibleIcon.classList.contains('tw-d-none')).toBe(false);
+        expect(hiddenIcon.classList.contains('tw-d-none')).toBe(true);
 
         indicator.click();
         expect(overlay.classList.contains('tw-d-none')).toBe(true);
@@ -2410,6 +2422,40 @@ describe('citizens list presence refresh', () => {
         expect(overlay.style.getPropertyValue('--tw-ss-height')).toBe('340px');
         expect(overlay.style.left).toBe('150px');
         expect(overlay.style.top).toBe('100px');
+
+        const expectResizeDrag = (direction, startX, startY, endX, endY, expected, pointerId) => {
+            setRect(150, 100, 400, 300);
+            firePointer(overlay, 'pointerdown', startX, startY, pointerId);
+            expect(overlay.dataset.resizeDirection).toBe(direction);
+            firePointer(overlay, 'pointermove', endX, endY, pointerId);
+            firePointer(overlay, 'pointerup', endX, endY, pointerId);
+            expect(overlay.style.left).toBe(`${expected.left}px`);
+            expect(overlay.style.top).toBe(`${expected.top}px`);
+            expect(overlay.style.getPropertyValue('--tw-ss-width')).toBe(`${expected.width}px`);
+            expect(overlay.style.getPropertyValue('--tw-ss-height')).toBe(`${expected.height}px`);
+        };
+        [
+            ['w', 150, 250, 110, 250, {left: 110, top: 100, width: 440, height: 300}],
+            ['e', 550, 250, 590, 250, {left: 150, top: 100, width: 440, height: 300}],
+            ['n', 350, 100, 350, 70, {left: 150, top: 70, width: 400, height: 330}],
+            ['s', 350, 400, 350, 430, {left: 150, top: 100, width: 400, height: 330}],
+            ['nw', 150, 100, 110, 70, {left: 110, top: 70, width: 440, height: 330}],
+            ['ne', 550, 100, 590, 70, {left: 150, top: 70, width: 440, height: 330}],
+            ['sw', 150, 400, 110, 430, {left: 110, top: 100, width: 440, height: 330}],
+            ['se', 550, 400, 590, 430, {left: 150, top: 100, width: 440, height: 330}],
+        ].forEach(([direction, startX, startY, endX, endY, expected], index) => {
+            expectResizeDrag(direction, startX, startY, endX, endY, expected, index + 10);
+        });
+
+        setRect(150, 100, 400, 300);
+        firePointer(header, 'pointerdown', 350, 105, 30);
+        expect(overlay.dataset.resizeDirection).toBe('n');
+        firePointer(overlay, 'pointermove', 350, 70, 30);
+        firePointer(overlay, 'pointerup', 350, 70, 30);
+        expect(overlay.style.left).toBe('150px');
+        expect(overlay.style.top).toBe('65px');
+        expect(overlay.style.getPropertyValue('--tw-ss-width')).toBe('400px');
+        expect(overlay.style.getPropertyValue('--tw-ss-height')).toBe('335px');
 
         setRect(150, 100, 456, 340);
         grip.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true}));

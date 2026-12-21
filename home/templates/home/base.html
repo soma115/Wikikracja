@@ -330,7 +330,8 @@
                 title="{% trans 'Watch shared screen' %}"
                 aria-label="{% trans 'Watch shared screen' %}"
                 aria-pressed="false">
-          <i class="fas fa-display tw-text-base" aria-hidden="true"></i>
+          <i data-screen-share-indicator-icon="visible" class="fas fa-eye tw-text-base tw-d-none" aria-hidden="true"></i>
+          <i data-screen-share-indicator-icon="hidden" class="fas fa-eye-slash tw-text-base" aria-hidden="true"></i>
         </button>
       <!-- Search (always searches everywhere) -->
       <div class="tw-hidden sm:tw-block" id="topbar-search-wrapper">
@@ -393,7 +394,7 @@
         <div id="citizens-screen-share-grid" class="tw-screen-share-grid"></div>
       </div>
       <button type="button" id="citizens-screen-share-resize" class="tw-screen-share-resize"
-              title="{% trans 'Resize shared screen' %}" aria-label="{% trans 'Resize shared screen' %}>"></button>
+              title="{% trans 'Resize shared screen' %}" aria-label="{% trans 'Resize shared screen' %}"></button>
     </div>
     {% endif %}
 

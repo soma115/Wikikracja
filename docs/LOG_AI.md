@@ -2,6 +2,20 @@
 
 {% raw %}
 
+## 2026-12-21: Odróżnienie podglądu cudzego ekranu od własnego udostępniania
+
+- **Zakres:** wskaźnik `[data-citizens-screen-share-indicator]` w `base.html`, synchronizacja jego stanu w `citizens_list.js`, test `citizens_list.test.js` oraz dokumentacja UI.
+- **Uzasadnienie:** wskaźnik pokazywania/ukrywania cudzej transmisji używał glifu monitora `fa-display`, identycznego jak przycisk własnego udostępniania ekranu, co zaciemniało rozróżnienie obu akcji.
+- **Spodziewany efekt:** przycisk podglądu pokazuje `fa-eye`, gdy overlay jest widoczny, oraz `fa-eye-slash`, gdy jest ukryty; `fa-display` pozostaje wyłącznie ikoną udostępniania własnego ekranu i tytułu overlayu.
+- **Weryfikacja:** 54/54 testów Jest `citizens_list.test.js`, `node --check` dla skryptu i testu, `npm run build:css`, `scripts/check_generated_css.py`, `scripts/regression_scan.py`, `scripts/ui_guard.py` oraz Django check w `zzz.test_settings` — wszystkie zielone.
+
+## 2026-12-21: Resize overlayu udostępniania za wszystkie krawędzie
+
+- **Zakres:** `citizens_list.js` rozpoznaje kierunek skalowania w strefie 10 px przy wszystkich krawędziach i narożnikach overlayu udostępnionego ekranu, przelicza rozmiar względem przeciwległej krawędzi oraz zmienia kursor zgodnie z kierunkiem gestu. Prawy dolny uchwyt i obsługa strzałek z klawiatury pozostają zachowane. `tailwind.css` otrzymał regułę dziedziczenia kursora podczas gestu, a `base.html` poprawkę błędnie zamkniętego atrybutu `aria-label` uchwytu. Kontrakt zaktualizowano w `docs/UI_STANDARDS.html` i `docs/UI_DEVELOPMENT_GUIDE.md`.
+- **Uzasadnienie:** dotychczas skalowanie działało wyłącznie za prawy dolny róg, co było nieergonomiczne szczególnie wtedy, gdy ten róg znajdował się poza wygodnym zasięgiem kursora.
+- **Spodziewany efekt:** na desktopie okienko można rozciągać za lewą, prawą, górną i dolną krawędź oraz za wszystkie narożniki; przeciwległa krawędź pozostaje nieruchoma, a rozmiar nadal jest ograniczony viewportem i minimum 260×180 px. Zachowanie na mobile oraz przesuwanie za nagłówek są bez zmian.
+- **Weryfikacja:** pełny zestaw Jest zielony (433 testy), w tym rozszerzony scenariusz wszystkich ośmiu kierunków oraz górnej krawędzi w nagłówku; `node --check`, `npm run build:css`, `check_generated_css.py`, `regression_scan.py` i `ui_guard.py` zielone.
+
 ## 2026-12-20: Metadane dokumentu — pary autor/utworzenie i aktualizacja
 
 - **Zakres:** w `_post_detail_meta.html` etykiety metadane szczegółów dokumentu pogrupowano w pary `(Autor, Utworzenie)` i `(Zaktualizowane przez, Zaktualizowane)`, a kolejne etykiety (kategoria, ważny, widoczność) pozostają pojedynczymi elementami w tym samym rzędzie. W `tailwind.css` dodano klasę `tw-detail-meta-pair` — wewnętrzny kontener `inline-flex` z `gap: inherit`, dzięki czemu para etykiet zawija się jako całość względem pozostałych elementów, a na bardzo wąskich ekranach jej elementy mogą przejść na osobne linie.
