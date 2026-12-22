@@ -10,6 +10,7 @@ from core import notification_delivery as delivery
 from core import notification_payloads as payloads
 from core import notifications as notify
 from core.services.notifications import make_unsubscribe_token, unsubscribe_user_notifications
+from obywatele.notification_preferences import PUSH_PREFERENCE_FIELDS
 
 pytestmark = pytest.mark.django_db
 
@@ -66,7 +67,7 @@ def test_unsubscribe_disables_email_and_all_push_preferences(users):
     assert profile.email_frequency == 'never'
     assert profile.notifications_unsubscribe_source == 'email_link'
     assert profile.notifications_unsubscribed_at is not None
-    assert all(not getattr(profile, field) for field in notify._PUSH_FIELDS.values())
+    assert all(not getattr(profile, field) for field in PUSH_PREFERENCE_FIELDS.values())
     assert profile.push_phone_enabled is False
     assert profile.push_computer_enabled is False
 

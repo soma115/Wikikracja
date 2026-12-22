@@ -11,6 +11,7 @@ from core import notification_delivery as delivery
 from core import notification_payloads as payloads
 from core import notification_policy as policy
 from core import notifications as notify
+from obywatele.notification_preferences import PUSH_PREFERENCE_FIELDS
 
 pytestmark = pytest.mark.django_db
 
@@ -66,7 +67,7 @@ def test_muted_chat_source_does_not_send_push(users, payload, transport):
 @pytest.mark.parametrize('category', ['obywatele', 'glosowania', 'chat', 'events', 'post', 'task', 'survey', 'bookkeeping'])
 def test_category_selects_only_active_opted_in_users(users, payload, transport, category, django_assert_num_queries):
     field = f'push_notifications_{category}'
-    enabled = users('enabled', **dict.fromkeys(notify._PUSH_FIELDS.values(), False))
+    enabled = users('enabled', **dict.fromkeys(PUSH_PREFERENCE_FIELDS.values(), False))
     setattr(enabled.uzytkownik, field, True)
     enabled.uzytkownik.save()
     disabled = users('disabled', **{field: False})

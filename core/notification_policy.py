@@ -6,7 +6,7 @@ from django.conf import settings
 from django.core.cache import cache
 
 from core.notification_payloads import NOTIF_LOG_TAG
-from core.notification_preferences import _PUSH_FIELDS
+from core.notification_preferences import NOTIFICATION_CATEGORIES
 from core.utils import get_site_domain
 
 log = logging.getLogger(__name__)
@@ -16,7 +16,7 @@ def get_push_event_config(event_key):
     """Return a validated event policy or None so unknown events fail closed."""
     events = getattr(settings, 'PUSH_EVENTS', {})
     config = events.get(event_key) if isinstance(events, dict) else None
-    if not isinstance(config, dict) or config.get('module') not in _PUSH_FIELDS or any(type(config.get(channel)) is not bool for channel in ('fcm', 'websocket')):
+    if not isinstance(config, dict) or config.get('module') not in NOTIFICATION_CATEGORIES or any(type(config.get(channel)) is not bool for channel in ('fcm', 'websocket')):
         log.error('%s Unknown or invalid PUSH event configuration: %s', NOTIF_LOG_TAG, event_key)
         return None
     return config

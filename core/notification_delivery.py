@@ -9,14 +9,13 @@ from channels.layers import get_channel_layer
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.mail import EmailMultiAlternatives, send_mail
-from django.db.models import Q
 from django.db.utils import DatabaseError
 from django.utils.translation import override
 from push_notifications.models import GCMDevice
 
 from core.notification_payloads import NOTIF_LOG_TAG, _build_fcm_message, build_notification
 from core.notification_policy import get_push_event_config
-from core.notification_preferences import _push_enabled_for_user, _push_muted_for_source, _push_user_ids
+from core.notification_preferences import _filter_notifiable_users, _filter_push_devices, _filter_push_devices_for_user, _push_enabled_for_user, _push_muted_for_source, _push_user_ids
 from core.richtext import strip_tags
 from core.services.notifications import notifications_unsubscribed, unsubscribe_headers
 from core.utils import get_user_language
@@ -72,14 +71,7 @@ def send_fcm_to_user_sync(user, notification, notification_type=None, source_use
 
     _migrate_legacy_gcm_devices()
     fcm_devices = GCMDevice.objects.filter(user=user, active=True, cloud_message_type='FCM')
-    try:
-        profile = user.uzytkownik
-        if not profile.push_phone_enabled:
-            fcm_devices = fcm_devices.exclude(name__in=('mobile', 'tablet'))
-        if not profile.push_computer_enabled:
-            fcm_devices = fcm_devices.exclude(name='desktop')
-    except Exception:
-        pass
+    fcm_devices = _filter_push_devices_for_user(user, fcm_devices)
     device_count = fcm_devices.count()
     if not device_count:
         log.debug(f"{NOTIF_LOG_TAG} No FCM devices for user {user.id}, notification_id={notification_id}")
@@ -117,9 +109,8 @@ def send_fcm_to_all_sync(notification, user_ids=None, notification_type=None):
 
     _migrate_legacy_gcm_devices()
     try:
-        qs = GCMDevice.objects.filter(user__is_active=True, user__uzytkownik__notifications_unsubscribed_at__isnull=True, active=True, cloud_message_type='FCM').exclude(
-            Q(name__in=('mobile', 'tablet'), user__uzytkownik__push_phone_enabled=False) | Q(name='desktop', user__uzytkownik__push_computer_enabled=False)
-        )
+        qs = GCMDevice.objects.filter(user__is_active=True, active=True, cloud_message_type='FCM')
+        qs = _filter_push_devices(qs)
         if user_ids is not None:
             qs = qs.filter(user_id__in=user_ids)
         if not qs.exists():
@@ -213,7 +204,7 @@ def send_websocket_to_all_sync(notification, ws_type='notification', notificatio
         return
 
     User = get_user_model()
-    queryset = User.objects.filter(is_active=True, uzytkownik__notifications_unsubscribed_at__isnull=True)
+    queryset = _filter_notifiable_users(User.objects.filter(is_active=True))
     if user_ids is not None:
         queryset = queryset.filter(id__in=user_ids)
     sent = 0

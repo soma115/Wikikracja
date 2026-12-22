@@ -1,56 +1,52 @@
-"""Shared notification preference and unsubscribe services."""
+"""Generic notification preference provider contract and unsubscribe helpers."""
 
 from django.core import signing
-from django.db import transaction
-from django.utils import timezone
 
 from core.utils import build_site_url
-from obywatele.models import Uzytkownik
 
 UNSUBSCRIBE_SALT = 'notifications.unsubscribe'
 UNSUBSCRIBE_MAX_AGE = 60 * 60 * 24 * 365 * 5
 
+_PROVIDER_METHODS = (
+    'notifications_unsubscribed',
+    'unsubscribe_user_notifications',
+    'clear_notifications_unsubscribe',
+    'push_enabled_for_user',
+    'push_muted_for_source',
+    'push_user_ids',
+    'filter_push_devices_for_user',
+    'filter_push_devices',
+    'filter_notifiable_users',
+)
+_provider = None
 
-def unsubscribe_user_notifications(user, *, source: str) -> None:
-    """Disable all subscription notifications for a user, safely and idempotently."""
-    profile = user.uzytkownik
-    update_fields = [
-        'email_frequency',
-        'notifications_unsubscribed_at',
-        'notifications_unsubscribe_source',
-        'push_phone_enabled',
-        'push_computer_enabled',
-        'push_notifications_obywatele',
-        'push_notifications_glosowania',
-        'push_notifications_chat',
-        'push_notifications_events',
-        'push_notifications_post',
-        'push_notifications_task',
-        'push_notifications_survey',
-    ]
-    with transaction.atomic():
-        profile.email_frequency = Uzytkownik.EmailFrequency.NEVER
-        profile.notifications_unsubscribed_at = profile.notifications_unsubscribed_at or timezone.now()
-        profile.notifications_unsubscribe_source = source
-        profile.push_phone_enabled = False
-        profile.push_computer_enabled = False
-        for field in update_fields[5:]:
-            setattr(profile, field, False)
-        profile.save(update_fields=update_fields)
+
+def register_notification_preference_provider(provider) -> None:
+    """Register the profile-backed implementation of notification preferences."""
+    missing = [name for name in _PROVIDER_METHODS if not callable(getattr(provider, name, None))]
+    if missing:
+        raise TypeError(f'Notification preference provider is missing methods: {", ".join(missing)}')
+    global _provider
+    _provider = provider
+
+
+def get_notification_preference_provider():
+    """Return the registered preference provider or fail during application startup."""
+    if _provider is None:
+        raise RuntimeError('Notification preference provider is not registered')
+    return _provider
 
 
 def notifications_unsubscribed(user) -> bool:
-    try:
-        return user.uzytkownik.notifications_unsubscribed_at is not None
-    except (AttributeError, Uzytkownik.DoesNotExist):
-        return False
+    return get_notification_preference_provider().notifications_unsubscribed(user)
+
+
+def unsubscribe_user_notifications(user, *, source: str) -> None:
+    get_notification_preference_provider().unsubscribe_user_notifications(user, source=source)
 
 
 def clear_notifications_unsubscribe(profile) -> None:
-    if profile.notifications_unsubscribed_at is not None:
-        profile.notifications_unsubscribed_at = None
-        profile.notifications_unsubscribe_source = ''
-        profile.save(update_fields=['notifications_unsubscribed_at', 'notifications_unsubscribe_source'])
+    get_notification_preference_provider().clear_notifications_unsubscribe(profile)
 
 
 def make_unsubscribe_token(user) -> str:

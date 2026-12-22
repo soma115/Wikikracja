@@ -40,7 +40,6 @@ ALLOWED_TRANSITIONAL_IMPORTS: frozenset[tuple[str, str]] = frozenset(
         ('chat/management/commands/repair_discussion_rooms.py', 'board'),
         ('chat/management/commands/repair_discussion_rooms.py', 'glosowania'),
         ('chat/management/commands/repair_discussion_rooms.py', 'tasks'),
-        ('core/services/notifications.py', 'obywatele'),
         ('glosowania/management/commands/vote.py', 'zzz'),
     }
 )

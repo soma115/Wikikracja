@@ -22,7 +22,7 @@ from core.notification_delivery import (
 )
 from core.notification_payloads import NOTIF_LOG_TAG, _build_fcm_message, _fcm_https_url, _icon_url, build_notification
 from core.notification_policy import _claim_post_update_notification, get_push_event_config
-from core.notification_preferences import _PUSH_FIELDS, _push_enabled_for_user, _push_muted_for_source, _push_user_ids
+from core.notification_preferences import _push_enabled_for_user, _push_muted_for_source, _push_user_ids
 from core.richtext import plain_text
 from core.services.notifications import notifications_unsubscribed, unsubscribe_headers
 from core.signals import (
@@ -51,7 +51,6 @@ from core.utils import build_site_url, user_initials
 __all__ = [
     'NOTIF_LOG_TAG',
     'WikikracjaPushConfig',
-    '_PUSH_FIELDS',
     '_build_fcm_message',
     '_claim_post_update_notification',
     '_dispatch_notification',

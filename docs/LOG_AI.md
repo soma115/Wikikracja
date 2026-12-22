@@ -2,6 +2,14 @@
 
 {% raw %}
 
+## 2026-12-22: Provider preferencji powiadomień poza `core`
+
+- **Zakres:** implementacja preferencji profilu została przeniesiona do `obywatele/notification_preferences.py` i jest rejestrowana w `ObywateleConfig.ready()`. `core/services/notifications.py` stało się generycznym kontraktem providera oraz helperami unsubscribe, `core/notification_preferences.py` deleguje odczyty preferencji do zarejestrowanej implementacji, a transport nie zna już pól ani relacji `uzytkownik`. Zapora architektury straciła wpis przejściowy `core/services/notifications.py -> obywatele`; `AGENTS.md` dokumentuje kontrakt i pozostały dług `presence/utils`.
+- **Co się zmieniło:** decyzja o globalnym unsubscribe, kategoriach push, wyciszonych nadawcach, odbiorcach kategorii oraz filtrowaniu urządzeń telefon/desktop należy teraz do aplikacji profilu. `core` zachowuje stabilne operacje dla transportu i starych importerów, ale nie importuje `Uzytkownik` ani nie buduje zapytań po reverse relation profilu. Mapowanie kategorii na pola profilu jest częścią implementacji `obywatele`; nazwa taksonomii kategorii pozostaje wspólna.
+- **Uzasadnienie:** preferencje powiadomień są cechą profilu obywatela, a nie generycznego mechanizmu dostarczania. Bez tej separacji kolejka powiadomień utrwaliłaby zależność `core -> obywatele` i pogłębiała cykle architektoniczne. Provider rejestrowany przy starcie zachowuje prostotę monolitu bez wprowadzania frameworka pluginów.
+- **Weryfikacja:** pełny `scripts/run_tests.py --no-playwright` zielony: Ruff check/format, regression scan, architecture guard, UI guard, kontrola Tailwind, Django check, compilemessages, collectstatic, 1797 testów pytest i 449 testów Jest. Ukierunkowane zielone są 103 testy powiadomień/unsubscribe oraz 301 testów usług czatu, digestu i widoków obywateli; nowe testy pokrywają rejestrację providera, kontrakt fail-fast, delegowanie i zgodność kategorii z polami profilu.
+- **Spodziewany efekt:** kolejka powiadomień i transporty mogą pozostać generyczne, a zmiany modelu profilu będą lokalne dla `obywatele`. Pozostałe użycia `user.uzytkownik` w `core/presence.py` i `core/utils.py` są jawnie oznaczone jako osobny dług, nie wzorzec dla nowego kodu.
+
 ## 2026-12-22: Rozdzielenie odpowiedzialności powiadomień w `core`
 
 - **Zakres:** mechaniczny podział `core/notifications.py` na `core/notification_payloads.py`, `core/notification_policy.py`, `core/notification_preferences.py` i `core/notification_delivery.py`; w głównym module pozostały receiver sygnałów domenowych oraz fasada kompatybilności. Mapowanie kategorii na pola preferencji należy do modułu preferencji, a `AGENTS.md` dokumentuje nowy kontrakt architektoniczny.

@@ -268,15 +268,15 @@ Cel: usunąć najważniejsze zależności zwrotne bez wielkiej migracji modeli.
 
 ### 4.3 Separacja preferencji powiadomień
 
-- [ ] Przenieść implementację preferencji związanych z profilem do `obywatele`.
-- [ ] W `core` zostawić tylko generyczny interfejs/provider, np. operacje:
+- [x] Przenieść implementację preferencji związanych z profilem do `obywatele`.
+- [x] W `core` zostawić tylko generyczny interfejs/provider, np. operacje:
   - czy użytkownik zrezygnował z powiadomień,
   - nagłówki unsubscribe,
   - czy push jest włączony dla kategorii,
   - identyfikatory odbiorców dla kategorii.
-- [ ] `obywatele` rejestruje implementację przy starcie aplikacji.
-- [ ] Usunąć import `Uzytkownik` z `core/services/notifications.py`.
-- [ ] Udokumentować pozostały kontrakt profilu używanego przez presence/utils albo oznaczyć go jako osobny dług do późniejszej decyzji; nie rozszerzać tej fazy ponad zakres powiadomień.
+- [x] `obywatele` rejestruje implementację przy starcie aplikacji.
+- [x] Usunąć import `Uzytkownik` z `core/services/notifications.py`.
+- [x] Udokumentować pozostały kontrakt profilu używanego przez presence/utils albo oznaczyć go jako osobny dług do późniejszej decyzji; nie rozszerzać tej fazy ponad zakres powiadomień.
 
 Kryteria zakończenia:
 
