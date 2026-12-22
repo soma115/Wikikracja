@@ -60,14 +60,9 @@
     });
 })();
 
-function isChatPageUrl(url) {
-    return url.origin === window.location.origin &&
-        (url.pathname === '/chat' || url.pathname.startsWith('/chat/'));
-}
-
 window.wkNavigate = function(url) {
     const target = new URL(url, window.location.href);
-    if (target.origin !== window.location.origin || !window.htmx || isChatPageUrl(target)) {
+    if (target.origin !== window.location.origin || !window.htmx) {
         window.location.assign(target.href);
         return;
     }

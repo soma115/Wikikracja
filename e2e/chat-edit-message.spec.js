@@ -175,12 +175,15 @@ test.describe('chat — nawigacja z aktywności', () => {
         await expect(row).toBeVisible({ timeout: 10000 });
 
         async function openActivityLinkAndExpectChat() {
+            // Marker na window: czat jest stroną boostowaną, więc dokument przetrwuje
+            // nawigację i marker zostaje. Przed udostępnieniem czatu w boost była to
+            // granica pełnej nawigacji i test asertował zniknięcie markera.
             await page.evaluate(() => { window.__e2eChatNavigationContext = 'activity'; });
             await row.getByRole('link').click();
             await expect(page).toHaveURL(new RegExp(`/chat/#room_id=${roomId}&message_id=\\d+`), { timeout: 10000 });
             await expect(page.locator('.tw-chat-rooms.tw-room-active')).toBeVisible({ timeout: 10000 });
             await expect(page.locator(`.tw-room-link[data-room-id="${roomId}"]`)).toHaveAttribute('aria-current', 'true', { timeout: 10000 });
-            expect(await page.evaluate(() => window.__e2eChatNavigationContext ?? null)).toBeNull();
+            expect(await page.evaluate(() => window.__e2eChatNavigationContext ?? null)).toBe('activity');
         }
 
         await openActivityLinkAndExpectChat();

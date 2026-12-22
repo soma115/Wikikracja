@@ -98,9 +98,38 @@ Warstwy obrony:
 
 Znane ograniczenie: TTL handoffu gotowości to 10 s
 (`AUDIO_READY_HANDOFF_TTL_SECONDS` w `obywatele/services.py`), a pełny
-reload przez internet (formularze POST, `/chat/`) bywa dłuższy — w pokoju
+reload przez internet (formularze POST) bywa dłuższy — w pokoju
 dwuosobowym reload drugiego uczestnika może więc zrywać pokój podobnym
-mechanizmem. Ewentualna poprawka to osobne zadanie.
+mechanizmem. Ewentualna poprawka to osobne zadanie. Nawigacja do/z
+`/chat/` pełnym reloadem już nie jest — czat jest stroną boostowaną
+(sekcja „Ciągłość dokumentu przy nawigacji").
+
+## Ciągłość dokumentu przy nawigacji
+
+`MediaStream` (mikrofon, udostępnianie ekranu) umiera razem z dokumentem,
+a specyfikacja `getDisplayMedia` zabrania trwałej zgody — po pełnym
+przeładowaniu strony picker musiałby wrócić przy każdej nawigacji. Dlatego
+ciągłość rozmowy wymaga, żeby dokument przetrwał nawigację: `/chat/` jest
+stroną boostowaną jak wszystkie inne, a przejście do/z czatu podmienia
+`<body>` przez HTMX zamiast przeładowywać stronę.
+
+Konsekwencje architektoniczne:
+
+- **Kontrolki audio i skrypt kontrolera** (`#citizens-audio-controls`,
+  `#citizens-audio-controller-script`) mają `hx-preserve` w `base.html`,
+  więc elementy i realm JS przetrwują każdy swap — połączenie LiveKit,
+  przechwytywanie mikrofonu i publikacja ekranu płyną bez przerwy.
+- **Moduły czatu mają lifecycle mount/unmount** (MutationObserver
+  obecności `.tw-chat-rooms`, wzorzec z `chat-embedded.js`), bo moduły ES
+  nie re-ewaluują się po swapie. Unmount wysyła `leave` aktywnego pokoju
+  (socket `/chat/stream/` przeżywa nawigację) i resetuje stan modułowy;
+  remount rejoinuje pokój z URL/hasha albo ostatnio używany.
+- **`pagehide`/`beforeunload` nie odpala się** przy przejściach
+  boostowanych — handoff sesji i kończenie przechwytywania ekranu przy
+  unloadzie dotyczą już wyłącznie prawdziwych unloadów (reload, zamknięcie
+  zakładki, formularze POST poza boostem).
+- Historia back/forward odtwarza stronę czatu z cache HTMX — remount
+  znosi „stary" DOM, bo rejoin i tak odświeża wiadomości.
 
 ## Lokalny serwer LiveKit (dev)
 

@@ -106,17 +106,23 @@ describe('activity feed interactions', () => {
         expect(navigate).toHaveBeenCalledWith(link.href);
     });
 
-    test('wkNavigate performs a full navigation for chat deep links', () => {
+    test('wkNavigate uses htmx for chat deep links preserving the hash', () => {
         const locationMock = mockWindowLocation('http://localhost/aktywnosc/');
         window.htmx = { ajax: jest.fn() };
 
         window.wkNavigate('/chat/#room_id=169&message_id=835');
 
-        expect(locationMock.assign).toHaveBeenCalledWith('http://localhost/chat/#room_id=169&message_id=835');
-        expect(window.htmx.ajax).not.toHaveBeenCalled();
+        // Czat nawigowany jest przez swap <body> jak pozostałe strony — hash musi
+        // trafić do pushowanego URL, bo routing pokoju aplikuje się po stronie klienta.
+        expect(window.htmx.ajax).toHaveBeenCalledWith('GET', 'http://localhost/chat/#room_id=169&message_id=835', {
+            target: 'body',
+            swap: 'innerHTML',
+            push: 'http://localhost/chat/#room_id=169&message_id=835',
+        });
+        expect(locationMock.assign).not.toHaveBeenCalled();
     });
 
-    test('wkNavigate uses htmx for non-chat internal links', () => {
+    test('wkNavigate uses htmx for internal links', () => {
         const locationMock = mockWindowLocation('http://localhost/aktywnosc/');
         window.htmx = { ajax: jest.fn() };
 

@@ -66,7 +66,7 @@
 
   <script src="{% static 'htmx.min.js' %}"></script>
   <script>
-    htmx.config.disableSelector = 'form:not([method="get"]), [hx-disable], [data-hx-disable], a[href*="/chat/"], a[href$="/chat"], a[href*="/chat#"], a[href*="/chat?"]';
+    htmx.config.disableSelector = 'form:not([method="get"]), [hx-disable], [data-hx-disable]';
     htmx.config.historyRestoreAsHxRequest = false;
   </script>
 
@@ -134,7 +134,7 @@
   {% block extra_css %}{% endblock %}
 </head>
 
-<body class="{% block body_class %}{% endblock %}"{% if user.is_authenticated and request.resolver_match.namespace != 'chat' %} hx-boost="true"{% endif %}>
+<body class="{% block body_class %}{% endblock %}"{% if user.is_authenticated %} hx-boost="true"{% endif %}>
 <div class="tw-layout-wrapper">
 
   {% if user.is_authenticated %}

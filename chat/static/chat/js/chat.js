@@ -734,7 +734,61 @@ function updateRoomListForMessage(msg, opts) {
     resortFlatRoomList();
 }
 
-window.wkOnReady(() => {
+// ── Lifecycle strony czatu (mount/unmount przy swapach <body> przez HTMX) ────
+// Moduł ES ewaluuje się raz na URL w danym dokumencie — po nawigacji hx-boost
+// tag <script> jest wstawiany ponownie, ale bez re-ewaluacji. Dlatego całą
+// inicjalizację wyzwala obserwator DOM: mount przy pojawieniu się .tw-chat-rooms,
+// unmount przy zniknięciu. Singleton WebSocket przetrwa swapy — koszt
+// wejścia na czat to join pokoju, nie reconnect.
+let chatPageMounted = false;
+/** Generacja mountu — odpowiedź joinu z poprzedniego mountu nie może
+ * skorumpować nowego; przy unmount w trakcie joinu wysyłamy leave kompensujący. */
+let MountGeneration = 0;
+
+function handleRouteChange() {
+    syncRouteFromLocation();
+}
+
+function handleDraftInput(e) {
+    if (e.target.id === 'message-input') saveDraft();
+}
+
+// Drafty zapisują się przy każdym inputcie — delegowane, poza czatem nie ma
+// elementu #message-input (embedded chat używa innych id), więc listener jest
+// bezpieczny jako once-ever i nie wymaga zdejmowania przy unmount.
+document.addEventListener('input', handleDraftInput);
+
+function setConnectionStatus(status) {
+    ViewState.connectionStatus = status;
+    const connStatusEl = document.getElementById('chat-conn-status');
+    if (!connStatusEl) return;
+    const connStatusText = document.getElementById('chat-conn-status-text');
+    const show = status === 'reconnecting' || status === 'offline';
+    connStatusEl.classList.toggle('tw-d-none', !show);
+    if (show && connStatusText) {
+        connStatusText.textContent = status === 'offline' ? _('You are offline.') : _('Reconnecting...');
+    }
+}
+
+function handleOffline() {
+    setConnectionStatus('offline');
+}
+
+function handleOnline() {
+    setConnectionStatus('reconnecting');
+}
+
+function handleArchiveVisibilityChanged() {
+    if (roomSortMode === null) return;
+    const mode = roomSortMode;
+    resetRoomSort();
+    applyRoomSort(mode);
+}
+
+function mountChatPage() {
+    if (chatPageMounted || !document.querySelector('.tw-chat-rooms')) return;
+    chatPageMounted = true;
+
     WS_API = new WsApi();
     DOM_API = new DomApi();
 
@@ -742,13 +796,13 @@ window.wkOnReady(() => {
     WS_API.socketMessageHandler = onSocketMessage;
 
     // Nawigacja historii i ręczne zmiany fragmentu → idempotentna synchronizacja trasy.
-    window.addEventListener('popstate', () => syncRouteFromLocation());
-    window.addEventListener('hashchange', () => syncRouteFromLocation());
+    // Listenery window-level są zdejmowane przy unmount — nie kumulują się między mountami.
+    window.addEventListener('popstate', handleRouteChange);
+    window.addEventListener('hashchange', handleRouteChange);
     mobileMedia.addEventListener('change', renderChatView);
-
-    document.addEventListener('input', (e) => {
-        if (e.target.id === 'message-input') saveDraft();
-    });
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('online', handleOnline);
+    document.addEventListener('chat-archive-visibility-changed', handleArchiveVisibilityChanged);
 
     // Handle unread filter functionality
     const unreadFilterBtn = $('#unread-filter-btn');
@@ -789,35 +843,11 @@ window.wkOnReady(() => {
         else resetRoomSort();
     });
 
-    document.addEventListener('chat-archive-visibility-changed', () => {
-        if (roomSortMode === null) return;
-        const mode = roomSortMode;
-        resetRoomSort();
-        applyRoomSort(mode);
-    });
-
     // Trasa z URL jest stosowana natychmiast — niezależnie od stanu socketu.
-    // Join do pokoju i tak kolejkuje się do pierwszego otwarcia socketu
+    // Join do pokoju i tak kolejkuje się do pierwszego otwarciu socketu
     // (ReconnectingWebSocket buforuje wysyłkę), a ?view=rooms / ?view=unread
     // pokazują listę nawet gdy połączenie jeszcze nie wstało.
     syncRouteFromLocation({ initial: true });
-
-    // Jawny wskaźnik stanu połączenia — widoczny tylko przy rozłączeniu,
-    // nie zasłania wiadomości (pointer-events: none). 'offline' pochodzi
-    // z navigator.onLine / zdarzeń offline/online — reszta z lifecycle WS.
-    const connStatusEl = document.getElementById('chat-conn-status');
-    const connStatusText = document.getElementById('chat-conn-status-text');
-    const setConnectionStatus = (status) => {
-        ViewState.connectionStatus = status;
-        if (!connStatusEl) return;
-        const show = status === 'reconnecting' || status === 'offline';
-        connStatusEl.classList.toggle('tw-d-none', !show);
-        if (show) {
-            connStatusText.textContent = status === 'offline' ? _('You are offline.') : _('Reconnecting...');
-        }
-    };
-    window.addEventListener('offline', () => setConnectionStatus('offline'));
-    window.addEventListener('online', () => setConnectionStatus('reconnecting'));
 
     // Pierwszy open tego socketu: tylko poboczne dane, niezależnie —
     // ich błąd nie może zablokować nawigacji.
@@ -854,7 +884,69 @@ window.wkOnReady(() => {
     };
 
     WS_API.wsOnDisconnect = () => setConnectionStatus(navigator.onLine === false ? 'offline' : 'reconnecting');
-});
+}
+
+function unmountChatPage() {
+    if (!chatPageMounted) return;
+    chatPageMounted = false;
+    MountGeneration += 1;
+    JoinGeneration += 1; // późne odpowiedzi in-flight joinów są ignorowane
+    cancelInitialRoomPreview();
+
+    // Draft jest już w localStorage (zapis per input) — DOM przy unmount
+    // i tak jest już usunięty, więc saveDraft() nic by nie odczytał.
+    // Leave wysyłamy wprost (bez RoomLock): komendy są FIFO na tym samym
+    // sockecie, więc join in-flight zawsze poprzedza ten leave. Serwerowy
+    // leave jest tolerancyjny — zdublowany z kompensującym nie szkodzi.
+    const roomIdToLeave = CurrentRoomId;
+    if (roomIdToLeave != null) {
+        WS_API?.sendJson({ command: 'leave', room_id: roomIdToLeave });
+    }
+
+    window.removeEventListener('popstate', handleRouteChange);
+    window.removeEventListener('hashchange', handleRouteChange);
+    mobileMedia.removeEventListener('change', renderChatView);
+    window.removeEventListener('offline', handleOffline);
+    window.removeEventListener('online', handleOnline);
+    document.removeEventListener('chat-archive-visibility-changed', handleArchiveVisibilityChanged);
+
+    WS_API?.dispose();
+    WS_API = null;
+    DOM_API = null;
+
+    for (const t of pendingTimeouts.values()) clearTimeout(t);
+    pendingTimeouts.clear();
+    CurrentRoomId = null;
+    currentReplyId = null;
+    currentReplyData = null;
+    ScrollToMessageId = null;
+    LastAppliedRouteKey = null;
+    resetSortState();
+    ViewState.panel = 'list';
+    ViewState.requestedRoomId = null;
+    ViewState.joinStatus = 'idle';
+    ViewState.connectionStatus = 'connecting';
+    isUnreadFilterActive = false;
+    userToggledFilter = false;
+    roomHomes = null;
+    roomSortMode = null;
+    flatListEl = null;
+    isClearingInput = false;
+}
+
+function syncChatPageMountState() {
+    if (document.querySelector('.tw-chat-rooms')) mountChatPage();
+    else unmountChatPage();
+}
+
+// hx-boost podmienia <body> przez innerHTML: tag <script type="module"> jest
+// wstawiany ponownie, ale moduł ES ewaluuje się tylko raz na URL — bez obserwacji
+// DOM czat po pierwszym wejściu przez boost nie reinicjalizowałby się.
+// Obserwator rejestrowany przy evaluacji modułu przeżywa wszystkie swapy.
+if (document.body) {
+    new MutationObserver(syncChatPageMountState).observe(document.body, { childList: true, subtree: true });
+}
+window.wkOnReady(syncChatPageMountState);
 
 export async function onSocketMessage(data) {
     if (data.join || data.leave) console.warn("deprecated");
@@ -975,10 +1067,13 @@ export async function onRoomTryJoin(room_id, { preserveView = false, preserveCat
         return;
     }
     const generation = ++JoinGeneration;
+    const mountGeneration = MountGeneration;
+    const wsApi = WS_API;
     ViewState.requestedRoomId = room_id;
     ViewState.joinStatus = 'joining';
     if (RoomLock.locked()) await RoomLock.wait();
     if (generation !== JoinGeneration) return; // wyprzedziło nas nowsze żądanie
+    if (mountGeneration !== MountGeneration) return; // strona odmontowana w międzyczasie
     if (CurrentRoomId) await onRoomTryLeave(false);
 
     const joiningRoomLink = DOM_API.getRoomLinkDiv(room_id);
@@ -987,14 +1082,15 @@ export async function onRoomTryJoin(room_id, { preserveView = false, preserveCat
     // reconnect po zerwaniu połączenia) — komenda "join" zostanie zakolejkowana
     // i wyslana automatycznie po otwarciu socketu, ale to moze potrwac chwile.
     // Pokazujemy prosty spinner na linku do pokoju, zeby user wiedzial, ze cos sie dzieje.
-    const showConnectingSpinner = !WS_API.isConnected();
+    const showConnectingSpinner = !wsApi.isConnected();
     if (showConnectingSpinner) joiningRoomLink?.classList.add("tw-room-link--connecting");
     RoomLock.lock();
     let response;
     try {
-        response = await WS_API.joinRoom(room_id, targetMessageId ?? ScrollToMessageId);
+        response = await wsApi.joinRoom(room_id, targetMessageId ?? ScrollToMessageId);
     } catch (error) {
         RoomLock.unlock();
+        if (mountGeneration !== MountGeneration) return; // unmount — błąd nie jest już niczyim UI
         if (showConnectingSpinner) joiningRoomLink?.classList.remove("tw-room-link--connecting");
         joiningRoomLink?.classList.remove("tw-room-link--joined");
         cancelInitialRoomPreview();
@@ -1019,6 +1115,15 @@ export async function onRoomTryJoin(room_id, { preserveView = false, preserveCat
         return;
     }
     RoomLock.unlock();
+    if (mountGeneration !== MountGeneration) {
+        // Strona odmontowana w trakcie joinu — unmount nie wysłał leave,
+        // bo CurrentRoomId nie był jeszcze ustawiony. Serwer uważa nas za
+        // uczestnika pokoju, więc kompensujemy fire-and-forget na tej samej
+        // instancji (komendy FIFO na współdzielonym sockecie — join zawsze
+        // poprzedza ten leave). sendJson działa po dispose instancji.
+        wsApi.sendJson({ command: 'leave', room_id });
+        return;
+    }
     if (showConnectingSpinner) joiningRoomLink?.classList.remove("tw-room-link--connecting");
 
     // Żądanie mogło zostać wyprzedzone (klik w inny pokój albo powrót na listę)
@@ -1063,12 +1168,14 @@ export async function onRoomTryJoin(room_id, { preserveView = false, preserveCat
  */
 export async function onRoomTryLeave(sync_with_server) {
     if (RoomLock.locked()) await RoomLock.wait();
+    if (!chatPageMounted) return; // unmount w trakcie oczekiwania — stan już zresetowany
     saveDraft();
     isClearingInput = true;
     if (sync_with_server) {
         RoomLock.lock();
         await WS_API.leaveRoom(CurrentRoomId);
         RoomLock.unlock();
+        if (!chatPageMounted) return; // unmount w trakcie leave — unmountChatPage posprzątał
     }
     DOM_API.getRoomLinkDiv(CurrentRoomId)?.classList.remove("tw-room-link--joined");
     DOM_API.clearRoomData();

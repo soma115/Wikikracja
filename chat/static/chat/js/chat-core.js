@@ -572,23 +572,36 @@ export function initFormattingToolbar(root, inputEl) {
         });
     }
 
-    root.addEventListener('mousedown', (e) => {
+    function onMouseDown(e) {
         if (e.target.closest('.tw-fmt-btn[data-cmd]')) e.preventDefault();
-    });
+    }
 
-    root.addEventListener('click', (e) => {
+    function onClick(e) {
         const btn = e.target.closest('.tw-fmt-btn[data-cmd]');
         if (!btn) return;
         document.execCommand(btn.dataset.cmd);
         updateToolbarState();
-    });
+    }
 
-    document.addEventListener('selectionchange', () => {
+    function onSelectionChange() {
         const el = resolveInput();
         if (el && document.activeElement === el) updateToolbarState();
-    });
+    }
 
-    return { updateToolbarState };
+    root.addEventListener('mousedown', onMouseDown);
+    root.addEventListener('click', onClick);
+    document.addEventListener('selectionchange', onSelectionChange);
+
+    // dispose jest potrzebne tylko konsumentowi document-level (handlers.js —
+    // pełna strona czatu przy unmount); embedded chat wiąże się na kontenerze,
+    // który umiera razem z nim i sprząta GC.
+    function dispose() {
+        root.removeEventListener('mousedown', onMouseDown);
+        root.removeEventListener('click', onClick);
+        document.removeEventListener('selectionchange', onSelectionChange);
+    }
+
+    return { updateToolbarState, dispose };
 }
 
 /**

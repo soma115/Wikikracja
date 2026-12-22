@@ -29,7 +29,8 @@ export default class WsApi {
 
         // Subskrypcja wiadomości — współdzielona z innymi konsumentami
         // (notifications.js, chat-embedded.js); żaden nie nadpisuje innych.
-        ws.subscribeMessages((data) => {
+        this.unsubscribers = [];
+        this.unsubscribers.push(ws.subscribeMessages((data) => {
             if (data.error) {
                 window.showToast ? window.showToast(data.error) : console.error('WS error:', data.error);
                 return;
@@ -39,12 +40,12 @@ export default class WsApi {
             } else {
                 console.warn("No socket message handler set");
             }
-        });
+        }));
 
         // Lifecycle: pierwszy open → wsOnConnect, kolejne otwarcia po
         // zerwaniu → wsOnReconnect. Subskrypcja po otwarciu socketu dostaje
         // asynchroniczne onOpen({alreadyOpen:true}) — callback nie jest gubiony.
-        ws.subscribeConnection({
+        this.unsubscribers.push(ws.subscribeConnection({
             onOpen: (evt) => {
                 const handler = evt.reconnected ? this.wsOnReconnect : this.wsOnConnect;
                 if (handler) handler.call(this, evt);
@@ -53,10 +54,21 @@ export default class WsApi {
                 console.debug("Disconnected from chat socket");
                 if (this.wsOnDisconnect) this.wsOnDisconnect();
             },
-        });
+        }));
 
         // Store reference to shared socket
         this.ws = ws;
+    }
+
+    /**
+     * Detaches all subscriptions from the shared WebSocket manager.
+     * Called when the chat page unmounts (HTMX body swap) — the singleton
+     * socket itself survives, but this consumer must stop receiving messages
+     * and lifecycle events. sendJson/sendJsonAsync remain usable afterwards
+     * (e.g. for a compensating leave), only the inbound routing is removed.
+     */
+    dispose() {
+        for (const unsubscribe of this.unsubscribers.splice(0)) unsubscribe();
     }
 
     /**
