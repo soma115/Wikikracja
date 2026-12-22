@@ -151,7 +151,7 @@ platformowe AEC na Androidzie).
 | Przełącznik | Co robi |
 | --- | --- |
 | `sampleRate` | Częstotliwość próbkowania (np. `48000`) |
-| `channelCount` | Liczba kanałów (`1` = mono, `2` = stereo); dla mikrofonu zwykle `1` |
+| `channelCount` | Liczba kanałów (`1` = mono, `2` = stereo); aplikacja domyślnie preferuje mono dla rozmów głosowych |
 | `deviceId` | Wybór konkretnego mikrofonu |
 | `groupId` | Wybór grupy urządzeń (np. słuchawka z jej mikrofonem) |
 
@@ -253,18 +253,32 @@ jest automatycznie zwalniany, gdy dokument staje się niewidoczny.
   w `zzz/settings.py` ze zmiennych środowiskowych `CITIZENS_AUDIO_*`
   (`CITIZENS_AUDIO_ECHO_CANCELLATION`, `CITIZENS_AUDIO_NOISE_SUPPRESSION`,
   `CITIZENS_AUDIO_VOICE_ISOLATION`, `CITIZENS_AUDIO_AUTO_GAIN_CONTROL`,
+  `CITIZENS_AUDIO_CHANNEL_COUNT`,
   `CITIZENS_AUDIO_GOOG_ECHO_CANCELLATION`, `CITIZENS_AUDIO_GOOG_NOISE_SUPPRESSION`,
   `CITIZENS_AUDIO_GOOG_HIGHPASS_FILTER`, `CITIZENS_AUDIO_GOOG_NOISE_SUPPRESSION2`,
-  `CITIZENS_AUDIO_GOOG_DA_ECHO_CANCELLATION`). Każda domyślnie `True`;
-  klient scala je z własnymi wartościami domyślnymi i ignoruje wpisy
-  niebędące booleanami. Po zmianie w `.env` potrzebny jest restart
-  serwera, a przełączniki działają od następnego połączenia z pokojem
-  (nowe `getUserMedia` — dopiero przy pierwszym włączeniu mikrofonu
-  w danej sesji). Nieznane dla danej przeglądarki klucze są ignorowane.
+  `CITIZENS_AUDIO_GOOG_DA_ECHO_CANCELLATION`). Przełączniki logiczne są
+  domyślnie `True`, a `channelCount` domyślnie `1`; klient scala je z własnymi
+  wartościami domyślnymi i ignoruje wpisy o niezgodnym typie. Po zmianie
+  w `.env` potrzebny jest restart serwera, a przełączniki działają od
+  następnego połączenia z pokojem (nowe `getUserMedia` — dopiero przy
+  pierwszym włączeniu mikrofonu w danej sesji). Nieznane dla danej
+  przeglądarki klucze są ignorowane.
+- Firefox domyślnie potrafi pozyskiwać mikrofon w stereo, gdy urządzenie
+  udostępnia dwa kanały. Przy rozmowie głosowej stereo nie daje korzyści,
+  a różnice fazy między kanałami albo osobne wejścia interfejsu audio mogą
+  brzmieć jak pogłos/„podwojenie" i utrudniać pracę korekcji echa. Dlatego
+  aplikacja preferuje `channelCount: 1` (mono); przeglądarki bez wsparcia
+  dla tego constraint zignorują go.
 - EC działa tylko po stronie **nadawcy** (mikrofon). Nie da się go
   zrealizować na serwerze LiveKit bez dodatkowego pipeline'u; LiveKit Cloud
   oferuje Krisp/noise cancellation jako płatny dodatek, a self-hosted
-  wymagałby osobnej implementacji.
+  wymagałby osobnej implementacji. Firefox ma przy tym zależne od platformy
+  ograniczenia korekcji echa, szczególnie przy nietypowym kierowaniu wyjścia
+  audio — aplikacja webowa nie może ich w pełni obejść. Jeśli echo nadal
+  występuje, najskuteczniejsze są słuchawki albo głośniki ustawione jako
+  domyślne wyjście systemowe nadawcy, niższa głośność głośników oraz
+  pozostawienie `CITIZENS_AUDIO_NOISE_SUPPRESSION=True` jako drugiej linii
+  obrony przed resztkowym pogłosem.
 - **Rozdzielenie głośnika i mikrofonu:** przycisk dołączania (głośnik)
   uruchamia tylko nasłuchiwanie — nowa sesja startuje z wyciszonym
   mikrofonem (`muted: true` jest zapisywane razem z `joined: true`).
@@ -297,6 +311,7 @@ jest automatycznie zwalniany, gdy dokument staje się niewidoczny.
     echoCancellation: true,
     noiseSuppression: true,
     autoGainControl: true,
+    channelCount: 1,
   });
   ```
 

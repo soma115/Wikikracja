@@ -22,6 +22,7 @@ window.wkOnReady(function () {
             noiseSuppression: true,
             voiceIsolation: true,
             autoGainControl: true,
+            channelCount: 1,
             googEchoCancellation: true,
             googNoiseSuppression: true,
             googHighpassFilter: true,
@@ -32,6 +33,10 @@ window.wkOnReady(function () {
             const merged = {...defaultAudioCaptureOptions};
             if (serverOptions && typeof serverOptions === 'object') {
                 Object.keys(merged).forEach((key) => {
+                    if (key === 'channelCount') {
+                        if (Number.isInteger(serverOptions[key]) && serverOptions[key] > 0) merged[key] = serverOptions[key];
+                        return;
+                    }
                     if (typeof serverOptions[key] === 'boolean') merged[key] = serverOptions[key];
                 });
             }

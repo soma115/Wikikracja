@@ -179,11 +179,11 @@ describe('citizens list presence refresh', () => {
             .mockResolvedValueOnce({ok: false, status: 409})
             .mockResolvedValueOnce({
                 ok: true,
-                json: async () => ({url: 'wss://voice.example.test', token: 'signed-token', presence_key: ownPresenceKey, muted: true, preference_configured: true, disconnect_generation: 0, capture_options: {noiseSuppression: false, voiceIsolation: 'not-a-boolean'}}),
+                json: async () => ({url: 'wss://voice.example.test', token: 'signed-token', presence_key: ownPresenceKey, muted: true, preference_configured: true, disconnect_generation: 0, capture_options: {noiseSuppression: false, voiceIsolation: 'not-a-boolean', channelCount: 'not-a-number'}}),
             })
             .mockResolvedValue({
                 ok: true,
-                json: async () => ({url: 'wss://voice.example.test', token: 'signed-token', presence_key: ownPresenceKey, muted: true, preference_configured: true, disconnect_generation: 0, capture_options: {noiseSuppression: false, voiceIsolation: 'not-a-boolean'}}),
+                json: async () => ({url: 'wss://voice.example.test', token: 'signed-token', presence_key: ownPresenceKey, muted: true, preference_configured: true, disconnect_generation: 0, capture_options: {noiseSuppression: false, voiceIsolation: 'not-a-boolean', channelCount: 2}}),
             });
         window.localStorage.setItem('wikikracja:citizens-audio:muted:anonymous', 'true');
         window.wkCitizensAudioPresenceKeys = [remotePresenceKey];
@@ -233,6 +233,7 @@ describe('citizens list presence refresh', () => {
             noiseSuppression: false,
             voiceIsolation: true,
             autoGainControl: true,
+            channelCount: 1,
             googEchoCancellation: true,
             googNoiseSuppression: true,
             googHighpassFilter: true,
@@ -365,6 +366,7 @@ describe('citizens list presence refresh', () => {
         await jest.advanceTimersByTimeAsync(1000);
         for (let index = 0; index < 8; index++) await Promise.resolve();
         expect(fetchMock).toHaveBeenCalledTimes(4);
+        expect(mockRoom.options.audioCaptureDefaults.channelCount).toBe(2);
         expect(mockRoom.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
 
         const connectedRoom = mockRoom;

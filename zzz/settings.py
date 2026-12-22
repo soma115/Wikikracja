@@ -94,6 +94,7 @@ CITIZENS_AUDIO_CAPTURE_OPTIONS = {
     'noiseSuppression': env_bool('CITIZENS_AUDIO_NOISE_SUPPRESSION', True),
     'voiceIsolation': env_bool('CITIZENS_AUDIO_VOICE_ISOLATION', True),
     'autoGainControl': env_bool('CITIZENS_AUDIO_AUTO_GAIN_CONTROL', True),
+    'channelCount': env_int('CITIZENS_AUDIO_CHANNEL_COUNT', 1),
     'googEchoCancellation': env_bool('CITIZENS_AUDIO_GOOG_ECHO_CANCELLATION', True),
     'googNoiseSuppression': env_bool('CITIZENS_AUDIO_GOOG_NOISE_SUPPRESSION', True),
     'googHighpassFilter': env_bool('CITIZENS_AUDIO_GOOG_HIGHPASS_FILTER', True),

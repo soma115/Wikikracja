@@ -2,6 +2,13 @@
 
 {% raw %}
 
+## 2026-12-21: Mono capture jako zabezpieczenie przed podwójnym głosem z Firefoksa
+
+- **Zakres:** domyślne opcje przechwytywania mikrofonu pokoju obywateli otrzymały `channelCount: 1`; backend przekazuje wartość w `capture_options` jako konfigurowalne `CITIZENS_AUDIO_CHANNEL_COUNT` (domyślnie 1), a klient akceptuje z serwera wyłącznie dodatnie liczby całkowite. `docs/AUDIO.md` opisuje powód, ograniczenia korekcji echa w Firefox oraz praktyczne zalecenia (słuchawki/domyślne wyjście systemowe, włączone tłumienie szumów).
+- **Uzasadnienie:** Firefox potrafi domyślnie pozyskiwać mikrofon w stereo, gdy urządzenie udostępnia dwa kanały. W rozmowie głosowej stereo nie daje korzyści, a różnice fazy między kanałami albo osobne wejścia interfejsu audio mogą brzmieć jak pogłos/„podwojenie" i utrudniać pracę korekcji echa.
+- **Spodziewany efekt:** przeglądarki są proszone o mono przy nadawaniu mowy, co zmniejsza ryzyko efektu podwójnego głosu z Firefoksa i daje prostszy sygnał dla przetwarzania audio. Zmiana nie usuwa w całości akustycznego echa z głośników ani ograniczeń samej przeglądarki — echo cancellation nadal wykonuje się wyłącznie po stronie nadawcy.
+- **Weryfikacja:** `node --check` kontrolera i testu; 54 testy Jest `citizens_list.test.js` zielone, w tym walidacja ignorowania nieliczbowego `channelCount` i przyjmowania liczbowej wartości serwerowej; 35 testów `CitizenAudioTokenViewTest` oraz — po dodaniu asercji przekazywania `capture_options` — pojedynczy test tokena zielone; Ruff dla zmienionych plików Pythona i Django check z `zzz.test_settings` zielone.
+
 ## 2026-12-21: Odróżnienie podglądu cudzego ekranu od własnego udostępniania
 
 - **Zakres:** wskaźnik `[data-citizens-screen-share-indicator]` w `base.html`, synchronizacja jego stanu w `citizens_list.js`, test `citizens_list.test.js` oraz dokumentacja UI.
