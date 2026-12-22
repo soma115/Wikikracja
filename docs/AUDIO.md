@@ -494,7 +494,12 @@ znacznik `data-transcription-analysis="1"`, więc kolejne uruchomienie nie przet
 tego samego dokumentu ponownie; ewentualne późniejsze wpisy transkrypcji
 są wstawiane przed sekcją analizy. Jeżeli model zwróci niepoprawny kształt
 odpowiedzi, zmieni kolejność wpisów, zgubi je albo usunie całą treść,
-dokument nie jest zapisywany.
+dokument nie jest zapisywany. Nieprawidłowa odpowiedź partii jest ponawiana
+z dodatkową instrukcją korekcyjną zawierającą wyłącznie techniczny powód
+odrzucenia, bez treści transkrypcji. Finalny wyjątek walidacji zawiera numer
+partii, indeks i etykietę czasu wpisu oraz długości wejścia/wyjścia, więc log
+produkcyjny pozwala zlokalizować problem bez zapisywania treści ani nazwisk
+uczestników w logach.
 
 Konfiguracja jest wyłączna bez klucza: przy pustym `NVIDIA_API_KEY`
 komenda kończy się bez wywołania API. Zmienne środowiskowe:

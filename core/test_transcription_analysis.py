@@ -10,7 +10,7 @@ from django.test import TestCase, override_settings
 from board.models import Post
 from board.services import TRANSCRIPT_SLUG_PREFIX
 from core.richtext import sanitize_tinymce
-from core.services.transcription_analysis import TranscriptionAnalysisResult, analyze_transcription, parse_transcript_entries
+from core.services.transcription_analysis import SmoothingValidationError, TranscriptEntry, TranscriptionAnalysisResult, analyze_transcription, parse_transcript_entries, smooth_transcript_entries
 
 
 def completion_response(data):
@@ -174,6 +174,26 @@ class TranscriptionAnalysisTests(TestCase):
             entries = transcript_entries_from_prompt(call.kwargs['json']['messages'][1]['content'])
             self.assertEqual([entry['index'] for entry in entries], list(range(len(entries))))
 
+    def test_smoothing_error_reports_global_entry_index_across_chunks(self):
+        entries = [TranscriptEntry('20:00', 'Jan', 'krótko'), TranscriptEntry('20:01', 'Anna', 'krótko')]
+        valid_response = {'entries': [{'index': 0, 'text': 'krótko'}]}
+        invalid_response = {'entries': [{'index': 0, 'text': 'x' * 200}]}
+
+        with (
+            patch('core.services.transcription_analysis.SMOOTHING_CHUNK_CHARS', 60),
+            patch('core.services.transcription_analysis._request_smoothing_json', side_effect=[valid_response, invalid_response, invalid_response, invalid_response]) as request_mock,
+            patch('core.services.transcription_analysis.time.sleep'),
+        ):
+            with self.assertRaises(SmoothingValidationError) as raised:
+                smooth_transcript_entries(entries)
+
+        self.assertEqual(request_mock.call_count, 4)
+        message = str(raised.exception)
+        self.assertIn('chunk=2', message)
+        self.assertIn('entry_index=0', message)
+        self.assertIn('global_entry_index=1', message)
+        self.assertIn('time_label=20:01', message)
+
     @override_settings(NVIDIA_API_KEY='test-key')
     def test_smoothing_response_with_changed_order_is_rejected_without_overwrite(self):
         post = self.create_transcript()
@@ -196,9 +216,23 @@ class TranscriptionAnalysisTests(TestCase):
         response = smoothing_completion([injected, 'Sprawdzę oferty.'])
 
         with patch('core.services.transcription_analysis.httpx.post', return_value=response), patch('core.services.transcription_analysis.time.sleep'):
-            with self.assertRaisesMessage(ValueError, 'smoothing entry is too long'):
+            with self.assertRaises(SmoothingValidationError) as raised:
                 analyze_transcription()
 
+        message = str(raised.exception)
+        self.assertIn('smoothing entry is too long', message)
+        self.assertIn('entry_index=0', message)
+        self.assertIn('time_label=20:00', message)
+        self.assertIn('input_chars=', message)
+        self.assertIn('output_chars=', message)
+        self.assertIn('max_chars=', message)
+        self.assertIn('excess_chars=', message)
+        self.assertIn('chunk=1', message)
+        self.assertIn('attempt=3', message)
+        self.assertIn('global_entry_index=0', message)
+        self.assertNotIn(first_input, message)
+        self.assertNotIn('dodana treść', message)
+        self.assertNotIn('Jan Kowalski', message)
         post.refresh_from_db()
         self.assertEqual(post.text, original_text)
 
@@ -218,6 +252,20 @@ class TranscriptionAnalysisTests(TestCase):
         self.assertEqual(result.status, 'analyzed')
         self.assertEqual(post_mock.call_count, 3)
         sleep_mock.assert_called_once_with(2)
+        first_smoothing_messages = post_mock.call_args_list[0].kwargs['json']['messages']
+        retry_smoothing_messages = post_mock.call_args_list[1].kwargs['json']['messages']
+        self.assertEqual(len(first_smoothing_messages), 2)
+        self.assertEqual(len(retry_smoothing_messages), 3)
+        correction = retry_smoothing_messages[2]['content']
+        self.assertIn('techniczny walidator', correction)
+        self.assertIn('invalid entries', correction)
+        self.assertIn('expected_entries=2', correction)
+        self.assertIn('returned_entries=1', correction)
+        self.assertIn('chunk=1', correction)
+        self.assertIn('attempt=1', correction)
+        self.assertIn('nie przekraczaj długości', correction)
+        self.assertNotIn('Yyy wiemy', correction)
+        self.assertNotIn('Jan Kowalski', correction)
 
     @override_settings(NVIDIA_API_KEY='test-key')
     def test_smoothing_gives_up_after_max_attempts(self):
