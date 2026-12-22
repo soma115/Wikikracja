@@ -236,6 +236,61 @@ class TranscriptionAnalysisTests(TestCase):
         post.refresh_from_db()
         self.assertEqual(post.text, original_text)
 
+    def test_smoothing_splits_chunk_after_persistent_entry_count_mismatch(self):
+        entries = [TranscriptEntry(f'20:0{index}', 'Jan', f'tekst {index}') for index in range(4)]
+        prompt_sizes = []
+
+        def request(messages):
+            input_entries = transcript_entries_from_prompt(messages[1]['content'])
+            prompt_sizes.append(len(input_entries))
+            if len(input_entries) == 4:
+                return {'entries': [{'index': 0, 'text': 'niekompletne'}]}
+            return {'entries': [{'index': entry['index'], 'text': entry['text']} for entry in input_entries]}
+
+        with patch('meetings.services.transcription_analysis._request_smoothing_json', side_effect=request) as request_mock, patch('meetings.services.transcription_analysis.time.sleep') as sleep_mock:
+            result = smooth_transcript_entries(entries)
+
+        self.assertEqual([entry.text for entry in result], ['tekst 0', 'tekst 1', 'tekst 2', 'tekst 3'])
+        self.assertEqual(prompt_sizes, [4, 4, 4, 2, 2])
+        self.assertEqual(request_mock.call_count, 5)
+        self.assertEqual([call.args[0] for call in sleep_mock.call_args_list], [2, 4])
+
+    def test_smoothing_split_error_reports_nested_path_and_global_first_entry_index(self):
+        entries = [TranscriptEntry(f'20:0{index}', 'Jan', f'tekst {index}') for index in range(4)]
+
+        def request(messages):
+            input_entries = transcript_entries_from_prompt(messages[1]['content'])
+            if len(input_entries) > 1 or input_entries[0]['text'] == 'tekst 3':
+                return {'entries': []}
+            return {'entries': [{'index': 0, 'text': input_entries[0]['text']}]}
+
+        with patch('meetings.services.transcription_analysis._request_smoothing_json', side_effect=request), patch('meetings.services.transcription_analysis.time.sleep'):
+            with self.assertRaises(SmoothingValidationError) as raised:
+                smooth_transcript_entries(entries)
+
+        message = str(raised.exception)
+        self.assertIn('expected_entries=1', message)
+        self.assertIn('returned_entries=0', message)
+        self.assertIn('chunk=1', message)
+        self.assertIn('chunk_entries=1', message)
+        self.assertIn('split_path=2.2', message)
+        self.assertIn('global_first_entry_index=3', message)
+        self.assertNotIn('tekst 3', message)
+        self.assertNotIn('Jan', message)
+
+    def test_smoothing_split_depth_is_bounded(self):
+        entries = [TranscriptEntry(f'20:{index:02d}', 'Jan', f'tekst {index}') for index in range(8)]
+
+        with patch('meetings.services.transcription_analysis._request_smoothing_json', return_value={'entries': []}) as request_mock, patch('meetings.services.transcription_analysis.SMOOTHING_MAX_ATTEMPTS', 1):
+            with self.assertRaises(SmoothingValidationError) as raised:
+                smooth_transcript_entries(entries)
+
+        self.assertEqual(request_mock.call_count, 3)
+        message = str(raised.exception)
+        self.assertIn('chunk_entries=2', message)
+        self.assertIn('split_path=1.1', message)
+        self.assertIn('global_first_entry_index=0', message)
+
     @override_settings(NVIDIA_API_KEY='test-key')
     def test_smoothing_retries_after_invalid_response_and_succeeds(self):
         self.create_transcript()
@@ -268,16 +323,16 @@ class TranscriptionAnalysisTests(TestCase):
         self.assertNotIn('Jan Kowalski', correction)
 
     @override_settings(NVIDIA_API_KEY='test-key')
-    def test_smoothing_gives_up_after_max_attempts(self):
+    def test_smoothing_gives_up_after_max_attempts_for_entry_validation_error(self):
         self.create_transcript()
-        invalid_smoothing = completion_response({'entries': [{'index': 0, 'text': 'Tylko jeden wpis.'}]})
+        invalid_smoothing = completion_response({'entries': [{'index': 0, 'text': 'x' * 200}, {'index': 1, 'text': 'Sprawdzę oferty.'}]})
 
         with (
             patch('meetings.services.transcription_analysis.httpx.post', return_value=invalid_smoothing) as post_mock,
             patch('meetings.services.transcription_analysis.time.sleep'),
             patch('meetings.services.transcription_analysis.SMOOTHING_MAX_ATTEMPTS', 3),
         ):
-            with self.assertRaisesMessage(ValueError, 'invalid entries'):
+            with self.assertRaisesMessage(ValueError, 'entry is too long'):
                 analyze_transcription()
 
         self.assertEqual(post_mock.call_count, 3)

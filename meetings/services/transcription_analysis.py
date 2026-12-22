@@ -21,6 +21,7 @@ MAX_ANALYSIS_ITEMS = 100
 MAX_ANALYSIS_ITEM_CHARS = 1_000
 SMOOTHING_CHUNK_CHARS = 6_000
 SMOOTHING_MAX_ATTEMPTS = 3
+SMOOTHING_SPLIT_MAX_DEPTH = 2
 SMOOTHING_RETRY_BACKOFF_SECONDS = 2
 SMOOTHING_OUTPUT_EXTRA_CHARS = 50
 ANALYSIS_TEMPERATURE = 0.2
@@ -387,6 +388,58 @@ def _smoothing_correction_message(error):
     )
 
 
+def _can_split_after_smoothing_error(error):
+    return 'expected_entries' in error.details
+
+
+def _split_path(parent_path, side):
+    return f'{parent_path}.{side}' if parent_path else str(side)
+
+
+def _smooth_chunk_entries(chunk, *, chunk_number, first_entry_index, split_path='', split_depth=0):
+    correction = None
+    for attempt in range(1, SMOOTHING_MAX_ATTEMPTS + 1):
+        try:
+            data = _request_smoothing_json(_smoothing_messages(chunk, correction=correction))
+            return _validate_smoothing(data, chunk)
+        except (ValueError, TimeoutError, httpx.HTTPError) as error:
+            error_for_log = error
+            validation_error = None
+            if isinstance(error, SmoothingValidationError):
+                context = {'chunk': chunk_number, 'chunk_entries': len(chunk), 'attempt': attempt, 'global_first_entry_index': first_entry_index}
+                if split_path:
+                    context['split_path'] = split_path
+                if 'entry_index' in error.details:
+                    context['global_entry_index'] = first_entry_index + error.details['entry_index']
+                validation_error = error.with_context(**context)
+                error_for_log = validation_error
+                correction = _smoothing_correction_message(validation_error)
+            if attempt == SMOOTHING_MAX_ATTEMPTS:
+                if validation_error is not None:
+                    if len(chunk) > 1 and split_depth < SMOOTHING_SPLIT_MAX_DEPTH and _can_split_after_smoothing_error(validation_error):
+                        midpoint = len(chunk) // 2
+                        left = chunk[:midpoint]
+                        right = chunk[midpoint:]
+                        log.warning(
+                            'Transcript smoothing chunk %s failed validation for %s entries; splitting it into %s and %s entries after error: %s',
+                            chunk_number,
+                            len(chunk),
+                            len(left),
+                            len(right),
+                            validation_error,
+                        )
+                        left_smoothed = _smooth_chunk_entries(left, chunk_number=chunk_number, first_entry_index=first_entry_index, split_path=_split_path(split_path, 1), split_depth=split_depth + 1)
+                        right_smoothed = _smooth_chunk_entries(
+                            right, chunk_number=chunk_number, first_entry_index=first_entry_index + len(left), split_path=_split_path(split_path, 2), split_depth=split_depth + 1
+                        )
+                        return left_smoothed + right_smoothed
+                    raise validation_error from error
+                raise
+            log.warning('Transcript smoothing attempt %s/%s failed: %s', attempt, SMOOTHING_MAX_ATTEMPTS, error_for_log)
+            time.sleep(SMOOTHING_RETRY_BACKOFF_SECONDS * attempt)
+    raise AssertionError('unreachable')
+
+
 def smooth_transcript_entries(entries):
     smoothed_entries = []
     chunks = _chunk_transcript_entries(entries)
@@ -397,28 +450,7 @@ def smooth_transcript_entries(entries):
         next_entry_index += len(chunk)
 
     for chunk_number, (chunk, first_entry_index) in enumerate(zip(chunks, first_entry_indexes, strict=True), start=1):
-        correction = None
-        for attempt in range(1, SMOOTHING_MAX_ATTEMPTS + 1):
-            try:
-                data = _request_smoothing_json(_smoothing_messages(chunk, correction=correction))
-                smoothed_entries.extend(_validate_smoothing(data, chunk))
-                break
-            except (ValueError, TimeoutError, httpx.HTTPError) as error:
-                error_for_log = error
-                validation_error = None
-                if isinstance(error, SmoothingValidationError):
-                    context = {'chunk': chunk_number, 'chunk_entries': len(chunk), 'attempt': attempt}
-                    if 'entry_index' in error.details:
-                        context['global_entry_index'] = first_entry_index + error.details['entry_index']
-                    validation_error = error.with_context(**context)
-                    error_for_log = validation_error
-                    correction = _smoothing_correction_message(validation_error)
-                if attempt == SMOOTHING_MAX_ATTEMPTS:
-                    if validation_error is not None:
-                        raise validation_error from error
-                    raise
-                log.warning('Transcript smoothing attempt %s/%s failed: %s', attempt, SMOOTHING_MAX_ATTEMPTS, error_for_log)
-                time.sleep(SMOOTHING_RETRY_BACKOFF_SECONDS * attempt)
+        smoothed_entries.extend(_smooth_chunk_entries(chunk, chunk_number=chunk_number, first_entry_index=first_entry_index))
     return smoothed_entries
 
 

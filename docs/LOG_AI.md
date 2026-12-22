@@ -2,6 +2,14 @@
 
 {% raw %}
 
+## 2026-12-22: Adaptacyjne dzielenie wadliwych partii transkrypcji
+
+- **Zakres:** wygładzanie transkrypcji NVIDIA w `meetings`, testy regresji oraz dokumentacja audio.
+- **Przyczyna:** test produkcyjnego dokumentu na instancji 1 pokazał trwałe zgubienie jednego z 19 wpisów partii (`expected_entries=19`, `returned_entries=18`) mimo trzech prób z instrukcją korekcyjną. Samo ponawianie identycznego wejścia nie wystarczało, a dokument pozostawał niezmieniony.
+- **Co się zmieniło:** po wyczerpaniu zwykłych prób błąd niezgodnej liczby zwróconych wpisów powoduje rekurencyjne, ograniczone do dwóch poziomów podzielenie wyłącznie wadliwej partii na połowy. Każda podpartia nadal przechodzi pełną walidację liczby, kolejności, kształtu i długości wpisów, więc mechanizm nie osłabia zasad anty-halucynacyjnych ani nie zmienia atomowego zapisu dokumentu. Diagnostyka została rozszerzona o `split_path` oraz `global_first_entry_index`, nadal bez treści transkrypcji i nazwisk uczestników.
+- **Weryfikacja:** 22/22 testów `meetings/tests/test_transcription_analysis.py` przechodzi na `zzz.test_settings`, w tym sukces po podziale partii 4 wpisów na dwie podpartie oraz zachowanie zagnieżdżonej ścieżki i globalnego indeksu w terminalnym błędzie, a także ograniczenie głębokości podziału.
+- **Spodziewany efekt:** sporadyczne zgubienie pojedynczego wpisu w długiej partii nie powinno już przerywać całego nocnego przetwarzania; koszt dodatkowych wywołań NVIDIA powstaje tylko dla partii, która rzeczywiście nie przechodzi walidacji.
+
 ## 2026-12-22: Pomijanie powiadomień czatu dla nieaktywnych odbiorców
 
 - **Zakres:** dostarczanie jobów czatu z Redis Streams oraz testy regresji workera powiadomień.

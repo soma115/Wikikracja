@@ -568,8 +568,13 @@ są wstawiane przed sekcją analizy. Jeżeli model zwróci niepoprawny kształt
 odpowiedzi, zmieni kolejność wpisów, zgubi je albo usunie całą treść,
 dokument nie jest zapisywany. Nieprawidłowa odpowiedź partii jest ponawiana
 z dodatkową instrukcją korekcyjną zawierającą wyłącznie techniczny powód
-odrzucenia, bez treści transkrypcji. Finalny wyjątek walidacji zawiera numer
-partii, indeks i etykietę czasu wpisu oraz długości wejścia/wyjścia, więc log
+odrzucenia, bez treści transkrypcji. Jeżeli po wyczerpaniu prób model nadal
+zwraca nieprawidłową liczbę wpisów, aplikacja rekurencyjnie dzieli wyłącznie
+wadliwą partię na połowy (maksymalnie dwa poziomy podziału) i przetwarza
+podpartie niezależnie; poprawnie
+przetworzone partie nie generują dodatkowych wywołań. Finalny wyjątek walidacji
+zawiera numer partii, ścieżkę podziału, początkowy globalny indeks partii,
+indeks i etykietę czasu wpisu oraz długości wejścia/wyjścia, więc log
 produkcyjny pozwala zlokalizować problem bez zapisywania treści ani nazwisk
 uczestników w logach.
 
