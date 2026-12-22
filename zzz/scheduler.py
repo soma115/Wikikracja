@@ -5,11 +5,13 @@ import sys
 import tempfile
 import threading
 import time
+from datetime import timedelta
 
 from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
 from django.conf import settings
 from django.core.management import call_command
+from django.utils import timezone
 
 from core.sqlite import wal_size
 
@@ -60,8 +62,8 @@ def should_start_scheduler():
     return command == 'runserver' and os.getenv('RUN_MAIN') == 'true'
 
 
-def _get_staggered_minute_fields(instance_label):
-    """Return ten-minute cron fields for count_citizens and chat_rooms."""
+def _parse_instance_number(instance_label):
+    """Parse the SCHEDULER_INSTANCE label, falling back to instance-1 offsets."""
     try:
         prefix, number = instance_label.rsplit('-', 1)
         instance_number = int(number)
@@ -70,7 +72,12 @@ def _get_staggered_minute_fields(instance_label):
     except (AttributeError, ValueError):
         log.warning('Invalid SCHEDULER_INSTANCE=%r; using instance-1 offsets', instance_label)
         instance_number = 1
+    return instance_number
 
+
+def _get_staggered_minute_fields(instance_label):
+    """Return ten-minute cron fields for count_citizens and chat_rooms."""
+    instance_number = _parse_instance_number(instance_label)
     count_offset = (instance_number - 1) % SCHEDULER_JOB_INTERVAL_MINUTES
     chat_rooms_offset = (count_offset + SCHEDULER_JOB_INTERVAL_MINUTES // 2) % SCHEDULER_JOB_INTERVAL_MINUTES
 
@@ -78,6 +85,16 @@ def _get_staggered_minute_fields(instance_label):
         return ','.join(str(minute) for minute in range(offset, 60, SCHEDULER_JOB_INTERVAL_MINUTES))
 
     return {'count_citizens': minute_field(count_offset), 'chat_rooms': minute_field(chat_rooms_offset)}
+
+
+def _get_locality_import_stagger(instance_label):
+    """Spread the monthly catalog import across instances on the first night of the month.
+
+    Instances start at 03:00 plus seven minutes per instance number, so fourteen
+    instances finish before 04:31 and never download from GeoNames at once.
+    """
+    offset = (_parse_instance_number(instance_label) - 1) * 7
+    return {'hour': 3 + offset // 60, 'minute': offset % 60}
 
 
 def start_scheduler():
@@ -105,6 +122,8 @@ def _start_scheduler():
     - 2 * * * * -> update_site (every hour)
     - 15 8 * * * -> process_payment_reminders
     - 0 4 * * * -> analyze_transcription
+    - monthly on day 1, staggered from 03:00 -> import_localities --download
+    - once at startup when the catalog is empty -> import_localities bootstrap
     """
     global _scheduler_lock_fd
 
@@ -150,6 +169,20 @@ def _start_scheduler():
 
     # Check for events starting every minute
     scheduler.add_job(run_meeting_notification, trigger=CronTrigger(minute='*'), id='meeting_notification', name='Send notification when event starts', replace_existing=True)
+
+    # Locality catalog refresh - monthly on the first night, staggered by instance
+    import_stagger = _get_locality_import_stagger(instance_label)
+    scheduler.add_job(
+        run_import_localities,
+        trigger=CronTrigger(day=1, hour=import_stagger['hour'], minute=import_stagger['minute']),
+        id='import_localities',
+        name='Refresh the GeoNames locality catalog',
+        replace_existing=True,
+    )
+    log.info('Scheduled job: import_localities monthly at %02d:%02d on day 1', import_stagger['hour'], import_stagger['minute'])
+
+    # One-off bootstrap: a fresh or restored database gets its first import at startup
+    scheduler.add_job(run_import_localities_if_catalog_empty, run_date=timezone.now() + timedelta(minutes=2), id='import_localities_bootstrap', name='Bootstrap empty locality catalog')
 
     scheduler.start()
     log.info("APScheduler started successfully")
@@ -216,11 +249,11 @@ def run_meeting_notification():
             log.error(f"Notification failed for event {event.id}: {e}")
 
 
-def _run_command(command_name):
+def _run_command(command_name, *args):
     """Generic command runner with timing and error handling."""
     started_at = time.monotonic()
     try:
-        call_command(command_name)
+        call_command(command_name, *args)
     except Exception as error:
         log.error('Scheduler command failed command=%s error=%s', command_name, error, exc_info=True)
     finally:
@@ -270,3 +303,25 @@ def run_update_site():
     """Execute update_site management command"""
     with _db_lock:
         _run_command('update_site')
+
+
+def run_import_localities():
+    """Download fresh GeoNames dumps and refresh the locality catalog."""
+    with _db_lock:
+        _run_command('import_localities', '--download')
+
+
+def run_import_localities_if_catalog_empty():
+    """Bootstrap the catalog on fresh databases without waiting for the monthly run."""
+    from obywatele.models import Locality
+
+    try:
+        catalog_empty = not Locality.objects.exists()
+    except Exception as error:
+        log.error('Locality catalog bootstrap check failed error=%s', error, exc_info=True)
+        return
+    if not catalog_empty:
+        log.info('Locality catalog already populated - skipping bootstrap import')
+        return
+    log.info('Locality catalog is empty - running bootstrap import')
+    run_import_localities()

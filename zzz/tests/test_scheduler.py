@@ -11,11 +11,14 @@ from django.utils import timezone
 from events.models import Event
 from zzz.scheduler import (
     _acquire_scheduler_lock,
+    _get_locality_import_stagger,
     _get_staggered_minute_fields,
     _run_command,
     _start_scheduler,
     run_analyze_transcription,
     run_delete_archived_posts,
+    run_import_localities,
+    run_import_localities_if_catalog_empty,
     run_meeting_notification,
     should_start_scheduler,
 )
@@ -119,6 +122,42 @@ class SchedulerStartGuardTest(TestCase):
         self.assertEqual((run_times['process_payment_reminders'].hour, run_times['process_payment_reminders'].minute), (8, 15))
         self.assertEqual((run_times['send_email_digest'].hour, run_times['send_email_digest'].minute), (8, 30))
 
+    def test_schedules_monthly_locality_import_on_first_night_staggered_by_instance(self):
+        scheduler = MagicMock()
+        with (
+            patch.dict(os.environ, {'SCHEDULER_INSTANCE': 'instance-3'}),
+            patch('zzz.scheduler._acquire_scheduler_lock', return_value=object()),
+            patch('zzz.scheduler.BackgroundScheduler', return_value=scheduler),
+            patch('zzz.scheduler._scheduler_lock_fd', None),
+        ):
+            _start_scheduler()
+
+        import_jobs = [job for job in scheduler.add_job.call_args_list if job.kwargs.get('id') == 'import_localities']
+        self.assertEqual(len(import_jobs), 1)
+        self.assertIs(import_jobs[0].args[0], run_import_localities)
+        now = timezone.make_aware(datetime(2026, 1, 8, 10, 0))
+        run_time = import_jobs[0].kwargs['trigger'].get_next_fire_time(None, now)
+        self.assertEqual(run_time.day, 1)
+        self.assertEqual((run_time.hour, run_time.minute), (3, 14))
+
+    def test_locality_import_stagger_spreads_instances_without_overlap(self):
+        slots = {_get_locality_import_stagger(f'instance-{number}')['hour'] * 60 + _get_locality_import_stagger(f'instance-{number}')['minute'] for number in range(1, 15)}
+        self.assertEqual(len(slots), 14)
+        first = _get_locality_import_stagger('instance-1')
+        self.assertEqual((first['hour'], first['minute']), (3, 0))
+        last = _get_locality_import_stagger('instance-14')
+        self.assertEqual((last['hour'], last['minute']), (4, 31))
+
+    def test_schedules_locality_catalog_bootstrap_as_one_off_job(self):
+        scheduler = MagicMock()
+        with patch('zzz.scheduler._acquire_scheduler_lock', return_value=object()), patch('zzz.scheduler.BackgroundScheduler', return_value=scheduler), patch('zzz.scheduler._scheduler_lock_fd', None):
+            _start_scheduler()
+
+        bootstrap_jobs = [job for job in scheduler.add_job.call_args_list if job.kwargs.get('id') == 'import_localities_bootstrap']
+        self.assertEqual(len(bootstrap_jobs), 1)
+        self.assertIs(bootstrap_jobs[0].args[0], run_import_localities_if_catalog_empty)
+        self.assertIn('run_date', bootstrap_jobs[0].kwargs)
+
     def test_management_commands_do_not_start_scheduler(self):
         with patch.dict(os.environ, {'SCHEDULER_ENABLED': 'true', 'RUN_MAIN': 'false'}), patch('zzz.scheduler.sys.argv', ['manage.py', 'migrate']):
             self.assertFalse(should_start_scheduler())
@@ -149,6 +188,34 @@ class SchedulerCommandMonitoringTest(TestCase):
             run_delete_archived_posts()
 
         run_command.assert_called_once_with('delete_archived_posts')
+
+    def test_runs_locality_import_with_download_under_database_lock(self):
+        with patch('zzz.scheduler._db_lock') as db_lock, patch('zzz.scheduler._run_command') as run_command:
+            run_import_localities()
+
+        run_command.assert_called_once_with('import_localities', '--download')
+        db_lock.__enter__.assert_called_once()
+
+    def test_bootstrap_skips_import_when_catalog_is_populated(self):
+        with patch('obywatele.models.Locality.objects') as objects, patch('zzz.scheduler.run_import_localities') as import_job:
+            objects.exists.return_value = True
+            run_import_localities_if_catalog_empty()
+
+        import_job.assert_not_called()
+
+    def test_bootstrap_imports_when_catalog_is_empty(self):
+        with patch('obywatele.models.Locality.objects') as objects, patch('zzz.scheduler.run_import_localities') as import_job:
+            objects.exists.return_value = False
+            run_import_localities_if_catalog_empty()
+
+        import_job.assert_called_once_with()
+
+    def test_bootstrap_tolerates_database_errors(self):
+        with patch('obywatele.models.Locality.objects') as objects, patch('zzz.scheduler.run_import_localities') as import_job:
+            objects.exists.side_effect = RuntimeError('no such table')
+            run_import_localities_if_catalog_empty()
+
+        import_job.assert_not_called()
 
     def test_command_logs_duration_and_wal_size(self):
         with (

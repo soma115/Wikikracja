@@ -44,7 +44,9 @@ Import jest idempotentny i można go powtarzać:
 - miejscowość, która wróciła do zrzutu, jest reaktywowana;
 - formularze i wyszukiwanie akceptują wyłącznie aktywne miejscowości.
 
-Aktualizację warto powtarzać co kilka miesięcy lub po zmianach administracyjnych: `python manage.py import_localities --download`.
+Katalog aktualizuje się automatycznie — scheduler (`zzz/scheduler.py`) uruchamia `import_localities --download` pierwszego dnia każdego miesiąca w nocy, z rozłożeniem instancji w czasie (od 03:00, siedem minut na numer instancji). Dodatkowo przy starcie schedulera jednorazowe zadanie sprawdza, czy katalog jest pusty, i w razie potrzeby wykonuje import bootstrapowy — świeża lub odtworzona baza nie czeka do pierwszego miesiąca. Oba zadania działają pod wspólną blokadą bazy `_db_lock`, a ich przebieg jest w logach procesu `run_scheduler`.
+
+Ręczny import pozostaje dostępny (np. po zmianach administracyjnych albo dla dodania pełnego zrzutu kolejnego kraju): `python manage.py import_localities --download`.
 
 ## Migracja danych legacy
 
