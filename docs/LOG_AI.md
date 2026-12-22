@@ -2,6 +2,13 @@
 
 {% raw %}
 
+## 2026-12-21: Automatyczne wyciszenie jedynego aktywnego mikrofonu po 5 minutach
+
+- **Zakres:** `citizens_list.js` odmierza 5 minut (`SOLO_MIC_AUTO_MUTE_MS`), gdy użytkownik jest jedyną osobą z włączonym mikrofonem, i wycisza go wtedy przez standardową ścieżkę `applyMutedPreference` z toastem wyjaśniającym przyczynę. Ocena warunku dzieje się w `updatePresence` na scalonych stanach mikrofonów z presence i LiveKit; timer startuje od nowa po przerwaniu i ponownym zaistnieniu warunku, a ręczne wyciszenie, opuszczenie pokoju albo `pagehide` anulują go. Etykieta toastu w `base.html` z tłumaczeniem w `django.po`, dokumentacja w `docs/AUDIO.md`.
+- **Uzasadnienie:** zgłoszenie użytkownika — po zakończonej rozmowie zdarza się zapomnieć o wyciszeniu mikrofonu, a otwarty mikrofon jednej osoby nie niesie wartości, bo nikt inny nie mówi. Użytkownik odrzucił kryteria oparte na ciszy/detekcji mowy i wybrał regułę „jedyna osoba z włączonym mikrofonem".
+- **Spodziewany efekt:** mikrofon zapomniany po rozmowie wycisza się sam po 5 minutach, o ile nikt inny nie ma włączonego mikrofonu; w trakcie normalnej rozmowy (co najmniej dwie osoby odciszone) mechanizm nigdy nie odpala. Klucz presence jest per konto, więc drugie urządzenie tej samej osoby nie liczy się jako inny uczestnik. Świadome ograniczenie: osoba oczekująca samotnie w pokoju z włączonym mikrofonem również zostanie wyciszona po 5 minutach — zgodnie z literalną regułą.
+- **Weryfikacja:** cztery nowe testy Jest: auto-mute dokładnie po 5 minutach z toastem, brak auto-mute przy aktywnym mikrofonie innej osoby, restart timera po chwilowym odciszeniu cudzego mikrofonu, anulowanie timera przy ręcznym wyciszeniu. Pełny zestaw Jest `citizens_list.test.js` (58 testów) zielony; `node --check`, `compilemessages`, `regression_scan.py`, `ui_guard.py` i Django check zielone.
+
 ## 2026-12-21: Handoff zwalnia lease własności audio zamiast go odnawiać
 
 - **Zakres:** serwerowy heartbeat readiness (`obywatele/views/audio.py`) przy `handoff: true` nie odnawia już lease własności mediów, tylko zwalnia go warunkowo przez nowe `_release_audio_ownership_if_owner` (`obywatele/services.py`) — wyłącznie gdy lease należy do umierającej sesji, więc handoff sesji pasywnej nie rusza własności żywego właściciela. Bez zmian po stronie klienta, w modelu first-owner-wins ani w ścieżce transferu po wygaśnięciu.

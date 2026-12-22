@@ -301,6 +301,17 @@ jest automatycznie zwalniany, gdy dokument staje się niewidoczny.
   resetuje preferencję mikrofonu na wyciszoną, więc kolejne dołączenie
   zawsze zaczyna się bez mikrofonu. Wyjątek: odtworzenie zapisanej
   sesji po przeładowaniu strony zachowuje bieżący stan mikrofonu.
+- **Automatyczne wyciszenie jedynego aktywnego mikrofonu:** gdy
+  użytkownik jest jedyną osobą z włączonym mikrofonem, klient odmierza
+  5 minut (`SOLO_MIC_AUTO_MUTE_MS` w `citizens_list.js`) i po tym czasie
+  wycisza mikrofon przez standardową ścieżkę preferencji, z toastem
+  wyjaśniającym przyczynę. Timer startuje od nowa, gdy warunek zostaje
+  przerwany i zaistnieje ponownie (np. ktoś chwilowo odciszył swój
+  mikrofon), a ręczne wyciszenie albo opuszczenie pokoju anuluje go
+  całkowicie. Ocena opiera się na scalonych stanach mikrofonów
+  z presence i LiveKit w `updatePresence`, więc nie wymaga osobnego
+  kanału synchronizacji; klucz presence jest per konto, więc drugie
+  urządzenie tej samej osoby nie liczy się jako inny uczestnik.
 - **Pytanie o zgodę na mikrofon bez kworum:** pokój LiveKit łączy się
   dopiero przy dwóch gotowych kontach, więc włączenie mikrofonu w
   oczekiwaniu samo w sobie nigdy nie dociera do `getUserMedia` —

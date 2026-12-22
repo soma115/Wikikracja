@@ -4396,135 +4396,139 @@ msgstr "Przechwytywanie mikrofonu nie wznowiło się po powrocie do przeglądark
 msgid "Microphone could not be enabled. Check the microphone permission in your browser."
 msgstr "Nie udało się włączyć mikrofonu. Sprawdź uprawnienie mikrofonu w przeglądarce."
 
-#: .\home\templates\home\base.html:285
+#: .\home\templates\home\base.html:273
+msgid "Microphone was muted automatically because you were the only person with the microphone on for 5 minutes."
+msgstr "Mikrofon został wyciszony automatycznie, ponieważ przez 5 minut byłeś jedyną osobą z włączonym mikrofonem."
+
+#: .\home\templates\home\base.html:286
 msgid "System default microphone"
 msgstr "Domyślny mikrofon systemowy"
 
-#: .\home\templates\home\base.html:286
+#: .\home\templates\home\base.html:287
 msgid "Microphone"
 msgstr "Mikrofon"
 
-#: .\home\templates\home\base.html:287 .\home\templates\home\base.html:288
+#: .\home\templates\home\base.html:288 .\home\templates\home\base.html:289
 msgid "Choose microphone"
 msgstr "Wybierz mikrofon"
 
-#: .\home\templates\home\base.html:301
+#: .\home\templates\home\base.html:302
 msgid "Meeting transcription on"
 msgstr "Transkrypcja spotkania włączona"
 
-#: .\home\templates\home\base.html:302 .\home\templates\home\base.html:305
-#: .\home\templates\home\base.html:306
+#: .\home\templates\home\base.html:303 .\home\templates\home\base.html:306
+#: .\home\templates\home\base.html:307
 msgid "Meeting transcription off"
 msgstr "Transkrypcja spotkania wyłączona"
 
-#: .\home\templates\home\base.html:303
+#: .\home\templates\home\base.html:304
 msgid "Transcription is available when at least two people are in the group conversation"
 msgstr "Transkrypcja jest dostępna, gdy w rozmowie grupowej są co najmniej dwie osoby"
 
-#: .\home\templates\home\base.html:304
+#: .\home\templates\home\base.html:305
 msgid "Meeting transcription is not configured"
 msgstr "Transkrypcja spotkania nie jest skonfigurowana"
 
-#: .\home\templates\home\base.html:314 .\home\templates\home\base.html:317
-#: .\home\templates\home\base.html:318
+#: .\home\templates\home\base.html:315 .\home\templates\home\base.html:318
+#: .\home\templates\home\base.html:319
 msgid "Share screen"
 msgstr "Udostępnij ekran"
 
-#: .\home\templates\home\base.html:315
+#: .\home\templates\home\base.html:316
 msgid "Stop sharing screen"
 msgstr "Zatrzymaj udostępnianie ekranu"
 
-#: .\home\templates\home\base.html:316
+#: .\home\templates\home\base.html:317
 msgid "Screen sharing is available when another person is in the group conversation"
 msgstr "Udostępnianie ekranu jest dostępne, gdy w rozmowie grupowej jest jeszcze jedna osoba"
 
-#: .\home\templates\home\base.html:328 .\home\templates\home\base.html:330
-#: .\home\templates\home\base.html:331
+#: .\home\templates\home\base.html:329 .\home\templates\home\base.html:331
+#: .\home\templates\home\base.html:332
 msgid "Watch shared screen"
 msgstr "Obejrzyj udostępniony ekran"
 
-#: .\home\templates\home\base.html:329
+#: .\home\templates\home\base.html:330
 msgid "Hide shared screen"
 msgstr "Ukryj udostępniony ekran"
 
-#: .\home\templates\home\base.html:360
+#: .\home\templates\home\base.html:362
 msgid "Toggle light / dark mode"
 msgstr "Przełącz tryb jasny/ciemny"
 
-#: .\home\templates\home\base.html:380
+#: .\home\templates\home\base.html:382
 msgid "You"
 msgstr "Ty"
 
-#: .\home\templates\home\base.html:381
+#: .\home\templates\home\base.html:383
 msgid "Participant"
 msgstr "Uczestnik"
 
-#: .\home\templates\home\base.html:382
+#: .\home\templates\home\base.html:384
 msgid "Fullscreen"
 msgstr "Pełny ekran"
 
-#: .\home\templates\home\base.html:383
+#: .\home\templates\home\base.html:385
 msgid "Exit fullscreen"
 msgstr "Wyjdź z pełnego ekranu"
 
-#: .\home\templates\home\base.html:384
+#: .\home\templates\home\base.html:386
 msgid "is now sharing their screen — your share was stopped"
 msgstr "udostępnia teraz ekran — Twoje udostępnianie zostało zatrzymane"
 
-#: .\home\templates\home\base.html:387
+#: .\home\templates\home\base.html:389
 msgid "Shared screen"
 msgstr "Udostępniony ekran"
 
-#: .\home\templates\home\base.html:396
+#: .\home\templates\home\base.html:398
 msgid "Resize shared screen"
 msgstr "Zmień rozmiar udostępnionego ekranu"
 
-#: .\home\templates\home\base.html:412
+#: .\home\templates\home\base.html:414
 msgid "Announcements"
 msgstr "Ogłoszenia"
 
-#: .\home\templates\home\base.html:422
+#: .\home\templates\home\base.html:424
 msgid "Open menu"
 msgstr "Otwórz menu"
 
-#: .\home\templates\home\base.html:425 .\home\templates\home\home.html:16
+#: .\home\templates\home\base.html:427 .\home\templates\home\home.html:16
 msgid "Login"
 msgstr "Zaloguj"
 
-#: .\home\templates\home\base.html:426 .\home\templates\home\home.html:18
+#: .\home\templates\home\base.html:428 .\home\templates\home\home.html:18
 msgid "Join"
 msgstr "Dołącz"
 
-#: .\home\templates\home\base.html:427 .\home\templates\home\home.html:21
+#: .\home\templates\home\base.html:429 .\home\templates\home\home.html:21
 #: .\obywatele\models.py:274
 msgid "Contact"
 msgstr "Kontakt"
 
-#: .\home\templates\home\base.html:434 .\zzz\settings.py:178
+#: .\home\templates\home\base.html:436 .\zzz\settings.py:179
 msgid "English"
 msgstr "Angielski"
 
-#: .\home\templates\home\base.html:434 .\zzz\settings.py:178
+#: .\home\templates\home\base.html:436 .\zzz\settings.py:179
 msgid "Polish"
 msgstr "Polski"
 
-#: .\home\templates\home\base.html:437 .\obywatele\models.py:174
+#: .\home\templates\home\base.html:439 .\obywatele\models.py:174
 msgid "Theme"
 msgstr "Motyw"
 
-#: .\home\templates\home\base.html:447
+#: .\home\templates\home\base.html:449
 msgid "Enable notifications to stay updated with new messages and activities"
 msgstr "Włącz powiadomienia, aby być na bieżąco z nowymi wiadomościami i aktywnościami"
 
-#: .\home\templates\home\base.html:452
+#: .\home\templates\home\base.html:454
 msgid "Not now"
 msgstr "Nie teraz"
 
-#: .\home\templates\home\base.html:459
+#: .\home\templates\home\base.html:461
 msgid "Notifications are blocked. Please enable them in your browser settings"
 msgstr "Powiadomienia są zablokowane. Włącz je w ustawieniach przeglądarki"
 
-#: .\home\templates\home\base.html:461
+#: .\home\templates\home\base.html:463
 msgid "Dismiss"
 msgstr "Odrzuć"
 

@@ -109,6 +109,8 @@ window.wkOnReady(function () {
             }
             return null;
         };
+        const SOLO_MIC_AUTO_MUTE_MS = 5 * 60 * 1000;
+        let soloMicAutoMuteTimer = null;
         let requestedMuted = readMutedPreference() ?? true;
         let room;
         let muted = true;
@@ -1697,6 +1699,30 @@ window.wkOnReady(function () {
             }
         };
 
+        const cancelSoloMicAutoMute = () => {
+            window.clearTimeout(soloMicAutoMuteTimer);
+            soloMicAutoMuteTimer = null;
+        };
+
+        const syncSoloMicAutoMute = (microphoneStates) => {
+            let otherMicrophoneEnabled = false;
+            microphoneStates.forEach((enabled, key) => {
+                if (key !== currentPresenceKey && enabled === true) otherMicrophoneEnabled = true;
+            });
+            const solo = joined && !muted && !otherMicrophoneEnabled;
+            if (!solo) {
+                cancelSoloMicAutoMute();
+                return;
+            }
+            if (soloMicAutoMuteTimer !== null) return;
+            soloMicAutoMuteTimer = window.setTimeout(() => {
+                soloMicAutoMuteTimer = null;
+                void applyMutedPreference(true);
+                const label = configButton.dataset.microphoneAutoMutedLabel;
+                if (label) window.showToast?.(label);
+            }, SOLO_MIC_AUTO_MUTE_MS);
+        };
+
         const updatePresence = () => {
             const listenerUserIds = new Set(externalPresenceKeys);
             const microphoneStates = new Map(externalMicrophoneStates);
@@ -1734,6 +1760,7 @@ window.wkOnReady(function () {
             getMuteButtons().forEach((button) => {
                 button.classList.toggle('tw-animate-pulse', listenerUserIds.size > 0);
             });
+            syncSoloMicAutoMute(microphoneStates);
             updateVoiceQualityMarkers();
         };
 
@@ -2215,6 +2242,7 @@ window.wkOnReady(function () {
         window.addEventListener('pagehide', () => {
             leavingPage = true;
             releaseScreenWakeLock();
+            cancelSoloMicAutoMute();
             window.clearTimeout(microphoneRecoveryTimer);
             microphoneRecoveryTimer = null;
             saveJoinedSession();

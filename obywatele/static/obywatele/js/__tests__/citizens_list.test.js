@@ -909,6 +909,108 @@ describe('citizens list presence refresh', () => {
         expect(document.getElementById('citizens-audio-tracks').contains(audioElement)).toBe(true);
     });
 
+    const soloMicAutoMuteDom = `
+        <button id="global-citizens-audio-join" data-citizens-audio-join
+            data-preference-url="/obywatele/audio/preference/" data-session-url="/obywatele/audio/session/"
+            data-leave-url="/obywatele/audio/leave/" data-join-label="Join" data-leave-label="Leave"></button>
+        <button id="global-citizens-audio-mute" data-citizens-audio-mute
+            data-token-url="/obywatele/audio/token/" data-preference-url="/obywatele/audio/preference/"
+            data-label-on="Microphone on" data-label-off="Microphone off"
+            data-microphone-auto-muted-label="Microphone was muted automatically.">
+            <i data-microphone-on></i><i data-microphone-off></i>
+        </button>
+        <div id="citizens-audio-tracks"></div>
+    `;
+
+    const unmuteInRoom = async (room) => {
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-mute', {detail: false}));
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(true);
+    };
+
+    const reportRemoteMicrophoneState = (enabled) => {
+        const remotePresenceKey = 'c'.repeat(32);
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-presence', {detail: {
+            presenceKeys: [remotePresenceKey],
+            microphoneStates: {[remotePresenceKey]: enabled},
+            room_active: true,
+            ready_account_count: 2,
+        }}));
+    };
+
+    test('mutes the microphone automatically after five minutes as the only person with the microphone on', async () => {
+        document.body.innerHTML = soloMicAutoMuteDom;
+        window.showToast = jest.fn();
+        const {roomRef} = await joinPassiveAudioRoom({sessionOwner: () => true, tokenOwner: true});
+        const room = roomRef.room;
+        await unmuteInRoom(room);
+        const callsBefore = room.localParticipant.setMicrophoneEnabled.mock.calls.length;
+
+        await jest.advanceTimersByTimeAsync(5 * 60 * 1000 - 1000);
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenCalledTimes(callsBefore);
+
+        await jest.advanceTimersByTimeAsync(1000);
+        for (let index = 0; index < 12; index++) await Promise.resolve();
+        expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
+        expect(window.showToast).toHaveBeenCalledWith('Microphone was muted automatically.');
+    });
+
+    test('does not mute the microphone automatically while another person has the microphone on', async () => {
+        document.body.innerHTML = soloMicAutoMuteDom;
+        window.showToast = jest.fn();
+        const {roomRef} = await joinPassiveAudioRoom({sessionOwner: () => true, tokenOwner: true});
+        const room = roomRef.room;
+        await unmuteInRoom(room);
+        reportRemoteMicrophoneState(true);
+        const callsBefore = room.localParticipant.setMicrophoneEnabled.mock.calls.length;
+
+        await jest.advanceTimersByTimeAsync(10 * 60 * 1000);
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenCalledTimes(callsBefore);
+        expect(window.showToast).not.toHaveBeenCalled();
+    });
+
+    test('restarts the automatic mute timer when another microphone turns on and off again', async () => {
+        document.body.innerHTML = soloMicAutoMuteDom;
+        window.showToast = jest.fn();
+        const {roomRef} = await joinPassiveAudioRoom({sessionOwner: () => true, tokenOwner: true});
+        const room = roomRef.room;
+        await unmuteInRoom(room);
+        const callsBefore = room.localParticipant.setMicrophoneEnabled.mock.calls.length;
+
+        await jest.advanceTimersByTimeAsync(4 * 60 * 1000);
+        reportRemoteMicrophoneState(true);
+        await jest.advanceTimersByTimeAsync(1000);
+        reportRemoteMicrophoneState(false);
+        await jest.advanceTimersByTimeAsync(4 * 60 * 1000);
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenCalledTimes(callsBefore);
+
+        await jest.advanceTimersByTimeAsync(60 * 1000);
+        for (let index = 0; index < 12; index++) await Promise.resolve();
+        expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
+    });
+
+    test('cancels the automatic mute timer when the microphone is muted manually', async () => {
+        document.body.innerHTML = soloMicAutoMuteDom;
+        window.showToast = jest.fn();
+        const {roomRef} = await joinPassiveAudioRoom({sessionOwner: () => true, tokenOwner: true});
+        const room = roomRef.room;
+        await unmuteInRoom(room);
+
+        await jest.advanceTimersByTimeAsync(4 * 60 * 1000);
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-mute', {detail: true}));
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
+        const callsBefore = room.localParticipant.setMicrophoneEnabled.mock.calls.length;
+
+        await jest.advanceTimersByTimeAsync(5 * 60 * 1000);
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+        expect(room.localParticipant.setMicrophoneEnabled).toHaveBeenCalledTimes(callsBefore);
+        expect(window.showToast).not.toHaveBeenCalled();
+    });
+
     test('losing ownership reported by the heartbeat disconnects the room for renegotiation', async () => {
         document.body.innerHTML = passiveAudioDom;
         let sessionOwner = true;
