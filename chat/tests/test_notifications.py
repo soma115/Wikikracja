@@ -194,6 +194,26 @@ class ChatNotificationDeliveryTest(TestCase):
             websocket.assert_called_once_with(user.id, {**notification, 'room_id': 11}, ws_type=ws_type, notification_type=notification_type, push_event=event_key)
             fcm.assert_called_once_with(user, {**notification, 'room_id': 11}, notification_type=notification_type, source_user_id=None, push_event=event_key)
 
+    def test_missing_or_inactive_recipient_is_skipped_without_retry(self):
+        from chat.notifications import deliver_notification_job
+
+        inactive = make_user('chat-inactive-recipient')
+        inactive.is_active = False
+        inactive.save(update_fields=['is_active'])
+        missing_id = type(inactive).objects.order_by('-id').first().id + 1000
+
+        for user_id in (inactive.pk, missing_id):
+            job = {'job_id': f'job-{user_id}', 'user_id': user_id, 'room_id': 11, 'kind': 'notification', 'notification': {'notification_id': f'notification-{user_id}'}}
+            with (
+                self.subTest(user_id=user_id),
+                patch('chat.notifications.core_notifications.send_websocket_to_user_sync') as websocket,
+                patch('chat.notifications.core_notifications.send_fcm_to_user_sync') as fcm,
+            ):
+                deliver_notification_job(job)
+
+            websocket.assert_not_called()
+            fcm.assert_not_called()
+
 
 class NotificationWorkerTest(TestCase):
     def test_failed_job_remains_pending_for_retry(self):

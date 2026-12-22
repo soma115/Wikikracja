@@ -2,6 +2,14 @@
 
 {% raw %}
 
+## 2026-12-22: Pomijanie powiadomień czatu dla nieaktywnych odbiorców
+
+- **Zakres:** dostarczanie jobów czatu z Redis Streams oraz testy regresji workera powiadomień.
+- **Przyczyna:** produkcyjna instancja 6 ponawiała w nieskończoność dwa joby dla użytkowników oznaczonych jako nieaktywni, ponieważ brak aktywnego odbiorcy był zgłaszany jako `User.DoesNotExist` i traktowany jak przejściowy błąd dostarczenia.
+- **Co się zmieniło:** nieaktywny albo usunięty odbiorca powoduje pominięcie konkretnego joba bez wywoływania WebSocket/FCM i bez retry; przejściowe błędy transportu i bazy nadal propagują do mechanizmu ponowień. Operacyjnie potwierdzono też zakończenie dwóch zaległych wpisów Redis instancji 6 przez `XACK`.
+- **Weryfikacja:** 12/12 testów `chat/tests/test_notifications.py` przechodzi na `zzz.test_settings`; Ruff lint/format oraz Django system check przechodzą.
+- **Spodziewany efekt:** dezaktywacja lub usunięcie konta po umieszczeniu powiadomienia w kolejce nie powoduje już wiecznych błędów workera ani zapychania pending entries.
+
 ## 2026-12-22: Brak pakietu meetings w obrazie runtime
 
 - **Zakres:** kopiowanie modułów aplikacji w runtime stage `Dockerfile` oraz kontrola `manage.py check` w finalnym stage.

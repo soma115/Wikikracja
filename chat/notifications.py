@@ -111,8 +111,11 @@ class ChatNotificationService:
 
 
 def deliver_notification_job(job):
-    """Deliver one queued job. Exceptions intentionally propagate for retry."""
-    user = get_user_model().objects.get(pk=job['user_id'], is_active=True)
+    """Deliver one queued job; transient delivery exceptions propagate for retry."""
+    user = get_user_model().objects.filter(pk=job['user_id'], is_active=True).first()
+    if user is None:
+        log.info("%s Skipped chat notification job %s for missing or inactive user %s", NOTIF_LOG_TAG, job['job_id'], job['user_id'])
+        return
     notification = {**job['notification'], 'room_id': job['room_id']}
     is_mention = job['kind'] == 'mention'
     push_event = job.get('push_event') or ('chat.mention' if is_mention else 'chat.message')
