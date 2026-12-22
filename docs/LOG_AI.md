@@ -2,6 +2,15 @@
 
 {% raw %}
 
+## 2026-12-22: Kolejka Redis Streams dla digestu — etap 1
+
+- **Zakres:** generyczne operacje consumer-group Redis Streams trafiły do `core/redis_streams.py` i są używane zarówno przez dotychczasową kolejkę czatu, jak i nową kolejkę digestu w `home/notification_queue.py`. Dodano osobny command `run_notification_worker`, stabilne ID/deduplikację jobów, claim porzuconych wpisów, retry do pięciu prób i stream dead-letter przechowujący wyłącznie metadane. `send_email_digest` korzysta z kolejki tylko przy `DIGEST_EMAIL_QUEUE_ENABLED=true`; domyślnie pozostaje dotychczasowa ścieżka. Compose i instrukcje opisują osobny worker.
+- **Co się zmieniło:** kolejka przechowuje wyrenderowany digest i `user_id`, bez adresu e-mail odbiorcy; worker pobiera aktualny adres, ponownie sprawdza aktywność, rezygnację i częstotliwość, a znacznik digestu aktualizuje dopiero po obsłużeniu joba. Po ack treść jest usuwana ze streamu. Ponowne próby używają pending-entry claim po 60 sekundach; po limicie job trafia do dead-letter bez treści wiadomości. W logach są `job_id`, typ, liczba prób, status i czas, bez treści e-maila.
+- **Uzasadnienie:** digest był pierwszą bezpieczną ścieżką poza transakcyjnymi e-mailami. Osobny worker izoluje awarie i nie ingeruje w specjalne scalanie/cooldown powiadomień czatu. Redis Streams zapewnia retry po restarcie workera, ale SMTP nadal ma semantykę at-least-once i może sporadycznie powielić e-mail po awarii między wysyłką a ack.
+- **Bezpieczeństwo i referendum:** ta kolejka nie zawiera surowych głosów, kodów ani wyborów referendum. Może zawierać treść digestu w Redis do czasu przetworzenia; Redis musi nadal pozostać RAM-only. Dead-letter nie kopiuje treści digestu.
+- **Weryfikacja:** `scripts/run_tests.py --no-playwright` zielony: 1804 testy pytest, 449 testów Jest, Ruff lint/format, regression scan, architecture guard, UI guard, kontrola wygenerowanego CSS, Django check, compilemessages i collectstatic. Dodatkowe testy etapowe objęły flagę/niezmieniony marker przy enqueue, stabilne ID, wysyłkę, aktualizację markera, retry, dead-letter bez treści oraz pominięcie wypisanych użytkowników.
+- **Spodziewany efekt:** lokalnie/dewelopersko można włączyć trwałe przetwarzanie digestu bez zmiany domyślnego zachowania. Flaga produkcyjna pozostaje wyłączona do osobnej zmiany GitOps, która wdroży workera obok schedulera i HTTP.
+
 ## 2026-12-22: Provider preferencji powiadomień poza `core`
 
 - **Zakres:** implementacja preferencji profilu została przeniesiona do `obywatele/notification_preferences.py` i jest rejestrowana w `ObywateleConfig.ready()`. `core/services/notifications.py` stało się generycznym kontraktem providera oraz helperami unsubscribe, `core/notification_preferences.py` deleguje odczyty preferencji do zarejestrowanej implementacji, a transport nie zna już pól ani relacji `uzytkownik`. Zapora architektury straciła wpis przejściowy `core/services/notifications.py -> obywatele`; `AGENTS.md` dokumentuje kontrakt i pozostały dług `presence/utils`.

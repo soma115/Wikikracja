@@ -23,9 +23,9 @@ from core.services.feed import build_user_digest
 from core.services.notifications import build_unsubscribe_url, unsubscribe_headers
 from core.utils import build_site_url, get_site_domain, get_user_language, user_display_name, user_initials
 from glosowania.models import Decyzja
+from home.notification_queue import enqueue_email_digest
 from home.templatetags.feed_filters import content_type_label
 from tasks.models import Task, TaskVote
-from zzz.email import send_bulk_email_in_thread
 from zzz.management.base_command import TranslatedCommand
 
 log = logging.getLogger(__name__)
@@ -119,7 +119,7 @@ class Command(TranslatedCommand):
             .order_by('id')
         )
 
-        sent = 0
+        sent_or_queued = 0
         skipped = 0
         ending_votes = self._get_referenda_ending_today(timezone.localdate(now))
 
@@ -150,28 +150,36 @@ class Command(TranslatedCommand):
                 html = render_to_string('emails/digest.html', context)
 
             try:
-                send_bulk_email_in_thread(
-                    [user.email],
-                    subject,
-                    text,
-                    html_message=html,
-                    headers=unsubscribe_headers(user),
-                    fail_silently=True,
-                    sleep_before=0,
-                    per_recipient_sleep=s.EMAIL_SEND_DELAY_SECONDS,
-                    raise_on_error=False,
-                    daemon=False,
-                ).join()
+                if s.DIGEST_EMAIL_QUEUE_ENABLED:
+                    period_key = _period_start(now, profile.email_frequency).isoformat()
+                    job_id = enqueue_email_digest(user_id=user.pk, subject=subject, body=text, html_body=html, headers=unsubscribe_headers(user), digest_at=now.isoformat(), period_key=period_key)
+                    log.info(f'Queued digest job {job_id} for user {user.id}')
+                else:
+                    from zzz.email import send_bulk_email_in_thread
 
-                profile.last_email_digest_at = now
-                profile.save(update_fields=['last_email_digest_at'])
+                    send_bulk_email_in_thread(
+                        [user.email],
+                        subject,
+                        text,
+                        html_message=html,
+                        headers=unsubscribe_headers(user),
+                        fail_silently=True,
+                        sleep_before=0,
+                        per_recipient_sleep=s.EMAIL_SEND_DELAY_SECONDS,
+                        raise_on_error=False,
+                        daemon=False,
+                    ).join()
 
-                sent += 1
-                log.info(f'Sent digest to user {user.id} ({user.email}); {len(items)} activity items and {len(team_requests)} pending team requests')
+                    profile.last_email_digest_at = now
+                    profile.save(update_fields=['last_email_digest_at'])
+
+                sent_or_queued += 1
+                if not s.DIGEST_EMAIL_QUEUE_ENABLED:
+                    log.info(f'Sent digest to user {user.id} ({user.email}); {len(items)} activity items and {len(team_requests)} pending team requests')
             except Exception as e:
-                log.error(f'Failed to send digest to user {user.id}: {e}', exc_info=True)
+                log.error(f'Failed to process digest for user {user.id}: {e}', exc_info=True)
 
-        log.info(f'Digest run finished: sent={sent}, skipped={skipped}, now={now}')
+        log.info(f'Digest run finished: sent_or_queued={sent_or_queued}, skipped={skipped}, now={now}')
 
     @staticmethod
     def _get_unpaid_payment_dues(user, today):

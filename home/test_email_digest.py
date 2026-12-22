@@ -534,6 +534,35 @@ class SendEmailDigestCommandTest(TransactionTestCase):
             call_command('send_email_digest')
         _drain_threads()
 
+    def test_queue_flag_enqueues_digest_without_advancing_sent_marker(self):
+        user = self._make_active_user('queued-digest', 'queued-digest@example.com')
+        user.uzytkownik.refresh_from_db()
+        original_marker = user.uzytkownik.last_email_digest_at
+        self._create_digest_post(user)
+
+        with override_settings(DIGEST_EMAIL_QUEUE_ENABLED=True), patch('home.management.commands.send_email_digest.enqueue_email_digest') as enqueue:
+            self._run_digest()
+
+        enqueue.assert_called_once()
+        assert enqueue.call_args.kwargs['user_id'] == user.pk
+        assert enqueue.call_args.kwargs['period_key']
+        assert not mail.outbox
+        user.uzytkownik.refresh_from_db()
+        assert user.uzytkownik.last_email_digest_at == original_marker
+
+    def test_queue_failure_does_not_advance_sent_marker(self):
+        user = self._make_active_user('failed-queue-digest', 'failed-queue-digest@example.com')
+        user.uzytkownik.refresh_from_db()
+        original_marker = user.uzytkownik.last_email_digest_at
+        self._create_digest_post(user)
+
+        with override_settings(DIGEST_EMAIL_QUEUE_ENABLED=True), patch('home.management.commands.send_email_digest.enqueue_email_digest', side_effect=RuntimeError('Redis unavailable')):
+            self._run_digest()
+
+        user.uzytkownik.refresh_from_db()
+        assert user.uzytkownik.last_email_digest_at == original_marker
+        assert not mail.outbox
+
     def test_unpaid_member_payment_is_first_digest_section_until_posted(self):
         user = self._make_active_user('member-due', 'member-due@example.com')
         asset = Entity.objects.create(entity_type=Entity.Type.FINANCIAL_ASSET, code='DUE', name='Due asset', symbol='D')

@@ -8,8 +8,9 @@ This document contains instructions for developers setting up the development en
 3. [Database Management](#database-management)
 4. [Deployment](#deployment)
 5. [Chat Notification Worker](#chat-notification-worker)
-6. [Common Issues and Fixes](#common-issues-and-fixes)
-7. [Chat Room Categorization](#chat-room-categorization)
+6. [General Notification Worker](#general-notification-worker)
+7. [Common Issues and Fixes](#common-issues-and-fixes)
+8. [Chat Room Categorization](#chat-room-categorization)
 
 ## Development Setup
 
@@ -338,6 +339,30 @@ terminal using the same environment as Django:
 On Linux/macOS use `.venv/bin/python` instead. The worker must run continuously; it is
 not started by Daphne automatically.
 
+## General Notification Worker
+
+The first general-queue stage handles activity digest email only. It uses a separate
+`run_notification_worker` process and a feature flag that is disabled by default.
+Enable `DIGEST_EMAIL_QUEUE_ENABLED=true` only after deploying this worker alongside
+the scheduler and HTTP process for that instance. Docker Compose includes the worker;
+production GitOps deployment is a separate change and is not part of this code change.
+
+Pending digest content is held in Redis and deleted from the stream after acknowledgment.
+The failed stream stores job metadata and an error class, not email bodies. This queue
+does not contain raw referendum ballots, vote codes, or voter choices; keep Redis
+RAM-only as required below. Delivery is at-least-once, so an SMTP success followed by
+a process crash before acknowledgment may cause a duplicate email.
+
+Run it manually with:
+
+```bash
+.venv/Scripts/python.exe manage.py run_notification_worker
+```
+
+The default `DIGEST_EMAIL_QUEUE_ENABLED=false` preserves the current synchronous
+digest command path until the worker is deployed and the instance is deliberately
+opted into the queue.
+
 ### Kubernetes
 
 The current manifests deploy one shared Redis 7 instance as `redis-1` in the
@@ -585,6 +610,7 @@ Custom management commands available:
 # Chat management
 python manage.py chat_rooms         # Manage chat rooms
 python manage.py run_chat_notifications_worker  # Deliver Redis Stream notifications
+python manage.py run_notification_worker  # Deliver queued email digests (feature-flagged)
 
 # User management
 python manage.py count_citizens     # Count registered citizens
@@ -624,4 +650,8 @@ python manage.py update_site        # Update site domain and name from environme
 │      scheduler      │      │ chat_notifications_worker│
 │ one per instance    │      │ one per instance         │
 └─────────────────────┘      └──────────────────────────┘
+                               ┌──────────────────────────┐
+                               │ notification_worker      │
+                               │ optional; digest flag    │
+                               └──────────────────────────┘
 ```

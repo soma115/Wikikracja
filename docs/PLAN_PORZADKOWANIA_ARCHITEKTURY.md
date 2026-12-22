@@ -198,48 +198,53 @@ Cel: zastąpić fire-and-forget wątki trwałym, retryable mechanizmem tam, gdzi
 
 ### 3.1 Klasyfikacja powiadomień
 
-- [ ] Sklasyfikować wszystkie obecne wysyłki jako:
+- [x] Sklasyfikować wszystkie obecne wysyłki jako:
   1. krytyczne/transakcyjne dla konta i bezpieczeństwa — pozostają synchroniczne albo wymagają osobnej decyzji;
   2. powiadomienia społecznościowe FCM/WebSocket — kandydat do kolejki;
   3. digest i bulk email — pierwszy kandydat do kolejki;
   4. payment reminders — kandydat do kolejki po digestach;
   5. chat notifications — już mają Redis Streams, do ujednolicenia bez regresji.
 
+Klasyfikacja obecnych ścieżek: e-mail potwierdzenia adresu pozostaje synchroniczny; broadcasty domenowe FCM/WebSocket pozostają poza etapem 1; digest jest pierwszym jobem Redis Streams; przypomnienia o płatnościach pozostają synchroniczne do etapu 3; powiadomienia czatu zachowują osobny worker i logikę scalania/cooldownu.
+
 ### 3.2 Wspólne prymitywy Redis Streams
 
-- [ ] Wydzielić generyczne operacje Streams z `chat/notification_queue.py` dopiero przy drugim realnym użyciu, żeby nie tworzyć przedwczesnej abstrakcji.
-- [ ] Użyć ich do nowej kolejki ogólnych powiadomień i stopniowo zrefaktoryzować kolejkę czatu na te same prymitywy.
-- [ ] Zdefiniować envelope zadania:
+- [x] Wydzielić generyczne operacje Streams z `chat/notification_queue.py` dopiero przy drugim realnym użyciu, żeby nie tworzyć przedwczesnej abstrakcji.
+- [x] Użyć ich do nowej kolejki ogólnych powiadomień i stopniowo zrefaktoryzować kolejkę czatu na te same prymitywy.
+- [x] Zdefiniować envelope zadania:
   - stabilny `job_id`,
   - typ/kanał,
   - odbiorca lub zasada wyboru odbiorców,
   - payload bez sekretów,
   - `dedupe_key`,
   - licznik prób i informację o ostatnim błędzie.
-- [ ] Dodać obsługę poison messages: po limicie prób przenoszenie do stream/key failed z powodem, bez nieskończonej pętli.
+- [x] Dodać obsługę poison messages: po limicie prób przenoszenie do stream/key failed z powodem, bez nieskończonej pętli.
+
+Payload digestu zawiera wyrenderowaną treść e-maila, ale nie zapisuje adresu odbiorcy (worker pobiera aktualny adres po `user_id`). Po ack treść jest usuwana ze streamu; dead-letter przechowuje wyłącznie metadane i klasę błędu. Surowe głosy referendum, kody ani wybory nie są jobami tej kolejki.
 
 ### 3.3 Worker i wdrożenie
 
-- [ ] Dodać command `run_notification_worker` dla powiadomień ogólnych.
-- [ ] Zdecydować, czy worker czatu i worker ogólny pozostają osobnymi procesami, czy jeden proces obsługuje kilka streamów. Kryterium: izolacja awarii i prostota deploymentu.
-- [ ] Zaktualizować `docker-compose.yml` jako środowisko deweloperskie.
+- [x] Dodać command `run_notification_worker` dla powiadomień ogólnych.
+- [x] Zdecydować, czy worker czatu i worker ogólny pozostają osobnymi procesami, czy jeden proces obsługuje kilka streamów. Kryterium: izolacja awarii i prostota deploymentu.
+- [x] Zaktualizować `docker-compose.yml` jako środowisko deweloperskie.
 - [ ] Przygotować osobną zmianę GitOps dla produkcyjnego workloadu workera.
-- [ ] Dodać logowanie `job_id`, typu, liczby prób, wyniku i czasu dostarczenia; bez logowania treści wrażliwych.
+- [x] Dodać logowanie `job_id`, typu, liczby prób, wyniku i czasu dostarczenia; bez logowania treści wrażliwych.
 
 ### 3.4 Migracja zachowania po etapach
 
-- [ ] Etap 1: digest email.
+- [x] Etap 1: digest email.
 - [ ] Etap 2: nienasycone broadcasty FCM/WebSocket.
 - [ ] Etap 3: payment reminders.
-- [ ] Etap 4: decyzja, czy chat przechodzi na wspólny worker, czy zostaje wyspecjalizowany.
+- [x] Etap 4: decyzja, czy chat przechodzi na wspólny worker, czy zostaje wyspecjalizowany.
 - [ ] Każdy etap za flagą konfiguracyjną lub jasnym feature switchem, z możliwością szybkiego powrotu.
+- [x] Etap 1 ma flagę `DIGEST_EMAIL_QUEUE_ENABLED`, domyślnie wyłączoną; produkcyjne włączenie wymaga osobnej zmiany GitOps dodającej worker.
 - [ ] Usunąć wątki fire-and-forget dopiero po udanym przejściu etapu.
 
 ### 3.5 Gwarancje
 
-- [ ] Przyjąć semantykę at-least-once; dokładnie-once nie jest możliwe dla SMTP/FCM.
-- [ ] Idempotentność zapewniać przez stabilne klucze i krótkie markery dostarczenia; nie obiecywać więcej niż best-effort deduplication.
-- [ ] Surowe głosy referendum są poza zakresem tej kolejki — invariant z sekcji 4 pozostaje nienaruszalny.
+- [x] Przyjąć semantykę at-least-once; dokładnie-once nie jest możliwe dla SMTP/FCM.
+- [x] Idempotentność zapewniać przez stabilne klucze i krótkie markery dostarczenia; nie obiecywać więcej niż best-effort deduplication.
+- [x] Surowe głosy referendum są poza zakresem tej kolejki — invariant z sekcji 4 pozostaje nienaruszalny.
 
 Kryterium zakończenia: restart procesu nie powoduje cichej utraty zaplanowanych powiadomień objętych zakresem; brak duplikatów w typowych testach retry; surowe głosy nie pojawiają się w SQL/outbox/logach.
 
