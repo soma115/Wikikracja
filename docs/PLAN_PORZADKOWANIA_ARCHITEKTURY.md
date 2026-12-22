@@ -167,14 +167,14 @@ Dlaczego ten plik zamiast od razu `app.js` albo `vote.py`:
 
 ### 2.1 Zabezpieczenie zachowania
 
-- [ ] Zweryfikować pokrycie obecnych testów dla:
+- [x] Zweryfikować pokrycie obecnych testów dla:
   - fail-closed nieznanego `push_event`,
   - filtrowania odbiorców i preferencji,
   - unsubscribe/List-Unsubscribe,
   - FCM/WebSocket/email,
   - throttlingu edycji dokumentu,
   - synchronicznej i wątkowej ścieżki dispatch.
-- [ ] Dodać brakujące testy charakteryzujące przed przenoszeniem kodu.
+- [x] Dodać brakujące testy charakteryzujące przed przenoszeniem kodu.
 
 ### 2.2 Mechaniczny podział odpowiedzialności
 
@@ -186,9 +186,9 @@ Docelowy układ roboczy:
 - `core/notification_policy.py` — mapowanie `push_event`, kanały, fail-closed, throttling;
 - `core/notification_preferences.py` — generyczny interfejs preferencji bez znajomości modelu `Uzytkownik`.
 
-- [ ] Przenosić funkcje małymi krokami, zachowując publiczne nazwy używane przez testy i aplikacje.
-- [ ] Nie zmieniać semantyki wątków w tej fazie; najpierw sam podział.
-- [ ] Po ustabilizowaniu ograniczyć `core/notifications.py` do receiverów albo jasnej fasady.
+- [x] Przenosić funkcje małymi krokami, zachowując publiczne nazwy używane przez testy i aplikacje.
+- [x] Nie zmieniać semantyki wątków w tej fazie; najpierw sam podział.
+- [x] Po ustabilizowaniu ograniczyć `core/notifications.py` do receiverów albo jasnej fasady.
 
 Kryterium zakończenia: żaden receiver ani test nie zależy od wewnętrznego układu modułu; plik przestaje być miejscem mieszającym transport, polityki, preferencje i integracje domenowe.
 
@@ -399,6 +399,6 @@ Dla `meetings` dodatkowo:
 - [ ] Kontrola importów działa w CI i nie dopuściła do wzrostu baseline.
 - [ ] Fire-and-forget wątki powiadomień objętych zakresem zostały zastąpione retryable workerem albo świadomie udokumentowane jako synchroniczne.
 - [ ] Surowe głosy referendum nadal nie trafiają do SQL/outbox/logów.
-- [ ] `core/notifications.py` nie jest już god-objectem mieszającym transport, politykę i receiver sygnałów.
+- [x] `core/notifications.py` nie jest już god-objectem mieszającym transport, politykę i receiver sygnałów.
 - [ ] Wykonywalne inline skrypty są usunięte albo wyjątkowo udokumentowane.
 - [ ] Model procesów produkcyjnych jest opisany i zrozumiały dla niezależnego operatora instancji.

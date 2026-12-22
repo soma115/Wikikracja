@@ -797,7 +797,7 @@ class FCMDeviceTypeFilterTest(TestCase):
         self.user.uzytkownik.push_phone_enabled = False
         self.user.uzytkownik.save()
 
-        with patch("core.notifications.GCMDevice") as mock_gcm:
+        with patch("core.notification_delivery.GCMDevice") as mock_gcm:
             mock_gcm.objects.filter.return_value = self._mock_queryset()
             with patch.object(firebase_admin, "_apps", {"[DEFAULT]": MagicMock()}):
                 send_fcm_to_user_sync(self.user, build_notification("Title", "Body", "https://example.com/", "tag-1"), notification_type="chat")
@@ -807,7 +807,7 @@ class FCMDeviceTypeFilterTest(TestCase):
         self.user.uzytkownik.push_computer_enabled = False
         self.user.uzytkownik.save()
 
-        with patch("core.notifications.GCMDevice") as mock_gcm:
+        with patch("core.notification_delivery.GCMDevice") as mock_gcm:
             mock_gcm.objects.filter.return_value = self._mock_queryset()
             with patch.object(firebase_admin, "_apps", {"[DEFAULT]": MagicMock()}):
                 send_fcm_to_user_sync(self.user, build_notification("Title", "Body", "https://example.com/", "tag-1"), notification_type="chat")
@@ -818,7 +818,7 @@ class FCMDeviceTypeFilterTest(TestCase):
         self.user.uzytkownik.push_computer_enabled = False
         self.user.uzytkownik.save()
 
-        with patch("core.notifications.GCMDevice") as mock_gcm:
+        with patch("core.notification_delivery.GCMDevice") as mock_gcm:
             qs = self._mock_queryset()
             mock_gcm.objects.filter.return_value = qs
             with patch.object(firebase_admin, "_apps", {"[DEFAULT]": MagicMock()}):

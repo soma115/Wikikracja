@@ -53,7 +53,7 @@ def test_closing_referendum_reveals_shuffled_votes_and_tallies_them(sample_users
 
     with (
         patch('glosowania.management.commands.vote.claim_pending_votes', return_value=list(pending_votes)) as mock_claim,
-        patch('core.notifications.send_notification_to_all_sync') as send_notification,
+        patch('core.notification_delivery.send_notification_to_all_sync') as send_notification,
         patch('glosowania.management.commands.vote.Room.create_all_one2one_rooms'),
     ):
         call_command('vote')
@@ -89,7 +89,7 @@ def test_closing_referendum_rejects_when_no_votes_cast(sample_users):
 
     with (
         patch('glosowania.management.commands.vote.claim_pending_votes', return_value=[]),
-        patch('core.notifications.send_notification_to_all_sync'),
+        patch('core.notification_delivery.send_notification_to_all_sync'),
         patch('glosowania.management.commands.vote.Room.create_all_one2one_rooms'),
     ):
         call_command('vote')
@@ -110,7 +110,7 @@ def test_proposal_rejected_for_missing_signatures_records_rejection_date(sample_
     decision = Decyzja.objects.create(title='Unsigned proposal', tresc='x', author=author, path='Proposition')
     Decyzja.objects.filter(pk=decision.pk).update(data_powstania=today - timedelta(days=parameters.czas_na_zebranie_podpisow))
 
-    with patch('core.notifications.send_notification_to_all_sync'), patch('glosowania.management.commands.vote.Room.create_all_one2one_rooms'):
+    with patch('core.notification_delivery.send_notification_to_all_sync'), patch('glosowania.management.commands.vote.Room.create_all_one2one_rooms'):
         call_command('vote')
 
     decision.refresh_from_db()
@@ -165,7 +165,7 @@ def test_closing_referendum_restarts_on_buffer_mismatch(sample_users, caplog):
 
     with (
         patch('glosowania.management.commands.vote.claim_pending_votes', return_value=[{'code': 'aaaaa', 'vote': True}]),
-        patch('core.notifications.send_notification_to_all_sync') as send_notification,
+        patch('core.notification_delivery.send_notification_to_all_sync') as send_notification,
         patch('glosowania.management.commands.vote.Room.create_all_one2one_rooms'),
         caplog.at_level('WARNING'),
     ):
@@ -228,7 +228,7 @@ def test_sql_failure_after_vote_buffer_claim_preserves_buffer(sample_users):
         patch('glosowania.management.commands.vote.claim_pending_votes', return_value=buffered_votes),
         patch('glosowania.management.commands.vote.acknowledge_claimed_votes') as acknowledge,
         patch.object(VoteCode.objects, 'bulk_create', side_effect=OperationalError('forced SQLite failure')),
-        patch('core.notifications.send_notification_to_all_sync'),
+        patch('core.notification_delivery.send_notification_to_all_sync'),
         patch('glosowania.management.commands.vote.Room.create_all_one2one_rooms'),
     ):
         call_command('vote')
@@ -254,7 +254,7 @@ def test_bulk_create_failure_rolls_back_partial_referendum_result(sample_users):
     with (
         patch('glosowania.management.commands.vote.claim_pending_votes', return_value=pending_votes),
         patch.object(VoteCode.objects, 'bulk_create', side_effect=create_then_fail),
-        patch('core.notifications.send_notification_to_all_sync'),
+        patch('core.notification_delivery.send_notification_to_all_sync'),
         patch('glosowania.management.commands.vote.Room.create_all_one2one_rooms'),
     ):
         call_command('vote')
@@ -275,7 +275,7 @@ def test_repeating_referendum_closure_does_not_duplicate_vote_codes(sample_users
 
     with (
         patch('glosowania.management.commands.vote.claim_pending_votes', return_value=pending_votes) as claim_votes,
-        patch('core.notifications.send_notification_to_all_sync'),
+        patch('core.notification_delivery.send_notification_to_all_sync'),
         patch('glosowania.management.commands.vote.Room.create_all_one2one_rooms'),
     ):
         call_command('vote')
@@ -296,7 +296,7 @@ def test_failed_buffer_acknowledgement_is_recorded_and_retried(sample_users):
     with (
         patch('glosowania.management.commands.vote.claim_pending_votes', return_value=[{'code': 'aaaaa', 'vote': True}]),
         patch('glosowania.management.commands.vote.acknowledge_claimed_votes', side_effect=[RuntimeError('forced acknowledgement failure'), True]) as acknowledge,
-        patch('core.notifications.send_notification_to_all_sync'),
+        patch('core.notification_delivery.send_notification_to_all_sync'),
         patch('glosowania.management.commands.vote.Room.create_all_one2one_rooms'),
     ):
         call_command('vote')
@@ -330,7 +330,7 @@ def test_external_effect_failure_is_recorded_and_retried(sample_users, field_nam
     with (
         patch('glosowania.management.commands.vote.claim_pending_votes', return_value=[{'code': 'aaaaa', 'vote': True}]),
         patch(effect_target, side_effect=[RuntimeError('forced external effect failure'), None]) as apply_effect,
-        patch('core.notifications.send_notification_to_all_sync'),
+        patch('core.notification_delivery.send_notification_to_all_sync'),
         patch('glosowania.management.commands.vote.Room.create_all_one2one_rooms'),
     ):
         call_command('vote')
@@ -371,7 +371,7 @@ def test_failure_processing_one_decision_does_not_rollback_another(sample_users)
     with (
         patch('glosowania.management.commands.vote.claim_pending_votes', side_effect=lambda decyzja_id: pending_votes[decyzja_id]),
         patch.object(VoteCode.objects, 'bulk_create', side_effect=fail_for_one_decision),
-        patch('core.notifications.send_notification_to_all_sync'),
+        patch('core.notification_delivery.send_notification_to_all_sync'),
         patch('glosowania.management.commands.vote.Room.create_all_one2one_rooms'),
     ):
         call_command('vote')

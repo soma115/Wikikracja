@@ -7,6 +7,9 @@ from django.core.cache import cache
 from django.db import DatabaseError
 from push_notifications.models import GCMDevice
 
+from core import notification_delivery as delivery
+from core import notification_payloads as payloads
+from core import notification_policy as policy
 from core import notifications as notify
 
 pytestmark = pytest.mark.django_db
@@ -16,12 +19,12 @@ pytestmark = pytest.mark.django_db
 def transport(monkeypatch):
     channel = SimpleNamespace(group_send=AsyncMock())
     thread, mail = Mock(), Mock()
-    monkeypatch.setattr(notify, '_fcm_ready', lambda: True)
-    monkeypatch.setattr(notify, '_gcm_migrated', True)
-    monkeypatch.setattr(notify, '_icon_url', lambda: '/static/test-icon.ico')
-    monkeypatch.setattr(notify, 'get_channel_layer', lambda: channel)
-    monkeypatch.setattr(notify, 'threading', SimpleNamespace(Thread=thread))
-    monkeypatch.setattr(notify, 'send_mail', mail)
+    monkeypatch.setattr(delivery, '_fcm_ready', lambda: True)
+    monkeypatch.setattr(delivery, '_gcm_migrated', True)
+    monkeypatch.setattr(payloads, '_icon_url', lambda: '/static/test-icon.ico')
+    monkeypatch.setattr(delivery, 'get_channel_layer', lambda: channel)
+    monkeypatch.setattr(delivery, 'threading', SimpleNamespace(Thread=thread))
+    monkeypatch.setattr(delivery, 'send_mail', mail)
     cache.clear()
     with patch.object(type(GCMDevice.objects.all()), 'send_message', autospec=True) as fcm:
         fcm.side_effect = lambda qs, message: SimpleNamespace(success_count=qs.count(), responses=[])
@@ -128,7 +131,7 @@ def test_explicit_push_recipients_bypass_category_lookup_but_not_device_optouts(
     expected = device(user, 'desktop')
     device(user, 'mobile')
     device(user, 'tablet')
-    with patch.object(notify, '_push_user_ids') as recipients:
+    with patch.object(delivery, '_push_user_ids') as recipients:
         assert notify.send_fcm_to_all_sync(payload, user_ids=[user.pk], notification_type='events') == 1
     recipients.assert_not_called()
     assert set(transport.fcm.call_args.args[0].values_list('pk', flat=True)) == {expected.pk}
@@ -157,8 +160,8 @@ def test_broadcast_optional_recipients(users, payload, transport, selection, dja
 def test_broadcast_reuses_category_recipients_for_both_channels(users, payload):
     enabled = users('enabled')
     users('disabled', push_notifications_events=False)
-    with patch.object(notify, '_push_user_ids', wraps=notify._push_user_ids) as recipients:
-        with patch.object(notify, 'send_fcm_to_all_sync') as fcm, patch.object(notify, 'send_websocket_to_all_sync') as ws:
+    with patch.object(delivery, '_push_user_ids', wraps=notify._push_user_ids) as recipients:
+        with patch.object(delivery, 'send_fcm_to_all_sync') as fcm, patch.object(delivery, 'send_websocket_to_all_sync') as ws:
             notify.send_notification_to_all_sync(payload, ws_type='event.notification', notification_type='events')
     recipients.assert_called_once_with('events')
     fcm.assert_called_once_with(payload, user_ids={enabled.pk})
@@ -167,11 +170,11 @@ def test_broadcast_reuses_category_recipients_for_both_channels(users, payload):
 
 def test_legacy_gcm_device_is_converted_before_first_send(users, payload, monkeypatch):
     legacy = device(users('legacy'), cloud_message_type='GCM')
-    monkeypatch.setattr(notify, '_gcm_migrated', False)
+    monkeypatch.setattr(delivery, '_gcm_migrated', False)
     assert notify.send_fcm_to_user_sync(legacy.user, payload) == 1
     legacy.refresh_from_db()
     assert legacy.cloud_message_type == 'FCM'
-    assert notify._gcm_migrated is True
+    assert delivery._gcm_migrated is True
 
 
 @pytest.mark.parametrize('category', [None, '', 'unknown-category'])
@@ -267,7 +270,7 @@ def test_websocket_failure_does_not_skip_remaining_recipients(users, payload, tr
 
 
 def test_missing_channel_layer_skips_queries(payload, monkeypatch, django_assert_num_queries):
-    monkeypatch.setattr(notify, 'get_channel_layer', lambda: None)
+    monkeypatch.setattr(delivery, 'get_channel_layer', lambda: None)
     with django_assert_num_queries(0):
         assert notify.send_websocket_to_all_sync(payload, notification_type='events') is None
         assert notify.send_websocket_to_user_sync(1, payload) is None
@@ -305,7 +308,7 @@ def test_dispatch_event_policy_filters_channels_and_preserves_user_preferences(u
     enabled = users('enabled', push_notifications_task=True)
     users('disabled', push_notifications_task=False)
 
-    with patch.object(notify, 'send_fcm_to_all_sync') as fcm, patch.object(notify, 'send_websocket_to_all_sync') as websocket:
+    with patch.object(delivery, 'send_fcm_to_all_sync') as fcm, patch.object(delivery, 'send_websocket_to_all_sync') as websocket:
         notify._dispatch_notification('Title', 'Body', '/tasks/1/', 'task-1', push_event='task.created', send_email=False, in_thread=False)
 
     fcm.assert_called_once()
@@ -317,7 +320,7 @@ def test_dispatch_event_policy_filters_channels_and_preserves_user_preferences(u
 def test_disabled_known_push_event_does_not_send(transport, settings):
     settings.PUSH_EVENTS = {'transaction.updated': {'module': 'bookkeeping', 'fcm': False, 'websocket': False}}
 
-    with patch.object(notify, 'send_fcm_to_all_sync') as fcm, patch.object(notify, 'send_websocket_to_all_sync') as websocket:
+    with patch.object(delivery, 'send_fcm_to_all_sync') as fcm, patch.object(delivery, 'send_websocket_to_all_sync') as websocket:
         notify._dispatch_notification('Title', 'Body', '/transactions/1/', 'transaction-1', push_event='transaction.updated', send_email=False, in_thread=False)
 
     fcm.assert_not_called()
@@ -327,7 +330,7 @@ def test_disabled_known_push_event_does_not_send(transport, settings):
 def test_unknown_push_event_fails_closed(transport, settings):
     settings.PUSH_EVENTS = {}
 
-    with patch.object(notify, 'send_fcm_to_all_sync') as fcm, patch.object(notify, 'send_websocket_to_all_sync') as websocket:
+    with patch.object(delivery, 'send_fcm_to_all_sync') as fcm, patch.object(delivery, 'send_websocket_to_all_sync') as websocket:
         notify._dispatch_notification('Title', 'Body', '/tasks/1/', 'task-1', push_event='task.missing', send_email=False, in_thread=False)
 
     fcm.assert_not_called()
@@ -404,7 +407,7 @@ def test_event_starting_notification_converts_html_description_to_plain_text(mon
 
 @pytest.mark.parametrize('push,websocket', [(True, False), (False, True), (False, False), (True, True)])
 def test_dispatch_honors_independent_channel_flags(push, websocket, transport):
-    with patch.object(notify, 'send_fcm_to_all_sync') as fcm, patch.object(notify, 'send_websocket_to_all_sync') as ws:
+    with patch.object(delivery, 'send_fcm_to_all_sync') as fcm, patch.object(delivery, 'send_websocket_to_all_sync') as ws:
         notify._dispatch_notification('Title', 'Body', '/vote/7', 'vote-7', send_push=push, send_websocket=websocket, send_email=False, in_thread=False)
     assert fcm.call_count == int(push)
     assert ws.call_count == int(websocket)
@@ -414,21 +417,21 @@ def test_dispatch_honors_independent_channel_flags(push, websocket, transport):
 
 def test_post_update_throttle_uses_instance_namespace(settings):
     settings.NOTIFICATION_THROTTLE_SECONDS = 5400
-    with patch.object(notify, 'get_site_domain', return_value='example.test'):
+    with patch.object(policy, 'get_site_domain', return_value='example.test'):
         assert notify._claim_post_update_notification(7) is True
         assert notify._claim_post_update_notification(7) is False
         assert notify._claim_post_update_notification(8) is True
 
 
 def test_post_update_throttle_fails_open(caplog):
-    with caplog.at_level('WARNING', logger='core.notifications'), patch.object(notify.cache, 'add', side_effect=RuntimeError('cache unavailable')):
+    with caplog.at_level('WARNING', logger='core.notification_policy'), patch.object(policy.cache, 'add', side_effect=RuntimeError('cache unavailable')):
         assert notify._claim_post_update_notification(7) is True
     assert 'cache unavailable' in caplog.text
 
 
 def test_updated_post_notification_is_sent_once_per_throttle_window(transport):
     post = SimpleNamespace(id=7, title='Post title', author=None)
-    with patch.object(notify, 'get_site_domain', return_value='example.test'), patch.object(notify, '_dispatch_notification') as dispatch:
+    with patch.object(policy, 'get_site_domain', return_value='example.test'), patch.object(notify, '_dispatch_notification') as dispatch:
         notify.on_important_post_published(sender=None, post=post, url='https://example.test/post/7', created=False)
         notify.on_important_post_published(sender=None, post=post, url='https://example.test/post/7', created=False)
     dispatch.assert_called_once()
@@ -443,7 +446,7 @@ def test_channel_flags_reach_transports_and_skip_unused_recipient_queries(users,
     user = users('target')
     device(user)
     options = {'send_push': push, 'send_websocket': websocket, 'notification_type': 'events', 'ws_type': 'event.notification'}
-    with patch.object(notify, '_push_user_ids', wraps=notify._push_user_ids) as recipients:
+    with patch.object(delivery, '_push_user_ids', wraps=notify._push_user_ids) as recipients:
         expected_queries = 1 + 2 * int(push) + int(websocket) if push or websocket else 0
         if push and entrypoint == 'dispatch-background':
             expected_queries += 1
@@ -473,7 +476,7 @@ def test_channel_flags_reach_transports_and_skip_unused_recipient_queries(users,
 @pytest.mark.parametrize('background', [False, True])
 @pytest.mark.parametrize('daemon', [False, True])
 def test_dispatch_forwards_execution_options_without_leaking_them(background, daemon):
-    with patch.object(notify, 'send_notification_to_all_sync') as sync, patch.object(notify, 'send_notification_to_all_in_thread') as threaded:
+    with patch.object(delivery, 'send_notification_to_all_sync') as sync, patch.object(delivery, 'send_notification_to_all_in_thread') as threaded:
         notify._dispatch_notification('Title', 'Body', '/vote/7', 'vote-7', in_thread=background, daemon=daemon, notification_type='glosowania', ws_type='vote.notification', send_email=False, vote_id=7)
     selected, unused = (threaded, sync) if background else (sync, threaded)
     selected.assert_called_once()
@@ -527,7 +530,7 @@ def test_email_requires_enabled_channel_and_explicit_recipient(transport, send_e
 
 
 def test_email_dispatch_includes_html_alternative(transport, settings):
-    with patch.object(notify, 'EmailMultiAlternatives') as email_class:
+    with patch.object(delivery, 'EmailMultiAlternatives') as email_class:
         notify._dispatch_notification('Title', 'Body', '/', 'email', send_push=False, send_websocket=False, recipient_email='recipient@example.test', recipient_html_body='<p>Body</p>')
 
     email_class.assert_called_once_with(subject='Title', body='Body', from_email=settings.DEFAULT_FROM_EMAIL, to=['recipient@example.test'])
@@ -556,7 +559,7 @@ def test_payment_due_email_uses_existing_unsubscribe_contract(users, transport, 
     user.email = 'payment@example.test'
     user.save(update_fields=['email'])
     settings.DEFAULT_FROM_EMAIL = 'no-reply@example.test'
-    with patch.object(notify, 'notifications_unsubscribed', return_value=False), patch.object(notify, 'unsubscribe_headers', return_value={'List-Unsubscribe': '<https://example.test/unsubscribe>'}):
+    with patch.object(delivery, 'notifications_unsubscribed', return_value=False), patch.object(delivery, 'unsubscribe_headers', return_value={'List-Unsubscribe': '<https://example.test/unsubscribe>'}):
         assert notify.send_payment_due_email(user, 'Payment due', 'Please pay.')
 
     transport.mail.assert_called_once_with(
@@ -568,7 +571,7 @@ def test_payment_due_email_skips_globally_unsubscribed_user(users, transport):
     user = users('payment-unsubscribed')
     user.email = 'payment@example.test'
     user.save(update_fields=['email'])
-    with patch.object(notify, 'notifications_unsubscribed', return_value=True):
+    with patch.object(delivery, 'notifications_unsubscribed', return_value=True):
         assert not notify.send_payment_due_email(user, 'Payment due', 'Please pay.')
     transport.mail.assert_not_called()
 
@@ -576,7 +579,7 @@ def test_payment_due_email_skips_globally_unsubscribed_user(users, transport):
 def test_payment_due_push_uses_the_targeted_bookkeeping_event(users, settings):
     user = users('payment-push')
     settings.PUSH_EVENTS = {'bookkeeping.payment_due': {'module': 'bookkeeping', 'fcm': True, 'websocket': True}}
-    with patch.object(notify, 'send_fcm_to_user_sync', return_value=1) as send_fcm, patch.object(notify, 'send_websocket_to_user_sync', return_value=True) as send_websocket:
+    with patch.object(delivery, 'send_fcm_to_user_sync', return_value=1) as send_fcm, patch.object(delivery, 'send_websocket_to_user_sync', return_value=True) as send_websocket:
         assert notify.send_payment_due_push(user, 'Payment due', 'Please pay.', '/bookkeeping/payment-due/7/', 7)
 
     send_fcm.assert_called_once()
@@ -590,7 +593,7 @@ def test_payment_due_push_uses_the_targeted_bookkeeping_event(users, settings):
     'url,expected', [('http://example.test/vote/7', 'https://example.test/vote/7'), ('https://example.test/vote/7', 'https://example.test/vote/7'), ('/vote/7', 'https://example.test/vote/7')]
 )
 def test_fcm_click_action_is_normalized_to_absolute_https(url, expected, monkeypatch):
-    monkeypatch.setattr(notify, 'build_site_url', lambda path: f'https://example.test{path}')
+    monkeypatch.setattr(payloads, 'build_site_url', lambda path: f'https://example.test{path}')
     assert notify._fcm_https_url(url) == expected
 
 

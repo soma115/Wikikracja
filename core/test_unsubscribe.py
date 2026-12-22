@@ -6,6 +6,8 @@ from django.core.cache import cache
 from django.urls import reverse
 from push_notifications.models import GCMDevice
 
+from core import notification_delivery as delivery
+from core import notification_payloads as payloads
 from core import notifications as notify
 from core.services.notifications import make_unsubscribe_token, unsubscribe_user_notifications
 
@@ -16,11 +18,11 @@ pytestmark = pytest.mark.django_db
 def transport(monkeypatch):
     channel = SimpleNamespace(group_send=AsyncMock())
     mail = Mock()
-    monkeypatch.setattr(notify, '_fcm_ready', lambda: True)
-    monkeypatch.setattr(notify, '_gcm_migrated', True)
-    monkeypatch.setattr(notify, '_icon_url', lambda: '/static/test-icon.ico')
-    monkeypatch.setattr(notify, 'get_channel_layer', lambda: channel)
-    monkeypatch.setattr(notify, 'send_mail', mail)
+    monkeypatch.setattr(delivery, '_fcm_ready', lambda: True)
+    monkeypatch.setattr(delivery, '_gcm_migrated', True)
+    monkeypatch.setattr(payloads, '_icon_url', lambda: '/static/test-icon.ico')
+    monkeypatch.setattr(delivery, 'get_channel_layer', lambda: channel)
+    monkeypatch.setattr(delivery, 'send_mail', mail)
     with patch.object(type(GCMDevice.objects.all()), 'send_message', autospec=True) as fcm:
         fcm.side_effect = lambda qs, message: SimpleNamespace(success_count=qs.count(), responses=[])
         yield SimpleNamespace(fcm=fcm, channel=channel, mail=mail)
