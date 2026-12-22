@@ -475,9 +475,16 @@ class DomainNotificationSignalTest(TestCase):
                 assert scheduler.start_scheduler.call_count == expected_starts
                 assert len(scheduler_checks) == expected_starts, "Scheduler swallowed a startup assertion"
                 assert "chat.permissions" in sys.modules, "Startup did not import room permission registry"
+                assert "chat.discussion_sources" in sys.modules, "Startup did not import discussion source registry"
                 task_model = django.apps.apps.get_model("tasks", "Task")
                 checker = sys.modules["chat.permissions"].get_room_permission_checker("tasks")
                 assert checker == task_model.can_user_post_in_chat_room, "Startup did not register task room permissions"
+                task_source = sys.modules["chat.discussion_sources"].get_discussion_source("tasks")
+                assert task_source is not None, "Startup did not register the task discussion source"
+                assert task_source.queryset_factory().model is task_model, "Task discussion source does not expose tasks"
+                assert "citizens_audio_room_state" in sys.modules["core.realtime_state_registry"]._group_providers, "Startup did not register audio realtime groups"
+                django.apps.apps.get_app_config("tasks").ready()
+                django.apps.apps.get_app_config("obywatele").ready()
                 assert_vote_dispatch()
 
                 canonical = sys.modules["core.notifications"]
@@ -540,8 +547,8 @@ class DomainNotificationSignalTest(TestCase):
                 signal.send(sender=type(self), decyzja=decision, transition="started", vote_id=decision.id, **payload)
                 args, kwargs = self.assert_single_dispatch("glosowania", "vote.notification", payload["tag"], vote_id=decision.id)
                 self.assertEqual(args, (payload["title"], payload["body"], payload["click_action"], payload["tag"]))
-                self.assertFalse(kwargs["in_thread"])
-                self.assertFalse(kwargs["daemon"])
+                self.assertNotIn("in_thread", kwargs)
+                self.assertNotIn("daemon", kwargs)
                 self.assertFalse(kwargs["send_email"])
                 self.assertEqual(kwargs['push_event'], 'vote.started')
 

@@ -17,6 +17,19 @@ async function clickSidebarLink(page, href) {
 }
 
 test.describe('chat — nawigacja boost bez przeładowania dokumentu', () => {
+    test.beforeEach(async ({ page }) => {
+        // django-browser-reload jest narzędziem wyłącznie deweloperskim i celowo
+        // przeładowuje dokument po zmianie pliku. To zachowanie nie istnieje produkcyjnie,
+        // a aplikacja nie używa SharedWorker — wyłączamy je, żeby ten spec testował
+        // wyłącznie nawigację aplikacji, nie lokalny watcher plików.
+        await page.addInitScript(() => {
+            Object.defineProperty(window, 'SharedWorker', {
+                value: undefined,
+                configurable: true,
+            });
+        });
+    });
+
     test('wejście na czat i wyjście z niego nie przeładowuje dokumentu', async ({ page }) => {
         await page.goto('/');
         await page.waitForSelector('#sidebar', { timeout: 10000 });

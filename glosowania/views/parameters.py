@@ -143,8 +143,6 @@ def parameters_propose(request: HttpRequest, pk: int = None):
                     notification_type='glosowania',
                     ws_type='vote.notification',
                     log_prefix='glosowania: ',
-                    in_thread=True,
-                    daemon=True,
                     vote_id=decyzja.id,
                 )
             else:

@@ -8,6 +8,7 @@
  *     data-tw-back-skip-referrer="/edit/" it goes history.go(-2) when the
  *     referrer contains the given fragment
  *   data-tw-remove="selector"         - removes closest matching ancestor
+ *   data-tw-native-confirm="message" - asks window.confirm before activation
  *   data-tw-submit-once               - disables the button and submits its form
  *   data-tw-autosubmit                - submits the control's form on change and
  *     disables the control while the request is in flight (checkboxes, selects)
@@ -27,6 +28,18 @@
         } else {
             callback();
         }
+    };
+
+    /**
+     * Runs `callback` for the initial page and after every boosted body swap.
+     * Callbacks must be idempotent: a module first evaluated inside swapped
+     * content can run immediately and then once more when wk:page-content-loaded
+     * fires for that same swap.
+     */
+    window.wkOnPageContent = function wkOnPageContent(callback) {
+        if (typeof callback !== 'function') return;
+        window.wkOnReady(callback);
+        document.addEventListener('wk:page-content-loaded', function () { callback(); });
     };
 
     /** Escapes HTML special characters for safe interpolation into markup. */
@@ -145,6 +158,12 @@
     // ── Delegated data-tw-* actions ─────────────────────────────────────────
     document.addEventListener('click', function (e) {
         if (e.button !== 0) return;
+        const confirmEl = e.target.closest && e.target.closest('[data-tw-native-confirm]');
+        if (confirmEl && !window.confirm(confirmEl.getAttribute('data-tw-native-confirm') || '')) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+        }
         const backEl = e.target.closest && e.target.closest('[data-tw-back]');
         if (backEl) {
             e.preventDefault();

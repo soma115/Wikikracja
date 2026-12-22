@@ -1,5 +1,6 @@
 {% extends "home/base.html" %}
 {% load i18n %}
+{% load static %}
 {% load feed_filters %}
 
 {% block content %}
@@ -89,12 +90,5 @@
 
 </div>
 
-<script>
-window.initChipFilters({
-  formId: 'search-form',
-  storageKey: window.WK_SEARCH_KEYS.CATS,
-  queryInputId: 'sq',
-  submitOnlyWithQuery: true
-});
-</script>
+<script src="{% static 'home/js/search-page.js' %}" type="module"></script>
 {% endblock %}

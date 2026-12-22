@@ -17,7 +17,7 @@ For the visual reference and icon semantics, always consult [`UI_STANDARDS.html`
 | Shared page partials | `home/templates/home/includes/` |
 | Crispy/Tailwind form templates | `home/templates/tw/` |
 | Shared UI behavior | `home/static/common/js/tw-*.js` |
-| Global application behavior | `home/static/home/js/app.js`; view-specific behavior belongs in view-scoped scripts |
+| Global application behavior | `home/static/home/js/app.js` as the thin ES-module entry point plus focused modules in `home/static/home/js/`; view-specific behavior belongs in view-scoped scripts |
 | Shared ready handler | `window.wkOnReady` in `home/static/common/js/dom-utils.js` |
 | Mobile media query | `window.wkMobileMedia` from `home/static/common/js/breakpoints.js` |
 | Migration history | `docs/TAILWIND_UI_GUIDE.md` |
@@ -60,7 +60,7 @@ Use:
 - `data-view="list|grid|compact"` on view controls;
 - `data-view-container` on the view root;
 - `data-view-only="list|grid|compact"` for view-specific content;
-- `PagePrefs` and `applyView` in `home/static/home/js/app.js` for persistence and switching.
+- `PagePrefs` and `applyView` in `home/static/home/js/page-prefs.js` for persistence and switching.
 
 The list view is compact and shows less information. The grid view may show more content and use taller cards. Do not create a separate module-specific list/grid implementation when the shared toolbar and `tw-proposals-list` can express the page.
 
@@ -261,6 +261,8 @@ window.wkOnReady(function () {
 
 `window.wkOnReady` runs the callback once whether the script loads before or after `DOMContentLoaded`. Keep initializers safe for pages where their target elements are absent and safe to call for dynamic content.
 
+Use `window.wkOnPageContent` for page-specific ES modules that must initialize both on the initial render and after every boosted body swap. Because a module first evaluated inside swapped content can run once immediately and once more for `wk:page-content-loaded`, these callbacks must be idempotent. Delegated `document` listeners may instead be registered once for the lifetime of the persistent document.
+
 Do not add another independent `DOMContentLoaded` listener when an existing shared initializer already handles the component. The shared component scripts in `home/static/common/js/` already implement their own ready-state handling and should not be duplicated.
 
 ### Script ownership and loading
@@ -268,7 +270,7 @@ Do not add another independent `DOMContentLoaded` listener when an existing shar
 - Keep `home/templates/home/base.html` limited to scripts needed across its pages. Load page-specific scripts in their owning templates and verify all consumers before moving shared dependencies.
 - HTMX strips the entire `<head>` of the response when it swaps `<body>` on boost navigation, and scripts in the head never reach the page. Any script a page needs after in-app navigation must therefore be loaded globally in `base.html`; never rely on `{{ form.media }}` or head-only blocks for JavaScript, because they only work after a full page load. Widget scripts that self-initialize and re-initialize on the `wk:page-content-loaded` event (`richtext-input.js`, `textarea-counter.js`, `form-autosave.js`) are designed for global loading and must not also be duplicated through widget `Media`, or they would execute twice on full loads of form pages.
 - Put repeated script dependencies in a shared template include. For example, `home/templates/home/includes/sortable_scripts.html` is used by the dashboard and category-management views that need Sortable.
-- Keep `app.js` for genuinely global behavior. Load any view-scoped script only in the templates that need it.
+- Keep `app.js` as a thin ES-module entry point; implement genuinely global behavior in focused modules under `home/static/home/js/`. `page-prefs.js` is the deliberate early-boot exception loaded as a classic script, because sidebar links must be patched before the first paint; do not import it again in `app.js`. Load any view-scoped script only in the templates that need it.
 - Documents, Activities and Transactions use the same category filter in the shared toolbar. Render the applied choices from `current_categories`, keep the other supported GET values in `category_filter_fields`, and let the view render the filtered list and its links. Use the shared dropdown with native checkboxes and one submit, not client-side card hiding or a separate fetch and history flow.
 - For the three-state sort buttons, use `core.utils.toolbar_sort_items()` with the view's normalized sort, order and supported query state. GET search forms keep the other supported parameters in hidden fields via `query_fields()`. Use `query_url()` to change individual parameters without dropping repeated values; views still decide which filters a navigation action should reset.
 - Use `window.apiFetch()` for compatible same-origin JSON requests. Keep direct `fetch()` where the response is an HTML fragment or has different semantics; do not add a second general request helper.

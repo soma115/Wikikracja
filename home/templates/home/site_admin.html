@@ -1,5 +1,6 @@
 {% extends 'home/base.html' %}
 {% load i18n %}
+{% load static %}
 
 {% block content %}
 <div class="tw-container tw-my-4">
@@ -23,7 +24,7 @@
       <span class="tw-section-heading tw-text-sm">{% trans "Quick links" %}</span>
     </div>
     <div class="tw-card-body">
-      <form method="post" id="tw-quick-link-form" data-preserve-scroll>
+      <form method="post" id="tw-quick-link-form" data-preserve-scroll data-add-title="{% trans 'Add new link' %}" data-edit-title="{% trans 'Edit link' %}" data-add-label="{% trans 'Add' %}" data-save-label="{% trans 'Save' %}">
         {% csrf_token %}
         <input type="hidden" name="save_quick_link" value="1" id="form-action">
 
@@ -47,7 +48,7 @@
           <i class="fas fa-list tw-me-2 tw-text-accent tw-opacity-70"></i>
           {% trans "Existing links" %}
         </div>
-        <div id="quick-links-list" class="tw-flex tw-flex-col tw-gap-2">
+        <div id="quick-links-list" class="tw-flex tw-flex-col tw-gap-2" data-reorder-url="{% url 'group_settings' %}">
           {% for link in quick_links %}
           <div class="tw-quick-link-item tw-flex tw-items-start tw-gap-2 tw-p-2" data-link-id="{{ link.id }}" draggable="true">
             <i class="fas fa-grip-vertical tw-text-muted tw-text-xs tw-opacity-50"></i>
@@ -157,93 +158,7 @@
     </div>
   </div>
 
-  <script>
-  // Edit functionality
-  document.querySelectorAll('.tw-quick-link-edit').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      var linkId = this.dataset.linkId;
-      var title = this.dataset.title;
-      var url = this.dataset.url;
-
-      document.getElementById('quick_link_title').value = title;
-      document.getElementById('quick_link_url').value = url;
-
-      document.getElementById('form-action').name = 'edit_quick_link';
-      document.getElementById('form-action').value = linkId;
-      document.getElementById('form-title').textContent = '{% trans "Edit link" %}';
-      document.getElementById('submit-btn').innerHTML = '<i class="fas fa-check fa-fw tw-me-1"></i>{% trans "Save" %}';
-      document.getElementById('cancel-edit-btn').classList.remove('tw-d-none');
-    });
-  });
-
-  document.getElementById('cancel-edit-btn').addEventListener('click', function() {
-    document.getElementById('quick_link_title').value = '';
-    document.getElementById('quick_link_url').value = '';
-
-    document.getElementById('form-action').name = 'save_quick_link';
-    document.getElementById('form-action').value = '1';
-    document.getElementById('form-title').textContent = '{% trans "Add new link" %}';
-    document.getElementById('submit-btn').innerHTML = '<i class="fas fa-plus fa-fw tw-me-1"></i>{% trans "Add" %}';
-    this.classList.add('tw-d-none');
-  });
-
-  // Drag and drop reordering
-  var list = document.getElementById('quick-links-list');
-  var draggedItem = null;
-
-  list?.addEventListener('dragstart', function(e) {
-    if (e.target.classList.contains('tw-quick-link-item')) {
-      draggedItem = e.target;
-      e.target.classList.add('tw-dragging');
-      e.dataTransfer.effectAllowed = 'move';
-    }
-  });
-
-  list?.addEventListener('dragend', function(e) {
-    if (e.target.classList.contains('tw-quick-link-item')) {
-      e.target.classList.remove('tw-dragging');
-      draggedItem = null;
-      saveOrder();
-    }
-  });
-
-  list?.addEventListener('dragover', function(e) {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-    var target = e.target.closest('.tw-quick-link-item');
-    if (target && target !== draggedItem) {
-      var rect = target.getBoundingClientRect();
-      var midY = rect.top + rect.height / 2;
-      if (e.clientY < midY) {
-        list.insertBefore(draggedItem, target);
-      } else {
-        list.insertBefore(draggedItem, target.nextSibling);
-      }
-    }
-  });
-
-  function saveOrder() {
-    var items = list.querySelectorAll('.tw-quick-link-item');
-    var orderData = [];
-    items.forEach(function(item, index) {
-      orderData.push(item.dataset.linkId);
-    });
-
-    // Send order to server
-    fetch('{% url "group_settings" %}', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
-      },
-      body: 'reorder_quick_links=1&order=' + JSON.stringify(orderData)
-    }).then(function(r) { return r.json(); }).then(function(data) {
-      if (!data.ok) return;
-    }).catch(function(err) {
-      console.error('Error saving order:', err);
-    });
-  }
-  </script>
+  <script src="{% static 'home/js/site-admin-quick-links.js' %}" type="module"></script>
 
 </div>
 {% endblock %}

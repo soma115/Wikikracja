@@ -155,9 +155,9 @@ class Command(TranslatedCommand):
                     job_id = enqueue_email_digest(user_id=user.pk, subject=subject, body=text, html_body=html, headers=unsubscribe_headers(user), digest_at=now.isoformat(), period_key=period_key)
                     log.info(f'Queued digest job {job_id} for user {user.id}')
                 else:
-                    from zzz.email import send_bulk_email_in_thread
+                    from zzz.email import send_bulk_email
 
-                    send_bulk_email_in_thread(
+                    send_bulk_email(
                         [user.email],
                         subject,
                         text,
@@ -167,8 +167,7 @@ class Command(TranslatedCommand):
                         sleep_before=0,
                         per_recipient_sleep=s.EMAIL_SEND_DELAY_SECONDS,
                         raise_on_error=False,
-                        daemon=False,
-                    ).join()
+                    )
 
                     profile.last_email_digest_at = now
                     profile.save(update_fields=['last_email_digest_at'])

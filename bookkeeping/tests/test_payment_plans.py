@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 from decimal import Decimal
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
@@ -12,6 +12,7 @@ from bookkeeping.feed import get_feed_items
 from bookkeeping.forms import PaymentPlanForm
 from bookkeeping.models import Category, Partner, PaymentDue, PaymentPlan, PaymentReminderDelivery, Transaction
 from bookkeeping.services import (
+    _enqueue_payment_reminder,
     _next_payment_date,
     asset_balances,
     cancel_payment_due,
@@ -689,3 +690,132 @@ class PaymentPlanViewTests(TestCase):
 
         self.assertEqual(client.get(reverse('bookkeeping:transaction_list')).status_code, 302)
         self.assertEqual(client.post(reverse('bookkeeping:payment_due_cancel', args=[due.pk])).status_code, 302)
+
+
+class PaymentReminderQueueTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create_user(username='queued-payment-member', email='queued-payment@example.com', password='x')
+        cls.asset = Entity.objects.create(entity_type=Entity.Type.FINANCIAL_ASSET, code='QPAY', name='Queued payment asset', symbol='Q', is_default=True)
+        cls.category = Category.objects.create(name='Queued payment category')
+        cls.partner = Partner.objects.create(name='Queued payment partner')
+
+    def make_due(self, due_date=date(2026, 1, 1)):
+        plan = PaymentPlan.objects.create(
+            name='Queued membership',
+            direction=PaymentPlan.Direction.INCOMING,
+            amount=Decimal('120.00'),
+            entity=self.asset,
+            category=self.category,
+            recurrence=PaymentPlan.Recurrence.ONCE,
+            first_due_date=due_date,
+            next_due_date=None,
+            author=self.user,
+            is_active=False,
+        )
+        return PaymentDue.objects.create(plan=plan, name=plan.name, direction=plan.direction, amount=plan.amount, entity=self.asset, category=self.category, due_date=due_date, debtor=self.user)
+
+    def make_delivery(self, due=None, status=PaymentReminderDelivery.Status.SENDING):
+        due = due or self.make_due()
+        return PaymentReminderDelivery.objects.create(due=due, recipient=self.user, channel=PaymentReminderDelivery.Channel.PUSH, status=status, attempts=1, claimed_at=timezone.now())
+
+    @override_settings(PAYMENT_REMINDER_QUEUE_ENABLED=True)
+    def test_process_queues_reminder_without_sending_it_in_scheduler(self):
+        due = self.make_due()
+
+        with patch('bookkeeping.services._enqueue_payment_reminder') as enqueue, patch('core.notifications.send_payment_due_push') as push:
+            process_payment_reminders(today=date(2026, 1, 1))
+
+        delivery = PaymentReminderDelivery.objects.get(due=due, recipient=self.user)
+        enqueue.assert_called_once()
+        self.assertEqual(enqueue.call_args.args[0].pk, delivery.pk)
+        push.assert_not_called()
+        delivery.refresh_from_db()
+        self.assertEqual(delivery.status, PaymentReminderDelivery.Status.SENDING)
+        self.assertEqual(delivery.attempts, 1)
+
+    @override_settings(PAYMENT_REMINDER_QUEUE_ENABLED=True)
+    def test_process_falls_back_to_direct_reminder_when_enqueue_fails(self):
+        due = self.make_due()
+
+        with patch('bookkeeping.services._enqueue_payment_reminder', side_effect=RuntimeError('Redis unavailable')), patch('core.notifications.send_payment_due_push', return_value=True) as push:
+            process_payment_reminders(today=date(2026, 1, 1))
+
+        push.assert_called_once()
+        delivery = PaymentReminderDelivery.objects.get(due=due, recipient=self.user)
+        self.assertEqual(delivery.status, PaymentReminderDelivery.Status.SENT)
+
+    def test_enqueue_payment_reminder_uses_attempt_scoped_stable_job_id(self):
+        delivery = self.make_delivery()
+        delivery.attempts = 3
+
+        with patch('bookkeeping.services.enqueue_notification_job') as enqueue:
+            _enqueue_payment_reminder(delivery)
+
+        enqueue.assert_called_once_with(
+            job_id=f'payment-reminder:{delivery.pk}:3', kind='payment.reminder', fields={'delivery_id': str(delivery.pk), 'due_id': str(delivery.due_id), 'recipient_id': str(self.user.pk)}
+        )
+
+    def test_notification_worker_delivers_payment_reminder_with_strict_transport(self):
+        delivery = self.make_delivery()
+        job = {'job_id': f'payment-reminder:{delivery.pk}:1', 'kind': 'payment.reminder', 'delivery_id': delivery.pk, 'due_id': delivery.due_id, 'recipient_id': self.user.pk}
+        client = MagicMock()
+        client.exists.return_value = False
+        client.get.return_value = None
+        client.lock.return_value.acquire.return_value = True
+        client.xack.return_value = 1
+
+        from home.management.commands.run_notification_worker import Command
+
+        with patch('core.notifications.send_payment_due_push', return_value=True) as push:
+            Command._process_job(client, '1-0', job)
+
+        push.assert_called_once()
+        self.assertIs(push.call_args.kwargs['raise_errors'], True)
+        self.assertEqual(push.call_args.args[0], self.user)
+        self.assertIn(delivery.due.name, push.call_args.args[2])
+        delivery.refresh_from_db()
+        self.assertEqual(delivery.status, PaymentReminderDelivery.Status.SENT)
+        self.assertIsNotNone(delivery.sent_at)
+        client.xack.assert_called_once()
+        client.xdel.assert_called_once()
+
+    def test_notification_worker_failure_returns_payment_delivery_to_pending(self):
+        delivery = self.make_delivery()
+        job = {'job_id': f'payment-reminder:{delivery.pk}:1', 'kind': 'payment.reminder', 'delivery_id': delivery.pk, 'due_id': delivery.due_id, 'recipient_id': self.user.pk}
+        client = MagicMock()
+        client.exists.return_value = False
+        client.get.return_value = None
+        client.lock.return_value.acquire.return_value = True
+
+        from home.management.commands.run_notification_worker import Command
+
+        with patch('core.notifications.send_payment_due_push', side_effect=RuntimeError('push unavailable')):
+            Command._process_job(client, '1-0', job, max_attempts=3)
+
+        delivery.refresh_from_db()
+        self.assertEqual(delivery.status, PaymentReminderDelivery.Status.PENDING)
+        self.assertEqual(delivery.last_error, 'RuntimeError')
+        client.xack.assert_not_called()
+
+    def test_notification_worker_skips_cancelled_payment_due(self):
+        due = self.make_due()
+        due.cancelled_at = timezone.now()
+        due.save(update_fields=['cancelled_at'])
+        delivery = self.make_delivery(due=due)
+        job = {'job_id': f'payment-reminder:{delivery.pk}:1', 'kind': 'payment.reminder', 'delivery_id': delivery.pk, 'due_id': delivery.due_id, 'recipient_id': self.user.pk}
+        client = MagicMock()
+        client.exists.return_value = False
+        client.get.return_value = None
+        client.lock.return_value.acquire.return_value = True
+        client.xack.return_value = 1
+
+        from home.management.commands.run_notification_worker import Command
+
+        with patch('core.notifications.send_payment_due_push') as push:
+            Command._process_job(client, '1-0', job)
+
+        push.assert_not_called()
+        delivery.refresh_from_db()
+        self.assertEqual(delivery.status, PaymentReminderDelivery.Status.SKIPPED)
+        client.xack.assert_called_once()

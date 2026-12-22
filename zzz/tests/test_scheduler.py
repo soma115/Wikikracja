@@ -5,6 +5,8 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import MagicMock, patch
 
+from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import TestCase as DjangoTestCase
 from django.utils import timezone
 
@@ -173,6 +175,67 @@ class SchedulerStartGuardTest(TestCase):
     def test_http_process_stays_disabled(self):
         with patch.dict(os.environ, {'SCHEDULER_ENABLED': 'false', 'RUN_MAIN': 'false'}), patch('zzz.scheduler.sys.argv', ['daphne', 'zzz.routing:application']):
             self.assertFalse(should_start_scheduler())
+
+
+class SchedulerStartupLoggingTest(TestCase):
+    def test_start_logs_lock_and_process_identity(self):
+        scheduler = MagicMock()
+        with (
+            patch.dict(os.environ, {'SCHEDULER_INSTANCE': 'instance-2', 'SCHEDULER_LOCK_FILE': '/tmp/instance-2-scheduler.lock'}),
+            patch('zzz.scheduler.sys.argv', ['manage.py', 'run_scheduler']),
+            patch('zzz.scheduler._acquire_scheduler_lock', return_value=object()),
+            patch('zzz.scheduler.BackgroundScheduler', return_value=scheduler),
+            patch('zzz.scheduler._scheduler_lock_fd', None),
+            self.assertLogs('zzz.scheduler', level='INFO') as logs,
+        ):
+            _start_scheduler()
+
+        self.assertTrue(any('Acquired scheduler lock path=/tmp/instance-2-scheduler.lock instance=instance-2 pid=' in message for message in logs.output))
+        self.assertTrue(any('APScheduler started successfully instance=instance-2 pid=' in message and ' command=run_scheduler' in message for message in logs.output))
+
+    def test_lock_skip_logs_path_instance_and_process_identity(self):
+        with (
+            patch.dict(os.environ, {'SCHEDULER_INSTANCE': 'instance-4', 'SCHEDULER_LOCK_FILE': '/tmp/instance-4-scheduler.lock'}),
+            patch('zzz.scheduler._acquire_scheduler_lock', return_value=None),
+            self.assertLogs('zzz.scheduler', level='INFO') as logs,
+        ):
+            self.assertIsNone(_start_scheduler())
+
+        self.assertTrue(any('skipping initialization path=/tmp/instance-4-scheduler.lock instance=instance-4 pid=' in message for message in logs.output))
+
+
+class RunSchedulerCommandTest(TestCase):
+    def test_requires_scheduler_enabled_before_update_site(self):
+        with (
+            patch('zzz.management.commands.run_scheduler.should_start_scheduler', return_value=False),
+            patch('zzz.management.commands.run_scheduler.call_command') as inner_call_command,
+            self.assertRaisesRegex(CommandError, 'run_scheduler requires SCHEDULER_ENABLED=true'),
+        ):
+            call_command('run_scheduler')
+
+        inner_call_command.assert_not_called()
+
+    def test_reports_lock_failure_when_scheduler_does_not_start(self):
+        with (
+            patch('zzz.management.commands.run_scheduler.should_start_scheduler', return_value=True),
+            patch('zzz.management.commands.run_scheduler.call_command'),
+            patch('zzz.management.commands.run_scheduler.start_scheduler', return_value=None),
+            self.assertRaisesRegex(CommandError, 'the lock is already held or unavailable'),
+        ):
+            call_command('run_scheduler')
+
+    def test_stops_scheduler_on_keyboard_interrupt(self):
+        scheduler = MagicMock()
+        with (
+            patch('zzz.management.commands.run_scheduler.should_start_scheduler', return_value=True),
+            patch('zzz.management.commands.run_scheduler.call_command'),
+            patch('zzz.management.commands.run_scheduler.start_scheduler', return_value=scheduler),
+            patch('zzz.management.commands.run_scheduler.stop_scheduler') as stop_scheduler,
+            patch('zzz.management.commands.run_scheduler.time.sleep', side_effect=KeyboardInterrupt),
+        ):
+            call_command('run_scheduler')
+
+        stop_scheduler.assert_called_once_with()
 
 
 class SchedulerCommandMonitoringTest(TestCase):

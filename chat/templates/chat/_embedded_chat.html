@@ -38,18 +38,7 @@ Użycie:
 {{ MESSAGE_MAX_LENGTH|default:500|json_script:"ec-chat-message-max-length" }}
 {{ UPLOAD_IMAGE_MAX_SIZE_MB|json_script:"ec-chat-upload-max-size-mb" }}
 {{ UPLOAD_IMAGE_MAX_SIZE_MESSAGE|json_script:"ec-chat-upload-max-size-message" }}
-<script>
-  if (typeof window.SITE_SETTINGS === 'undefined') {
-      window.SITE_SETTINGS = {
-          messageMaxLength: window.readJsonScript('ec-chat-message-max-length'),
-          uploadImageMaxSizeMb: window.readJsonScript('ec-chat-upload-max-size-mb'),
-          uploadImageMaxSizeMessage: window.readJsonScript('ec-chat-upload-max-size-message'),
-      };
-  }
-  if (typeof window.TRANSLATIONS === 'undefined') {
-      window.TRANSLATIONS = window.readJsonScript('ec-chat-translations');
-  }
-</script>
+<script src="{% static 'chat/js/chat-config.js' %}"></script>
 <script src="{% static 'chat/js/ejs.min.js' %}"></script>
 <script src="{% static 'chat/js/chat-embedded.js' %}" type="module"></script>
 {% endif %}

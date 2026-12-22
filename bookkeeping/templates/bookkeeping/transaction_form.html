@@ -1,5 +1,6 @@
 {% extends 'bookkeeping/menu.html' %}
 {% load i18n %}
+{% load static %}
 {% load crispy_forms_tags %}
 
 {% block bookkeeping %}
@@ -63,25 +64,5 @@
 <script type="application/json" id="asset-decimal-places">
   {{ asset_decimal_places_json|safe }}
 </script>
-<script>
-  (function () {
-    var entityDecimalPlaces = window.readJsonScript('asset-decimal-places', {});
-    var entitySelect = document.getElementById('id_entity');
-    var amountInput = document.getElementById('id_amount');
-
-    function updateAmountStep() {
-      if (!entitySelect || !amountInput) return;
-      var entityId = entitySelect.value;
-      var dp = entityDecimalPlaces[entityId];
-      if (dp === undefined) dp = 2;
-      var step = dp === 0 ? '1' : ('0.' + '0'.repeat(dp - 1) + '1');
-      amountInput.setAttribute('step', step);
-    }
-
-    if (entitySelect) {
-      entitySelect.addEventListener('change', updateAmountStep);
-      updateAmountStep();
-    }
-  })();
-</script>
+<script src="{% static 'bookkeeping/js/transaction-form.js' %}" type="module"></script>
 {% endblock %}

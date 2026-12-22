@@ -28,18 +28,19 @@
     var submitIcon = document.querySelector('[data-subtask-save-icon]');
     if (!form || !title || !modalTitle || !submitLabel || !submitIcon) return;
 
-    var i18n = window.TASK_SUBTASK_I18N || {};
+    var modal = document.getElementById('editSubtaskModal');
+    var i18n = modal ? modal.dataset : {};
     if (editButton) {
       form.action = editButton.dataset.editUrl;
       title.value = editButton.dataset.subtaskTitle || '';
-      modalTitle.textContent = i18n.edit_title || '';
-      submitLabel.textContent = i18n.save_label || '';
+      modalTitle.textContent = i18n.editTitle || '';
+      submitLabel.textContent = i18n.saveLabel || '';
       submitIcon.className = 'fas fa-floppy-disk fa-fw';
     } else {
       form.action = addButton.dataset.addUrl;
       title.value = '';
-      modalTitle.textContent = i18n.add_title || '';
-      submitLabel.textContent = i18n.add_label || '';
+      modalTitle.textContent = i18n.addTitle || '';
+      submitLabel.textContent = i18n.addLabel || '';
       submitIcon.className = 'fas fa-plus fa-fw';
     }
   }
@@ -66,7 +67,10 @@
 
   function initSubtaskSorting() {
     var lists = Array.from(document.querySelectorAll('[data-subtask-sort-list]'));
-    if (!lists.length || !window.TASK_SUBTASK_REORDER_URL || typeof window.initSortableList !== 'function') return;
+    var detail = document.querySelector('[data-task-detail]');
+    var reorderUrl = detail && detail.dataset.subtaskReorderUrl;
+    var taskId = detail && detail.dataset.taskId;
+    if (!lists.length || !reorderUrl || typeof window.initSortableList !== 'function') return;
 
     var expandedParent = null;
     var expandedParentPaddingClass = 'tw-pb-[var(--subtask-drag-space)]';
@@ -143,11 +147,11 @@
 
     lists.forEach(function (list) {
       window.initSortableList(list, {
-        reorderUrl: window.TASK_SUBTASK_REORDER_URL,
+        reorderUrl: reorderUrl,
         handle: '[data-subtask-handle]',
         forceFallback: true,
         group: {
-          name: 'task-subtasks-' + window.TASK_ID,
+          name: 'task-subtasks-' + taskId,
           pull: true,
           put: function (to, from, dragEl) {
             if (!to.el.dataset.parentId) return true;

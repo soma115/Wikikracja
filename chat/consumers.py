@@ -6,9 +6,8 @@ from django.contrib.auth import get_user_model
 
 from core.notifications import NOTIF_LOG_TAG
 from core.presence import PRESENCE_GROUP, get_presence_status, record_presence
-from core.realtime_state_registry import collect_realtime_initial_state
+from core.realtime_state_registry import collect_realtime_group_names, collect_realtime_initial_state
 from core.utils import get_avatar_url
-from obywatele.services import citizens_audio_room_state_group_name
 
 from .command_handlers import ChatCommandHandlers
 from .exceptions import ClientError
@@ -69,8 +68,9 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
 
             # join personal group for user-targeted pushes (e.g. unread count)
             await self.channel_layer.group_add(f"user_{self.scope['user'].id}", self.channel_name)
-            self.citizens_audio_room_group = citizens_audio_room_state_group_name()
-            await self.channel_layer.group_add(self.citizens_audio_room_group, self.channel_name)
+            self.realtime_groups = tuple(await database_sync_to_async(collect_realtime_group_names)())
+            for group_name in self.realtime_groups:
+                await self.channel_layer.group_add(group_name, self.channel_name)
 
             # send current unread count and own presence immediately on connect
             count = await self.room_repo.get_unread_count()
@@ -105,9 +105,8 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
                 pass
 
         await self.channel_layer.group_discard(PRESENCE_GROUP, self.channel_name)
-        room_group = getattr(self, 'citizens_audio_room_group', None)
-        if room_group:
-            await self.channel_layer.group_discard(room_group, self.channel_name)
+        for group_name in getattr(self, 'realtime_groups', ()):
+            await self.channel_layer.group_discard(group_name, self.channel_name)
         # leave personal group
         await self.channel_layer.group_discard(f"user_{self.scope['user'].id}", self.channel_name)
 

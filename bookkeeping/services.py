@@ -11,6 +11,7 @@ from calendar import monthrange
 from datetime import timedelta
 from decimal import Decimal
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.db import transaction as db_transaction
@@ -19,6 +20,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from core.notification_queue import enqueue_notification_job
 from core.signals import transaction_created
 from core.utils import build_site_url
 from obywatele.models import Uzytkownik
@@ -376,6 +378,48 @@ def cancel_payment_due(due_id, user):
     return due
 
 
+def _payment_reminder_message(due):
+    due_url = reverse('bookkeeping:payment_due_detail', kwargs={'pk': due.pk})
+    title = _('Payment due')
+    body = f'{due.name}: {due.amount} {due.entity.symbol} — {due.due_date:%d.%m.%Y}\n{build_site_url(due_url)}'
+    return title, body, due_url
+
+
+def _enqueue_payment_reminder(delivery):
+    job_id = f'payment-reminder:{delivery.pk}:{delivery.attempts}'
+    return enqueue_notification_job(job_id=job_id, kind='payment.reminder', fields={'delivery_id': str(delivery.pk), 'due_id': str(delivery.due_id), 'recipient_id': str(delivery.recipient_id)})
+
+
+def deliver_payment_reminder_job(job):
+    from core.notifications import send_payment_due_push
+
+    delivery = PaymentReminderDelivery.objects.select_related('due', 'due__entity', 'due__payment_transaction', 'recipient').filter(pk=job['delivery_id']).first()
+    if delivery is None:
+        return 'missing'
+    if delivery.due_id != job['due_id'] or delivery.recipient_id != job['recipient_id']:
+        raise ValueError('Payment reminder job no longer matches its delivery row')
+    if delivery.status in (PaymentReminderDelivery.Status.SENT, PaymentReminderDelivery.Status.SKIPPED):
+        return 'skipped'
+
+    due = delivery.due
+    recipient = delivery.recipient
+    if not recipient.is_active or due.cancelled_at or due.is_paid:
+        PaymentReminderDelivery.objects.filter(pk=delivery.pk).update(status=PaymentReminderDelivery.Status.SKIPPED, claimed_at=None, sent_at=None, last_error='')
+        return 'skipped'
+
+    title, body, due_url = _payment_reminder_message(due)
+    try:
+        sent = send_payment_due_push(recipient, title, body, due_url, due.pk, raise_errors=True)
+    except Exception as error:
+        PaymentReminderDelivery.objects.filter(pk=delivery.pk).update(status=PaymentReminderDelivery.Status.PENDING, claimed_at=None, last_error=type(error).__name__)
+        raise
+
+    PaymentReminderDelivery.objects.filter(pk=delivery.pk).update(
+        status=PaymentReminderDelivery.Status.SENT if sent else PaymentReminderDelivery.Status.SKIPPED, claimed_at=None, sent_at=timezone.now() if sent else None, last_error=''
+    )
+    return 'sent' if sent else 'skipped'
+
+
 def process_payment_reminders(today=None):
     from core.notifications import send_payment_due_push
 
@@ -397,9 +441,7 @@ def process_payment_reminders(today=None):
             recipients = [due.treasurer] if due.treasurer and due.treasurer.is_active else []
         if not recipients:
             continue
-        due_url = reverse('bookkeeping:payment_due_detail', kwargs={'pk': due.pk})
-        title = _('Payment due')
-        body = f'{due.name}: {due.amount} {due.entity.symbol} — {due.due_date:%d.%m.%Y}\n{build_site_url(due_url)}'
+        title, body, due_url = _payment_reminder_message(due)
         for recipient in recipients:
             channels = (PaymentReminderDelivery.Channel.PUSH,)
             for channel in channels:
@@ -416,6 +458,15 @@ def process_payment_reminders(today=None):
                     delivery.claimed_at = now
                     delivery.attempts += 1
                     delivery.save(update_fields=['status', 'claimed_at', 'attempts'])
+                queued = False
+                if settings.PAYMENT_REMINDER_QUEUE_ENABLED:
+                    try:
+                        _enqueue_payment_reminder(delivery)
+                        queued = True
+                    except Exception:
+                        log.warning('Payment reminder queue enqueue failed due=%s recipient=%s channel=%s; falling back to direct delivery', due.pk, recipient.pk, channel, exc_info=True)
+                if queued:
+                    continue
                 try:
                     sent = send_payment_due_push(recipient, title, body, due_url, due.pk)
                     PaymentReminderDelivery.objects.filter(pk=delivery.pk).update(

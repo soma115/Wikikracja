@@ -21,6 +21,20 @@ describe('wkOnReady', () => {
   });
 });
 
+
+describe('wkOnPageContent', () => {
+  test('runs for the current page and after boosted content loads', () => {
+    Object.defineProperty(document, 'readyState', { configurable: true, value: 'complete' });
+    const callback = jest.fn();
+
+    window.wkOnPageContent(callback);
+    document.dispatchEvent(new CustomEvent('wk:page-content-loaded'));
+
+    expect(callback).toHaveBeenCalledTimes(2);
+    delete document.readyState;
+  });
+});
+
 describe('submit-once button', () => {
   test('submits through requestSubmit so form submit handlers run', () => {
     document.body.innerHTML = '<form><button type="submit" data-tw-submit-once>Save</button></form>';
@@ -36,6 +50,35 @@ describe('submit-once button', () => {
 
     expect(submitHandler).toHaveBeenCalledTimes(1);
     expect(button.disabled).toBe(true);
+  });
+});
+
+
+describe('native confirm action', () => {
+  afterEach(() => {
+    delete window.confirm;
+    document.body.innerHTML = '';
+  });
+
+  test('cancels activation when confirm returns false', () => {
+    document.body.innerHTML = '<form><button type="submit" data-tw-native-confirm="Sure?" type="button">Remove</button></form>';
+    window.confirm = jest.fn(() => false);
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
+
+    document.querySelector('button').dispatchEvent(event);
+
+    expect(window.confirm).toHaveBeenCalledWith('Sure?');
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  test('allows activation when confirm returns true', () => {
+    document.body.innerHTML = '<form><button type="submit" data-tw-native-confirm="Sure?" type="button">Remove</button></form>';
+    window.confirm = jest.fn(() => true);
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
+
+    document.querySelector('button').dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(false);
   });
 });
 

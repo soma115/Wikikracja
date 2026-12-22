@@ -1,7 +1,7 @@
 # Plan: porządkowanie architektury modularnej
 
 Data utworzenia: 2026-12-22  
-Status: plan do zatwierdzenia; powstał po przeglądzie architektury i uwagach użytkownika
+Status: w realizacji; zakończono fazy 0–2, 4.1–4.3 oraz etap 1 fazy 3
 
 ## 1. Ustalenia z użytkownikiem
 
@@ -205,7 +205,7 @@ Cel: zastąpić fire-and-forget wątki trwałym, retryable mechanizmem tam, gdzi
   4. payment reminders — kandydat do kolejki po digestach;
   5. chat notifications — już mają Redis Streams, do ujednolicenia bez regresji.
 
-Klasyfikacja obecnych ścieżek: e-mail potwierdzenia adresu pozostaje synchroniczny; broadcasty domenowe FCM/WebSocket pozostają poza etapem 1; digest jest pierwszym jobem Redis Streams; przypomnienia o płatnościach pozostają synchroniczne do etapu 3; powiadomienia czatu zachowują osobny worker i logikę scalania/cooldownu.
+Klasyfikacja obecnych ścieżek: e-mail potwierdzenia adresu pozostaje synchroniczny; digest jest pierwszym jobem Redis Streams; nienasycone broadcasty domenowe FCM/WebSocket są drugim jobem za osobną flagą; przypomnienia o płatnościach są trzecim jobem za osobną flagą; powiadomienia czatu zachowują osobny worker i logikę scalania/cooldownu.
 
 ### 3.2 Wspólne prymitywy Redis Streams
 
@@ -220,25 +220,27 @@ Klasyfikacja obecnych ścieżek: e-mail potwierdzenia adresu pozostaje synchroni
   - licznik prób i informację o ostatnim błędzie.
 - [x] Dodać obsługę poison messages: po limicie prób przenoszenie do stream/key failed z powodem, bez nieskończonej pętli.
 
-Payload digestu zawiera wyrenderowaną treść e-maila, ale nie zapisuje adresu odbiorcy (worker pobiera aktualny adres po `user_id`). Po ack treść jest usuwana ze streamu; dead-letter przechowuje wyłącznie metadane i klasę błędu. Surowe głosy referendum, kody ani wybory nie są jobami tej kolejki.
+Payload digestu zawiera wyrenderowaną treść e-maila, ale nie zapisuje adresu odbiorcy (worker pobiera aktualny adres po `user_id`). Payload payment reminder zawiera wyłącznie identyfikatory delivery/due/recipient, a worker odtwarza aktualny stan i treść z bazy. Po ack treść jest usuwana ze streamu; dead-letter przechowuje wyłącznie metadane i klasę błędu. Surowe głosy referendum, kody ani wybory nie są jobami tej kolejki.
 
 ### 3.3 Worker i wdrożenie
 
 - [x] Dodać command `run_notification_worker` dla powiadomień ogólnych.
 - [x] Zdecydować, czy worker czatu i worker ogólny pozostają osobnymi procesami, czy jeden proces obsługuje kilka streamów. Kryterium: izolacja awarii i prostota deploymentu.
 - [x] Zaktualizować `docker-compose.yml` jako środowisko deweloperskie.
-- [ ] Przygotować osobną zmianę GitOps dla produkcyjnego workloadu workera.
+- [x] Przygotować osobną zmianę GitOps dla produkcyjnego workloadu workera.
 - [x] Dodać logowanie `job_id`, typu, liczby prób, wyniku i czasu dostarczenia; bez logowania treści wrażliwych.
 
 ### 3.4 Migracja zachowania po etapach
 
 - [x] Etap 1: digest email.
-- [ ] Etap 2: nienasycone broadcasty FCM/WebSocket.
-- [ ] Etap 3: payment reminders.
+- [x] Etap 2: nienasycone broadcasty FCM/WebSocket.
+- [x] Etap 3: payment reminders.
 - [x] Etap 4: decyzja, czy chat przechodzi na wspólny worker, czy zostaje wyspecjalizowany.
-- [ ] Każdy etap za flagą konfiguracyjną lub jasnym feature switchem, z możliwością szybkiego powrotu.
+- [x] Każdy etap za flagą konfiguracyjną lub jasnym feature switchem, z możliwością szybkiego powrotu.
 - [x] Etap 1 ma flagę `DIGEST_EMAIL_QUEUE_ENABLED`, domyślnie wyłączoną; produkcyjne włączenie wymaga osobnej zmiany GitOps dodającej worker.
-- [ ] Usunąć wątki fire-and-forget dopiero po udanym przejściu etapu.
+- [x] Etap 2 ma flagę `NOTIFICATION_BROADCAST_QUEUE_ENABLED`, domyślnie wyłączoną; produkcyjne włączenie wymaga wdrożonego workera ogólnego, a błąd enqueue powoduje fallback do dotychczasowej bezpośredniej ścieżki.
+- [x] Etap 3 ma flagę `PAYMENT_REMINDER_QUEUE_ENABLED`, domyślnie wyłączoną; worker dostarcza po ID z bazy, a scheduler może powtórzyć enqueue po utracie RAM-only kolejki dzięki trwałemu `PaymentReminderDelivery`.
+- [x] Usunąć wątki fire-and-forget dopiero po udanym przejściu etapu.
 
 ### 3.5 Gwarancje
 
@@ -254,22 +256,22 @@ Cel: usunąć najważniejsze zależności zwrotne bez wielkiej migracji modeli.
 
 ### 4.1 Rejestr źródeł pokoi dyskusyjnych
 
-- [ ] Rozszerzyć istniejący mechanizm `register_room_permission_checker` albo dodać obok niego rejestr źródeł dyskusji.
-- [ ] Interfejs ma pozwalać domenie zarejestrować:
+- [x] Rozszerzyć istniejący mechanizm `register_room_permission_checker` albo dodać obok niego rejestr źródeł dyskusji.
+- [x] Interfejs ma pozwalać domenie zarejestrować:
   - `app_label`,
   - fabrykę queryset/iterator obiektów,
   - checker uprawnień,
   - opcjonalne reguły naprawy membershipu.
-- [ ] Rejestracja odbywa się w `apps.py` aplikacji domenowej; `chat` nie importuje modeli domen.
-- [ ] Przepisać `repair_discussion_rooms` tak, aby korzystał z rejestru zamiast `model_map` z bezpośrednimi importami `Post`, `Decyzja`, `Survey`, `Task`.
-- [ ] Zachować obecne opcje `--audit`, `--dry-run`, `--repair-source-data` i wymóg potwierdzenia backupu.
+- [x] Rejestracja odbywa się w `apps.py` aplikacji domenowej; `chat` nie importuje modeli domen.
+- [x] Przepisać `repair_discussion_rooms` tak, aby korzystał z rejestru zamiast `model_map` z bezpośrednimi importami `Post`, `Decyzja`, `Survey`, `Task`.
+- [x] Zachować obecne opcje `--audit`, `--dry-run`, `--repair-source-data` i wymóg potwierdzenia backupu.
 
 ### 4.2 Rejestr integracji pokoju audio i stanu początkowego WebSocket
 
-- [ ] Zastąpić bezpośrednie importy `obywatele.services` w `chat` providerem rejestrowanym przez `obywatele`.
-- [ ] Dla stanu transkrypcji w `ChatConsumer` wprowadzić generyczny provider initial state albo inny minimalny mechanizm rejestracyjny.
-- [ ] `meetings` rejestruje swój stan zamiast być importowanym przez `chat`.
-- [ ] Nie zmieniać formatu websocketowych komunikatów.
+- [x] Zastąpić bezpośrednie importy `obywatele.services` w `chat` providerem rejestrowanym przez `obywatele`.
+- [x] Dla stanu transkrypcji w `ChatConsumer` wprowadzić generyczny provider initial state albo inny minimalny mechanizm rejestracyjny.
+- [x] `meetings` rejestruje swój stan zamiast być importowanym przez `chat`.
+- [x] Nie zmieniać formatu websocketowych komunikatów.
 
 ### 4.3 Separacja preferencji powiadomień
 
@@ -295,37 +297,43 @@ Cel: zmniejszyć kruchość hx-boost/lifecycle i ilość inline JS, zachowując 
 
 ### 5.1 Inline scripts
 
-- [ ] Zinwentaryzować 26 inline bloków `<script>` i sklasyfikować je jako:
+- [x] Zinwentaryzować inline bloki `<script>` i sklasyfikować je jako:
   - konfigurację danych,
   - inicjalizację modułu,
   - logikę do przeniesienia,
   - przypadki do usunięcia jako martwe.
-- [ ] Dane konfiguracyjne przenosić do `data-*` albo `<script type="application/json">`.
-- [ ] Wykonywalny inline JS przenosić do modułów ES.
-- [ ] Docelowy stan: zero wykonywalnych inline bloków poza jawnie udokumentowanymi wyjątkami.
+
+  Inwentaryzacja 2026-12-22 znalazła 25 bloków bez `src`, w tym 24 produkcyjne; dokumentacyjny `docs/UI_STANDARDS.html` jest wyjątkiem demonstracyjnym. Nie stwierdzono oczywistego martwego kodu. Konfiguracja danych: `base.html` (URL-e akcji, presence i18n), `chat/chat.html`, `chat/_embedded_chat.html`, `tasks/task_detail.html` (i18n oraz URL/ID reorder). Wczesna inicjalizacja lub montaż: `base.html` (anti-FOUC theme, przywracanie URL aktywności, konfiguracja HTMX, patch linków sidebaru, pozycjonowanie toastów), `home/home.html` (sortowalny dashboard), `home/search.html` i `home/activity.html` (chip filters), `tasks/task_form.html` (popover). Logika do przeniesienia: karuzela dokumentów, kalendarz dashboardu, link „moje zadania”, kalendarz/filtr dnia wydarzeń, mark-all-read, quick links w `site_admin`, avatar profilu, toggle push osoby, krok kwoty transakcji, potwierdzenie usunięcia e-maila.
+- [x] Dane konfiguracyjne przenosić do `data-*` albo `<script type="application/json">`.
+- [x] Wykonywalny inline JS przenosić do modułów ES.
+- [x] Docelowy stan: zero wykonywalnych inline bloków poza jawnie udokumentowanymi wyjątkami.
+
+  Osiągnięty stan 2026-12-22: produkcyjne szablony nie zawierają wykonywalnych inline skryptów; jedynym wyjątkiem jest demonstracyjny `docs/UI_STANDARDS.html`. Kontrola jest egzekwowana przez `scripts/regression_scan.py` w pre-commit i CI.
 
 ### 5.2 Podział `app.js` przyrostowo
 
-- [ ] Zacząć od niezależnych liści o niskim ryzyku:
+- [x] Zacząć od niezależnych liści o niskim ryzyku:
   - theme,
   - walidacja rozmiaru plików,
   - activity feed layout,
   - quick links,
   - topbar search.
-- [ ] Następnie wydzielić moduły większego ryzyka:
+- [x] Następnie wydzielić moduły większego ryzyka:
   - PagePrefs,
   - responsive controls,
   - link titles,
   - akcje feedu,
   - nawigacja/lifecycle bootstrap.
-- [ ] `app.js` ma zostać cienkim bootstrap/mount orchestratorem; nie dokładać do niego nowej logiki.
-- [ ] Nie zmieniać publicznego zachowania `wk:page-content-loaded` bez osobnego planu.
-- [ ] Każdy wydzielony fragment testować w Jest jako logikę oddzieloną od DOM, zgodnie z obecną konwencją.
+- [x] `app.js` ma zostać cienkim bootstrap/mount orchestratorem; nie dokładać do niego nowej logiki.
+- [x] Nie zmieniać publicznego zachowania `wk:page-content-loaded` bez osobnego planu.
+- [x] Każdy wydzielony fragment testować w Jest jako logikę oddzieloną od DOM, zgodnie z obecną konwencją.
 
 ### 5.3 Największe moduły funkcjonalne
 
-- [ ] Po `app.js` rozważyć `chat.js` i `citizens_list.js`, ale dopiero na podstawie inwentaryzacji odpowiedzialności.
-- [ ] Nie wykonywać dużego przepisywania czatu; wydzielać tylko wyraźnie niezależne części.
+- [x] Po `app.js` rozważyć `chat.js` i `citizens_list.js`, ale dopiero na podstawie inwentaryzacji odpowiedzialności.
+- [x] Nie wykonywać dużego przepisywania czatu; wydzielać tylko wyraźnie niezależne części.
+
+  Inwentaryzacja 2026-12-22: `chat.js` (1678 linii) łączy routing pokoi i filtry listy, mount/unmount przy boostowanej nawigacji, singleton WebSocket, join/leave, renderowanie wiadomości oraz współdzielony stan odpowiedzi, reakcji, głosów, read-by i szkiców. `citizens_list.js` (2796 linii) jest przede wszystkim kontrolerem globalnego pokoju audio LiveKit: sesji/własności, reconnectów, jakości połączenia, floor, synchronizacji transkrypcji i publikowania mikrofonu; dodatkowo zawiera udostępnianie ekranu z overlayem oraz mniejszą, względnie niezależną część listy obywateli (wyszukiwarka, odświeżanie presence i ukrywanie nazw). W tej fazie nie wydzielono z nich kodu: obie części mają gęsto sprzężony stan, a audio/floor było równolegle rozwijane, więc koszt i ryzyko mechanicznego rozcięcia przewyższały korzyść. Ewentualne kolejne wydzielenia powinny zaczynać się od czystych pomocników z osobnymi testami, nie od przepisywania lifecycle czatu ani audio.
 
 Kryteria zakończenia:
 
@@ -337,11 +345,13 @@ Kryteria zakończenia:
 
 Ponieważ federacja zakłada niezależne instancje utrzymywane przez różne grupy, nie projektujemy rozproszonego schedulera multi-node. Zakres ograniczamy do higieny operacyjnej.
 
-- [ ] Udokumentować kanoniczny model procesów: HTTP/Daphne, worker powiadomień, `run_scheduler`.
-- [ ] Ustawić produkcyjny scheduler wyłącznie jako dedykowany workload `run_scheduler`.
-- [ ] Zweryfikować, że proces HTTP nie startuje schedulera.
-- [ ] Dodać prostą obserwowalność: log startu, lock acquired/skipped, czas zadań, ostatni błąd.
-- [ ] Nie implementować multi-node locking poza obecną blokadą plikową, dopóki model jednej instancji na serwer/grupę tego nie wymaga.
+- [x] Udokumentować kanoniczny model procesów: HTTP/Daphne, worker powiadomień, `run_scheduler`.
+- [x] Ustawić produkcyjny scheduler wyłącznie jako dedykowany workload `run_scheduler`.
+- [x] Zweryfikować, że proces HTTP nie startuje schedulera.
+- [x] Dodać prostą obserwowalność: log startu, lock acquired/skipped, czas zadań, ostatni błąd.
+- [x] Nie implementować multi-node locking poza obecną blokadą plikową, dopóki model jednej instancji na serwer/grupę tego nie wymaga.
+
+Stan 2026-12-22: `docs/DEPLOYMENT_INSTRUCTIONS.md` opisuje kanoniczny model procesów, invariant `SCHEDULER_ENABLED=true` wyłącznie dla workloadu `run_scheduler` oraz logi operacyjne. W `flux-cluster` wspólny ConfigMap ma `SCHEDULER_ENABLED: "false"`; wszystkie 14 manifestów `scheduler.yaml` uruchamia `run_scheduler` z `SCHEDULER_ENABLED=true`, a żaden manifest poza `scheduler.yaml` nie ustawia tej flagi na `true`. HTTP/Daphne jest dodatkowo zabezpieczone testem `test_http_process_stays_disabled`. Docker Compose odzwierciedla ten podział: dodano osobny serwis `scheduler`, a web oraz oba workery mają jawne `SCHEDULER_ENABLED=false`. Logi startu/locka zawierają ścieżkę locka, instancję i PID, a `run_scheduler` rozróżnia wyłączenie flagi od zajętego locka. Nie dodawano multi-node locking.
 
 Kryterium zakończenia: operator instancji może jednoznacznie stwierdzić, który proces powinien być uruchomiony i czy scheduler żyje.
 
@@ -398,12 +408,14 @@ Dla `meetings` dodatkowo:
 
 # Kryteria zamknięcia całego planu
 
-- [ ] `core` nie importuje modeli aplikacji domenowych.
-- [ ] `chat` nie importuje aplikacji domenowych w produkcyjnym kodzie.
-- [ ] Transkrypcja i analiza spotkań nie leżą w `core` ani `board`.
-- [ ] Kontrola importów działa w CI i nie dopuściła do wzrostu baseline.
-- [ ] Fire-and-forget wątki powiadomień objętych zakresem zostały zastąpione retryable workerem albo świadomie udokumentowane jako synchroniczne.
-- [ ] Surowe głosy referendum nadal nie trafiają do SQL/outbox/logów.
+- [x] `core` nie importuje modeli aplikacji domenowych.
+- [x] `chat` nie importuje aplikacji domenowych w produkcyjnym kodzie.
+- [x] Transkrypcja i analiza spotkań nie leżą w `core` ani `board`.
+- [x] Kontrola importów działa w CI i nie dopuściła do wzrostu baseline.
+- [x] Fire-and-forget wątki powiadomień objętych zakresem zostały zastąpione retryable workerem albo świadomie udokumentowane jako synchroniczne.
+- [x] Surowe głosy referendum nadal nie trafiają do SQL/outbox/logów.
 - [x] `core/notifications.py` nie jest już god-objectem mieszającym transport, politykę i receiver sygnałów.
-- [ ] Wykonywalne inline skrypty są usunięte albo wyjątkowo udokumentowane.
-- [ ] Model procesów produkcyjnych jest opisany i zrozumiały dla niezależnego operatora instancji.
+- [x] Wykonywalne inline skrypty są usunięte albo wyjątkowo udokumentowane.
+- [x] Model procesów produkcyjnych jest opisany i zrozumiały dla niezależnego operatora instancji.
+
+Stan zamknięcia 2026-12-22: pełny `scripts/run_tests.py` z Playwright przechodzi (1831 testów pytest, 512 testów Jest w 67 suitach, 67 testów Playwright zaliczonych i 18 pominiętych). Invariant referendum został zweryfikowany jako brak skorelowanego zapisu kodu lub wyboru z użytkownikiem/czasem oddania głosu; istniejący, zamierzony mechanizm tasowanego zapisu `VoteCode` dopiero po zamknięciu referendum pozostał bez zmian. Pozostała jedna jawna pozycja listy przejściowej `glosowania/management/commands/vote.py -> zzz`, objęta późniejszym refaktorem maszyny referendum poza zakresem tego planu.

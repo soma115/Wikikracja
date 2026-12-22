@@ -77,6 +77,24 @@ class NavigationContextTest(TestCase):
         self.assertEqual(items['chat:chat']['active_class'], 'tw-active')
 
 
+class BaseTemplateBootTest(TestCase):
+    def test_page_prefs_loads_before_app_and_sidebar_restore(self):
+        user = User.objects.create_user(username='base-boot', password='pass')
+        self.client.force_login(user)
+
+        response = self.client.get(reverse('home'))
+
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        page_prefs_position = html.index('/static/home/js/page-prefs.js')
+        app_position = html.index('/static/home/js/app.js')
+        sidebar_restore_position = html.index('/static/home/js/sidebar-prefs-restore.js')
+        self.assertLess(page_prefs_position, app_position)
+        self.assertLess(page_prefs_position, sidebar_restore_position)
+        self.assertIn('<script src="/static/home/js/page-prefs.js"></script>', html)
+        self.assertIn('<script src="/static/home/js/app.js" type="module"></script>', html)
+
+
 class QuickLinkSettingsTest(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='quick-links', password='pass')

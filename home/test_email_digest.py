@@ -1,7 +1,6 @@
 """Tests for the email activity digest and new push notification types."""
 
 import secrets
-import threading
 from datetime import datetime
 from datetime import timedelta as td
 from unittest.mock import patch
@@ -47,14 +46,6 @@ def test_weekly_digest_period_starts_on_saturday():
 
     assert _period_start(saturday, 'weekly') == timezone.make_aware(datetime(2026, 9, 5, 8, 0, 0))
     assert _period_start(friday, 'weekly') == timezone.make_aware(datetime(2026, 8, 29, 8, 0, 0))
-
-
-def _drain_threads():
-    main = threading.main_thread()
-    for t in threading.enumerate():
-        if t is main or not t.daemon:
-            continue
-        t.join(timeout=5)
 
 
 @pytest.fixture
@@ -532,7 +523,6 @@ class SendEmailDigestCommandTest(TransactionTestCase):
     def _run_digest(self):
         with patch('home.management.commands.send_email_digest.timezone.now', return_value=FIXED_NOW):
             call_command('send_email_digest')
-        _drain_threads()
 
     def test_queue_flag_enqueues_digest_without_advancing_sent_marker(self):
         user = self._make_active_user('queued-digest', 'queued-digest@example.com')

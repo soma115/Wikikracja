@@ -141,9 +141,10 @@ docker compose up
 ```
 
 Add `-d` to `up` to run in the background; stop the containers with `docker compose down`.
-Compose does not start Redis, so both services need a reachable `REDIS_HOST` in `.env`.
-The worker consumes the `wikikracja:chat:notifications` Redis Stream. This stack is
-for local development, not production.
+Compose does not start Redis, so the web, scheduler and worker services need a reachable
+`REDIS_HOST` in `.env`. The compose stack mirrors the production process split: Daphne
+serves HTTP/WebSockets, `scheduler` runs `run_scheduler`, and the two workers consume
+their Redis Streams. This stack is for local development, not production.
 
 ### Running Tests
 Run focused checks from the activated virtual environment, for example:
@@ -166,9 +167,12 @@ the Django checks, and runs `collectstatic --clear` only in a temporary static d
 It uses the same regression scan, architecture import guard and Tailwind build freshness check as CI.
 
 For Playwright, install Node dependencies with `npm ci` and Chromium with
-`npx playwright install chromium`. Start a dedicated local E2E server, set
-`E2E_BASE_URL` in the environment or `.env.local`, and set `E2E_EMAIL` and
+`npx playwright install chromium`. Start a dedicated local E2E server without
+the development file watcher (for example `python manage.py runserver 127.0.0.1:8006 --noreload`),
+set `E2E_BASE_URL` in the environment or `.env.local`, and set `E2E_EMAIL` and
 `E2E_PASSWORD` in the ignored `.env.local` for its dedicated, non-admin account.
+The watcher-backed `django-browser-reload` intentionally reloads the document
+when files change and can make browser tests nondeterministic.
 Use `--no-playwright` if the E2E server is not set up.
 
 ## Database Management
@@ -296,6 +300,56 @@ For the current domains, PVC names, Redis logical databases and resource limits,
 treat the manifests in `flux-cluster/clusters/apps/wikikracja-base/` and
 `flux-cluster/clusters/apps/wikikracja-instance-*/` as the source of truth.
 
+### Canonical runtime process model
+
+A fully deployed instance consists of separate, single-purpose processes:
+
+| Process | Command | Responsibility |
+| --- | --- | --- |
+| HTTP/WebSocket | image default Daphne command | user requests, HTMX pages and WebSocket consumers |
+| Scheduler | `python manage.py run_scheduler` | periodic management commands for this instance |
+| Chat notification worker | `python manage.py run_chat_notifications_worker` | personal chat notifications from the chat Redis Stream |
+| General notification worker | `python manage.py run_notification_worker` | digest, broadcast and payment-reminder jobs enabled for the instance |
+| Migration Job | `python manage.py migrate --noinput` | one-shot schema migration before runtime rollout |
+
+Only the scheduler workload may set `SCHEDULER_ENABLED=true`. The shared
+`wikikracja-common-config` ConfigMap sets it to `"false"`, and each production
+`scheduler.yaml` deliberately overrides it to `"true"` together with
+`SCHEDULER_INSTANCE` and `SCHEDULER_LOCK_FILE`. HTTP pods run Daphne, do not
+override that flag and therefore never start APScheduler. The application also
+keeps a code-level guard: `should_start_scheduler()` accepts only the dedicated
+`run_scheduler` command or the Django development server's `runserver` child.
+Do not broaden that guard for Daphne, migration Jobs, workers or ordinary
+management commands.
+
+`run_scheduler` uses the per-instance file lock (in production
+`/app/db/.wikikracja_scheduler.lock`) as a local accident guard. It is not a
+distributed multi-node scheduler lock and does not need to be one while every
+instance is operated as one independent deployment.
+
+Scheduler observability is intentionally log-based:
+
+- `Acquired scheduler lock path=... instance=... pid=...` — this process owns the instance lock;
+- `Scheduler already running in another worker/process - skipping initialization path=... instance=... pid=...` — a second process refused to take over;
+- `APScheduler started successfully instance=... pid=... command=run_scheduler` — jobs were registered and the scheduler thread started;
+- `Wikikracja scheduler is running instance=... pid=... lock=...` — the dedicated command entered its main loop;
+- `Scheduler command finished command=... duration=... wal_size=...` — a scheduled management command completed, with timing and SQLite WAL size;
+- `Scheduler command failed command=... error=...` — the latest command failure, logged with a traceback before the timing line.
+
+To verify one instance on the MicroK8s control-plane host, replace `1` with the
+instance number and inspect both the workload and its startup/error lines:
+
+```bash
+microk8s kubectl get deployment -n wikikracja wikikracja-instance-1-scheduler -o wide
+microk8s kubectl logs -n wikikracja deployment/wikikracja-instance-1-scheduler --since=24h |
+  grep -E 'Acquired scheduler lock|APScheduler started successfully|Wikikracja scheduler is running|Scheduler command (finished|failed)'
+```
+
+A ready scheduler Deployment plus the lock/startup lines confirms that the
+correct dedicated process started. The failure lines are the operator-facing
+record of the most recent scheduled-command errors; investigate the traceback in
+the same log stream instead of adding a second scheduler replica.
+
 ## Chat Notification Worker
 
 Chat message delivery is split into two parts:
@@ -341,17 +395,25 @@ not started by Daphne automatically.
 
 ## General Notification Worker
 
-The first general-queue stage handles activity digest email only. It uses a separate
-`run_notification_worker` process and a feature flag that is disabled by default.
-Enable `DIGEST_EMAIL_QUEUE_ENABLED=true` only after deploying this worker alongside
-the scheduler and HTTP process for that instance. Docker Compose includes the worker;
-production GitOps deployment is a separate change and is not part of this code change.
+The general queue currently handles activity digest email, low-volume FCM/WebSocket
+broadcast notifications and payment-due reminders. Each job kind uses the same
+separate `run_notification_worker` process and is enabled independently. Enable
+`DIGEST_EMAIL_QUEUE_ENABLED=true`, `NOTIFICATION_BROADCAST_QUEUE_ENABLED=true`
+and/or `PAYMENT_REMINDER_QUEUE_ENABLED=true` only after deploying this worker
+alongside the scheduler and HTTP process for that instance. Docker Compose includes
+the worker; production GitOps deployment is a separate change and is not part of
+this code change.
 
 Pending digest content is held in Redis and deleted from the stream after acknowledgment.
-The failed stream stores job metadata and an error class, not email bodies. This queue
-does not contain raw referendum ballots, vote codes, or voter choices; keep Redis
-RAM-only as required below. Delivery is at-least-once, so an SMTP success followed by
-a process crash before acknowledgment may cause a duplicate email.
+Broadcast jobs hold the rendered notification payload, delivery-channel flags and the
+recipient-selection rule, then are deleted after acknowledgment. Payment-reminder jobs
+hold only delivery, due and recipient IDs; the worker reloads the current database
+state, skips a paid/cancelled due or inactive recipient, and recomputes the localized
+notification before sending it. The failed stream stores job metadata and an error
+class, not email bodies or notification payloads. This queue does not contain raw
+referendum ballots, vote codes, or voter choices; keep Redis RAM-only as required
+below. Delivery is at-least-once, so an SMTP or FCM success followed by a process
+crash before acknowledgment may cause a duplicate notification.
 
 Run it manually with:
 
@@ -359,9 +421,16 @@ Run it manually with:
 .venv/Scripts/python.exe manage.py run_notification_worker
 ```
 
-The default `DIGEST_EMAIL_QUEUE_ENABLED=false` preserves the current synchronous
-digest command path until the worker is deployed and the instance is deliberately
-opted into the queue.
+The default `DIGEST_EMAIL_QUEUE_ENABLED=false`,
+`NOTIFICATION_BROADCAST_QUEUE_ENABLED=false` and `PAYMENT_REMINDER_QUEUE_ENABLED=false`
+preserve direct synchronous delivery until the worker is deployed and the instance is
+deliberately opted into the queue. Fire-and-forget notification threads were removed:
+when a queue is disabled, delivery happens in the originating process and errors are
+logged there instead of disappearing with a detached thread. If broadcast or
+payment-reminder enqueueing itself fails, the originating process logs the error
+and falls back to the same synchronous delivery path for that notification. If Redis
+loses a queued payment reminder, the database-backed `PaymentReminderDelivery` row
+remains in a stale sending state and the next scheduler run can enqueue it again.
 
 ### Kubernetes
 

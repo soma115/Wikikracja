@@ -4,7 +4,9 @@
 //
 // PREREQUISITES przed `npx playwright test`:
 //   1. Redis up (docker compose) — chat consumers tego wymagają
-//   2. Daphne/runserver na :8000 (`python manage.py runserver 0.0.0.0:8000`)
+//   2. stabilny serwer E2E bez watchera/autoreloadu, np.
+//      `python manage.py runserver 127.0.0.1:8006 --noreload`
+//      (django-browser-reload celowo przeładowuje dokument po zmianach plików)
 //   3. .env.local z danymi konta utworzonego wyłącznie do testów E2E (verified email)
 const fs = require('fs');
 const path = require('path');

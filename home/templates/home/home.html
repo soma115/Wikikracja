@@ -47,7 +47,7 @@
   </p>
 </div>
 
-<div class="tw-dashboard-grid" id="dashboard-grid">
+<div class="tw-dashboard-grid" id="dashboard-grid" data-layout-storage-key="dashboardLayout-{{ user.id }}">
 
   {# Ważne linki (tylko gdy są quick links) #}
   {% if quick_links %}
@@ -256,35 +256,6 @@
         {% endif %}
       </div>
     </div>
-    <script>
-    (function () {
-      var carousel = document.getElementById('featured-docs-carousel');
-      if (!carousel) return;
-      var track = carousel.querySelector('.tw-featured-carousel-track');
-      var items = carousel.querySelectorAll('.tw-featured-carousel-item');
-      var prev = carousel.querySelector('[data-carousel-prev]');
-      var next = carousel.querySelector('[data-carousel-next]');
-      if (!track || items.length < 2) {
-        if (prev) prev.classList.add('tw-d-none');
-        if (next) next.classList.add('tw-d-none');
-        return;
-      }
-      var index = 0;
-      var timer = null;
-      function go(i) {
-        index = (i + items.length) % items.length;
-        track.style.transform = 'translateX(' + (-index * 100) + '%)';
-      }
-      function start() { timer = setInterval(function () { go(index + 1); }, 6000); }
-      function stop() { if (timer) { clearInterval(timer); timer = null; } }
-      function restart() { stop(); start(); }
-      if (prev) prev.addEventListener('click', function () { go(index - 1); restart(); });
-      if (next) next.addEventListener('click', function () { go(index + 1); restart(); });
-      carousel.addEventListener('mouseenter', stop);
-      carousel.addEventListener('mouseleave', start);
-      start();
-    })();
-    </script>
   </div>
 
 
@@ -477,7 +448,7 @@
           <i class="fas fa-plus tw-me-1"></i>{% trans "Add event" %}
         </a>
       </div>
-      <div class="tw-card-body tw-p-0" id="calendar">
+      <div class="tw-card-body tw-p-0" id="calendar" data-calendar-url="{% url 'events:calendar' %}">
         {% include 'obywatele/_calendar_partial.html' %}
       </div>
     </div>
@@ -510,74 +481,14 @@
 
 </div>
 
-<script>
-(function(){
-  var calendarEl = document.getElementById('calendar');
-  var calendarUrl = '{% url "events:calendar" %}';
-  function loadMonth(month) {
-    fetch(calendarUrl + (month ? '?month=' + month : ''), {headers: {'X-Requested-With': 'XMLHttpRequest'}})
-      .then(function(r){ return r.text(); })
-      .then(function(html){
-        calendarEl.innerHTML = html;
-        bindNav();
-        history.replaceState(null, '', (month ? '?month=' + month : window.location.pathname) + '#calendar');
-      });
-  }
-  function bindNav() {
-    calendarEl.querySelectorAll('.tw-cal-nav').forEach(function(btn){
-      btn.addEventListener('click', function(e){
-        e.preventDefault();
-        loadMonth(btn.dataset.month);
-      });
-    });
-  }
-  bindNav();
-})();
-</script>
 
 {% endif %}
 
-<script>
-// Zachowaj kategorie/sortowanie z zadań przy kliku "Wszystkie moje zadania"
-(function() {
-  window.wkOnReady(function() {
-    if (!window.PagePrefs || typeof window.PagePrefs.read !== 'function') return;
-    var data = window.PagePrefs.read('tasks');
-    if (!data) return;
-    var link = document.getElementById('dash-my-tasks');
-    if (!link) return;
-    var savedUrl = data.lastUrl;
-    if (!savedUrl) return;
-    var savedLocation;
-    try {
-      savedLocation = new URL(savedUrl, window.location.href);
-    } catch (e) {
-      return;
-    }
-    if (savedLocation.origin !== window.location.origin || savedLocation.pathname.split('/')[1] !== 'tasks') return;
-    var saved = savedLocation.searchParams;
-    var url = new URL(link.href, window.location.href);
-    saved.forEach(function(value, key) {
-      if (key === 'tab') return;
-      if (!url.searchParams.has(key)) url.searchParams.append(key, value);
-    });
-    link.href = url.pathname + url.search;
-  });
-})();
-</script>
 
 {% if user.is_authenticated %}
 {% include 'home/includes/sortable_scripts.html' %}
 <script src="{% static 'home/js/dashboard-tiles.js' %}"></script>
-<script>
-(function () {
-  var grid = document.getElementById('dashboard-grid');
-  if (!grid || typeof window.initSortableGrid !== 'function') return;
-  window.initSortableGrid(grid, {
-    storageKey: 'dashboardLayout-{{ user.id }}'
-  });
-})();
-</script>
+<script src="{% static 'home/js/dashboard-page.js' %}" type="module"></script>
 {% endif %}
 
 {% block extra_js %}

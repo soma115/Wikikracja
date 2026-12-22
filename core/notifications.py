@@ -13,7 +13,6 @@ from core.notification_delivery import (
     _migrate_legacy_gcm_devices,
     send_fcm_to_all_sync,
     send_fcm_to_user_sync,
-    send_notification_to_all_in_thread,
     send_notification_to_all_sync,
     send_payment_due_email,
     send_payment_due_push,
@@ -66,7 +65,6 @@ __all__ = [
     'notifications_unsubscribed',
     'send_fcm_to_all_sync',
     'send_fcm_to_user_sync',
-    'send_notification_to_all_in_thread',
     'send_notification_to_all_sync',
     'send_payment_due_email',
     'send_payment_due_push',
@@ -156,7 +154,6 @@ def on_citizen_blocked(sender, user, was_previously_active=False, title=None, bo
         push_event='citizen.blocked',
         ws_type='citizen.notification',
         send_email=False,
-        in_thread=False,
         recipient_ids=recipient_ids,
         strip_html=strip_html,
         citizen_id=user.id,
@@ -216,8 +213,6 @@ def on_vote_notification(sender, **kwargs):
 
     kwargs.setdefault('notification_type', 'glosowania')
     kwargs.setdefault('ws_type', 'vote.notification')
-    kwargs.setdefault('in_thread', False)
-    kwargs.setdefault('daemon', False)
     kwargs.setdefault('send_email', False)
     push_event = _VOTE_PUSH_EVENTS.get(transition)
     if push_event:
@@ -296,7 +291,6 @@ def on_event_starting(sender, event, body=None, **kwargs):
         send_push=True,
         send_websocket=True,
         send_email=False,
-        in_thread=False,
         event_id=event.id,
     )
 

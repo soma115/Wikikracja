@@ -273,8 +273,6 @@ class Command(BaseCommand):
                         body=f"{_('User')} {uname} {_('has been blocked')}",
                         click_action=build_site_url('/obywatele/'),
                         tag=f'citizen-{i.uid.id}',
-                        in_thread=False,
-                        daemon=False,
                         strip_html=True,
                         was_previously_active=was_active,
                     )

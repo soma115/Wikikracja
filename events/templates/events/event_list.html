@@ -1,5 +1,6 @@
 {% extends "home/base.html" %}
 {% load i18n %}
+{% load static %}
 
 {% block prefs_scope %}events{% endblock %}
 
@@ -14,7 +15,7 @@
 {% endif %}
 
 {# Stały mini-kalendarz — nawigacja prowadzi do widoku wybranego miesiąca. #}
-<div id="events-calendar" class="tw-w-full" data-month="{{ current_month_iso }}">
+<div id="events-calendar" class="tw-w-full" data-month="{{ current_month_iso }}" data-create-event-path="{% url 'events:create' %}">
   {% include 'obywatele/_calendar_partial.html' %}
 </div>
 
@@ -44,86 +45,6 @@
 {% endif %}
 {% include 'home/includes/empty_state.html' with icon='fa-calendar-xmark' title=events_empty_title cta_url=events_empty_cta cta_label=events_empty_cta_label cta_icon='fa-plus' extra_class='tw-events-empty' hidden=occurrences %}
 
-{# ── JS: day-click filter+highlight+hash and year auto-submit ── #}
-<script>
-(function(){
-  var emptyEl    = document.querySelector('.tw-events-empty');
-  var calendarEl = document.getElementById('events-calendar');
-  var createEventPath = new URL('{% url "events:create" %}', window.location.href).pathname;
-
-  function dayUrl(iso) {
-    return window.location.pathname + '?month=' + iso.slice(0, 7) + '#day-' + iso;
-  }
-
-  function highlightSelectedDay(iso) {
-    document.querySelectorAll('.tw-cal-day-link.tw-cal-day-link--selected').forEach(function(el){
-      el.classList.remove('tw-cal-day-link--selected');
-    });
-    document.querySelectorAll('[data-day="' + iso + '"]').forEach(function(el){
-      el.classList.add('tw-cal-day-link--selected');
-    });
-  }
-
-  function updateEmptyState() {
-    if (emptyEl) emptyEl.classList.toggle('tw-d-none', Boolean(document.querySelector('.tw-agenda-day:not(.tw-d-none)')));
-  }
-
-  function updateCreateEventLinks(iso) {
-    document.querySelectorAll('a[href]').forEach(function(link){
-      if (link.pathname !== createEventPath) return;
-      var url = new URL(link.href, window.location.href);
-      url.searchParams.set('date', iso);
-      link.href = url.pathname + url.search + url.hash;
-    });
-  }
-
-  function setDateFilter(iso) {
-    document.querySelectorAll('.tw-agenda-day').forEach(function(day){
-      day.classList.toggle('tw-d-none', day.id.replace('day-','') !== iso);
-    });
-    document.querySelectorAll('[data-view-only="grid"] [data-date]').forEach(function(el){
-      el.classList.toggle('tw-d-none', el.dataset.date !== iso);
-    });
-    updateEmptyState();
-  }
-
-  function jumpToDay(iso) {
-    updateCreateEventLinks(iso);
-    highlightSelectedDay(iso);
-    setDateFilter(iso);
-    var url = dayUrl(iso);
-    if (window.location.pathname + window.location.search + window.location.hash !== url) {
-      history.replaceState(null, '', url);
-    }
-  }
-
-  window.wkOnReady(function(){
-    if (!calendarEl) return;
-
-    calendarEl.addEventListener('click', function(e){
-      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-      var dayLink = e.target.closest ? e.target.closest('[data-day]') : null;
-      if (!dayLink || !calendarEl.contains(dayLink)) return;
-      e.preventDefault();
-      jumpToDay(dayLink.dataset.day);
-    });
-
-    var yearSelect = calendarEl.querySelector('.tw-cal-year-select');
-    if (yearSelect && yearSelect.form) {
-      yearSelect.addEventListener('change', function(){
-        if (typeof yearSelect.form.requestSubmit === 'function') yearSelect.form.requestSubmit();
-        else yearSelect.form.submit();
-      });
-    }
-
-    var hash = window.location.hash;
-    if (hash.indexOf('#day-') !== 0) return;
-    var iso = hash.slice(5);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
-    if (calendarEl.dataset.month === iso.slice(0, 7)) jumpToDay(iso);
-    else window.location.replace(dayUrl(iso));
-  });
-})();
-</script>
+<script src="{% static 'events/js/event-list.js' %}" type="module"></script>
 
 {% endblock %}

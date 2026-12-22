@@ -34,7 +34,7 @@
 <div class="buttonHolder tw-flex tw-gap-2">
       <button class="secondaryAction tw-btn tw-btn-secondary tw-btn-sm" type="submit" name="action_primary" ><i class="fas fa-check fa-fw tw-me-1"></i>{% trans 'Make Primary' %}</button>
       <button class="secondaryAction tw-btn tw-btn-secondary tw-btn-sm" type="submit" name="action_send" ><i class="fas fa-paper-plane fa-fw tw-me-1"></i>{% trans 'Re-send Verification' %}</button>
-      <button class="primaryAction tw-btn tw-btn-danger tw-btn-sm" type="submit" name="action_remove" ><i class="fas fa-trash fa-fw tw-me-1"></i>{% trans 'Remove' %}</button>
+      <button class="primaryAction tw-btn tw-btn-danger tw-btn-sm" type="submit" name="action_remove" data-tw-native-confirm="{% trans 'Do you really want to remove the selected e-mail address?' %}"><i class="fas fa-trash fa-fw tw-me-1"></i>{% trans 'Remove' %}</button>
 </div>
 
 </fieldset>
@@ -57,19 +57,3 @@
 
 {% endblock %}
 
-
-{% block extra_body %}
-<script type="text/javascript">
-(function() {
-  var message = "{% trans 'Do you really want to remove the selected e-mail address?' %}";
-  var actions = document.getElementsByName('action_remove');
-  if (actions.length) {
-    actions[0].addEventListener("click", function(e) {
-      if (! confirm(message)) {
-        e.preventDefault();
-      }
-    });
-  }
-})();
-</script>
-{% endblock %}

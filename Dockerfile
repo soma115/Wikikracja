@@ -67,6 +67,7 @@ COPY --from=builder /app/BUILD_SHA /app/
 COPY --from=builder /app/obywatele /app/obywatele
 COPY --from=builder /app/home /app/home
 COPY --from=builder /app/board /app/board
+COPY --from=builder /app/meetings /app/meetings
 COPY --from=builder /app/chat /app/chat
 COPY --from=builder /app/events /app/events
 COPY --from=builder /app/tasks /app/tasks
@@ -83,6 +84,10 @@ COPY --from=builder /app/templates /app/templates
 COPY --from=builder /app/docs /app/docs
 COPY --from=builder /app/locale /app/locale
 COPY --from=builder /app/pyproject.toml /app/
+
+# Validate Django app imports in the slim runtime stage, not only in builder.
+RUN SECRET_KEY=build-time-insecure-secret-key FIREBASE_CERT_PATH="" \
+    python manage.py check --settings=zzz.test_settings
 
 # Fail the image build if stale global packages or the installer remain in runtime.
 RUN python -c 'import importlib.metadata as m, importlib.util, shutil; \

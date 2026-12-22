@@ -4,20 +4,7 @@
 {% load feed_filters %}
 
 {% block extra_js %}
-<script>
-window.wkOnReady(function() {
-  const toggle = document.getElementById('toggle-person-push');
-  if (toggle) {
-    toggle.addEventListener('change', function() {
-      const previous = !this.checked;
-      window.apiFetch(this.dataset.url, { method: 'POST', body: { enabled: this.checked } })
-        .then(response => response.json())
-        .then(data => { if (!data.success) this.checked = previous; })
-        .catch(() => { this.checked = previous; });
-    });
-  }
-});
-</script>
+<script src="{% static 'obywatele/js/person-push-toggle.js' %}" type="module"></script>
 {% endblock %}
 
 {% block citizens %}

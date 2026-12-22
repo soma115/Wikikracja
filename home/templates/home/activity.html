@@ -1,11 +1,12 @@
 {% extends "home/base.html" %}
 {% load i18n %}
+{% load static %}
 {% load feed_filters %}
 
 {% block prefs_scope %}activity{% endblock %}
 
 {% block content %}
-<div class="tw-section">
+<div class="tw-section" data-mark-all-read-url="{% url 'mark_all_read' %}">
 
   {# ── Toolbar linia 1: filtry typów + nieprzeczytane ── #}
   <form method="get" action="{% url 'activity' %}" id="activity-filter-form" class="tw-toolbar tw-mb-1 tw-flex-wrap">
@@ -117,16 +118,5 @@
 
 </div>
 
-<script>
-document.getElementById('tw-btn-mark-all')?.addEventListener('click', function() {
-  window.apiFetch("{% url 'mark_all_read' %}" + window.location.search, { method: 'POST' }).then(function(r) { return r.json(); }).then(function(data) {
-    if (data.success) location.reload();
-  });
-});
-
-window.initChipFilters({
-  formId: 'activity-filter-form',
-  storageKey: window.WK_SEARCH_KEYS.ACTIVITY_TYPES
-});
-</script>
+<script src="{% static 'home/js/activity-page.js' %}" type="module"></script>
 {% endblock %}

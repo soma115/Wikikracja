@@ -8,8 +8,10 @@ from django.core.management.base import CommandError
 from django.test import TestCase
 from django.utils import timezone
 
+from chat.discussion_sources import _discussion_sources, get_discussion_source, get_discussion_source_queryset, get_discussion_sources, register_discussion_source
 from chat.management.commands.repair_discussion_rooms import Command as RepairDiscussionRoomsCommand
 from chat.models import Message, Room
+from chat.permissions import _room_permission_checkers, get_room_permission_checker
 from chat.tests.utils import make_user
 from tasks.models import Task
 from tasks.tests.utils import make_task
@@ -224,6 +226,79 @@ class ChatRoomsArchivingCommandTest(TestCase):
         self.assertEqual(room.messages.count(), 1)
         self.assertEqual(room.source_app, 'board')
         self.assertEqual(room.source_object_id, 9001)
+
+
+class DiscussionSourceRegistryTest(TestCase):
+    def setUp(self):
+        self.enterContext(patch.dict(_discussion_sources, {}, clear=True))
+        self.enterContext(patch.dict(_room_permission_checkers, {}, clear=True))
+
+    def test_registration_exposes_queryset_permission_checker_and_is_idempotent(self):
+        def queryset_factory():
+            return object()
+
+        def checker(_room, _user):
+            return True
+
+        register_discussion_source('example', queryset_factory, permission_checker=checker)
+        register_discussion_source('example', queryset_factory, permission_checker=checker)
+
+        source = get_discussion_source('example')
+        self.assertIs(source.queryset_factory, queryset_factory)
+        self.assertIs(source.permission_checker, checker)
+        self.assertIs(get_room_permission_checker('example'), checker)
+
+    def test_registration_rejects_conflicting_source_without_replacing_it(self):
+        def queryset_factory():
+            return object()
+
+        register_discussion_source('example', queryset_factory)
+
+        with self.assertRaises(ValueError):
+            register_discussion_source('example', lambda: object())
+
+        self.assertIs(get_discussion_source('example').queryset_factory, queryset_factory)
+
+    def test_registration_validates_callables(self):
+        cases = [
+            ('missing queryset factory', {'queryset_factory': None}),
+            ('non-callable permission checker', {'queryset_factory': lambda: object(), 'permission_checker': True}),
+            ('non-callable repair member rule', {'queryset_factory': lambda: object(), 'repair_member_ids': True}),
+        ]
+        for label, kwargs in cases:
+            with self.subTest(case=label), self.assertRaises(TypeError):
+                register_discussion_source('example', **kwargs)
+
+    def test_queryset_helper_rejects_values_other_than_querysets(self):
+        source = SimpleNamespace(app_label='example', queryset_factory=lambda: object())
+
+        with self.assertRaisesRegex(TypeError, 'did not return a queryset'):
+            get_discussion_source_queryset(source)
+
+    def test_expected_member_rule_defaults_to_all_active_users(self):
+        source = SimpleNamespace(repair_member_ids=None)
+        active_user_ids = {1, 2, 3}
+
+        self.assertEqual(RepairDiscussionRoomsCommand._expected_member_ids(source, object(), active_user_ids), active_user_ids)
+
+    def test_expected_member_rule_can_be_domain_specific(self):
+        instance = SimpleNamespace(member_id=2)
+        source = SimpleNamespace(repair_member_ids=lambda _instance, active_ids: {_instance.member_id} & active_ids)
+
+        self.assertEqual(RepairDiscussionRoomsCommand._expected_member_ids(source, instance, {1, 2, 3}), {2})
+
+
+class RegisteredDiscussionSourcesTest(TestCase):
+    def test_domain_apps_register_discussion_sources(self):
+        sources = get_discussion_sources()
+
+        self.assertTrue({'board', 'glosowania', 'ankiety', 'tasks'}.issubset(sources))
+        for app_label in ('board', 'glosowania', 'ankiety', 'tasks'):
+            with self.subTest(app_label=app_label):
+                queryset = get_discussion_source_queryset(sources[app_label])
+                self.assertTrue(hasattr(queryset, 'filter'))
+                self.assertTrue(hasattr(queryset, 'select_related'))
+        self.assertIsNotNone(get_room_permission_checker('tasks'))
 
 
 class DiscussionRoomAuditCommandTest(TestCase):

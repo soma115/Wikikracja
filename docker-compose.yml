@@ -8,8 +8,23 @@ services:
       # Inside the compose network the LiveKit API is reachable by service name;
       # LIVEKIT_URL stays ws://localhost:7880 because the browser uses it, not the container.
       LIVEKIT_API_URL: http://livekit:7880
+      SCHEDULER_ENABLED: "false"
     ports:
       - "8006:8000"
+    volumes:
+      - ./data/db:/app/db
+      - ./data/media:/app/media
+
+  scheduler:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    command: ["python", "manage.py", "run_scheduler"]
+    environment:
+      SCHEDULER_ENABLED: "true"
+      SCHEDULER_INSTANCE: "instance-1"
+      SCHEDULER_LOCK_FILE: "/app/db/.wikikracja_scheduler.lock"
     volumes:
       - ./data/db:/app/db
       - ./data/media:/app/media
@@ -20,6 +35,8 @@ services:
     env_file:
       - .env
     command: ["python", "manage.py", "run_chat_notifications_worker"]
+    environment:
+      SCHEDULER_ENABLED: "false"
     volumes:
       - ./data/db:/app/db
       - ./data/media:/app/media
@@ -30,6 +47,8 @@ services:
     env_file:
       - .env
     command: ["python", "manage.py", "run_notification_worker"]
+    environment:
+      SCHEDULER_ENABLED: "false"
     volumes:
       - ./data/db:/app/db
       - ./data/media:/app/media

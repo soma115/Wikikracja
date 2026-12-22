@@ -4,7 +4,7 @@
 {% load feed_filters %}
 
 {% block tasks %}
-<div class="tw-container tw-my-4">
+<div class="tw-container tw-my-4" data-task-detail data-task-id="{{ task.pk }}" data-subtask-reorder-url="{% url 'tasks:subtask_reorder' task.pk %}">
   {% include 'home/includes/detail_header.html' with title=task.title navigation_include='home/includes/detail_navigation.html' meta_include='tasks/_task_detail_meta.html' actions_include='tasks/_task_detail_actions.html' %}
 
   <div class="tw-grid tw-grid-cols-1 lg:tw-grid-cols-2 tw-gap-4 tw-mb-4">
@@ -298,7 +298,7 @@
 
   {% if can_manage_subtasks %}
     {% trans "Add a task" as subtask_modal_title %}
-    <div class="tw-modal tw-fade" id="editSubtaskModal" tabindex="-1" role="dialog" aria-labelledby="editSubtaskModalLabel" aria-hidden="true">
+    <div class="tw-modal tw-fade" id="editSubtaskModal" tabindex="-1" role="dialog" aria-labelledby="editSubtaskModalLabel" aria-hidden="true" data-add-title="{% trans 'Add a task' %}" data-edit-title="{% trans 'Edit task' %}" data-add-label="{% trans 'Add' %}" data-save-label="{% trans 'Save' %}">
       <div class="tw-modal-dialog" role="document">
         <div class="tw-modal-content">
           {% include 'home/includes/modal_header.html' with title=subtask_modal_title title_id='editSubtaskModalLabel' %}
@@ -316,14 +316,6 @@
         </div>
       </div>
     </div>
-    <script>
-      window.TASK_SUBTASK_I18N = {
-        add_title: "{% trans 'Add a task' %}",
-        edit_title: "{% trans 'Edit task' %}",
-        add_label: "{% trans 'Add' %}",
-        save_label: "{% trans 'Save' %}",
-      };
-    </script>
   {% endif %}
 
   {% if not task.is_active %}
@@ -380,10 +372,6 @@
 {% block extra_js %}
 {% if can_manage_subtasks %}
 {% include 'home/includes/sortable_scripts.html' %}
-<script>
-  window.TASK_ID = Number("{{ task.pk }}");
-  window.TASK_SUBTASK_REORDER_URL = "{% url 'tasks:subtask_reorder' task.pk %}";
-</script>
 <script src="{% static 'tasks/js/tasks.js' %}"></script>
 {% endif %}
 {% endblock %}

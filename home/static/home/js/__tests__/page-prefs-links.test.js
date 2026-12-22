@@ -4,10 +4,10 @@
 const fs = require('fs');
 const path = require('path');
 
-const APP_JS_PATH = path.join(__dirname, '..', 'app.js');
+const MODULE_JS_PATH = path.join(__dirname, '..', 'page-prefs.js');
 
 function loadAppScript() {
-    const src = fs.readFileSync(APP_JS_PATH, 'utf8');
+    const src = fs.readFileSync(MODULE_JS_PATH, 'utf8');
     const run = new Function(src);
     run();
 }
@@ -390,72 +390,5 @@ describe('PagePrefs patchSidebarLinks', () => {
         data = window.PagePrefs.read();
         expect(data.views.active).toBe('list');
         expect(data.views.mine).toBe('compact');
-    });
-});
-
-describe('list controls', () => {
-    afterEach(() => {
-        jest.restoreAllMocks();
-        sessionStorage.clear();
-    });
-
-    test('toolbar overflow does not auto-collapse the sidebar', () => {
-        document.body.innerHTML = `
-            <aside id="sidebar"><i id="sidebar-collapse-icon" class="fa-angles-left"></i></aside>
-            <div class="tw-toolbar">
-                <div data-responsive-controls data-responsive-toolbar-group></div>
-            </div>
-        `;
-        const controls = document.querySelector('[data-responsive-controls]');
-        Object.defineProperty(controls, 'clientWidth', { configurable: true, value: 100 });
-        Object.defineProperty(controls, 'scrollWidth', { configurable: true, value: 200 });
-        controls.getClientRects = () => [{ width: 100 }];
-        window.matchMedia = () => ({ matches: true });
-        jest.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => callback());
-
-        window.initResponsiveControls(document);
-
-        expect(document.getElementById('sidebar').classList.contains('tw-auto-collapsed')).toBe(false);
-    });
-
-    test('exclusive inputs uncheck the other input in their group', () => {
-        document.body.innerHTML = `
-            <input type="checkbox" data-exclusive-group="visibility" id="public">
-            <input type="checkbox" data-exclusive-group="visibility" id="private">
-        `;
-        window.initExclusiveInputs();
-
-        const publicInput = document.getElementById('public');
-        const privateInput = document.getElementById('private');
-        publicInput.checked = true;
-        publicInput.dispatchEvent(new Event('change', { bubbles: true }));
-        privateInput.checked = true;
-        privateInput.dispatchEvent(new Event('change', { bubbles: true }));
-
-        expect(privateInput.checked).toBe(true);
-        expect(publicInput.checked).toBe(false);
-    });
-
-    test('restores the focused search input and caret after a GET reload', () => {
-        const markup = `
-            <form data-restore-search-focus>
-                <input id="transaction-search" name="q" type="search" value="North South">
-            </form>
-        `;
-        document.body.innerHTML = markup;
-        window.initSearchFocusRestore(document);
-
-        const form = document.querySelector('form');
-        const input = form.querySelector('input');
-        input.focus();
-        input.setSelectionRange(5, 5);
-        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-
-        document.body.innerHTML = markup;
-        window.initSearchFocusRestore(document);
-
-        const reloadedInput = document.querySelector('input');
-        expect(document.activeElement).toBe(reloadedInput);
-        expect(reloadedInput.selectionStart).toBe(5);
     });
 });

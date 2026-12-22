@@ -15,14 +15,7 @@
   {{ MESSAGE_MAX_LENGTH|json_script:"chat-message-max-length" }}
   {{ UPLOAD_IMAGE_MAX_SIZE_MB|json_script:"chat-upload-max-size-mb" }}
   {{ UPLOAD_IMAGE_MAX_SIZE_MESSAGE|json_script:"chat-upload-max-size-message" }}
-  <script>
-    window.SITE_SETTINGS = {
-        messageMaxLength: window.readJsonScript('chat-message-max-length'),
-        uploadImageMaxSizeMb: window.readJsonScript('chat-upload-max-size-mb'),
-        uploadImageMaxSizeMessage: window.readJsonScript('chat-upload-max-size-message'),
-    };
-    window.TRANSLATIONS = window.readJsonScript('chat-translations');
-  </script>
+  <script src="{% static 'chat/js/chat-config.js' %}"></script>
 
   <!-- ============================================================= -->
 

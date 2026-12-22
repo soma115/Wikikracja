@@ -18,6 +18,7 @@ from chat.reaction_repository import ChatReactionRepository
 from chat.room_repository import CHAT_UNREAD_CACHE_KEY, ChatRoomRepository
 from chat.services import send_message
 from chat.tests.utils import make_user
+from core import realtime_state_registry
 from tasks.models import TaskVote
 from tasks.tests.utils import make_task
 
@@ -55,6 +56,43 @@ class NotificationWebSocketDispatchTest(TestCase):
         await consumer.citizens_audio_room_state_updated({'room_active': True, 'ready_account_count': 2})
 
         consumer.send_json.assert_awaited_once_with({'citizens_audio_room_state': {'room_active': True, 'ready_account_count': 2}})
+
+
+class RealtimeGroupSubscriptionTest(TestCase):
+    def setUp(self):
+        self.user = make_user('realtime-groups')
+
+    async def test_connect_joins_registered_groups_and_disconnect_leaves_them(self):
+        consumer = ChatConsumer()
+        consumer.scope = {'user': self.user, 'session': {}}
+        consumer.channel_name = 'channel-1'
+        consumer.channel_layer = SimpleNamespace(group_add=AsyncMock(), group_discard=AsyncMock(), group_send=AsyncMock())
+        consumer.accept = AsyncMock()
+        consumer.send_json = AsyncMock()
+        consumer.record_presence = AsyncMock(return_value=None)
+
+        online_registry = MagicMock()
+        online_registry.make_offline.return_value = False
+        command_handlers = MagicMock()
+        command_handlers.send_online_update = AsyncMock()
+        command_handlers.leave = AsyncMock()
+
+        with (
+            patch.object(ChatConsumer, 'online_registry', online_registry),
+            patch('chat.consumers.ChatCommandHandlers', return_value=command_handlers),
+            patch.dict(realtime_state_registry._group_providers, {'test': lambda: 'test-realtime-group'}, clear=True),
+        ):
+            await consumer.connect()
+
+        self.assertEqual(consumer.realtime_groups, ('test-realtime-group',))
+        consumer.channel_layer.group_add.assert_any_await(f'user_{self.user.id}', 'channel-1')
+        consumer.channel_layer.group_add.assert_any_await('test-realtime-group', 'channel-1')
+
+        with patch('chat.consumers.ChatCommandHandlers', return_value=command_handlers), patch.object(ChatConsumer, 'online_registry', online_registry):
+            await consumer.disconnect(1000)
+
+        consumer.channel_layer.group_discard.assert_any_await('test-realtime-group', 'channel-1')
+        consumer.channel_layer.group_discard.assert_any_await(f'user_{self.user.id}', 'channel-1')
 
 
 class InactiveWebSocketAccessTest(TestCase):

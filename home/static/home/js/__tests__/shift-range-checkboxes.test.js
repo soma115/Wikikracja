@@ -4,10 +4,10 @@
 const fs = require('fs');
 const path = require('path');
 
-const APP_JS_PATH = path.join(__dirname, '..', 'app.js');
+const MODULE_JS_PATH = path.join(__dirname, '..', 'shift-range-checkboxes.js');
 
 function loadAppScript() {
-    const src = fs.readFileSync(APP_JS_PATH, 'utf8');
+    const src = fs.readFileSync(MODULE_JS_PATH, 'utf8');
     new Function(src)();
 }
 

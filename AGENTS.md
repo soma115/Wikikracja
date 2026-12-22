@@ -28,7 +28,7 @@ Nie modyfikuj bez konsultacji obszarów krytycznych dla bezpieczeństwa, integra
 - Nie modyfikuj ręcznie plików generowanych lub zarządzanych automatycznie.
 - Nie wprowadzaj nowych modułów, plików czy warstw bez uzasadnienia; rozszerzaj istniejące. Wyjątek: jeśli użytkownik potwierdzi, że nowy plik ma zostać utworzony, utwórz go.
 - Nie dubluj kodu, klas, funkcji ani reguł.
-- Commitów, pushy, force-pushy ani innych zmian historii Gita nigdy nie wykonuj samodzielnie.
+- Commity wykonywane przez AI są dopuszczalne w tym projekcie, o ile obejmują wyłącznie zmiany bieżącego zadania; pushy, force-pushy ani innych zmian historii Gita nigdy nie wykonuj samodzielnie.
 - Staginguj wyłącznie zmiany bieżącego zadania, logicznie rozdzielając niezależne zakresy.
 - Nie modyfikuj pliku `docs/TODO.md`; jest to osobista lista użytkownika i nie należy do kodu aplikacji.
 
@@ -66,14 +66,18 @@ Korzystaj ze wspólnych wzorców z `docs/UI_STANDARDS.html`, `home/templates/hom
 - W Dokumentach, Działaniach i Transakcjach filtr kategorii używa wspólnego formularza GET: URL określa aktywny wybór, Django renderuje listę, a HTMX obsługuje nawigację. Nie ukrywaj wierszy w DOM i nie podmieniaj listy osobnym `fetch`.
 - Zachowuj kolejność warstw stylów: tokeny/motyw → bazowe → wspólne → widok. Używaj `!important` tylko do koniecznych nadpisań.
 - Do szczegółów z kart prowadzą natywne linki `<a href>`. Nie zagnieżdżaj w nich innych akcji i zostaw tekst opisów możliwy do zaznaczenia.
+- Nie dodawaj wykonywalnych inline `<script>` w produkcyjnych szablonach. Zachowanie przenoś do statycznych modułów JavaScript, a konfigurację przekazuj przez atrybuty `data-*` albo `<script type="application/json">`; `scripts/regression_scan.py` egzekwuje tę zasadę.
 - Projektuj responsywnie: ograniczaj szerokość kolumn, zawijaj długie treści w czytelnych miejscach i sprawdzaj brak poziomego overflow. Na mobile kluczowe akcje umieszczaj w zasięgu kciuka, o ile nie pogarsza to czytelności.
 - Po zmianach UI uruchamiaj `npm run build:css`, `.venv\Scripts\python.exe scripts\regression_scan.py` i — jeśli istnieje — `.venv\Scripts\python.exe scripts\ui_guard.py`. Nie edytuj ręcznie wygenerowanego `tailwind.build.css`.
 
 ## 7. Ważne kontrakty architektoniczne
 
 - Współdzielone usługi należą do `core`; dashboard i składanie `FeedItem` pozostają w `home`, a modele i polityki domenowe w ich aplikacjach. Przy przenoszeniu powiadomień zachowaj jednorazową rejestrację odbiorców i kolejność inicjalizacji `core` przed `zzz`.
-- `meetings` jest właścicielem transkrypcji, jej analizy oraz formatu dziennego dokumentu spotkania; `board` zostaje generycznym modelem dokumentu/posta i nie zna formatu transkrypcji. `chat` nie importuje `meetings` — domenowe fragmenty initial state websocketu są rejestrowane przez `core.realtime_state_registry`.
+- `meetings` jest właścicielem transkrypcji, jej analizy oraz formatu dziennego dokumentu spotkania; `board` zostaje generycznym modelem dokumentu/posta i nie zna formatu transkrypcji. `chat` nie importuje `meetings` ani innych aplikacji domenowych — domenowe fragmenty initial state websocketu oraz grupy channel-layer są rejestrowane przez `core.realtime_state_registry`.
+- Pokoje dyskusyjne obiektów domenowych opisuje rejestr `chat.discussion_sources`: aplikacja domenowa rejestruje w `ready()` queryset oraz opcjonalne callbacki uprawnień/membershipu, a `chat` i `repair_discussion_rooms` nie importują modeli domenowych. Nie rejestruj checkerów uprawnień osobno, jeśli aplikacja ma już źródło dyskusji.
+- Domenowe broadcasty grup realtime nie mogą ujawniać identyfikatorów użytkowników; grupa pokoju audio obywateli publikuje wyłącznie quorum/count. Pseudonimizowane klucze obecności pozostają w API obecności zgodnie z istniejącym protokołem.
 - Powiadomienia mają rozdzielone odpowiedzialności: `core/notifications.py` zawiera wyłącznie receiver sygnałów i fasadę kompatybilności, payloady należą do `core/notification_payloads.py`, transporty do `core/notification_delivery.py`, polityki kanałów do `core/notification_policy.py`, a odczyt preferencji do `core/notification_preferences.py`. Nie przenoś transportu ani polityk z powrotem do receiverów. Implementację preferencji profilu utrzymuj w `obywatele/notification_preferences.py`; `core` może korzystać wyłącznie z generycznego providera zarejestrowanego przy starcie aplikacji. Pozostałe użycia `user.uzytkownik` w `core/presence.py` i `core/utils.py` są świadomym długiem poza zakresem powiadomień — nie rozszerzaj ich i nie traktuj jako wzorca dla nowego kodu.
+- Nie przywracaj fire-and-forget wątków powiadomień ani opcji `in_thread`/`daemon`. Nowe ścieżki dostarczania mają używać trwałej kolejki Redis Streams albo świadomej dostawy synchronicznej w procesie wywołującym; błędy krytyczne dla retry workera przekazuj przez jawne `raise_errors` zamiast ukrywać w tle.
 - Hooki feedu zachowują kolejność i nie modyfikują wejściowych danych; cache globalny nie może zawierać danych zależnych od użytkownika. W feedzie i digescie anonimowe wiadomości nie ujawniają autora ani awatara.
 - Głosowania pokazywane w profilu obywatela nie mogą ujawniać wyboru ani kodu; wiadomości z profilu muszą być publiczne i nieanonimowe.
 - Dostęp do pisania na czacie sprawdza wspólna polityka `chat.services.can_user_post_in_room`; wyjątek callbacku nie oznacza zgody. Nie łącz wskaźnika pokoi nieprzeczytanych z API liczącym nieprzeczytane wiadomości — mają inne semantyki dostępu.

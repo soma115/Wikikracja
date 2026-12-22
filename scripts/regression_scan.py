@@ -45,6 +45,12 @@ UI_LINT_EXCEPTIONS = {
 
 UI_LINT_ALLOWED_INLINE_RE = re.compile(r'^\s*--[a-zA-Z-]+\s*:')
 
+EXECUTABLE_SCRIPT_RE = re.compile(r"""<script(?![^>]*[ \t\r\n]src[ \t\r\n]*=)(?![^>]*type[ \t\r\n]*=[ \t\r\n]*["'](?:application/json|application/ld[+]json|importmap)["'])[^>]*>""", re.IGNORECASE | re.DOTALL)
+
+EXECUTABLE_SCRIPT_EXCEPTIONS = {
+    'docs/UI_STANDARDS.html'  # reference docs may intentionally demonstrate patterns
+}
+
 DELETED_CSS_PATHS = [
     'home/css/base.css',
     'home/css/navigation.css',
@@ -168,11 +174,44 @@ def run_ui_lint():
     return 0
 
 
+def run_inline_script_lint():
+    """Search templates for executable inline scripts."""
+    issues = []
+
+    for root, dirs, files in os.walk(BASE_DIR):
+        _scan_should_ignore(dirs)
+        for name in files:
+            if not name.endswith('.html'):
+                continue
+            path = Path(root) / name
+            rel = path.relative_to(BASE_DIR)
+            rel_str = '/'.join(rel.parts)
+            if any(rel_str.endswith(exc) or str(rel).endswith(exc) for exc in EXECUTABLE_SCRIPT_EXCEPTIONS):
+                continue
+            try:
+                text = path.read_text(encoding='utf-8', errors='ignore')
+            except Exception:
+                continue
+            for match in EXECUTABLE_SCRIPT_RE.finditer(text):
+                line = text[: match.start()].count('\n') + 1
+                issues.append(f"{rel}:{line}: executable inline <script>; move behavior to a static JS module or use application/json data")
+
+    if issues:
+        print("\n".join(issues))
+        print(f"\n{len(issues)} executable inline script issue(s) found.")
+        return 1
+    print("Inline script lint: OK (no executable inline scripts found).")
+    return 0
+
+
 def main():
     exit_code = run_regression_scan()
     if exit_code:
         sys.exit(exit_code)
-    sys.exit(run_ui_lint())
+    exit_code = run_ui_lint()
+    if exit_code:
+        sys.exit(exit_code)
+    sys.exit(run_inline_script_lint())
 
 
 if __name__ == "__main__":

@@ -1497,7 +1497,7 @@ class CitizenAudioTokenViewTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'hx-boost="true"')
         self.assertContains(response, '/static/htmx.min.js')
-        self.assertContains(response, 'form:not([method="get"])')
+        self.assertContains(response, '/static/home/js/base-boot.js')
         self.assertContains(response, 'id="citizens-audio-controls" hx-preserve')
         self.assertContains(response, 'id="global-citizens-audio-join" type="button"')
         self.assertContains(response, 'id="global-citizens-audio-mute" type="button"')

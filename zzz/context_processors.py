@@ -40,7 +40,23 @@ def unread_count(request):
 
 
 def presence_thresholds(request):
-    return {'presence_green_minutes': settings.PRESENCE_GREEN_MINUTES, 'presence_yellow_days': settings.PRESENCE_YELLOW_DAYS}
+    presence_config = {
+        'greenMinutes': settings.PRESENCE_GREEN_MINUTES,
+        'yellowDays': settings.PRESENCE_YELLOW_DAYS,
+        'i18n': {
+            'now': _('Active now'),
+            'minuteOne': _('Active 1 minute ago'),
+            'minutes': _('Active %s minutes ago'),
+            'hourOne': _('Active 1 hour ago'),
+            'hours': _('Active %s hours ago'),
+            'yesterday': _('Active yesterday at %s'),
+            'days': _('Active %s days ago'),
+            'onDate': _('Active on %s'),
+            'statusLabels': {'green': _('Active now'), 'yellow': _('Active recently'), 'red': _('No recent activity')},
+            'sourceLabels': {'app': _('Application activity'), 'push': _('Push notification received'), 'up': _('Application activity')},
+        },
+    }
+    return {'presence_green_minutes': settings.PRESENCE_GREEN_MINUTES, 'presence_yellow_days': settings.PRESENCE_YELLOW_DAYS, 'presence_config': presence_config}
 
 
 def upload_limits(request):

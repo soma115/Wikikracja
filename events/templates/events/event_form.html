@@ -1,6 +1,7 @@
 {% extends "home/base.html" %}
 {% load i18n %}
 {% load crispy_forms_tags %}
+{% load static %}
 
 {% block extra_css %}{{ form.media }}{% endblock %}
 
@@ -35,4 +36,5 @@
     </div>
   </div>
 </div>
+<script src="{% static 'events/js/event-form.js' %}" type="module"></script>
 {% endblock %}

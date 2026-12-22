@@ -12,8 +12,9 @@ from django.contrib.auth import get_user_model
 from django.core.mail import EmailMultiAlternatives
 from django.core.management.base import BaseCommand
 
-from core.services.notifications import notifications_unsubscribed
-from home.notification_queue import (
+from bookkeeping.services import deliver_payment_reminder_job
+from core.notification_delivery import send_notification_to_all_sync
+from core.notification_queue import (
     ATTEMPT_MARKER_TTL,
     CLAIM_IDLE_MS,
     DELIVERY_MARKER_TTL,
@@ -23,6 +24,7 @@ from home.notification_queue import (
     ensure_notification_group,
     read_notification_jobs,
 )
+from core.services.notifications import notifications_unsubscribed
 
 log = logging.getLogger(__name__)
 MAX_ATTEMPTS = 5
@@ -54,6 +56,54 @@ class Command(BaseCommand):
             log.info("Notification worker stopped.")
 
     @staticmethod
+    def _deliver_digest(job):
+        user = get_user_model().objects.filter(pk=job["user_id"], is_active=True, uzytkownik__isnull=False).select_related("uzytkownik").first()
+        status = "skipped"
+        if user and user.email and user.uzytkownik.email_frequency != "never" and not notifications_unsubscribed(user):
+            email = job["email"]
+            message = EmailMultiAlternatives(subject=email["subject"], body=email["body"], from_email=settings.DEFAULT_FROM_EMAIL, to=[user.email], headers=email.get("headers") or {})
+            if email.get("html_body"):
+                message.attach_alternative(email["html_body"], "text/html")
+            message.send(fail_silently=False)
+            delay = settings.EMAIL_SEND_DELAY_SECONDS
+            if delay > 0:
+                time.sleep(delay)
+            status = "sent"
+
+        if user and hasattr(user, "uzytkownik"):
+            digest_at = datetime.fromisoformat(job["digest_at"])
+            profile = user.uzytkownik
+            if not profile.last_email_digest_at or profile.last_email_digest_at < digest_at:
+                profile.last_email_digest_at = digest_at
+                profile.save(update_fields=["last_email_digest_at"])
+        return status
+
+    @staticmethod
+    def _deliver_broadcast(job):
+        send_notification_to_all_sync(
+            job["notification"],
+            ws_type=job["ws_type"],
+            notification_type=job["notification_type"],
+            send_push=job["send_push"],
+            send_websocket=job["send_websocket"],
+            recipient_ids=job["recipient_ids"],
+            raise_errors=True,
+        )
+        return "sent"
+
+    @staticmethod
+    def _deliver_job(job):
+        if job.get("decode_error") is not None:
+            raise job["decode_error"]
+        if job["kind"] == "email.digest":
+            return Command._deliver_digest(job)
+        if job["kind"] == "notification.broadcast":
+            return Command._deliver_broadcast(job)
+        if job["kind"] == "payment.reminder":
+            return deliver_payment_reminder_job(job)
+        raise ValueError(f"Unsupported notification job kind: {job['kind']}")
+
+    @staticmethod
     def _process_job(client, stream_id, job, *, max_attempts=MAX_ATTEMPTS):
         job_id = job["job_id"]
         delivered_key = f"wikikracja:notification:delivered:{job_id}"
@@ -71,26 +121,7 @@ class Command(BaseCommand):
                 return
 
             try:
-                user = get_user_model().objects.filter(pk=job["user_id"], is_active=True, uzytkownik__isnull=False).select_related("uzytkownik").first()
-                status = "skipped"
-                if user and user.email and user.uzytkownik.email_frequency != "never" and not notifications_unsubscribed(user):
-                    email = job["email"]
-                    message = EmailMultiAlternatives(subject=email["subject"], body=email["body"], from_email=settings.DEFAULT_FROM_EMAIL, to=[user.email], headers=email.get("headers") or {})
-                    if email.get("html_body"):
-                        message.attach_alternative(email["html_body"], "text/html")
-                    message.send(fail_silently=False)
-                    delay = settings.EMAIL_SEND_DELAY_SECONDS
-                    if delay > 0:
-                        time.sleep(delay)
-                    status = "sent"
-
-                if user and hasattr(user, "uzytkownik"):
-                    digest_at = datetime.fromisoformat(job["digest_at"])
-                    profile = user.uzytkownik
-                    if not profile.last_email_digest_at or profile.last_email_digest_at < digest_at:
-                        profile.last_email_digest_at = digest_at
-                        profile.save(update_fields=["last_email_digest_at"])
-
+                status = Command._deliver_job(job)
                 client.set(delivered_key, "1", ex=DELIVERY_MARKER_TTL)
                 client.delete(attempts_key)
                 acknowledge_notification_job(client, stream_id)

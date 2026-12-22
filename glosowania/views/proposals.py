@@ -53,8 +53,6 @@ def dodaj(request: HttpRequest):
                 notification_type='glosowania',
                 ws_type='vote.notification',
                 log_prefix='glosowania: ',
-                in_thread=True,
-                daemon=True,
                 vote_id=form.id,
             )
 
@@ -122,8 +120,6 @@ def edit(request: HttpRequest, pk: int):
                 email_body=_('{user} modified proposal: "{title}"\nYou can read new version here: {url}').format(user=user_display_name(request.user), title=decision.title, url=click_action),
                 notification_type='glosowania',
                 ws_type='vote.notification',
-                in_thread=True,
-                daemon=True,
                 log_prefix='glosowania: ',
                 vote_id=decision.id,
             )

@@ -1,5 +1,6 @@
 {% extends "home/base.html" %}
 {% load i18n %}
+{% load static %}
 {% load tasks_extras %}
 
 {% block extra_css %}{{ form.media }}{% endblock %}
@@ -117,12 +118,6 @@
   </div>
 </div>
 {% block extra_js %}
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-  document.querySelectorAll('[data-tw-toggle="popover"]').forEach(function (el) {
-    new TwPopover(el);
-  });
-});
-</script>
+<script src="{% static 'tasks/js/task-form.js' %}" type="module"></script>
 {% endblock %}
 {% endblock %}

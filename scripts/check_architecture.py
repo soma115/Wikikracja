@@ -35,12 +35,7 @@ SKIPPED_FILENAMES = {'tests.py'}
 ALLOWED_TRANSITIONAL_IMPORTS: frozenset[tuple[str, str]] = frozenset(
     {
         # Broken architectural edges pinned for active cleanup. Do not add entries here.
-        ('chat/consumers.py', 'obywatele'),
-        ('chat/management/commands/repair_discussion_rooms.py', 'ankiety'),
-        ('chat/management/commands/repair_discussion_rooms.py', 'board'),
-        ('chat/management/commands/repair_discussion_rooms.py', 'glosowania'),
-        ('chat/management/commands/repair_discussion_rooms.py', 'tasks'),
-        ('glosowania/management/commands/vote.py', 'zzz'),
+        ('glosowania/management/commands/vote.py', 'zzz')
     }
 )
 

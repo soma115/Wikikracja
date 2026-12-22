@@ -28,6 +28,11 @@ _scheduler_lock_fd = None
 SCHEDULER_JOB_INTERVAL_MINUTES = 10
 
 
+def get_scheduler_lock_path():
+    """Return the file used to keep one scheduler process per instance."""
+    return os.getenv('SCHEDULER_LOCK_FILE', os.path.join(tempfile.gettempdir(), 'wikikracja_scheduler.lock'))
+
+
 def _acquire_scheduler_lock(lock_file_path):
     """Acquire a non-blocking process lock and keep its descriptor open."""
     lock_fd = None
@@ -127,15 +132,15 @@ def _start_scheduler():
     """
     global _scheduler_lock_fd
 
-    lock_file_path = os.getenv('SCHEDULER_LOCK_FILE', os.path.join(tempfile.gettempdir(), 'wikikracja_scheduler.lock'))
+    instance_label = os.getenv('SCHEDULER_INSTANCE', 'instance-1')
+    lock_file_path = get_scheduler_lock_path()
     _scheduler_lock_fd = _acquire_scheduler_lock(lock_file_path)
     if _scheduler_lock_fd is None:
-        log.info('Scheduler already running in another worker/process - skipping initialization')
+        log.info('Scheduler already running in another worker/process - skipping initialization path=%s instance=%s pid=%s', lock_file_path, instance_label, os.getpid())
         return None
-    log.info('Acquired scheduler lock: %s', lock_file_path)
+    log.info('Acquired scheduler lock path=%s instance=%s pid=%s', lock_file_path, instance_label, os.getpid())
 
     scheduler = BackgroundScheduler(timezone=settings.TIME_ZONE)
-    instance_label = os.getenv('SCHEDULER_INSTANCE', 'instance-1')
     minute_fields = _get_staggered_minute_fields(instance_label)
 
     # Spread the database-heavy jobs across instances while preserving their cadence.
@@ -185,7 +190,8 @@ def _start_scheduler():
     scheduler.add_job(run_import_localities_if_catalog_empty, run_date=timezone.now() + timedelta(minutes=2), id='import_localities_bootstrap', name='Bootstrap empty locality catalog')
 
     scheduler.start()
-    log.info("APScheduler started successfully")
+    command = sys.argv[1] if len(sys.argv) > 1 else ''
+    log.info('APScheduler started successfully instance=%s pid=%s command=%s', instance_label, os.getpid(), command)
 
     return scheduler
 

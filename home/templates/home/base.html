@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ request.LANGUAGE_CODE }}" data-theme="tokyo-night" data-theme-preference="{% if request.user.is_authenticated %}{{ request.user.uzytkownik.theme }}{% endif %}" data-prefs-scope="{% block prefs_scope %}{% endblock %}" data-prefs-tab="{% block prefs_tab %}{% endblock %}" data-presence-green-minutes="{{ presence_green_minutes }}" data-presence-yellow-days="{{ presence_yellow_days }}" data-user-id="{{ request.user.id|default:'anonymous' }}">
+<html lang="{{ request.LANGUAGE_CODE }}" data-theme="tokyo-night" data-theme-preference="{% if request.user.is_authenticated %}{{ request.user.uzytkownik.theme }}{% endif %}" data-prefs-scope="{% block prefs_scope %}{% endblock %}" data-prefs-tab="{% block prefs_tab %}{% endblock %}" data-presence-green-minutes="{{ presence_green_minutes }}" data-presence-yellow-days="{{ presence_yellow_days }}" data-user-id="{{ request.user.id|default:'anonymous' }}" data-link-titles-url="{% url 'link_titles' %}" data-toggle-bookmark-url="{% url 'toggle_bookmark' %}">
 <head>
 	{% load i18n %}
 	{% load static %}
@@ -23,37 +23,8 @@
 	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 	<meta name="apple-mobile-web-app-title" content="{{ site_name }}">
 
-	<!-- Anti-FOUC: restore theme before CSS loads -->
-	<script>(function(){var root=document.documentElement;var p=root.dataset.themePreference;if(p){localStorage.setItem('app-theme',p);}else{p=localStorage.getItem('app-theme')||'auto';}var t=p==='auto'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'tokyo-night':'light'):p==='light'?'light':'tokyo-night';root.setAttribute('data-theme',t);try{if(localStorage.getItem('wikikracja:citizens:hide-names')==='true'){root.setAttribute('data-citizen-names-hidden','true');}}catch(e){}})();</script>
-	<!-- Restore the saved activity URL before rendering its filters. -->
-	<script>
-	(function() {
-		if (window.location.search) return;
-		var scope = document.documentElement.dataset.prefsScope;
-		if (scope !== 'activity') return;
-		try {
-			var raw = localStorage.getItem('wikikracja:prefs:' + scope);
-			if (!raw) return;
-			var data = JSON.parse(raw);
-			if (Object.prototype.hasOwnProperty.call(data, 'filters')) {
-				if (!data.lastUrl && typeof data.filters === 'string' && data.filters.charAt(0) === '?' && data.filters !== '?') {
-					var legacyUrl = new URL(window.location.pathname + data.filters, window.location.href);
-					if (legacyUrl.origin === window.location.origin && legacyUrl.pathname === window.location.pathname) {
-						data.lastUrl = legacyUrl.pathname + legacyUrl.search;
-					}
-				}
-				delete data.filters;
-				localStorage.setItem('wikikracja:prefs:' + scope, JSON.stringify(data));
-			}
-			var savedUrl = data.lastUrl || '';
-			if (!savedUrl) return;
-			var url = new URL(savedUrl, window.location.href);
-			if (url.origin === window.location.origin && url.pathname === window.location.pathname && url.search) {
-				window.location.replace(url.pathname + url.search);
-			}
-		} catch (e) {}
-	})();
-	</script>
+	<!-- Anti-FOUC: restore theme before CSS loads and restore saved list URLs before rendering. -->
+	<script src="{% static 'home/js/early-boot.js' %}"></script>
 	<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,16 +36,8 @@
 	<link rel="stylesheet" type="text/css" href="{% static 'home/css/tailwind.build.css' %}">
 
   <script src="{% static 'htmx.min.js' %}"></script>
-  <script>
-    htmx.config.disableSelector = 'form:not([method="get"]), [hx-disable], [data-hx-disable]';
-    htmx.config.historyRestoreAsHxRequest = false;
-  </script>
-
-  <!-- Main app script with config data -->
-  <script>
-    window.LINK_TITLES_URL = "{% url 'link_titles' %}";
-    window.TOGGLE_BOOKMARK_URL = "{% url 'toggle_bookmark' %}";
-  </script>
+  {{ presence_config|json_script:"presence-config" }}
+  <script src="{% static 'home/js/base-boot.js' %}"></script>
   <script src="{% static 'home/js/search-keys.js' %}"></script>
   <script src="{% static 'common/js/tw-modal.js' %}"></script>
   <script src="{% static 'common/js/tw-dropdown.js' %}"></script>
@@ -85,9 +48,10 @@
   <script src="{% static 'common/js/tw-tab.js' %}"></script>
   <script src="{% static 'common/js/breakpoints.js' %}"></script>
 <script src="{% static 'common/js/dom-utils.js' %}"></script>
+<script src="{% static 'home/js/page-prefs.js' %}"></script>
 <script src="{% static 'common/js/char-counter.js' %}"></script>
 <script src="{% static 'common/js/toast.js' %}"></script>
-  <script src="{% static 'home/js/app.js' %}"></script>
+  <script src="{% static 'home/js/app.js' %}" type="module"></script>
   <script src="{% static 'home/js/scroll-restore.js' %}"></script>
   <script src="{% static 'common/js/form-autosave.js' %}"></script>
   <script src="{% static 'common/js/richtext-input.js' %}"></script>
@@ -98,30 +62,6 @@
 
 	<!-- Chat rooms engine: -->
 	<script src="{% static 'chat/js/reconnecting-websocket.js' %}"></script>
-  <script>
-    window.WK_PRESENCE_GREEN_MINUTES = Number(document.documentElement.dataset.presenceGreenMinutes);
-    window.WK_PRESENCE_YELLOW_DAYS = Number(document.documentElement.dataset.presenceYellowDays);
-    window.WK_PRESENCE_I18N = {
-      now: "{% trans 'Active now' %}",
-      minuteOne: "{% trans 'Active 1 minute ago' %}",
-      minutes: "{% trans 'Active %s minutes ago' %}",
-      hourOne: "{% trans 'Active 1 hour ago' %}",
-      hours: "{% trans 'Active %s hours ago' %}",
-      yesterday: "{% trans 'Active yesterday at %s' %}",
-      days: "{% trans 'Active %s days ago' %}",
-      onDate: "{% trans 'Active on %s' %}",
-      statusLabels: {
-        green: "{% trans 'Active now' %}",
-        yellow: "{% trans 'Active recently' %}",
-        red: "{% trans 'No recent activity' %}"
-      },
-      sourceLabels: {
-        app: "{% trans 'Application activity' %}",
-        push: "{% trans 'Push notification received' %}",
-        up: "{% trans 'Application activity' %}"
-      }
-    };
-  </script>
   <script src="{% static 'chat/js/presence.js' %}" type="module"></script>
 
 	<!-- Firebase SDK (for FCM on Android) , needed for initFCM -->
@@ -197,13 +137,7 @@
     </div>
 
     <!-- Restore saved module URLs into sidebar links before first paint -->
-    <script>
-    (function() {
-        if (window.PagePrefs && typeof window.PagePrefs.patchSidebarLinks === 'function') {
-            window.PagePrefs.patchSidebarLinks();
-        }
-    })();
-    </script>
+    <script src="{% static 'home/js/sidebar-prefs-restore.js' %}"></script>
 
   </aside>
   <!-- ==================== END SIDEBAR ==================== -->
@@ -480,40 +414,7 @@
       </div>
       {% endfor %}
     </div>
-    <script>
-    (function() {
-      var toasts = document.getElementById('django-toasts');
-
-      // Wyśrodkuj względem karty i dopiero wtedy pokaż toast (startuje ukryty w CSS).
-      function place() {
-        var card = document.querySelector('main .tw-card');
-        if (card) {
-          var r = card.getBoundingClientRect();
-          toasts.style.left = (r.left + r.width / 2) + 'px';
-        }
-        toasts.classList.add('tw-visible');
-      }
-
-      // Jedyne co przesuwa kartę po załadowaniu to animacja banera powiadomień
-      // (max-height .3s rozpycha <main> w dół). Jeśli baner właśnie się rozwija,
-      // czekamy na koniec animacji — toast pojawi się od razu we właściwym miejscu,
-      // bez przeskoku. Bez banera pozycjonujemy natychmiast. setTimeout to bezpiecznik,
-      // gdyby transitionend nie wystartował (np. baner nie zmienił wysokości).
-      window.wkOnReady(function() {
-        var expanding = null;
-        document.querySelectorAll('.tw-notif-banner-wrap').forEach(function(w) {
-          var mh = w.style.maxHeight;
-          if (mh && mh !== '0px' && mh !== '0') expanding = w;
-        });
-        if (expanding) {
-          expanding.addEventListener('transitionend', place, { once: true });
-          setTimeout(place, 500);
-        } else {
-          place();
-        }
-      });
-    })();
-    </script>
+    <script src="{% static 'home/js/django-toasts.js' %}"></script>
     {% endif %}
 
     <!-- ==== CONTENT ==== -->

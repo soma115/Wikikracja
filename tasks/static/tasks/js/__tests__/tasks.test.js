@@ -16,21 +16,22 @@ function buildModal() {
   document.body.innerHTML = `
     <button type="button" data-subtask-add data-add-url="/tasks/1/subtasks/add/">Add</button>
     <button type="button" data-subtask-edit data-edit-url="/tasks/1/subtasks/7/edit/" data-subtask-title="Existing title">Edit</button>
-    <form id="editSubtaskForm" method="post" action="/tasks/1/subtasks/add/">
-      <h5 id="editSubtaskModalLabel"></h5>
-      <input id="editSubtaskTitle" name="title">
-      <button type="submit"><i data-subtask-save-icon class="fas fa-plus fa-fw"></i> <span data-subtask-save-label></span></button>
-    </form>`;
+    <div id="editSubtaskModal" data-add-title="Add a task" data-edit-title="Edit task" data-add-label="Add" data-save-label="Save">
+      <form id="editSubtaskForm" method="post" action="/tasks/1/subtasks/add/">
+        <h5 id="editSubtaskModalLabel"></h5>
+        <input id="editSubtaskTitle" name="title">
+        <button type="submit"><i data-subtask-save-icon class="fas fa-plus fa-fw"></i> <span data-subtask-save-label></span></button>
+      </form>
+    </div>`;
+}
+
+function insertTaskDetailConfig(reorderUrl = '/tasks/1/subtasks/reorder/') {
+  document.body.insertAdjacentHTML('afterbegin', `<div data-task-detail data-task-id="1" data-subtask-reorder-url="${reorderUrl}"></div>`);
 }
 
 describe('task detail interactions', () => {
   beforeAll(() => {
     window.wkOnReady = (callback) => { readyCallback = callback; };
-    window.TASK_ID = 1;
-    window.TASK_SUBTASK_REORDER_URL = '/tasks/1/subtasks/reorder/';
-    window.TASK_SUBTASK_I18N = {
-      add_title: 'Add a task', edit_title: 'Edit task', add_label: 'Add', save_label: 'Save',
-    };
     window.initSortableList = jest.fn();
     loadTasksScript();
   });
@@ -74,6 +75,7 @@ describe('task detail interactions', () => {
     document.body.innerHTML = `
       <ul data-subtask-sort-list data-parent-id=""><li data-id="1">A</li></ul>
       <ul data-subtask-sort-list data-parent-id="1"><li data-id="2">B</li></ul>`;
+    insertTaskDetailConfig();
     readyCallback();
 
     expect(window.initSortableList).toHaveBeenCalledTimes(2);
@@ -95,6 +97,7 @@ describe('task detail interactions', () => {
         </li>
         <li data-id="2" data-parent-id=""></li>
       </ul>`;
+    insertTaskDetailConfig();
     readyCallback();
 
     const [, config] = window.initSortableList.mock.calls[0];
@@ -121,6 +124,7 @@ describe('task detail interactions', () => {
           <ul data-subtask-sort-list data-parent-id="9" data-subtask-drop-target></ul>
         </li>
       </ul>`;
+    insertTaskDetailConfig();
     readyCallback();
 
     const [, config] = window.initSortableList.mock.calls[0];
@@ -144,6 +148,7 @@ describe('task detail interactions', () => {
 
   test('refresh after save navigates through wkNavigate when available', () => {
     document.body.innerHTML = '<ul data-subtask-sort-list data-parent-id=""><li data-id="1">A</li></ul>';
+    insertTaskDetailConfig();
     window.wkNavigate = jest.fn();
     readyCallback();
 
@@ -157,12 +162,10 @@ describe('task detail interactions', () => {
   });
 
   test('does not initialize sorting without a reorder url', () => {
-    const original = window.TASK_SUBTASK_REORDER_URL;
-    window.TASK_SUBTASK_REORDER_URL = '';
     document.body.innerHTML = '<ul data-subtask-sort-list data-parent-id=""><li data-id="1">A</li></ul>';
+    insertTaskDetailConfig('');
     readyCallback();
 
     expect(window.initSortableList).not.toHaveBeenCalled();
-    window.TASK_SUBTASK_REORDER_URL = original;
   });
 });
