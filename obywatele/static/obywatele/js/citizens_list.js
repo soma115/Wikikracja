@@ -17,6 +17,8 @@ window.wkOnReady(function () {
         const voiceActivityPollMs = 100;
         const voiceActivityReleaseMs = 300;
         const voiceActivityLevelThreshold = 0.015;
+        const floorHeartbeatMs = 1000;
+        const floorRequestTimeoutMs = 5000;
         const defaultAudioCaptureOptions = {
             echoCancellation: true,
             noiseSuppression: true,
@@ -42,8 +44,8 @@ window.wkOnReady(function () {
             }
             return merged;
         };
-        const withTimeout = (promise, message) => new Promise((resolve, reject) => {
-            const timer = window.setTimeout(() => reject(new Error(message)), audioRequestTimeoutMs);
+        const withTimeout = (promise, message, timeoutMs = audioRequestTimeoutMs) => new Promise((resolve, reject) => {
+            const timer = window.setTimeout(() => reject(new Error(message)), timeoutMs);
             promise.then(
                 (value) => {
                     window.clearTimeout(timer);
@@ -157,6 +159,16 @@ window.wkOnReady(function () {
         const voiceActivityAnalysers = new Map();
         let voiceActivityContext = null;
         let voiceActivityTimer = null;
+        let floorSpeakerKey = '';
+        let floorExpiresAtLocal = 0;
+        let floorStateUpdatedAt = 0;
+        let floorExpiryTimer = null;
+        let floorHeartbeatTimer = null;
+        let floorClaimChain = Promise.resolve();
+        let ownVoiceActivity = false;
+        let floorAttemptedWhileBlocked = false;
+        let floorBlockedVoiceEpisode = false;
+        let microphonePublishSequence = 0;
         const pendingAudio = new WeakSet();
         const participantQualities = new Map();
         const remoteAudioTracks = new Map();
@@ -479,7 +491,7 @@ window.wkOnReady(function () {
             const mediaTrack = track?.mediaStreamTrack || null;
             return {
                 track,
-                healthy: Boolean(mediaTrack && mediaTrack.readyState === 'live' && mediaTrack.muted !== true && mediaTrack.enabled !== false),
+                healthy: Boolean(mediaTrack && mediaTrack.readyState === 'live' && mediaTrack.muted !== true),
             };
         };
 
@@ -494,8 +506,10 @@ window.wkOnReady(function () {
             try {
                 if (beforeRecovery.track && typeof beforeRecovery.track.restartTrack === 'function') {
                     await beforeRecovery.track.restartTrack();
+                    stopVoiceActivityTracking(beforeRecovery.track);
+                    startVoiceActivityTracking(beforeRecovery.track, currentPresenceKey);
                 }
-                await room.localParticipant.setMicrophoneEnabled(true);
+                await syncMicrophonePublication();
             } catch (error) {
                 recoveryError = error;
             }
@@ -547,9 +561,213 @@ window.wkOnReady(function () {
             return state;
         };
 
+        const floorIsActive = () => Boolean(floorSpeakerKey && floorExpiresAtLocal > Date.now());
+        const floorOwnedByMe = () => floorIsActive() && floorSpeakerKey === currentPresenceKey;
+        const floorBlockedForMe = () => floorIsActive() && floorSpeakerKey !== currentPresenceKey;
+        const canControlFloor = () => Boolean(
+            joined && isAudioOwner && !requestedMuted && audioSessionId && currentPresenceKey &&
+            room?.state === 'connected' && configButton.dataset.floorUrl,
+        );
+        const shouldEnableMicrophonePublication = () => !requestedMuted && isAudioOwner && !floorBlockedForMe();
+
+        const syncMicrophonePublication = async () => {
+            const sequence = ++microphonePublishSequence;
+            if (!joined || room?.state !== 'connected' || typeof room.localParticipant?.setMicrophoneEnabled !== 'function') {
+                notifyTranscriptionMic();
+                return false;
+            }
+            const enabled = shouldEnableMicrophonePublication();
+            const publication = room.localParticipant.getTrackPublication?.('microphone');
+            if (!enabled && !requestedMuted && isAudioOwner && floorBlockedForMe() && !publication?.track) {
+                const createLocalAudioTrack = window.LivekitClient?.createLocalAudioTrack;
+                if (typeof createLocalAudioTrack === 'function' && typeof room.localParticipant.publishTrack === 'function') {
+                    const track = await createLocalAudioTrack({...room.options?.audioCaptureDefaults});
+                    try {
+                        await track.mute?.();
+                        await room.localParticipant.publishTrack(track);
+                    } catch (error) {
+                        track.stop?.();
+                        throw error;
+                    }
+                    syncOwnVoiceActivityTracking();
+                    await room.localParticipant.setMicrophoneEnabled(shouldEnableMicrophonePublication());
+                    if (sequence === microphonePublishSequence) notifyTranscriptionMic();
+                    return true;
+                }
+            }
+            await room.localParticipant.setMicrophoneEnabled(enabled);
+            if (sequence === microphonePublishSequence) notifyTranscriptionMic();
+            return true;
+        };
+
+        const playFloorCue = (kind) => {
+            const context = getVoiceActivityContext();
+            if (!context) return;
+            const startAt = context.currentTime + 0.01;
+            const notes = kind === 'blocked'
+                ? [{frequency: 220, at: 0, duration: 0.09, type: 'sawtooth', volume: 0.08}, {frequency: 196, at: 0.14, duration: 0.11, type: 'sawtooth', volume: 0.08}]
+                : [{frequency: 660, at: 0, duration: 0.13, type: 'sine', volume: 0.05}];
+            notes.forEach((note) => {
+                try {
+                    const oscillator = context.createOscillator();
+                    const gain = context.createGain();
+                    oscillator.type = note.type;
+                    oscillator.frequency.value = note.frequency;
+                    gain.gain.setValueAtTime(0.0001, startAt + note.at);
+                    gain.gain.exponentialRampToValueAtTime(note.volume, startAt + note.at + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + note.at + note.duration);
+                    oscillator.connect(gain);
+                    gain.connect(context.destination);
+                    oscillator.start(startAt + note.at);
+                    oscillator.stop(startAt + note.at + note.duration + 0.02);
+                } catch (_) {
+                }
+            });
+        };
+
+        const noteBlockedVoiceAttempt = () => {
+            floorAttemptedWhileBlocked = true;
+            if (floorBlockedVoiceEpisode) return;
+            floorBlockedVoiceEpisode = true;
+            playFloorCue('blocked');
+        };
+
+        const scheduleFloorExpiry = () => {
+            window.clearTimeout(floorExpiryTimer);
+            floorExpiryTimer = null;
+            if (!floorIsActive()) return;
+            floorExpiryTimer = window.setTimeout(() => {
+                floorExpiryTimer = null;
+                floorSpeakerKey = '';
+                floorExpiresAtLocal = 0;
+                if (floorAttemptedWhileBlocked) {
+                    floorAttemptedWhileBlocked = false;
+                    playFloorCue('available');
+                }
+                setMicrophoneState(muted);
+                updatePresence();
+                void syncMicrophonePublication().catch(() => {});
+                if (ownVoiceActivity) void requestFloorClaim();
+                syncFloorHeartbeat();
+            }, Math.max(0, floorExpiresAtLocal - Date.now()));
+        };
+
+        const applyFloorState = (floor) => {
+            if (!floor || typeof floor !== 'object') return;
+            const updatedAt = Number.isFinite(floor.updated_at) ? floor.updated_at : 0;
+            if (updatedAt < floorStateUpdatedAt) return;
+            floorStateUpdatedAt = Math.max(floorStateUpdatedAt, updatedAt);
+            const wasActive = floorIsActive();
+            const speakerKey = typeof floor.speaker_key === 'string' && /^[a-f0-9]{32}$/.test(floor.speaker_key) ? floor.speaker_key : '';
+            const expiresInMs = Number.isFinite(floor.expires_in_ms) ? Math.max(0, floor.expires_in_ms) : 0;
+            floorSpeakerKey = speakerKey && expiresInMs > 0 ? speakerKey : '';
+            floorExpiresAtLocal = floorSpeakerKey ? Date.now() + expiresInMs : 0;
+            scheduleFloorExpiry();
+            if (wasActive && !floorIsActive() && floorAttemptedWhileBlocked) {
+                floorAttemptedWhileBlocked = false;
+                playFloorCue('available');
+            }
+            setMicrophoneState(muted);
+            updatePresence();
+            void syncMicrophonePublication().catch(() => {});
+            syncFloorHeartbeat();
+        };
+
+        const postFloorState = async (speaking, fetchOptions = undefined) => {
+            const response = await withTimeout(window.apiFetch(configButton.dataset.floorUrl, {
+                method: 'POST',
+                body: {session_id: audioSessionId, speaking},
+                fetchOptions,
+            }), 'Voice floor state update timed out.', floorRequestTimeoutMs);
+            if (!response.ok) throw new Error('Voice floor state could not be updated.');
+            return response.json();
+        };
+
+        const requestFloorClaim = ({speaking = true, force = false} = {}) => {
+            if (!canControlFloor()) return Promise.resolve(false);
+            if (speaking && floorBlockedForMe() && !force) {
+                noteBlockedVoiceAttempt();
+                return Promise.resolve(false);
+            }
+            floorClaimChain = floorClaimChain.then(async () => {
+                try {
+                    const state = await postFloorState(speaking);
+                    applyFloorState(state);
+                    if (speaking && state?.granted === false && state?.speaker_key !== currentPresenceKey) noteBlockedVoiceAttempt();
+                    return state?.granted === true;
+                } catch (_) {
+                    return false;
+                }
+            });
+            return floorClaimChain;
+        };
+
+        const releaseFloor = (fetchOptions = undefined) => {
+            if (!floorOwnedByMe() || !audioSessionId || !configButton.dataset.floorUrl) return;
+            floorSpeakerKey = '';
+            floorExpiresAtLocal = 0;
+            scheduleFloorExpiry();
+            setMicrophoneState(muted);
+            updatePresence();
+            floorClaimChain = floorClaimChain.then(async () => {
+                try {
+                    applyFloorState(await postFloorState(false, fetchOptions));
+                } catch (_) {
+                }
+            });
+        };
+
+        const syncFloorHeartbeat = () => {
+            const shouldHeartbeat = ownVoiceActivity && canControlFloor() && !floorBlockedForMe();
+            if (shouldHeartbeat && !floorHeartbeatTimer) {
+                floorHeartbeatTimer = window.setInterval(() => {
+                    void requestFloorClaim();
+                }, floorHeartbeatMs);
+            }
+            if (!shouldHeartbeat && floorHeartbeatTimer) {
+                window.clearInterval(floorHeartbeatTimer);
+                floorHeartbeatTimer = null;
+            }
+        };
+
+        const stopFloorParticipation = () => {
+            ownVoiceActivity = false;
+            floorAttemptedWhileBlocked = false;
+            floorBlockedVoiceEpisode = false;
+            window.clearInterval(floorHeartbeatTimer);
+            floorHeartbeatTimer = null;
+        };
+
+        const handleOwnVoiceActivity = (speaking) => {
+            if (speaking === ownVoiceActivity) return;
+            ownVoiceActivity = speaking;
+            if (!speaking) floorBlockedVoiceEpisode = false;
+            if (!canControlFloor()) {
+                syncFloorHeartbeat();
+                return;
+            }
+            if (speaking) {
+                if (floorBlockedForMe()) noteBlockedVoiceAttempt();
+                else void requestFloorClaim();
+            } else if (floorOwnedByMe()) {
+                // This final heartbeat anchors the three-second grace period at
+                // the start of silence rather than at the last periodic tick.
+                void requestFloorClaim({speaking: true, force: true});
+            }
+            syncFloorHeartbeat();
+        };
+
         const setMicrophoneState = (isMuted) => {
             muted = isMuted;
-            const label = muted ? configButton.dataset.labelOff : configButton.dataset.labelOn;
+            const floorOwned = floorOwnedByMe();
+            const floorBlocked = !muted && floorBlockedForMe();
+            const label = muted
+                ? configButton.dataset.labelOff
+                : floorOwned
+                    ? configButton.dataset.microphoneFloorLabel || configButton.dataset.labelOn
+                    : floorBlocked
+                        ? configButton.dataset.microphoneBlockedLabel || configButton.dataset.labelOn
+                        : configButton.dataset.labelOn;
             getMuteButtons().forEach((button) => {
                 const labelElement = button.querySelector('[data-microphone-label]');
                 if (labelElement) labelElement.textContent = label;
@@ -557,9 +775,13 @@ window.wkOnReady(function () {
                 button.setAttribute('title', label);
                 button.setAttribute('aria-pressed', String(!muted));
                 button.classList.toggle('tw-btn-primary', muted);
-                button.classList.toggle('tw-btn-success', !muted);
-                button.querySelector('[data-microphone-on]')?.classList.toggle('tw-d-none', muted);
-                button.querySelector('[data-microphone-off]')?.classList.toggle('tw-d-none', !muted);
+                button.classList.toggle('tw-btn-success', !muted && !floorBlocked);
+                button.classList.toggle('tw-btn-warning', floorBlocked);
+                const visual = muted ? 'off' : floorOwned ? 'floor' : floorBlocked ? 'blocked' : 'on';
+                button.querySelector('[data-microphone-on]')?.classList.toggle('tw-d-none', visual !== 'on');
+                button.querySelector('[data-microphone-off]')?.classList.toggle('tw-d-none', visual !== 'off');
+                button.querySelector('[data-microphone-floor]')?.classList.toggle('tw-d-none', visual !== 'floor');
+                button.querySelector('[data-microphone-blocked]')?.classList.toggle('tw-d-none', visual !== 'blocked');
             });
             updatePresence();
             notifyTranscriptionMic();
@@ -568,7 +790,7 @@ window.wkOnReady(function () {
         const notifyTranscriptionMic = () => {
             let track = null;
             let available = false;
-            if (isAudioOwner && joined && room && room.state === 'connected' && !muted) {
+            if (isAudioOwner && joined && room && room.state === 'connected' && !muted && floorOwnedByMe()) {
                 const publication = room.localParticipant?.getTrackPublication?.('microphone');
                 track = publication?.track?.mediaStreamTrack || null;
                 available = Boolean(track);
@@ -707,7 +929,7 @@ window.wkOnReady(function () {
             if (!publication?.track) return;
             try {
                 await room.localParticipant.unpublishTrack(publication.track, true);
-                if (!muted && isAudioOwner) await room.localParticipant.setMicrophoneEnabled(true);
+                if (!muted && isAudioOwner) await syncMicrophonePublication();
             } catch (error) {
                 console.warn('Could not switch the microphone device.', error);
             }
@@ -754,6 +976,12 @@ window.wkOnReady(function () {
             if (typeof isMuted !== 'boolean') return;
             requestedMuted = isMuted;
             saveMutedPreference(isMuted);
+            if (isMuted) {
+                releaseFloor();
+                floorAttemptedWhileBlocked = false;
+                floorBlockedVoiceEpisode = false;
+            }
+            syncFloorHeartbeat();
             if (room?.state !== 'connected') {
                 setMicrophoneState(joined ? isMuted : true);
                 if (joined) {
@@ -765,15 +993,8 @@ window.wkOnReady(function () {
                 return;
             }
             try {
-                if (muted !== isMuted) {
-                    const update = room.localParticipant.setMicrophoneEnabled(!isMuted && isAudioOwner);
-                    update.then(() => {
-                        if (requestedMuted === isMuted || room?.state !== 'connected') return;
-                        setMicrophoneState(requestedMuted);
-                        void room.localParticipant.setMicrophoneEnabled(!requestedMuted && isAudioOwner).then(() => setMicrophoneState(requestedMuted)).catch(() => {});
-                    }, () => {});
-                    await withTimeout(update, 'Timed out while updating the microphone.');
-                }
+                if (muted !== isMuted) await withTimeout(syncMicrophonePublication(), 'Timed out while updating the microphone.');
+                syncOwnVoiceActivityTracking();
                 setMicrophoneState(isMuted);
                 if (joined) applyRoomState(await withTimeout(publishReadyState(true), 'Audio readiness update timed out.'));
             } catch (error) {
@@ -886,6 +1107,9 @@ window.wkOnReady(function () {
             return mediaTrack && typeof MediaStream === 'function' ? new MediaStream([mediaTrack]) : null;
         };
 
+        const getTrackAudioMediaTrack = (track) =>
+            track?.mediaStreamTrack || track?.mediaStream?.getAudioTracks?.()[0] || null;
+
         const getVoiceActivityContext = () => {
             const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
             if (!AudioContextCtor) return null;
@@ -931,11 +1155,27 @@ window.wkOnReady(function () {
                 else vadSpeakerPresenceKeys.delete(entry.presenceKey);
                 syncActiveSpeakers();
             });
+            handleOwnVoiceActivity(Boolean(currentPresenceKey && vadSpeakerPresenceKeys.has(currentPresenceKey)));
         };
 
         const startVoiceActivityTracking = (track, presenceKey) => {
             if (!presenceKey || voiceActivityAnalysers.has(track)) return;
-            const mediaStream = getTrackMediaStream(track);
+            const mediaTrack = getTrackAudioMediaTrack(track);
+            let monitorTrack = mediaTrack;
+            let ownsMonitorTrack = false;
+            let mediaStream = null;
+            if (mediaTrack && typeof mediaTrack.clone === 'function' && typeof MediaStream === 'function') {
+                try {
+                    monitorTrack = mediaTrack.clone();
+                    monitorTrack.enabled = true;
+                    ownsMonitorTrack = true;
+                    mediaStream = new MediaStream([monitorTrack]);
+                } catch (_) {
+                    monitorTrack = mediaTrack;
+                    ownsMonitorTrack = false;
+                }
+            }
+            if (!mediaStream) mediaStream = getTrackMediaStream(track);
             if (!mediaStream || !mediaStream.getAudioTracks().length) return;
             const context = getVoiceActivityContext();
             if (!context) return;
@@ -948,12 +1188,22 @@ window.wkOnReady(function () {
                     presenceKey,
                     source,
                     analyser,
+                    monitorTrack,
+                    ownsMonitorTrack,
                     buffer: new Uint8Array(analyser.fftSize),
                     lastLoudAt: 0,
                 });
                 ensureVoiceActivityPolling();
             } catch (_) {
+                if (ownsMonitorTrack) monitorTrack?.stop?.();
             }
+        };
+
+        const syncOwnVoiceActivityTracking = () => {
+            const publication = room?.localParticipant?.getTrackPublication?.('microphone');
+            if (!publication?.track) return;
+            if (requestedMuted) stopVoiceActivityTracking(publication.track);
+            else startVoiceActivityTracking(publication.track, currentPresenceKey);
         };
 
         const stopVoiceActivityTracking = (track) => {
@@ -963,9 +1213,11 @@ window.wkOnReady(function () {
             try {
                 entry.source.disconnect();
                 entry.analyser.disconnect();
+                if (entry.ownsMonitorTrack) entry.monitorTrack?.stop?.();
             } catch (_) {
             }
             if (vadSpeakerPresenceKeys.delete(entry.presenceKey)) syncActiveSpeakers();
+            handleOwnVoiceActivity(Boolean(currentPresenceKey && vadSpeakerPresenceKeys.has(currentPresenceKey)));
             if (!voiceActivityAnalysers.size) {
                 window.clearInterval(voiceActivityTimer);
                 voiceActivityTimer = null;
@@ -1571,6 +1823,8 @@ window.wkOnReady(function () {
 
         const leaveLocalSession = () => {
             const generation = joinedGeneration;
+            if (joined) releaseFloor();
+            stopFloorParticipation();
             if (joined) void publishReadyState(false, false, generation).catch(() => {});
             joinedGeneration = null;
             setJoinState(false);
@@ -1748,13 +2002,26 @@ window.wkOnReady(function () {
                 const present = listenerUserIds.has(presenceKey) || ownStateKnown;
                 const stateKnown = ownStateKnown || microphoneStates.has(presenceKey);
                 const enabled = ownStateKnown ? !muted : microphoneStates.get(presenceKey) === true;
+                const floorOwner = enabled && floorIsActive() && floorSpeakerKey === presenceKey;
+                const floorBlocked = enabled && floorIsActive() && floorSpeakerKey !== presenceKey;
+                const visual = !enabled ? 'off' : floorOwner ? 'floor' : floorBlocked ? 'blocked' : 'on';
+                const label = visual === 'floor'
+                    ? marker.dataset.labelFloor || marker.dataset.labelOn
+                    : visual === 'blocked'
+                        ? marker.dataset.labelBlocked || marker.dataset.labelOff
+                        : enabled
+                            ? marker.dataset.labelOn
+                            : marker.dataset.labelOff;
                 marker.classList.toggle('tw-d-none', !present || !stateKnown);
-                marker.classList.toggle('tw-text-success', enabled);
-                marker.classList.toggle('tw-text-danger', !enabled);
-                marker.setAttribute('aria-label', enabled ? marker.dataset.labelOn : marker.dataset.labelOff);
-                marker.setAttribute('title', enabled ? marker.dataset.labelOn : marker.dataset.labelOff);
-                marker.querySelector('[data-voice-microphone-enabled]')?.classList.toggle('tw-d-none', !enabled);
-                marker.querySelector('[data-voice-microphone-muted]')?.classList.toggle('tw-d-none', enabled);
+                marker.classList.toggle('tw-text-success', visual === 'on' || visual === 'floor');
+                marker.classList.toggle('tw-text-warning', visual === 'blocked');
+                marker.classList.toggle('tw-text-danger', visual === 'off');
+                marker.setAttribute('aria-label', label);
+                marker.setAttribute('title', label);
+                marker.querySelector('[data-voice-microphone-enabled]')?.classList.toggle('tw-d-none', visual !== 'on');
+                marker.querySelector('[data-voice-microphone-muted]')?.classList.toggle('tw-d-none', visual !== 'off');
+                marker.querySelector('[data-voice-microphone-floor]')?.classList.toggle('tw-d-none', visual !== 'floor');
+                marker.querySelector('[data-voice-microphone-blocked]')?.classList.toggle('tw-d-none', visual !== 'blocked');
                 marker.classList.toggle('tw-voice-speaking', activeSpeakerPresenceKeys.has(presenceKey));
             });
             getMuteButtons().forEach((button) => {
@@ -1931,6 +2198,7 @@ window.wkOnReady(function () {
                 if (!joined || !roomActive || activationAtStart !== roomActivationGeneration || generationAtStart !== joinedGeneration) return;
                 saveMutedPreference(requestedMuted);
                 currentPresenceKey = /^[a-f0-9]{32}$/.test(credentials.presence_key || '') ? credentials.presence_key : '';
+                applyFloorState(credentials.floor);
                 const sdk = await withTimeout(loadLiveKitSdk(), 'LiveKit SDK load timed out.');
                 if (!joined || !roomActive || activationAtStart !== roomActivationGeneration || generationAtStart !== joinedGeneration) return;
                 const captureOptions = resolveCaptureOptions(credentials.capture_options);
@@ -2049,7 +2317,7 @@ window.wkOnReady(function () {
                             maybeYieldScreenShare();
                         }
                         if (source !== TRACK_SOURCE_SCREEN_SHARE_AUDIO && (publication?.kind === 'audio' || publication?.source === sdk.Track?.Source?.Microphone)) {
-                            startVoiceActivityTracking(publication.track, currentPresenceKey);
+                            syncOwnVoiceActivityTracking();
                             notifyTranscriptionMic();
                             // Device labels only become readable once mic capture was
                             // granted in this session, so refresh the picker entries now.
@@ -2094,19 +2362,12 @@ window.wkOnReady(function () {
                 });
                 const microphonePublication = room.localParticipant.getTrackPublication?.(sdk.Track?.Source?.Microphone);
                 if (microphonePublication?.track) {
-                    startVoiceActivityTracking(microphonePublication.track, currentPresenceKey);
+                    syncOwnVoiceActivityTracking();
                 }
                 updatePresence();
                 scheduleIdleDisconnect();
-                const desiredMuted = requestedMuted;
                 try {
-                    const update = room.localParticipant.setMicrophoneEnabled(!desiredMuted && isAudioOwner);
-                    update.then(() => {
-                        if (room?.state !== 'connected' || requestedMuted === desiredMuted) return;
-                        setMicrophoneState(requestedMuted);
-                        void room.localParticipant.setMicrophoneEnabled(!requestedMuted && isAudioOwner).then(() => setMicrophoneState(requestedMuted)).catch(() => {});
-                    }, () => {});
-                    await withTimeout(update, 'Timed out while setting the initial microphone state.');
+                    await withTimeout(syncMicrophonePublication(), 'Timed out while setting the initial microphone state.');
                     setMicrophoneState(requestedMuted);
                 } catch (error) {
                     console.warn('Could not set the initial microphone state.', error);
@@ -2235,6 +2496,9 @@ window.wkOnReady(function () {
         document.addEventListener('wk:citizens-audio-room-state', (event) => {
             applyRoomState(event.detail);
         });
+        document.addEventListener('wk:citizens-audio-floor', (event) => {
+            applyFloorState(event.detail);
+        });
         document.addEventListener('wk:shared-websocket-open', () => {
             void syncMutedPreference();
         });
@@ -2247,6 +2511,8 @@ window.wkOnReady(function () {
             microphoneRecoveryTimer = null;
             saveJoinedSession();
             document.dispatchEvent(new CustomEvent('wk:citizens-audio-mic', {detail: {track: null, active: false}}));
+            if (joined) releaseFloor({keepalive: true});
+            stopFloorParticipation();
             if (joined) void publishReadyState(true, true).catch(() => {});
             window.clearTimeout(restoreRetryTimer);
             restoreRetryTimer = null;

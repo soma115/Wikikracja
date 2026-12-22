@@ -181,6 +181,12 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
         """Relay the shared readiness quorum without exposing participant identifiers."""
         await self.send_json({'citizens_audio_room_state': {'room_active': bool(event.get('room_active')), 'ready_account_count': int(event.get('ready_account_count', 0))}})
 
+    async def citizens_audio_floor_updated(self, event):
+        """Relay the single-speaker floor state used by the group voice room."""
+        await self.send_json(
+            {'citizens_audio_floor': {'speaker_key': event.get('speaker_key', ''), 'expires_in_ms': int(event.get('expires_in_ms', 0) or 0), 'updated_at': int(event.get('updated_at', 0) or 0)}}
+        )
+
     async def transcription_state(self, event):
         """Relay the global meeting-transcription on/off state to every connected user."""
         await self.send_json({'transcription_state': {'active': bool(event.get('active')), 'enabled_at': event.get('enabled_at')}})

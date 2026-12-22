@@ -11,6 +11,7 @@ urlpatterns = (
     path('audio/leave/', v.citizens_audio_leave_all, name='citizens_audio_leave_all'),
     path('audio/presence/', v.citizens_audio_presence, name='citizens_audio_presence'),
     path('audio/session/', v.citizens_audio_session, name='citizens_audio_session'),
+    path('audio/floor/', v.citizens_audio_floor, name='citizens_audio_floor'),
     path('mapa/', v.community_map, name='mapa'),
     path('mapa/data/', v.community_map_data, name='mapa_data'),
     path('localities/search/', v.locality_search, name='locality_search'),

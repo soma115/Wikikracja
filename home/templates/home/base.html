@@ -266,8 +266,11 @@
                 data-token-url="{% url 'obywatele:citizens_audio_token' %}"
                 data-preference-url="{% url 'obywatele:citizens_audio_preference' %}"
                 data-sdk-url="https://cdn.jsdelivr.net/npm/livekit-client@2.26.2/dist/livekit-client.umd.min.js"
+                data-floor-url="{% url 'obywatele:citizens_audio_floor' %}"
                 data-label-on="{% trans 'Microphone on' %}"
                 data-label-off="{% trans 'Microphone off' %}"
+                data-microphone-floor-label="{% trans 'You have the floor' %}"
+                data-microphone-blocked-label="{% trans 'Another participant is speaking; your microphone is temporarily blocked' %}"
                 data-microphone-recovery-failed-label="{% trans 'Microphone capture did not resume after returning to the browser. Check the microphone permission or rejoin the group conversation.' %}"
                 data-microphone-permission-failed-label="{% trans 'Microphone could not be enabled. Check the microphone permission in your browser.' %}"
                 data-microphone-auto-muted-label="{% trans 'Microphone was muted automatically because you were the only person with the microphone on for 5 minutes.' %}"
@@ -276,6 +279,8 @@
                 aria-pressed="false">
           <i data-microphone-on class="fas fa-microphone tw-text-base tw-d-none" aria-hidden="true"></i>
           <i data-microphone-off class="fas fa-microphone-slash tw-text-base tw-text-danger" aria-hidden="true"></i>
+          <i data-microphone-floor class="fas fa-microphone-lines tw-text-base tw-d-none" aria-hidden="true"></i>
+          <i data-microphone-blocked class="fas fa-microphone-lines-slash tw-text-base tw-d-none" aria-hidden="true"></i>
         </button>
         <div class="tw-dropdown tw-d-none" id="citizens-audio-device-dropdown">
           <button id="global-citizens-audio-device" type="button"

@@ -26,8 +26,10 @@ from obywatele.services import (
     citizens_audio_room_name,
     citizens_audio_room_state_group_name,
     citizens_audio_session_can_connect,
+    get_citizens_audio_floor_state,
     get_citizens_audio_state,
     remove_citizens_audio_user_sessions,
+    update_citizens_audio_floor,
     update_citizens_audio_session,
 )
 
@@ -126,6 +128,19 @@ def _broadcast_citizens_audio_room_state(state):
         log.warning('Could not broadcast citizens audio room state.', exc_info=True)
 
 
+def _broadcast_citizens_audio_floor(state):
+    channel_layer = get_channel_layer()
+    if channel_layer is None:
+        return
+    try:
+        async_to_sync(channel_layer.group_send)(
+            citizens_audio_room_state_group_name(),
+            {'type': 'citizens_audio_floor_updated', 'speaker_key': state.get('speaker_key', ''), 'expires_in_ms': int(state.get('expires_in_ms', 0) or 0), 'updated_at': int(state.get('updated_at', 0) or 0)},
+        )
+    except Exception:
+        log.warning('Could not broadcast citizens audio floor state.', exc_info=True)
+
+
 def _get_citizens_audio_room_service_credentials():
     room_name = citizens_audio_room_name()
     livekit_config = _get_livekit_config()
@@ -220,7 +235,17 @@ def citizens_audio_token(request: HttpRequest):
     }
     token = jwt.encode(claims, s.LIVEKIT_API_SECRET, algorithm='HS256')
     profile = _get_citizens_audio_profile(request.user)
-    return JsonResponse({'url': livekit_url, 'token': token, 'presence_key': presence_key, 'capture_options': s.CITIZENS_AUDIO_CAPTURE_OPTIONS, **_citizens_audio_state(profile), 'is_owner': is_owner})
+    return JsonResponse(
+        {
+            'url': livekit_url,
+            'token': token,
+            'presence_key': presence_key,
+            'capture_options': s.CITIZENS_AUDIO_CAPTURE_OPTIONS,
+            **_citizens_audio_state(profile),
+            'is_owner': is_owner,
+            'floor': get_citizens_audio_floor_state(room_name),
+        }
+    )
 
 
 @login_required
@@ -308,6 +333,32 @@ def citizens_audio_leave_all(request: HttpRequest):
 
 
 @login_required
+@require_POST
+@never_cache
+def citizens_audio_floor(request: HttpRequest):
+    if not request.user.is_active:
+        return JsonResponse({'error': 'audio_unavailable'}, status=403)
+    try:
+        payload = json.loads(request.body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({'error': 'invalid_floor'}, status=400)
+    if not isinstance(payload, dict) or not isinstance(payload.get('session_id'), str) or not re.fullmatch(r'[a-f0-9]{32}', payload['session_id']) or type(payload.get('speaking')) is not bool:
+        return JsonResponse({'error': 'invalid_floor'}, status=400)
+    room_name = citizens_audio_room_name()
+    if not room_name:
+        return JsonResponse({'error': 'audio_unavailable'}, status=503)
+    try:
+        state = update_citizens_audio_floor(room_name, payload['session_id'], request.user.pk, citizens_audio_presence_key(request.user.pk), payload['speaking'])
+    except ValueError:
+        return JsonResponse({'error': 'session_expired'}, status=409)
+    except Exception:
+        log.warning('Could not update citizens audio floor for user %s.', request.user.pk, exc_info=True)
+        return JsonResponse({'error': 'audio_state_unavailable'}, status=503)
+    _broadcast_citizens_audio_floor(state)
+    return JsonResponse(state)
+
+
+@login_required
 @require_GET
 @never_cache
 def citizens_audio_presence(request: HttpRequest):
@@ -333,6 +384,7 @@ def citizens_audio_presence(request: HttpRequest):
             'qualities': {key: qualities[key] for key in presence_keys if key in qualities},
             'ready_account_count': state.get('ready_account_count', 0),
             'room_active': state.get('room_active', False),
+            'floor': get_citizens_audio_floor_state(room_name),
         }
     )
 

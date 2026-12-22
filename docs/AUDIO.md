@@ -55,6 +55,78 @@ klucz `<room>:audio-ownership:<user_id>` przechowujący `session_id`):
 Brak pola `is_owner` w odpowiedzi (starszy backend) jest traktowany przez
 klienta jako własność — zachowanie sprzed wprowadzenia lease.
 
+## Automatyczna kontrola głosu (floor control)
+
+Rozmowa ma jeden aktywny „floor" — prawo do bycia słyszanym. Nie ma
+podnoszenia ręki ani klikania kolejki: klient analizuje lokalny poziom
+mikrofonu przez istniejący VAD, a pierwsza osoba, której heartbeat mowy
+dotrze do backendu, otrzymuje floor. Pozostali uczestnicy z włączonym
+mikrofonem są chwilowo wyciszeni przez `setMicrophoneEnabled(false)` po
+stronie klienta LiveKit. Gdy mówca przestaje mówić, klient wysyła końcowy
+heartbeat kotwiczący początek ciszy, a floor wygasa po
+`AUDIO_FLOOR_GRACE_SECONDS` (3 s); wtedy mikrofony pozostałych osób są
+odblokowywane i kolejna osoba może przejąć głos.
+
+Kontrakt techniczny:
+
+- **Serwerowy arbiter:** stan trzyma cache pod kluczem `<room>:floor` i
+  zmienia go atomowo `POST /obywatele/audio/floor/` z ważnym
+  `session_id`. Pierwszy ważny claim wygrywa; claim obcego aktywnego floor
+  zwraca `granted: false`. Własnoręczne zwolnienie i odświeżenia mają ten
+  sam endpoint. Stan jest publicznie zwracany jako `speaker_key`,
+  `expires_in_ms` i monotoniczny znacznik `updated_at` bez danych osobowych.
+- **Propagacja:** odpowiedź endpointu trafia do zgłaszającego, broadcast
+  `citizens_audio_floor` idzie współdzielonym WebSocketem `/chat/stream/`,
+  token LiveKit zawiera świeżą migawkę przed pierwszym włączeniem mikrofonu,
+  a `GET /obywatele/audio/presence/` zwraca `floor` jako fallback przy
+  zgubionej wiadomości. Klienci ignorują starsze aktualizacje po
+  `updated_at` i lokalnie domykają wygaśnięcie timerem — pasywne wygaśnięcie
+  nie wymaga schedulera ani broadcastu.
+- **Heartbeat mowy:** właściciel mediów wysyła odświeżenie co 1 s tylko
+  podczas wykrytej mowy. Żądania są szeregowane na kliencie, więc spóźniona
+  odpowiedź nie może nadpisać nowszego zwolnienia ani przejęcia.
+- **Wykrywanie mowy podczas blokady:** LiveKit mutuje tor przez wyłączenie
+  `mediaStreamTrack.enabled`, więc analizator używa niezależnego klonu toru
+  z włączonym `enabled`. Klon pozwala wykryć, że zablokowana osoba próbuje
+  mówić, ale nie publikuje dźwięku. Jeżeli uczestnik pierwszy raz włącza
+  mikrofon już podczas cudzego floor, klient tworzy publikację przez
+  `createLocalAudioTrack`, mutuje ją przed `publishTrack` i dopiero potem
+  ją publikuje — mikrofon działa jako czujnik VAD bez wysłania nawet
+  krótkiego fragmentu zakłócenia.
+- **Oznaczenie mówcy:** posiadacz floor ma ikonę `fa-microphone-lines`;
+  zablokowani widzą `fa-microphone-lines-slash` i pomarańczowy stan.
+  Te ikony pokazują stan przydziału głosu także w trakcie 3-sekundowej
+  pauzy mówcy, natomiast pulsowanie `.tw-voice-speaking` nadal oznacza
+  bieżący poziom mowy.
+- **Sygnały dźwiękowe:** zablokowana osoba słyszy jedno dwutonowe, ostre
+  „beep beep" na epizod próby mówienia. Gdy floor się zwolni, słyszy
+  pojedyncze, łagodne „beep" tylko wtedy, gdy wcześniej próbowała mówić.
+  Sygnały są generowane lokalnie przez Web Audio i nie trafiają do innych
+  uczestników.
+- **Transkrypcja:** `wk:citizens-audio-mic` raportuje `active: true` tylko
+  dla właściciela floor. Osoby zablokowane ani osoby bez głosu nie wysyłają
+  segmentów ASR, więc ich niesłyszalne wtrącenia nie trafiają do dokumentu,
+  a etykieta mówcy pozostaje zgodna z tym, kogo słyszeli uczestnicy.
+
+Ograniczenia v1: mechanizm jest kooperacyjny po stronie klienta (nie używa
+administracyjnego wyciszenia ścieżki w LiveKit przeciw złośliwemu klientowi),
+a przy jednoczesnym rozpoczęciu mówienia krótkie nakładanie do czasu
+propagacji sieciowej jest nieuniknione. Pierwszy claim rozstrzyga serwer według
+kolejności dotarcia żądania.
+
+### Odroczony plan: głosowa kolejka mówców
+
+Nie implementować w v1. Docelowe rozszerzenie ma zapamiętywać zablokowane
+próby mówienia jako zgłoszenia do kolejki — nadal głosowo, bez przycisku.
+Osoba zgłoszona miałaby przy liście obywateli ikonę podniesionej ręki z numerem
+kolejki, a po zwolnieniu floor kolejny zgłoszony otrzymywałby krótkie okno
+priorytetu na zabranie głosu. Do zaprojektowania pozostają: serwerowe
+uporządkowanie pierwszych wykryć mowy, anulowanie zgłoszenia po dłuższej
+ciszy lub ręcznym wyciszeniu, deduplikacja wielu urządzeń przez media
+ownership, odporność na szum/kaszel, prezentacja numerów i dostępne
+komunikaty oraz zachowanie, gdy kolejna osoba nie zacznie mówić w oknie
+priorytetu.
+
 ## Stan pokoju i przejściowe błędy sieci
 
 Przez internet pojedyncze błędy zapytań zdarzają się regularnie, więc

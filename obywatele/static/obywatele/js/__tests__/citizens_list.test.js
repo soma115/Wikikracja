@@ -1287,6 +1287,45 @@ describe('citizens list presence refresh', () => {
         expect(document.getElementById('citizens-audio-sidebar-indicator').classList.contains('tw-d-none')).toBe(false);
     });
 
+    test('publishes sanitized floor updates from presence polling and the shared websocket', async () => {
+        document.body.innerHTML = `
+            <a data-audio-presence-url="/obywatele/audio/presence/">
+                <span id="citizens-audio-sidebar-indicator" class="tw-d-none"></span>
+            </a>
+        `;
+        const websocket = {
+            isOpen: () => false,
+            sendJson: jest.fn(),
+            subscribeMessages: jest.fn(),
+            subscribeConnection: jest.fn(),
+        };
+        const getSharedWebSocket = jest.fn(() => websocket);
+        const speakerKey = 'f'.repeat(32);
+        window.fetch = jest.fn().mockResolvedValue({
+            ok: true,
+            json: async () => ({
+                present: true,
+                presence_keys: [],
+                microphone_states: {},
+                qualities: {},
+                floor: {speaker_key: speakerKey, expires_in_ms: 2500, updated_at: 1234},
+            }),
+        });
+        global.fetch = window.fetch;
+        const floorEvents = [];
+        document.addEventListener('wk:citizens-audio-floor', (event) => {
+            floorEvents.push(event.detail);
+        });
+
+        loadPresenceScript(getSharedWebSocket);
+        for (let index = 0; index < 8; index++) await Promise.resolve();
+
+        expect(floorEvents.at(-1)).toEqual({speaker_key: speakerKey, expires_in_ms: 2500, updated_at: 1234});
+        const websocketMessageHandler = websocket.subscribeMessages.mock.calls.at(-1)[0];
+        websocketMessageHandler({citizens_audio_floor: {speaker_key: 'not-a-key', expires_in_ms: -10, updated_at: 2000}});
+        expect(floorEvents.at(-1)).toEqual({speaker_key: '', expires_in_ms: 0, updated_at: 2000});
+    });
+
     test('marks one participant ready without opening LiveKit until the quorum starts the room', async () => {
         document.body.innerHTML = `
             <button id="global-citizens-audio-join" data-citizens-audio-join
@@ -3136,4 +3175,285 @@ describe('citizens list presence refresh', () => {
         document.dispatchEvent(new CustomEvent('wk:page-content-loaded'));
         expect(audio.play).toHaveBeenCalledTimes(1);
     });
+
+    describe('automatic floor control', () => {
+        const flushPromises = async (count = 12) => {
+            for (let index = 0; index < count; index++) await Promise.resolve();
+        };
+
+        const setupFloorRoom = async ({initiallySpeaking = false, tokenFloor = null} = {}) => {
+            const ownPresenceKey = 'b'.repeat(32);
+            const remotePresenceKey = 'a'.repeat(32);
+            let vadSampleValue = initiallySpeaking ? 255 : 128;
+            const oscillators = [];
+            class MockAudioContext {
+                constructor() {
+                    this.state = 'running';
+                    this.currentTime = 0;
+                }
+                resume() { return Promise.resolve(); }
+                close() { return Promise.resolve(); }
+                createMediaStreamSource() {
+                    return {connect: jest.fn(), disconnect: jest.fn()};
+                }
+                createAnalyser() {
+                    return {
+                        fftSize: 512,
+                        connect: jest.fn(),
+                        disconnect: jest.fn(),
+                        getByteTimeDomainData: (buffer) => buffer.fill(vadSampleValue),
+                    };
+                }
+                createOscillator() {
+                    const oscillator = {
+                        type: '',
+                        frequency: {value: 0},
+                        connect: jest.fn(),
+                        start: jest.fn(),
+                        stop: jest.fn(),
+                    };
+                    oscillators.push(oscillator);
+                    return oscillator;
+                }
+                createGain() {
+                    return {
+                        gain: {
+                            setValueAtTime: jest.fn(),
+                            exponentialRampToValueAtTime: jest.fn(),
+                        },
+                        connect: jest.fn(),
+                    };
+                }
+            }
+            window.AudioContext = MockAudioContext;
+            document.body.innerHTML = `
+                <button id="global-citizens-audio-join" data-citizens-audio-join
+                    data-preference-url="/obywatele/audio/preference/" data-session-url="/obywatele/audio/session/"
+                    data-leave-url="/obywatele/audio/leave/" data-join-label="Join" data-leave-label="Leave"
+                    data-quality-label-excellent="Very good connection" data-quality-label-good="Good connection"
+                    data-quality-label-degraded="Connection quality degraded" data-quality-label-poor="Poor connection"
+                    data-quality-label-lost="Connection lost" data-quality-label-unknown="Connection quality unknown"
+                    data-quality-loss-label="Incoming audio packet loss"></button>
+                <button id="global-citizens-audio-mute" data-citizens-audio-mute
+                    data-token-url="/obywatele/audio/token/" data-preference-url="/obywatele/audio/preference/"
+                    data-floor-url="/obywatele/audio/floor/"
+                    data-label-on="Microphone on" data-label-off="Microphone off"
+                    data-microphone-floor-label="You have the floor"
+                    data-microphone-blocked-label="Another participant is speaking; your microphone is temporarily blocked">
+                    <i data-microphone-on class="tw-d-none"></i><i data-microphone-off></i>
+                    <i data-microphone-floor class="tw-d-none"></i><i data-microphone-blocked class="tw-d-none"></i>
+                </button>
+                <div id="citizens-audio-tracks"></div>
+            `;
+
+            const mediaTrack = {readyState: 'live', muted: false, enabled: true, stop: jest.fn()};
+            const localTrack = {kind: 'audio', mediaStreamTrack: mediaTrack, mediaStream: {getAudioTracks: () => [mediaTrack]}};
+            const publication = {track: localTrack, source: 'microphone', kind: 'audio'};
+            const handlers = {};
+            let room;
+            class MockRoom {
+                constructor(options) {
+                    this.options = options;
+                    this.state = 'connected';
+                    this.remoteParticipants = new Map();
+                    this.localParticipant = {
+                        connectionQuality: 'excellent',
+                        setMicrophoneEnabled: jest.fn().mockResolvedValue(undefined),
+                        getTrackPublication: jest.fn(() => publication),
+                    };
+                    this.connect = jest.fn().mockResolvedValue(undefined);
+                    this.disconnect = jest.fn();
+                    room = this;
+                }
+                on(event, callback) {
+                    handlers[event] = callback;
+                    return this;
+                }
+            }
+            window.fetch = jest.fn()
+                .mockResolvedValueOnce({ok: true, json: async () => ({disconnect_generation: 0})})
+                .mockResolvedValue({
+                    ok: true,
+                    json: async () => ({
+                        url: 'wss://voice.example.test',
+                        token: 'token',
+                        presence_key: ownPresenceKey,
+                        muted: false,
+                        preference_configured: true,
+                        disconnect_generation: 0,
+                        is_owner: true,
+                        ...(tokenFloor ? {floor: tokenFloor} : {}),
+                    }),
+                });
+            global.fetch = window.fetch;
+            const floorPosts = [];
+            let nextFloorUpdatedAt = 6000;
+            window.apiFetch = jest.fn((url, options = {}) => {
+                const body = options.body || {};
+                if (url.endsWith('/floor/')) {
+                    floorPosts.push(body);
+                    return Promise.resolve({
+                        ok: true,
+                        json: async () => ({speaker_key: ownPresenceKey, expires_in_ms: 3000, updated_at: nextFloorUpdatedAt++, granted: true}),
+                    });
+                }
+                return Promise.resolve({
+                    ok: true,
+                    json: async () => url.endsWith('/session/')
+                        ? {room_active: true, ready_account_count: 2, is_owner: true}
+                        : {muted: body.muted, preference_configured: true, joined: body.joined === true},
+                });
+            });
+            window.LivekitClient = {
+                Room: MockRoom,
+                RoomEvent: {
+                    TrackSubscribed: 'trackSubscribed',
+                    TrackUnsubscribed: 'trackUnsubscribed',
+                    ParticipantConnected: 'participantConnected',
+                    ParticipantDisconnected: 'participantDisconnected',
+                    ActiveSpeakersChanged: 'activeSpeakersChanged',
+                    LocalTrackPublished: 'localTrackPublished',
+                    LocalTrackUnpublished: 'localTrackUnpublished',
+                    ConnectionQualityChanged: 'connectionQualityChanged',
+                    Disconnected: 'disconnected',
+                },
+                Track: {Source: {Microphone: 'microphone'}},
+            };
+            const micEvents = [];
+            document.addEventListener('wk:citizens-audio-mic', (event) => {
+                micEvents.push(event.detail);
+            });
+
+            loadCitizensList();
+            document.getElementById('global-citizens-audio-join').click();
+            await flushPromises(24);
+            await jest.advanceTimersByTimeAsync(1000);
+            await flushPromises();
+
+            return {
+                ownPresenceKey,
+                remotePresenceKey,
+                room,
+                handlers,
+                floorPosts,
+                oscillators,
+                micEvents,
+                mediaTrack,
+                publication,
+                setSpeaking(value) {
+                    vadSampleValue = value ? 255 : 128;
+                },
+            };
+        };
+
+        afterEach(() => {
+            delete window.AudioContext;
+        });
+
+        test('claims the floor from local voice activity, heartbeats it and releases transcription after the grace period', async () => {
+            const setup = await setupFloorRoom({initiallySpeaking: true});
+            const muteButton = document.getElementById('global-citizens-audio-mute');
+
+            await jest.advanceTimersByTimeAsync(100);
+            await flushPromises();
+
+            expect(setup.floorPosts.some((body) => body.speaking === true)).toBe(true);
+            expect(muteButton.getAttribute('aria-label')).toBe('You have the floor');
+            expect(muteButton.querySelector('[data-microphone-floor]').classList.contains('tw-d-none')).toBe(false);
+            expect(muteButton.querySelector('[data-microphone-blocked]').classList.contains('tw-d-none')).toBe(true);
+            expect(setup.micEvents.at(-1).active).toBe(true);
+            expect(setup.micEvents.at(-1).track).toBe(setup.mediaTrack);
+
+            const postsBeforeHeartbeat = setup.floorPosts.length;
+            await jest.advanceTimersByTimeAsync(1000);
+            await flushPromises();
+            expect(setup.floorPosts.length).toBeGreaterThan(postsBeforeHeartbeat);
+
+            setup.setSpeaking(false);
+            await jest.advanceTimersByTimeAsync(400);
+            await flushPromises();
+            const postsAfterSilence = setup.floorPosts.length;
+            expect(postsAfterSilence).toBeGreaterThan(postsBeforeHeartbeat);
+
+            await jest.advanceTimersByTimeAsync(3100);
+            await flushPromises();
+            expect(muteButton.querySelector('[data-microphone-floor]').classList.contains('tw-d-none')).toBe(true);
+            expect(muteButton.getAttribute('aria-label')).toBe('Microphone on');
+            expect(setup.micEvents.at(-1).active).toBe(false);
+        });
+
+        test('applies the token floor snapshot before the initial microphone sync', async () => {
+            const remotePresenceKey = 'a'.repeat(32);
+            const setup = await setupFloorRoom({
+                initiallySpeaking: false,
+                tokenFloor: {speaker_key: remotePresenceKey, expires_in_ms: 3000, updated_at: 5000},
+            });
+            const muteButton = document.getElementById('global-citizens-audio-mute');
+
+            expect(setup.room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
+            expect(muteButton.getAttribute('aria-label')).toBe('Another participant is speaking; your microphone is temporarily blocked');
+            expect(muteButton.querySelector('[data-microphone-blocked]').classList.contains('tw-d-none')).toBe(false);
+        });
+
+        test('creates an already-muted microphone publication for voice detection when joining mid-floor', async () => {
+            const setup = await setupFloorRoom({initiallySpeaking: false});
+            const createdMediaTrack = {readyState: 'live', muted: false, enabled: false, stop: jest.fn()};
+            const createdTrack = {
+                kind: 'audio',
+                mediaStreamTrack: createdMediaTrack,
+                mediaStream: {getAudioTracks: () => [createdMediaTrack]},
+                mute: jest.fn().mockResolvedValue(undefined),
+            };
+            window.LivekitClient.createLocalAudioTrack = jest.fn().mockResolvedValue(createdTrack);
+            setup.room.localParticipant.getTrackPublication.mockReturnValue(undefined);
+            setup.room.localParticipant.publishTrack = jest.fn().mockImplementation(async () => {
+                setup.room.localParticipant.getTrackPublication.mockReturnValue(setup.publication);
+                return setup.publication;
+            });
+
+            document.dispatchEvent(new CustomEvent('wk:citizens-audio-floor', {
+                detail: {speaker_key: setup.remotePresenceKey, expires_in_ms: 3000, updated_at: 5000},
+            }));
+            await flushPromises(20);
+
+            expect(window.LivekitClient.createLocalAudioTrack).toHaveBeenCalledTimes(1);
+            expect(createdTrack.mute).toHaveBeenCalledTimes(1);
+            expect(setup.room.localParticipant.publishTrack).toHaveBeenCalledWith(createdTrack);
+            expect(setup.room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
+        });
+
+        test('mutes an interrupter, plays warning and availability cues only there, then lets them claim the floor', async () => {
+            const setup = await setupFloorRoom({initiallySpeaking: false});
+            const muteButton = document.getElementById('global-citizens-audio-mute');
+
+            document.dispatchEvent(new CustomEvent('wk:citizens-audio-floor', {
+                detail: {speaker_key: setup.remotePresenceKey, expires_in_ms: 3000, updated_at: 5000},
+            }));
+            await flushPromises();
+
+            expect(setup.room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
+            expect(muteButton.getAttribute('aria-label')).toBe('Another participant is speaking; your microphone is temporarily blocked');
+            expect(muteButton.querySelector('[data-microphone-blocked]').classList.contains('tw-d-none')).toBe(false);
+            expect(muteButton.classList.contains('tw-btn-warning')).toBe(true);
+
+            setup.setSpeaking(true);
+            await jest.advanceTimersByTimeAsync(100);
+            await flushPromises();
+
+            expect(setup.floorPosts).toHaveLength(0);
+            expect(setup.oscillators).toHaveLength(2);
+            expect(setup.oscillators.every((oscillator) => oscillator.type === 'sawtooth')).toBe(true);
+
+            await jest.advanceTimersByTimeAsync(3000);
+            await flushPromises();
+
+            expect(setup.oscillators).toHaveLength(3);
+            expect(setup.oscillators[2].type).toBe('sine');
+            expect(setup.floorPosts.some((body) => body.speaking === true)).toBe(true);
+            expect(setup.room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(true);
+            expect(muteButton.getAttribute('aria-label')).toBe('You have the floor');
+            expect(setup.micEvents.at(-1).active).toBe(true);
+        });
+    });
+
 });

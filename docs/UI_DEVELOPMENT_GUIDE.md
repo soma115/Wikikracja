@@ -336,6 +336,16 @@ The group voice room can share screens over LiveKit (see `docs/UI_STANDARDS.html
 - publishing requires `navigator.mediaDevices.getDisplayMedia`; the share button stays hidden where it is unavailable (e.g. mobile Safari);
 - the share button follows the conversation-toggle tri-state from `docs/UI_STANDARDS.html`, section 22: grey/disabled when nobody else is waiting and the room is inactive, blue when screen sharing can start, green while it is active. Availability uses potential quorum — at least one other ready participant is enough because the click may join the local user; after such a click `citizens_list.js` must wait for the LiveKit connection before calling `setScreenShareEnabled(true)`. An active share must remain stoppable even if the start conditions later disappear.
 
+### Voice floor control
+
+The group voice room automatically grants a single voice floor to the first participant detected speaking; there is no hand-raising or click-based queue in v1. UI contract:
+
+- the floor holder uses `fa-microphone-lines`, while participants whose microphones are temporarily blocked use warning-colored `fa-microphone-lines-slash`; ordinary enabled/muted states keep `fa-microphone`/`fa-microphone-slash`;
+- blocked and floor states must carry localized `title`/`aria-label` text — color and icons are not the only signal;
+- the floor state intentionally survives the speaker's 3-second silence grace period, so it is not the same signal as fast `.tw-voice-speaking` speech animation;
+- blocked speakers receive only local warning cues through Web Audio; never route those cues into the LiveKit room or transcription capture;
+- microphone publication and transcription availability are controlled by `citizens_list.js` and the server-owned floor state, not by CSS state or independent UI code. Implementation details live in `docs/AUDIO.md`.
+
 ### Meeting transcription indicator
 
 The global meeting-transcription toggle lives in the `base.html` topbar next to the voice-room controls (`#global-transcription-toggle`, `hx-preserve`). Contract:
@@ -344,7 +354,7 @@ The global meeting-transcription toggle lives in the `base.html` topbar next to 
 - room availability is refreshed from `citizens_audio_room_state` WebSocket messages and the polling-backed `wk:citizens-audio-presence` CustomEvent, so a missed WebSocket broadcast does not leave the button stale indefinitely;
 - while active, the icon blinks via `.tw-transcription-blink` (defined in `tailwind.css`, respects `prefers-reduced-motion`); `.tw-transcription-active` marks the button itself. Blinking means “transcription is enabled”, not “speech is currently being captured”, and an active transcription remains enabled/stoppable if the quorum is later lost;
 - the button uses the shared tri-state: `tw-btn-secondary` + `tw-disabled` + `disabled` when activation is impossible, `tw-btn-primary` when it can be enabled, and `tw-btn-success` while enabled — never more than one of those button variants at a time;
-- `meetings/static/meetings/js/transcription.js` is an ES module on the singleton `websocket-manager.js`; it never touches the LiveKit room — `citizens_list.js` announces microphone availability through the `wk:citizens-audio-mic` CustomEvent (`{track, active}`), and recording starts only when transcription is on AND the user is in the room with an unmuted published microphone;
+- `meetings/static/meetings/js/transcription.js` is an ES module on the singleton `websocket-manager.js`; it never touches the LiveKit room — `citizens_list.js` announces microphone availability through the `wk:citizens-audio-mic` CustomEvent (`{track, active}`), and recording starts only when transcription is on AND the user is in the room with an unmuted published microphone and currently owns the voice floor;
 - audio is captured as 16 kHz mono PCM WAV segments (~30 s) through `AudioContext` + `ScriptProcessorNode` routed through a zero-gain node (never played back locally) and POSTed as binary to `/meetings/api/transcription/segment/`.
 
 ## 7. Accessibility and localization
@@ -369,7 +379,7 @@ Current icon conventions include:
 - `fa-plus` — add;
 - `fa-list` / `fa-grip` — list/grid view;
 - `fa-sort` with `fa-arrow-up` / `fa-arrow-down` — sorting state.
-- `fa-microphone` / `fa-microphone-slash` — microphone enabled/muted state.
+- `fa-microphone` / `fa-microphone-slash` — microphone enabled/muted state; `fa-microphone-lines` / `fa-microphone-lines-slash` — voice-floor holder / microphone temporarily blocked by another speaker.
 - `fa-volume-high` — a user connected to the group voice room; this does not guarantee audible playback.
 - `.tw-voice-bars` / `.tw-voice-bar` — GSM-style voice connection quality: the number of filled bars (`.tw-voice-bar-on`, toggled by JS) reflects the quality level and the marker's text color class reflects the state; never the sole carrier of meaning (pair with tooltip/`aria-label`).
 - `fa-display` / `fa-display` (on `tw-btn-success`) / `fa-circle-notch` — screen-share button states in the voice room topbar (idle / sharing / pending — the monitor glyph is reused, state is carried by the green background); `fa-eye` / `fa-eye-slash` — remote shared-screen overlay visible/hidden state in the topbar indicator; `fa-expand` / `fa-compress` — fullscreen toggle on a share tile (swapped on `fullscreenchange`); `fa-xmark` — close the share overlay.

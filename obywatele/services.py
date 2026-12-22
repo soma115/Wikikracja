@@ -26,6 +26,12 @@ _AUDIO_CONNECTION_QUALITY_SEVERITY = {'excellent': 1, 'good': 2, 'poor': 3, 'los
 # lease while alive; expiry is what transfers ownership after the owner dies.
 AUDIO_OWNERSHIP_TTL_SECONDS = 90
 
+# The active speaker keeps the floor for this long after the last detected
+# voice heartbeat. The client sends one final heartbeat when local silence
+# starts, so this is the user-visible post-speech grace period.
+AUDIO_FLOOR_GRACE_SECONDS = 3.0
+AUDIO_FLOOR_STATE_TTL_SECONDS = 60
+
 
 def citizens_audio_instance_number():
     instance_number = str(getattr(settings, 'LIVEKIT_INSTANCE_NUMBER', '')).strip()
@@ -165,6 +171,82 @@ def remove_citizens_audio_user_sessions(room_name, user_id):
                 sessions.pop(session_id, None)
 
     return _mutate_citizens_audio_sessions(room_name, mutate)
+
+
+def _audio_floor_key(room_name):
+    return f'{room_name}:floor'
+
+
+def _public_audio_floor_state(state, now):
+    state = state if isinstance(state, dict) else {}
+    speaker_key = state.get('presence_key') if isinstance(state.get('presence_key'), str) else ''
+    try:
+        expires_at = float(state.get('expires_at', 0))
+    except (TypeError, ValueError):
+        expires_at = 0
+    try:
+        updated_at = float(state.get('updated_at', 0))
+    except (TypeError, ValueError):
+        updated_at = 0
+    active = bool(speaker_key) and expires_at > now
+    return {'speaker_key': speaker_key if active else '', 'expires_in_ms': max(0, round((expires_at - now) * 1000)) if active else 0, 'updated_at': round(updated_at * 1000)}
+
+
+def get_citizens_audio_floor_state(room_name):
+    if not room_name:
+        return _public_audio_floor_state({}, time.time())
+    return _public_audio_floor_state(cache.get(_audio_floor_key(room_name)), time.time())
+
+
+def update_citizens_audio_floor(room_name, session_id, user_id, presence_key, speaking):
+    """Claim, renew or release the single-speaker floor.
+
+    Claims are heartbeats driven by client-side local voice detection. A claim
+    is valid until AUDIO_FLOOR_GRACE_SECONDS after the most recent heartbeat;
+    no scheduler is needed because the next claimant can atomically take over
+    after expiry. `updated_at` is part of the public payload so clients can
+    ignore stale websocket/REST messages arriving out of order.
+    """
+    if not room_name or not citizens_audio_session_can_connect(room_name, session_id, user_id):
+        raise ValueError('Citizens audio session cannot control the floor.')
+
+    cache_key = _audio_floor_key(room_name)
+    lock_key = f'{cache_key}:lock'
+    lock_token = get_random_string(32)
+    deadline = time.monotonic() + 1
+    while not cache.add(lock_key, lock_token, timeout=5):
+        if time.monotonic() >= deadline:
+            raise TimeoutError('Citizens audio floor state is busy.')
+        time.sleep(0.01)
+    try:
+        now = time.time()
+        state = cache.get(cache_key)
+        state = state if isinstance(state, dict) else {}
+        current_key = state.get('presence_key') if isinstance(state.get('presence_key'), str) else ''
+        try:
+            current_expires_at = float(state.get('expires_at', 0))
+        except (TypeError, ValueError):
+            current_expires_at = 0
+        current_is_active = bool(current_key) and current_expires_at > now
+
+        granted = False
+        if speaking:
+            if current_is_active and current_key != presence_key:
+                return {**_public_audio_floor_state(state, now), 'granted': False}
+            state = {'presence_key': presence_key, 'user_id': user_id, 'expires_at': now + AUDIO_FLOOR_GRACE_SECONDS, 'updated_at': now}
+            cache.set(cache_key, state, timeout=AUDIO_FLOOR_STATE_TTL_SECONDS)
+            granted = True
+        elif current_key == presence_key:
+            state = {'presence_key': '', 'user_id': None, 'expires_at': 0, 'updated_at': now}
+            cache.set(cache_key, state, timeout=AUDIO_FLOOR_STATE_TTL_SECONDS)
+
+        return {**_public_audio_floor_state(state, now), 'granted': granted}
+    finally:
+        try:
+            if cache.get(lock_key) == lock_token:
+                cache.delete(lock_key)
+        except Exception:
+            pass
 
 
 def _audio_ownership_key(room_name, user_id):
