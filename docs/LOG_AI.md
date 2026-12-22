@@ -2,6 +2,14 @@
 
 {% raw %}
 
+## 2026-12-22: Zamknięcie planu nawigacji boostowanej czatu
+
+- **Zakres:** dokumentacja architektury czatu i audio (`AGENTS.md`, `docs/AUDIO.md`) oraz usunięcie `docs/PLAN_CHAT_HTMX.md`.
+- **Przyczyna:** test manualny potwierdził działanie — udostępnianie ekranu i dźwięk płyną bez przerwy przy nawigacji do/z `/chat/`. Ostatni otwarty punkt planu został zamknięty, więc plik planu spełnił swoją rolę.
+- **Co się zmieniło:** ustalenia warte zachowania przeniesiono do dokumentacji stałej: kontrakt w `AGENTS.md` zyskał semantykę serwerowego `join`/`leave` (join opuszcza pozostałe pokoje, zdublowany leave bezpieczny), obowiązek `dispose()` w `WsApi`, bezstanowość `DomApi` i niezależność modułów globalnych od lifecycle czatu; `docs/AUDIO.md` opisuje teraz zachowanie cache-miss historii HTMX (pełny reload z działającym handoffem). Szczegóły implementacyjne (inwentaryzacja bindingów, pułapki stanu) pozostają udokumentowane w komentarzach kodu. Plik planu usunięty.
+- **Weryfikacja:** test manualny użytkownika (ciągłość ekranu i dźwięku przy przejściach do/z czatu); zmiana wyłącznie dokumentacyjna — bez wpływu na kod i testy.
+- **Spodziewany efekt:** inwarianty architektury lifecycle czatu są udokumentowane w miejscach stałych, a repozytorium nie niesie już zamkniętego pliku planu.
+
 ## 2026-12-22: Adaptacyjne dzielenie wadliwych partii transkrypcji
 
 - **Zakres:** wygładzanie transkrypcji NVIDIA w `meetings`, testy regresji oraz dokumentacja audio.

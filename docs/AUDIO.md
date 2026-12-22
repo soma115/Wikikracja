@@ -76,12 +76,15 @@ Kontrakt techniczny:
   sam endpoint. Stan jest publicznie zwracany jako `speaker_key`,
   `expires_in_ms` i monotoniczny znacznik `updated_at` bez danych osobowych.
 - **Propagacja:** odpowiedź endpointu trafia do zgłaszającego, broadcast
-  `citizens_audio_floor` idzie współdzielonym WebSocketem `/chat/stream/`,
-  token LiveKit zawiera świeżą migawkę przed pierwszym włączeniem mikrofonu,
-  a `GET /obywatele/audio/presence/` zwraca `floor` jako fallback przy
-  zgubionej wiadomości. Klienci ignorują starsze aktualizacje po
-  `updated_at` i lokalnie domykają wygaśnięcie timerem — pasywne wygaśnięcie
-  nie wymaga schedulera ani broadcastu.
+  `citizens_audio_floor` idzie współdzielonym WebSocketem `/chat/stream/`
+  przez grupę zarejestrowaną w `core.realtime_state_registry` (bez importu
+  `obywatele` w `chat`). Broadcast zawiera wyłącznie pseudonimizowany
+  `speaker_key` oraz znaczniki czasu, nie surowe ID użytkownika. Token LiveKit
+  zawiera świeżą migawkę przed pierwszym włączeniem mikrofonu, a
+  `GET /obywatele/audio/presence/` zwraca `floor` jako fallback przy zgubionej
+  wiadomości. Klienci ignorują starsze aktualizacje po `updated_at` i lokalnie
+  domykają wygaśnięcie timerem — pasywne wygaśnięcie nie wymaga schedulera
+  ani broadcastu.
 - **Heartbeat mowy:** właściciel mediów wysyła odświeżenie co 1 s tylko
   podczas wykrytej mowy. Żądania są szeregowane na kliencie, więc spóźniona
   odpowiedź nie może nadpisać nowszego zwolnienia ani przejęcia.
@@ -201,7 +204,10 @@ Konsekwencje architektoniczne:
   unloadzie dotyczą już wyłącznie prawdziwych unloadów (reload, zamknięcie
   zakładki, formularze POST poza boostem).
 - Historia back/forward odtwarza stronę czatu z cache HTMX — remount
-  znosi „stary" DOM, bo rejoin i tak odświeża wiadomości.
+  znosi „stary" DOM, bo rejoin i tak odświeża wiadomości. Przy cache-miss
+  (`htmx.config.historyRestoreAsHxRequest = false`) następuje pełny reload
+  — wtedy handoff sesji i lease własności mediów działają jak przy zwykłym
+  reloadzie.
 
 ## Lokalny serwer LiveKit (dev)
 
