@@ -162,7 +162,7 @@ python scripts/run_tests.py
 
 The runner leaves `.env` unchanged, uses temporary database and media paths for
 the Django checks, and runs `collectstatic --clear` only in a temporary static directory.
-It uses the same regression scan and Tailwind build freshness check as CI.
+It uses the same regression scan, architecture import guard and Tailwind build freshness check as CI.
 
 For Playwright, install Node dependencies with `npm ci` and Chromium with
 `npx playwright install chromium`. Start a dedicated local E2E server, set

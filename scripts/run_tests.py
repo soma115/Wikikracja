@@ -178,6 +178,7 @@ def main():
     parser.add_argument("--no-pytest", action="store_true", help="Skip Python tests.")
     parser.add_argument("--no-jest", action="store_true", help="Skip JavaScript tests.")
     parser.add_argument("--no-regression-scan", action="store_true", help="Skip the Bootstrap/deleted-CSS scan and template UI lint.")
+    parser.add_argument("--no-architecture-check", action="store_true", help="Skip the architecture import direction check.")
     parser.add_argument("--no-ui-guard", action="store_true", help="Skip the changed-file UI unification guard.")
     parser.add_argument("--no-tailwind-build-check", action="store_true", help="Skip tailwind.build.css freshness check.")
     parser.add_argument("--no-compilemessages", action="store_true", help="Skip translation compilation.")
@@ -198,6 +199,9 @@ def main():
 
     if not args.no_regression_scan:
         _run_step([sys.executable, "scripts/regression_scan.py"], "Regression scan and template UI lint")
+
+    if not args.no_architecture_check:
+        _run_step([sys.executable, "scripts/check_architecture.py"], "Architecture import guard")
 
     if not args.no_ui_guard:
         _run_step([sys.executable, "scripts/ui_guard.py", "--base", _ui_guard_base()], "UI unification guard")

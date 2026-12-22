@@ -19,6 +19,12 @@ repos:
         language: system
         pass_filenames: false
         stages: [pre-commit]
+      - id: architecture-guard
+        name: Architecture import guard
+        entry: .venv/Scripts/python.exe scripts/check_architecture.py
+        language: system
+        pass_filenames: false
+        stages: [pre-commit]
       - id: ui-guard
         name: UI unification guard
         entry: .venv/Scripts/python.exe scripts/ui_guard.py

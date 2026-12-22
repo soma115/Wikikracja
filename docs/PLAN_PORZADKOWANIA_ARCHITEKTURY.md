@@ -81,15 +81,15 @@ Przed rozpoczęciem Fazy 1 należy potwierdzić nazwę, bo późniejsza zmiana b
 
 Cel: zatrzymać pogarszanie zależności zanim zaczniemy przenosić kod.
 
-- [ ] Wygenerować aktualną listę importów między aplikacjami i zapisać ją jako baseline do review.
-- [ ] Dodać `scripts/check_architecture.py` oparty o AST, bez nowej zależności zewnętrznej.
-- [ ] Zdefiniować w skrypcie pierwsze reguły:
+- [x] Wygenerować aktualną listę importów między aplikacjami i zapisać ją jako baseline do review.
+- [x] Dodać `scripts/check_architecture.py` oparty o AST, bez nowej zależności zewnętrznej.
+- [x] Zdefiniować w skrypcie pierwsze reguły:
   - `core` nie może importować aplikacji domenowych;
   - `chat` nie może importować `ankiety`, `board`, `glosowania`, `tasks`, `obywatele`, `bookkeeping`, `events`, `resources` ani `home`;
-  - aplikacje domenowe nie mogą importować `home`;
+  - aplikacje domenowe nie mogą importować `home`/`zzz`;
   - `home`/`zzz` pozostają warstwą kompozycji i mogą importować domeny.
-- [ ] Obecne naruszenia umieścić w jawnej, komentowanej allowliście przejściowej. Skrypt ma blokować nowe naruszenia, a nie od razu cały projekt.
-- [ ] Podpiąć kontrolę do pre-commit/CI i dokumentacji weryfikacji.
+- [x] Obecne naruszenia umieścić w jawnej, komentowanej allowliście przejściowej. Skrypt ma blokować nowe naruszenia, a nie od razu cały projekt.
+- [x] Podpiąć kontrolę do pre-commit/CI i dokumentacji weryfikacji.
 
 Kryterium zakończenia: nowe importy łamiące kontrakt nie przechodzą CI; istniejący baseline nie rośnie.
 

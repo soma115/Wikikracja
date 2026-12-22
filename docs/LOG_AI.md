@@ -10,6 +10,13 @@
 - **Weryfikacja:** `pytest core/test_transcription_analysis.py -n 0` — 19 testów zielonych, w tym diagnostyka długości bez ujawniania treści/nazwisk, instrukcja korekcyjna w kolejnej próbie oraz globalny indeks wpisu dla błędu w drugiej partii; Ruff check i format dla zmienionych plików Python zielone; `manage.py check --settings=zzz.test_settings` z bazą w pamięci zielony.
 - **Spodziewany efekt:** jeśli błąd się powtórzy po wdrożeniu, log schedulera wskaże konkretną partię i wpis do inspekcji bez zapisu poufnej treści w logach, a część przejściowych błędów modelu zostanie skorygowana automatycznie zamiast przerywać całe nocne przetwarzanie.
 
+## 2026-12-22: Zapora importów architektonicznych z ratcheting baseline
+
+- **Zakres:** nowy `scripts/check_architecture.py` analizuje AST produkcyjnych plików aplikacji i egzekwuje kierunek zależności modularnego monolitu: `core` nie może importować domen, `chat` nie może znać aplikacji domenowych, a aplikacje domenowe nie mogą importować warstwy kompozycji `home`/`zzz`. Obecne naruszenia są przypięte w jawnej allowliście przejściowej jako ratchet — nie wolno im się rozprzestrzeniać na kolejne pliki, a po naprawie wpis trzeba usunąć. Kontrola została podpięta do pre-commit, pełnego runnera, CI oraz dokumentacji weryfikacji.
+- **Uzasadnienie:** przegląd architektury pokazał cykle zależności między `core`, `chat` i aplikacjami domenowymi. Przed rozpoczęciem przenosin kodu trzeba zablokować pogłębianie problemu; automatyczna kontrola jest tańsza i bardziej wiarygodna niż wyłącznie review.
+- **Spodziewany efekt:** nowe importy łamiące kontrakt zatrzymają commit/CI natychmiast, a istniejący dług będzie mógł wyłącznie maleć wraz z kolejnymi fazami planu architektury.
+- **Weryfikacja:** `scripts/check_architecture.py` zwraca OK dla obecnego baseline; Ruff check i format dla zmienionych plików Python zielone.
+
 ## 2026-12-22: Automatyczna miesięczna aktualizacja katalogu miejscowości w schedulerze
 
 - **Zakres:** `zzz/scheduler.py` — nowe zadanie `import_localities` uruchamiane cronowo pierwszego dnia miesiąca w nocy (od 03:00, rozłożenie instancji co 7 minut, więc czternaście instancji kończy przed 04:31 i nie pobiera z GeoNames jednocześnie) oraz jednorazowe zadanie bootstrapowe `import_localities_bootstrap`, które dwie minuty po starcie schedulera sprawdza `Locality.objects.exists()` i przy pustym katalogu odpala import od razu. Oba zadania wykonują `import_localities --download` pod wspólną blokadą `_db_lock` jak inne ciężkie zadania; parsowanie numeru instancji wydzielone do `_parse_instance_number` współdzielonego z istniejącym rozłożeniem zadań dziesięciominutowych; `_run_command` akceptuje teraz argumenty komendy. Dokumentacja w `docs/LOCALITY_CATALOG.md`.
