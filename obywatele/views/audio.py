@@ -22,6 +22,7 @@ from obywatele.services import (
     CITIZENS_AUDIO_ROOM_PREFIX,
     _claim_audio_ownership,
     _release_audio_ownership,
+    _release_audio_ownership_if_owner,
     citizens_audio_room_name,
     citizens_audio_room_state_group_name,
     citizens_audio_session_can_connect,
@@ -383,6 +384,14 @@ def citizens_audio_session(request: HttpRequest):
     if state.pop('state_changed', False):
         _broadcast_citizens_audio_room_state(state)
     # The heartbeat renews the owner's lease and lets a passive session claim
-    # ownership once the previous owner's lease has expired.
-    is_owner = payload['ready'] and _claim_audio_ownership(room_name, request.user.pk, payload['session_id'])
+    # ownership once the previous owner's lease has expired. A handoff
+    # heartbeat is the session's last one before the page unloads, so it must
+    # not renew the lease; when this session holds it, the lease is released
+    # instead, letting the restored successor claim ownership right away
+    # instead of waiting out the full TTL as a passive participant.
+    if payload.get('handoff'):
+        _release_audio_ownership_if_owner(room_name, request.user.pk, payload['session_id'])
+        is_owner = False
+    else:
+        is_owner = payload['ready'] and _claim_audio_ownership(room_name, request.user.pk, payload['session_id'])
     return JsonResponse({'room_active': state['room_active'], 'ready_account_count': state['ready_account_count'], 'disconnect_generation': generation, 'is_owner': is_owner})

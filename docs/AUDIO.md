@@ -27,13 +27,26 @@ klucz `<room>:audio-ownership:<user_id>` przechowujący `session_id`):
   odpowiedzi. TTL lease to `AUDIO_OWNERSHIP_TTL_SECONDS` (90 s) — z zapasem
   ponad interwał heartbeatu także przy tłumieniu timerów zakładek w tle —
   więc ani pominięty heartbeat, ani throttling nie odbierają własności.
-- **Transfer:** gdy właściciel zniknie (zamknięcie zakładki, crash, utrata
-  sieci), lease wygasa i najbliższy heartbeat pasywnej sesji przejmuje
-  własność. Klient wykrywa zmianę `is_owner` w odpowiedzi heartbeatu
-  (`reconcileAudioOwnership`), rozłącza pokój przez `disconnect(false)` i
-  łączy się ponownie — reconnect pobiera świeży token i aplikuje nową rolę.
-  Przejściowe rozłączenie nie zatrzymuje przechwytywania ekranu, natomiast
-  tor mikrofonu jest zatrzymywany przed odłączeniem starego pokoju.
+- **Zwalnianie przy handoffie:** heartbeat z `handoff: true` to ostatni
+  heartbeat sesji przed unloadem strony (`pagehide` przy nawigacji,
+  przeładowaniu albo zamknięciu) — nie odnawia on lease, tylko zwalnia go,
+  o ile należy do tej sesji. Bez tego handoff odnawiałby lease do pełnych
+  90 s dokładnie w momencie śmierci sesji, a odtworzona po pełnej nawigacji
+  sesja (nowe `session_id`) lądowała w roli pasywnej na cały ten czas: token
+  bez granta `microphone` i klient bez podpiętego zdalnego audio — obustronna
+  cisza po każdym wejściu na `/chat/` w trakcie rozmowy. Po zwolnieniu
+  kolejna sesja tego samego konta przejmuje własność przy pierwszym
+  heartbeatcie albo pobraniu tokenu, więc dźwięk wraca w ciągu sekund od
+  załadowania strony. Handoff sesji pasywnej lease nie zwalnia — własność
+  żywego właściciela jest nietknięta.
+- **Transfer:** gdy właściciel zniknie bez handoffu (crash, utrata sieci,
+  niedoszły do serwera heartbeat `pagehide`), lease wygasa i najbliższy
+  heartbeat pasywnej sesji przejmuje własność. Klient wykrywa zmianę
+  `is_owner` w odpowiedzi heartbeatu (`reconcileAudioOwnership`), rozłącza
+  pokój przez `disconnect(false)` i łączy się ponownie — reconnect pobiera
+  świeży token i aplikuje nową rolę. Przejściowe rozłączenie nie zatrzymuje
+  przechwytywania ekranu, natomiast tor mikrofonu jest zatrzymywany przed
+  odłączeniem starego pokoju.
 - **Token:** `citizens_audio_token` zwraca `is_owner` w JSON. Dla sesji
   pasywnej grant `canPublishSources` nie zawiera `microphone`, więc serwer
   LiveKit odrzuciłby publikację mikrofonu nawet przy błędnym kliencie.

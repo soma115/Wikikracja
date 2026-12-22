@@ -194,6 +194,21 @@ def _release_audio_ownership(room_name, user_id):
     cache.delete(_audio_ownership_key(room_name, user_id))
 
 
+def _release_audio_ownership_if_owner(room_name, user_id, session_id):
+    """Release the media ownership lease only when this session holds it.
+
+    Used for the final handoff heartbeat: the page is unloading, so the
+    session will never heartbeat again, and keeping its lease would force the
+    restored successor session into a passive role for the rest of the lease
+    TTL. A passive session's handoff must not release another session's
+    lease, hence the ownership check. A fresh claim can only appear after the
+    key is gone, so the get/delete pair cannot delete someone else's claim.
+    """
+    ownership_key = _audio_ownership_key(room_name, user_id)
+    if cache.get(ownership_key) == session_id:
+        cache.delete(ownership_key)
+
+
 def invalidate_user_sessions(user):
     session_ids = [session.pk for session in Session.objects.all().iterator() if session.get_decoded().get(SESSION_KEY) == str(user.pk)]
     if session_ids:

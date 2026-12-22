@@ -995,6 +995,7 @@ class CitizenAudioTokenViewTest(TestCase):
         self.assertEqual(response.json()['url'], 'wss://voice.example.test')
         self.assertTrue(response.json()['muted'])
         self.assertFalse(response.json()['preference_configured'])
+        self.assertEqual(response.json()['capture_options'], settings.CITIZENS_AUDIO_CAPTURE_OPTIONS)
         claims = jwt.decode(response.json()['token'], 'test-secret-key-for-voice-chat-jwt-32-bytes', algorithms=['HS256'])
         presence_key = response.json()['presence_key']
         self.assertEqual(claims['iss'], 'test-key')
@@ -1093,6 +1094,48 @@ class CitizenAudioTokenViewTest(TestCase):
 
         self.assertEqual(leave.status_code, 200)
         self.assertIsNone(cache.get(f'citizens-audio-1:audio-ownership:{self.user.pk}'))
+
+    def test_handoff_heartbeat_releases_ownership_for_the_restored_successor(self):
+        owner_payload = {'session_id': 'a' * 32, 'ready': True, 'microphone_enabled': True, 'disconnect_generation': 0}
+        passive_payload = {'session_id': 'c' * 32, 'ready': True, 'microphone_enabled': True, 'disconnect_generation': 0}
+        self.client.post(self.session_url, json.dumps(owner_payload), content_type='application/json')
+        self.client.post(self.session_url, json.dumps(passive_payload), content_type='application/json')
+
+        handoff = self.client.post(self.session_url, json.dumps({**owner_payload, 'handoff': True}), content_type='application/json')
+
+        self.assertEqual(handoff.status_code, 200)
+        self.assertFalse(handoff.json()['is_owner'])
+        self.assertIsNone(cache.get(f'citizens-audio-1:audio-ownership:{self.user.pk}'))
+
+        successor_payload = {'session_id': 'd' * 32, 'ready': True, 'microphone_enabled': True, 'disconnect_generation': 0}
+        successor = self.client.post(self.session_url, json.dumps(successor_payload), content_type='application/json')
+        passive_after_transfer = self.client.post(self.session_url, json.dumps(passive_payload), content_type='application/json')
+
+        self.assertTrue(successor.json()['is_owner'])
+        self.assertFalse(passive_after_transfer.json()['is_owner'])
+
+    def test_handoff_heartbeat_does_not_renew_the_ownership_lease(self):
+        owner_payload = {'session_id': 'a' * 32, 'ready': True, 'microphone_enabled': True, 'disconnect_generation': 0}
+        self.client.post(self.session_url, json.dumps(owner_payload), content_type='application/json')
+
+        with patch('obywatele.views.audio._claim_audio_ownership') as claim:
+            self.client.post(self.session_url, json.dumps({**owner_payload, 'handoff': True}), content_type='application/json')
+
+        claim.assert_not_called()
+
+    def test_handoff_heartbeat_of_passive_session_keeps_the_owner_lease(self):
+        owner_payload = {'session_id': 'a' * 32, 'ready': True, 'microphone_enabled': True, 'disconnect_generation': 0}
+        passive_payload = {'session_id': 'c' * 32, 'ready': True, 'microphone_enabled': True, 'disconnect_generation': 0}
+        self.client.post(self.session_url, json.dumps(owner_payload), content_type='application/json')
+        self.client.post(self.session_url, json.dumps(passive_payload), content_type='application/json')
+
+        self.client.post(self.session_url, json.dumps({**passive_payload, 'handoff': True}), content_type='application/json')
+
+        self.assertEqual(cache.get(f'citizens-audio-1:audio-ownership:{self.user.pk}'), 'a' * 32)
+        renewed_owner = self.client.post(self.session_url, json.dumps(owner_payload), content_type='application/json')
+        third_session = self.client.post(self.session_url, json.dumps({**passive_payload, 'session_id': 'd' * 32}), content_type='application/json')
+        self.assertTrue(renewed_owner.json()['is_owner'])
+        self.assertFalse(third_session.json()['is_owner'])
 
     def test_audio_preference_can_be_initialized_once_and_updated(self):
         with patch('obywatele.views.audio._broadcast_citizens_audio_mute') as broadcast:
