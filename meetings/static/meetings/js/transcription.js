@@ -17,7 +17,7 @@
  * touches the LiveKit room directly.
  */
 
-import { getSharedWebSocket } from './websocket-manager.js';
+import { getSharedWebSocket } from '../../chat/js/websocket-manager.js';
 
 const SEGMENT_MS = 30000;
 const MIN_SEGMENT_SECONDS = 1;

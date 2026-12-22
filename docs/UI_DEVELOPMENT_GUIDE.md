@@ -340,12 +340,12 @@ The group voice room can share screens over LiveKit (see `docs/UI_STANDARDS.html
 
 The global meeting-transcription toggle lives in the `base.html` topbar next to the voice-room controls (`#global-transcription-toggle`, `hx-preserve`). Contract:
 
-- state is global, not per-device: it arrives over the shared chat WebSocket as `transcription_state` and is re-fetched via `GET /chat/api/transcription/` on load — WebSocket is not the only source of truth. The REST state also carries `room_active`, `ready_account_count` and `can_activate`; activation is allowed only with configured ASR and an active two-account room quorum, while turning off is always allowed;
+- state is global, not per-device: it arrives over the shared chat WebSocket as `transcription_state` and is re-fetched via `GET /meetings/api/transcription/` on load — WebSocket is not the only source of truth. The REST state also carries `room_active`, `ready_account_count` and `can_activate`; activation is allowed only with configured ASR and an active two-account room quorum, while turning off is always allowed;
 - room availability is refreshed from `citizens_audio_room_state` WebSocket messages and the polling-backed `wk:citizens-audio-presence` CustomEvent, so a missed WebSocket broadcast does not leave the button stale indefinitely;
 - while active, the icon blinks via `.tw-transcription-blink` (defined in `tailwind.css`, respects `prefers-reduced-motion`); `.tw-transcription-active` marks the button itself. Blinking means “transcription is enabled”, not “speech is currently being captured”, and an active transcription remains enabled/stoppable if the quorum is later lost;
 - the button uses the shared tri-state: `tw-btn-secondary` + `tw-disabled` + `disabled` when activation is impossible, `tw-btn-primary` when it can be enabled, and `tw-btn-success` while enabled — never more than one of those button variants at a time;
-- `chat/static/chat/js/transcription.js` is an ES module on the singleton `websocket-manager.js`; it never touches the LiveKit room — `citizens_list.js` announces microphone availability through the `wk:citizens-audio-mic` CustomEvent (`{track, active}`), and recording starts only when transcription is on AND the user is in the room with an unmuted published microphone;
-- audio is captured as 16 kHz mono PCM WAV segments (~30 s) through `AudioContext` + `ScriptProcessorNode` routed through a zero-gain node (never played back locally) and POSTed as binary to `/chat/api/transcription/segment/`.
+- `meetings/static/meetings/js/transcription.js` is an ES module on the singleton `websocket-manager.js`; it never touches the LiveKit room — `citizens_list.js` announces microphone availability through the `wk:citizens-audio-mic` CustomEvent (`{track, active}`), and recording starts only when transcription is on AND the user is in the room with an unmuted published microphone;
+- audio is captured as 16 kHz mono PCM WAV segments (~30 s) through `AudioContext` + `ScriptProcessorNode` routed through a zero-gain node (never played back locally) and POSTed as binary to `/meetings/api/transcription/segment/`.
 
 ## 7. Accessibility and localization
 

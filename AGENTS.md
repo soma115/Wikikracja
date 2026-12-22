@@ -72,6 +72,7 @@ Korzystaj ze wspólnych wzorców z `docs/UI_STANDARDS.html`, `home/templates/hom
 ## 7. Ważne kontrakty architektoniczne
 
 - Współdzielone usługi należą do `core`; dashboard i składanie `FeedItem` pozostają w `home`, a modele i polityki domenowe w ich aplikacjach. Przy przenoszeniu powiadomień zachowaj jednorazową rejestrację odbiorców i kolejność inicjalizacji `core` przed `zzz`.
+- `meetings` jest właścicielem transkrypcji, jej analizy oraz formatu dziennego dokumentu spotkania; `board` zostaje generycznym modelem dokumentu/posta i nie zna formatu transkrypcji. `chat` nie importuje `meetings` — domenowe fragmenty initial state websocketu są rejestrowane przez `core.realtime_state_registry`.
 - Hooki feedu zachowują kolejność i nie modyfikują wejściowych danych; cache globalny nie może zawierać danych zależnych od użytkownika. W feedzie i digescie anonimowe wiadomości nie ujawniają autora ani awatara.
 - Głosowania pokazywane w profilu obywatela nie mogą ujawniać wyboru ani kodu; wiadomości z profilu muszą być publiczne i nieanonimowe.
 - Dostęp do pisania na czacie sprawdza wspólna polityka `chat.services.can_user_post_in_room`; wyjątek callbacku nie oznacza zgody. Nie łącz wskaźnika pokoi nieprzeczytanych z API liczącym nieprzeczytane wiadomości — mają inne semantyki dostępu.

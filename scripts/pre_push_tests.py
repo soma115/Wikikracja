@@ -19,6 +19,7 @@ APP_TEST_DIRS = {
     "events": "events/tests",
     "glosowania": "glosowania/tests",
     "home": "home",
+    "meetings": "meetings/tests",
     "obywatele": "obywatele/tests",
     "site_settings": "site_settings/tests",
     "tasks": "tasks/tests",

@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.utils import timezone
 
 from board.models import Post, PostCategory
-from board.services import TRANSCRIPT_SLUG_PREFIX, append_transcription_entry
+from meetings.services.documents import TRANSCRIPT_SLUG_PREFIX, append_transcription_entry
 
 User = get_user_model()
 

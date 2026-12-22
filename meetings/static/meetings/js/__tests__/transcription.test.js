@@ -8,7 +8,7 @@ const SCRIPT_PATH = path.join(__dirname, '..', 'transcription.js');
 
 function loadTranscription(getSharedWebSocket) {
     const source = fs.readFileSync(SCRIPT_PATH, 'utf8')
-        .replace(/^import \{ getSharedWebSocket \} from '\.\/websocket-manager\.js';\s*/m, '');
+        .replace(/^import \{ getSharedWebSocket \} from '..\/..\/chat\/js\/websocket-manager\.js';\s*/m, '');
     new Function('getSharedWebSocket', source)(getSharedWebSocket);
 }
 
@@ -30,9 +30,9 @@ describe('meeting transcription toggle', () => {
         document.body.innerHTML = `
             <button id="global-transcription-toggle" data-transcription-toggle
                     class="tw-btn tw-btn-secondary tw-disabled"
-                    data-state-url="/chat/api/transcription/"
-                    data-toggle-url="/chat/api/transcription/toggle/"
-                    data-segment-url="/chat/api/transcription/segment/"
+                    data-state-url="/meetings/api/transcription/"
+                    data-toggle-url="/meetings/api/transcription/toggle/"
+                    data-segment-url="/meetings/api/transcription/segment/"
                     data-label-on="Transcription on"
                     data-label-off="Transcription off"
                     data-label-unavailable-meeting="Needs two people"

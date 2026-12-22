@@ -11,8 +11,8 @@ from django.utils.html import escape
 from django.utils.translation import gettext as _
 
 from board.models import Post
-from board.services import TRANSCRIPT_SLUG_PREFIX, has_transcription_analysis_section, replace_transcription_analysis_section, strip_transcription_analysis_section, transcription_entry_html
 from core.richtext import plain_text
+from meetings.services.documents import TRANSCRIPT_SLUG_PREFIX, has_transcription_analysis_section, replace_transcription_analysis_section, strip_transcription_analysis_section, transcription_entry_html
 
 log = logging.getLogger(__name__)
 

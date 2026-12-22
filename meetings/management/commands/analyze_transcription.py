@@ -2,7 +2,7 @@ from datetime import date
 
 from django.core.management.base import BaseCommand, CommandError
 
-from core.services.transcription_analysis import analyze_transcription
+from meetings.services.transcription_analysis import analyze_transcription
 
 
 class Command(BaseCommand):

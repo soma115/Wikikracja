@@ -26,6 +26,9 @@ urlpatterns: List[URLPattern | URLResolver] = [
     path('email/unsubscribe/<str:token>/', ov.unsubscribe_notifications, name='unsubscribe_notifications'),
     path('glosowania/', include('glosowania.urls', namespace='glosowania')),
     path('obywatele/', include('obywatele.urls', namespace='obywatele')),
+    path('meetings/', include('meetings.urls', namespace='meetings')),
+    # Transitional transcription URLs kept for already-open browser tabs.
+    path('chat/api/transcription/', include('meetings.legacy_urls')),
     path('chat/', include('chat.urls', namespace='chat')),
     path('bookkeeping/', include('bookkeeping.urls', namespace='bookkeeping')),
     path('board/', include('board.urls', namespace='board')),

@@ -6,7 +6,7 @@ from django.contrib.auth import get_user_model
 
 from core.notifications import NOTIF_LOG_TAG
 from core.presence import PRESENCE_GROUP, get_presence_status, record_presence
-from core.services.transcription import get_state as get_transcription_state
+from core.realtime_state_registry import collect_realtime_initial_state
 from core.utils import get_avatar_url
 from obywatele.services import citizens_audio_room_state_group_name
 
@@ -75,7 +75,7 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
             # send current unread count and own presence immediately on connect
             count = await self.room_repo.get_unread_count()
             presence_update = await self.record_presence('app')
-            initial_response = {"unread_count": count, "transcription_state": await database_sync_to_async(get_transcription_state)()}
+            initial_response = {"unread_count": count, **await database_sync_to_async(collect_realtime_initial_state)()}
             if presence_update:
                 initial_response['presence_update'] = presence_update
             await self.send_json(initial_response)

@@ -2,6 +2,13 @@
 
 {% raw %}
 
+## 2026-12-22: Przeniesienie transkrypcji spotkań do aplikacji `meetings`
+
+- **Zakres:** nowa aplikacja `meetings` przejęła komplet istniejącej domeny transkrypcji bez zmiany zachowania: stan i zapis segmentów (`meetings/services/transcription.py`), analizę NVIDIA (`meetings/services/transcription_analysis.py`), format dziennego dokumentu (`meetings/services/documents.py`), endpointy REST, command `analyze_transcription`, moduł `meetings/static/meetings/js/transcription.js` oraz testy wcześniej rozłożone między `core`, `board` i `chat`. `board` nie zna już formatu transkrypcji; pozostaje generycznym modelem posta/dokumentu używanym przez `meetings`. Kanoniczne adresy są pod `/meetings/api/transcription/`, a stare `/chat/api/transcription/...` działają przejściowo jako cienkie aliasy dla otwartych zakładek. Initial state websocketu jest złożony przez nowy `core.realtime_state_registry`: `meetings` rejestruje dostawcę `transcription_state`, więc `chat` nie importuje aplikacji domenowej. Cache keys (`meeting_transcription:*`), nazwa command, harmonogram, katalog `transkrypcje`, protokół websocket i format dokumentu pozostały bez zmian.
+- **Uzasadnienie:** transkrypcja w `core` importowała `board`, a endpointy i integracja websocket w `chat` importowały `obywatele`, pogłębiając cykle zależności. Przeniesienie wykonuje Fazę 1 planu architektury i pozwoliło usunąć trzy wpisy z przejściowej allowlisty zapory importów. Aliasowane stare adresy ograniczają ryzyko deploymentu przy otwartych kartach przeglądarki.
+- **Spodziewany efekt:** domena spotkań ma jednego właściciela, `core` jest bliżej roli warstwy wspólnej, a `chat` pozostaje transportem komunikacji bez wiedzy o polach domenowych. Istniejące operacje ASR, analizy nocnej i dokumentów dziennych powinny działać identycznie jak przed przeniesieniem.
+- **Weryfikacja:** pełny `scripts/run_tests.py --no-playwright` zielony: Ruff check/format, regression scan, architecture guard, UI guard, kontrola Tailwind, Django check, compilemessages, collectstatic, 1791 testów pytest i 449 testów Jest. Dodatkowo 3/3 testy rejestracji initial state i samego rejestru zielone; testy endpointów obejmują nowe kanoniczne adresy oraz przejściowe aliasy `/chat/api/transcription/...`.
+
 ## 2026-12-22: Diagnostyka i korekcyjne retry wygładzania transkrypcji
 
 - **Zakres:** `core/services/transcription_analysis.py`, testy `core/test_transcription_analysis.py`, dokumentacja operacyjna `docs/AUDIO.md` i ten log.

@@ -99,53 +99,53 @@ Cel: usunąć domenę spotkań z `core` i zachować obecne zachowanie użytkowni
 
 ### 1.1 Inwentaryzacja i zabezpieczenie zachowania
 
-- [ ] Ustalić ostateczną nazwę modułu: `meetings` albo `transcriptions`.
-- [ ] Zinwentaryzować wszystkie publiczne punkty wejścia:
+- [x] Ustalić ostateczną nazwę modułu: `meetings` albo `transcriptions`.
+- [x] Zinwentaryzować wszystkie publiczne punkty wejścia:
   - REST: stan, toggle, upload segmentu;
   - WebSocket: stan początkowy i broadcast;
   - command `analyze_transcription`;
   - scheduler;
   - szablon `base.html` i `transcription.js`.
-- [ ] Dopisać brakujące testy charakteryzujące obecne zachowanie tam, gdzie obecne testy nie pokrywają kontraktu endpointów.
-- [ ] Zanotować, które cache keys, nazwy command i ścieżki mediów są kontraktami, których nie wolno zmienić przypadkiem.
+- [x] Dopisać brakujące testy charakteryzujące obecne zachowanie tam, gdzie obecne testy nie pokrywają kontraktu endpointów.
+- [x] Zanotować, które cache keys, nazwy command i ścieżki mediów są kontraktami, których nie wolno zmienić przypadkiem.
 
 ### 1.2 Przeniesienie backendu
 
-- [ ] Utworzyć aplikację `meetings` bez modeli i bez migracji w pierwszym kroku.
-- [ ] Przenieść z `core/services/transcription.py`:
+- [x] Utworzyć aplikację `meetings` bez modeli i bez migracji w pierwszym kroku.
+- [x] Przenieść z `core/services/transcription.py`:
   - stan włączenia transkrypcji,
   - walidację aktywności i grace period,
   - zapis segmentów WAV,
   - integracje ASR HTTP/gRPC/ElevenLabs,
   - usuwanie/zachowywanie segmentów.
-- [ ] Przenieść z `core/services/transcription_analysis.py`:
+- [x] Przenieść z `core/services/transcription_analysis.py`:
   - parsowanie transkrypcji,
   - wygładzanie przez LLM,
   - ekstrakcję wiedzy/action points,
   - zapis sekcji analizy.
-- [ ] Przenieść z `board/services.py` funkcje specyficzne dla dokumentu transkrypcji do `meetings`:
+- [x] Przenieść z `board/services.py` funkcje specyficzne dla dokumentu transkrypcji do `meetings`:
   - prefix slugów `transkrypcje-`,
   - markery sekcji analizy,
   - append entry,
   - rendering pojedynczego wpisu,
   - zastępowanie sekcji analizy.
-- [ ] Pozostawić w `board` wyłącznie generyczny model dokumentu/postu. `meetings` może korzystać z modelu `Post`, ale `board` nie powinien znać reguł spotkań.
-- [ ] Przenieść command `analyze_transcription` do `meetings`, zachowując nazwę command używaną przez scheduler.
-- [ ] Zaktualizować scheduler i jego testy bez zmiany harmonogramu.
+- [x] Pozostawić w `board` wyłącznie generyczny model dokumentu/postu. `meetings` może korzystać z modelu `Post`, ale `board` nie powinien znać reguł spotkań.
+- [x] Przenieść command `analyze_transcription` do `meetings`, zachowując nazwę command używaną przez scheduler.
+- [x] Zweryfikować scheduler i jego testy bez zmiany harmonogramu.
 
 ### 1.3 Przeniesienie endpointów i frontendu
 
-- [ ] Przenieść widoki transkrypcji z `chat/views.py` do `meetings/views.py`.
-- [ ] Ustawić nowe kanoniczne adresy pod `meetings`, np. `/meetings/api/transcription/`.
-- [ ] Przez jedno wydanie zachować stare adresy `/chat/api/transcription/...` jako cienkie aliasy/wrappery, żeby otwarte zakładki przeglądarki nie zepsuły się podczas deploymentu.
-- [ ] Przenieść `chat/static/chat/js/transcription.js` do `meetings/static/meetings/js/transcription.js` i zaktualizować `base.html`.
-- [ ] Nie zmieniać protokołu WebSocket ani formatu komunikatów w tej fazie.
+- [x] Przenieść widoki transkrypcji z `chat/views.py` do `meetings/views.py`.
+- [x] Ustawić nowe kanoniczne adresy pod `meetings`, np. `/meetings/api/transcription/`.
+- [x] Przez jedno wydanie zachować stare adresy `/chat/api/transcription/...` jako cienkie aliasy/wrappery, żeby otwarte zakładki przeglądarki nie zepsuły się podczas deploymentu.
+- [x] Przenieść `chat/static/chat/js/transcription.js` do `meetings/static/meetings/js/transcription.js` i zaktualizować `base.html`.
+- [x] Nie zmieniać protokołu WebSocket ani formatu komunikatów w tej fazie.
 
 ### 1.4 Usunięcie zależności przejściowych
 
-- [ ] Po przeniesieniu usunąć stare re-exporty i importy `core.services.transcription*`.
-- [ ] Przenieść lub zaktualizować testy `core/test_transcription_analysis.py` i `chat/tests/test_transcription.py`.
-- [ ] Usunąć testy z `board/test_services.py`, które dotyczą wyłącznie dokumentu transkrypcji, albo przenieść je do testów `meetings`.
+- [x] Po przeniesieniu usunąć stare re-exporty i importy `core.services.transcription*`.
+- [x] Przenieść lub zaktualizować testy `core/test_transcription_analysis.py` i `chat/tests/test_transcription.py`.
+- [x] Usunąć testy z `board/test_services.py`, które dotyczą wyłącznie dokumentu transkrypcji, albo przenieść je do testów `meetings`.
 
 Kryteria zakończenia:
 

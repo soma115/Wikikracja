@@ -15,10 +15,6 @@ urlpatterns = [
     path('api/push/register/', push_api.PushDeviceRegisterView.as_view(), name='push_register'),
     path('api/push/unregister/', push_api.PushDeviceUnregisterView.as_view(), name='push_unregister'),
     path('api/push/ack/', push_api.PushNotificationAckView.as_view(), name='push_ack'),
-    # Meeting transcription (global toggle + audio segments)
-    path('api/transcription/', views.transcription_state, name='transcription_state'),
-    path('api/transcription/toggle/', views.transcription_toggle, name='transcription_toggle'),
-    path('api/transcription/segment/', views.transcription_segment, name='transcription_segment'),
     # Unread count API (used by home page badge refresh)
     path('api/unread-count/', views.unread_count, name='unread_count'),
     # Rename room

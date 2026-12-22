@@ -281,6 +281,7 @@ INSTALLED_APPS = [
     'home',
     'categories',
     'board',
+    'meetings',
     'events',
     'tasks',
     'ankiety',

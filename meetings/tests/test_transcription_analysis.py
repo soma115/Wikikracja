@@ -8,9 +8,9 @@ from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 
 from board.models import Post
-from board.services import TRANSCRIPT_SLUG_PREFIX
 from core.richtext import sanitize_tinymce
-from core.services.transcription_analysis import SmoothingValidationError, TranscriptEntry, TranscriptionAnalysisResult, analyze_transcription, parse_transcript_entries, smooth_transcript_entries
+from meetings.services.documents import TRANSCRIPT_SLUG_PREFIX
+from meetings.services.transcription_analysis import SmoothingValidationError, TranscriptEntry, TranscriptionAnalysisResult, analyze_transcription, parse_transcript_entries, smooth_transcript_entries
 
 
 def completion_response(data):
@@ -68,7 +68,7 @@ class TranscriptionAnalysisTests(TestCase):
 
         duplicated_action = {'owner': 'Anna Nowak', 'task': 'Sprawdzić oferty <script>alert(1)</script>'}
         analysis = self.analysis_payload(action_points=[duplicated_action, duplicated_action.copy()])
-        with patch('core.services.transcription_analysis.httpx.post', side_effect=dynamic_nvidia_post([analysis], clean_sample_text)) as post_mock:
+        with patch('meetings.services.transcription_analysis.httpx.post', side_effect=dynamic_nvidia_post([analysis], clean_sample_text)) as post_mock:
             result = analyze_transcription()
 
         self.assertEqual(result.status, 'analyzed')
@@ -147,7 +147,7 @@ class TranscriptionAnalysisTests(TestCase):
                 return ''
             return text.replace('Mm ', '')
 
-        with patch('core.services.transcription_analysis.httpx.post', side_effect=dynamic_nvidia_post([self.analysis_payload()], clean_text)):
+        with patch('meetings.services.transcription_analysis.httpx.post', side_effect=dynamic_nvidia_post([self.analysis_payload()], clean_text)):
             result = analyze_transcription()
 
         self.assertEqual(result.status, 'analyzed')
@@ -162,8 +162,8 @@ class TranscriptionAnalysisTests(TestCase):
         self.create_transcript(text)
 
         with (
-            patch('core.services.transcription_analysis.SMOOTHING_CHUNK_CHARS', 120),
-            patch('core.services.transcription_analysis.httpx.post', side_effect=dynamic_nvidia_post([self.analysis_payload()])) as post_mock,
+            patch('meetings.services.transcription_analysis.SMOOTHING_CHUNK_CHARS', 120),
+            patch('meetings.services.transcription_analysis.httpx.post', side_effect=dynamic_nvidia_post([self.analysis_payload()])) as post_mock,
         ):
             result = analyze_transcription()
 
@@ -180,9 +180,9 @@ class TranscriptionAnalysisTests(TestCase):
         invalid_response = {'entries': [{'index': 0, 'text': 'x' * 200}]}
 
         with (
-            patch('core.services.transcription_analysis.SMOOTHING_CHUNK_CHARS', 60),
-            patch('core.services.transcription_analysis._request_smoothing_json', side_effect=[valid_response, invalid_response, invalid_response, invalid_response]) as request_mock,
-            patch('core.services.transcription_analysis.time.sleep'),
+            patch('meetings.services.transcription_analysis.SMOOTHING_CHUNK_CHARS', 60),
+            patch('meetings.services.transcription_analysis._request_smoothing_json', side_effect=[valid_response, invalid_response, invalid_response, invalid_response]) as request_mock,
+            patch('meetings.services.transcription_analysis.time.sleep'),
         ):
             with self.assertRaises(SmoothingValidationError) as raised:
                 smooth_transcript_entries(entries)
@@ -200,7 +200,7 @@ class TranscriptionAnalysisTests(TestCase):
         original_text = post.text
         invalid_smoothing = completion_response({'entries': [{'index': 1, 'text': 'Sprawdzę oferty.'}, {'index': 0, 'text': 'Wiemy, że ceny rosną.'}]})
 
-        with patch('core.services.transcription_analysis.httpx.post', return_value=invalid_smoothing), patch('core.services.transcription_analysis.time.sleep'):
+        with patch('meetings.services.transcription_analysis.httpx.post', return_value=invalid_smoothing), patch('meetings.services.transcription_analysis.time.sleep'):
             with self.assertRaisesMessage(ValueError, 'changed entry order'):
                 analyze_transcription()
 
@@ -215,7 +215,7 @@ class TranscriptionAnalysisTests(TestCase):
         injected = first_input + ' ' + ('dodana treść ' * 10)
         response = smoothing_completion([injected, 'Sprawdzę oferty.'])
 
-        with patch('core.services.transcription_analysis.httpx.post', return_value=response), patch('core.services.transcription_analysis.time.sleep'):
+        with patch('meetings.services.transcription_analysis.httpx.post', return_value=response), patch('meetings.services.transcription_analysis.time.sleep'):
             with self.assertRaises(SmoothingValidationError) as raised:
                 analyze_transcription()
 
@@ -244,8 +244,8 @@ class TranscriptionAnalysisTests(TestCase):
         analysis = completion_response(self.analysis_payload())
 
         with (
-            patch('core.services.transcription_analysis.httpx.post', side_effect=[invalid_smoothing, valid_smoothing, analysis]) as post_mock,
-            patch('core.services.transcription_analysis.time.sleep') as sleep_mock,
+            patch('meetings.services.transcription_analysis.httpx.post', side_effect=[invalid_smoothing, valid_smoothing, analysis]) as post_mock,
+            patch('meetings.services.transcription_analysis.time.sleep') as sleep_mock,
         ):
             result = analyze_transcription()
 
@@ -273,9 +273,9 @@ class TranscriptionAnalysisTests(TestCase):
         invalid_smoothing = completion_response({'entries': [{'index': 0, 'text': 'Tylko jeden wpis.'}]})
 
         with (
-            patch('core.services.transcription_analysis.httpx.post', return_value=invalid_smoothing) as post_mock,
-            patch('core.services.transcription_analysis.time.sleep'),
-            patch('core.services.transcription_analysis.SMOOTHING_MAX_ATTEMPTS', 3),
+            patch('meetings.services.transcription_analysis.httpx.post', return_value=invalid_smoothing) as post_mock,
+            patch('meetings.services.transcription_analysis.time.sleep'),
+            patch('meetings.services.transcription_analysis.SMOOTHING_MAX_ATTEMPTS', 3),
         ):
             with self.assertRaisesMessage(ValueError, 'invalid entries'):
                 analyze_transcription()
@@ -287,7 +287,7 @@ class TranscriptionAnalysisTests(TestCase):
         post = self.create_transcript()
         original_text = post.text
 
-        with patch('core.services.transcription_analysis.httpx.post', return_value=smoothing_completion(['', ''])):
+        with patch('meetings.services.transcription_analysis.httpx.post', return_value=smoothing_completion(['', ''])):
             with self.assertRaisesMessage(ValueError, 'removed the entire transcript'):
                 analyze_transcription()
 
@@ -302,9 +302,9 @@ class TranscriptionAnalysisTests(TestCase):
         analysis_response = completion_response(self.analysis_payload())
 
         with (
-            patch('core.services.transcription_analysis.httpx.post', side_effect=[pending_response, analysis_response]),
-            patch('core.services.transcription_analysis.httpx.get', return_value=smoothing_response) as get_mock,
-            patch('core.services.transcription_analysis.time.sleep') as sleep_mock,
+            patch('meetings.services.transcription_analysis.httpx.post', side_effect=[pending_response, analysis_response]),
+            patch('meetings.services.transcription_analysis.httpx.get', return_value=smoothing_response) as get_mock,
+            patch('meetings.services.transcription_analysis.time.sleep') as sleep_mock,
         ):
             result = analyze_transcription()
 
@@ -317,7 +317,7 @@ class TranscriptionAnalysisTests(TestCase):
         self.create_transcript()
         pending_response = Mock(status_code=202, headers={})
 
-        with patch('core.services.transcription_analysis.httpx.post', return_value=pending_response), patch('core.services.transcription_analysis.time.sleep'):
+        with patch('meetings.services.transcription_analysis.httpx.post', return_value=pending_response), patch('meetings.services.transcription_analysis.time.sleep'):
             with self.assertRaisesMessage(ValueError, 'without NVCF-REQID'):
                 analyze_transcription()
 
@@ -325,7 +325,7 @@ class TranscriptionAnalysisTests(TestCase):
     def test_existing_analysis_is_not_regenerated_without_force(self):
         self.create_transcript()
 
-        with patch('core.services.transcription_analysis.httpx.post', side_effect=dynamic_nvidia_post([self.analysis_payload()], clean_sample_text)) as post_mock:
+        with patch('meetings.services.transcription_analysis.httpx.post', side_effect=dynamic_nvidia_post([self.analysis_payload()], clean_sample_text)) as post_mock:
             first = analyze_transcription()
             second = analyze_transcription()
 
@@ -339,7 +339,7 @@ class TranscriptionAnalysisTests(TestCase):
         first_analysis = self.analysis_payload(knowledge=['Pierwsza analiza'], action_points=[])
         second_analysis = self.analysis_payload(knowledge=['Druga analiza'], action_points=[])
 
-        with patch('core.services.transcription_analysis.httpx.post', side_effect=dynamic_nvidia_post([first_analysis, second_analysis], clean_sample_text)) as post_mock:
+        with patch('meetings.services.transcription_analysis.httpx.post', side_effect=dynamic_nvidia_post([first_analysis, second_analysis], clean_sample_text)) as post_mock:
             self.assertEqual(analyze_transcription().status, 'analyzed')
             self.assertEqual(analyze_transcription(force=True).status, 'analyzed')
 
@@ -356,7 +356,7 @@ class TranscriptionAnalysisTests(TestCase):
         post = self.create_transcript()
         original_text = post.text
 
-        with patch('core.services.transcription_analysis.httpx.post') as post_mock:
+        with patch('meetings.services.transcription_analysis.httpx.post') as post_mock:
             result = analyze_transcription()
 
         self.assertEqual(result.status, 'not_configured')
@@ -372,7 +372,7 @@ class TranscriptionAnalysisTests(TestCase):
         invalid_analysis = Mock()
         invalid_analysis.json.return_value = {'choices': [{'message': {'content': 'not json'}}]}
 
-        with patch('core.services.transcription_analysis.httpx.post', side_effect=[smoothing_response, invalid_analysis]):
+        with patch('meetings.services.transcription_analysis.httpx.post', side_effect=[smoothing_response, invalid_analysis]):
             with self.assertRaisesMessage(ValueError, 'not valid JSON'):
                 analyze_transcription()
 
@@ -384,7 +384,7 @@ class TranscriptionAnalysisTests(TestCase):
         older = self.create_transcript('[19:00] Jan: Starsza rozmowa.\n', day=date(2026, 12, 14))
         self.create_transcript('[20:00] Jan: Nowsza rozmowa.\n', day=date(2026, 12, 15))
 
-        with patch('core.services.transcription_analysis.httpx.post', side_effect=dynamic_nvidia_post([self.analysis_payload()])) as post_mock:
+        with patch('meetings.services.transcription_analysis.httpx.post', side_effect=dynamic_nvidia_post([self.analysis_payload()])) as post_mock:
             result = analyze_transcription(date(2026, 12, 14))
 
         self.assertEqual(result.status, 'analyzed')
@@ -399,7 +399,7 @@ class AnalyzeTranscriptionCommandTests(TestCase):
     def test_command_passes_date_and_force_and_reports_status(self):
         output = io.StringIO()
 
-        with patch('board.management.commands.analyze_transcription.analyze_transcription', return_value=TranscriptionAnalysisResult('analyzed', 123)) as analyze_mock:
+        with patch('meetings.management.commands.analyze_transcription.analyze_transcription', return_value=TranscriptionAnalysisResult('analyzed', 123)) as analyze_mock:
             call_command('analyze_transcription', date='2026-12-14', force=True, stdout=output)
 
         analyze_mock.assert_called_once_with(date(2026, 12, 14), force=True)

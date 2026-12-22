@@ -129,7 +129,7 @@
   <script src="https://www.gstatic.com/firebasejs/12.10.0/firebase-messaging-compat.js"></script>
   <script src="{% static 'chat/js/push-notifications.js' %}" type="module"></script>
   <script src="{% static 'chat/js/notifications.js' %}" type="module"></script>
-  <script src="{% static 'chat/js/transcription.js' %}" type="module"></script>
+  <script src="{% static 'meetings/js/transcription.js' %}" type="module"></script>
 
   {% block extra_css %}{% endblock %}
 </head>
@@ -296,9 +296,9 @@
         <button id="global-transcription-toggle" type="button" hx-preserve
                 class="tw-btn tw-btn-secondary tw-btn-sm tw-w-8 tw-h-8 tw-p-0 tw-flex-none tw-disabled"
                 data-transcription-toggle
-                data-state-url="{% url 'chat:transcription_state' %}"
-                data-toggle-url="{% url 'chat:transcription_toggle' %}"
-                data-segment-url="{% url 'chat:transcription_segment' %}"
+                data-state-url="{% url 'meetings:transcription_state' %}"
+                data-toggle-url="{% url 'meetings:transcription_toggle' %}"
+                data-segment-url="{% url 'meetings:transcription_segment' %}"
                 data-label-on="{% trans 'Meeting transcription on' %}"
                 data-label-off="{% trans 'Meeting transcription off' %}"
                 data-label-unavailable-meeting="{% trans 'Transcription is available when at least two people are in the group conversation' %}"

@@ -253,7 +253,7 @@ def process_segment(user, path, recorded_at=None):
     The audio file is deleted after a successful transcription. On ASR failure the
     exception propagates and the file is kept for manual inspection.
     """
-    from board.services import append_transcription_entry
+    from meetings.services.documents import append_transcription_entry
 
     text = transcribe_audio_file(path)
     if text:

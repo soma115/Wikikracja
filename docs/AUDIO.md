@@ -414,7 +414,7 @@ aktywną transkrypcję.
 - **Stan:** Redis (cache `meeting_transcription:state`), broadcast przez
   `/chat/stream/` jako `transcription_state`; pełny stan (w tym
   `asr_configured`, `room_active`, `ready_account_count` i
-  `can_activate`) pobierany też przez `GET /chat/api/transcription/`.
+  `can_activate`) pobierany też przez `GET /meetings/api/transcription/`.
   Klient aktualizuje `room_active` z websocketowych komunikatów
   `citizens_audio_room_state` oraz z pollingowego zdarzenia DOM
   `wk:citizens-audio-presence`, żeby przycisk nie utknął w nieaktualnym
@@ -423,7 +423,7 @@ aktywną transkrypcję.
   z aktywnym (niewyciszonym) mikrofonem nagrywa własny tor LiveKit
   jako segmenty ~30 s WAV (16 kHz, mono 16-bit PCM, `AudioContext` +
   `ScriptProcessorNode` — dźwięk nie jest odtwarzany lokalnie) i wysyła
-  je na `POST /chat/api/transcription/segment/`. Wyciszony mikrofon,
+  je na `POST /meetings/api/transcription/segment/`. Wyciszony mikrofon,
   wyjście z pokoju i `pagehide` zatrzymują nagrywanie.
 - **ASR:** segmenty trafiają do jednego z trzech backendów, wybieranych env
   (pierwszeństwo jak niżej):

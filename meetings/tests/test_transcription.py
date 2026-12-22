@@ -10,11 +10,21 @@ from django.urls import reverse
 from django.utils import timezone
 
 from board.models import Post
-from core.services import transcription as transcription_service
+from core.realtime_state_registry import collect_realtime_initial_state
 from core.utils import user_display_name
+from meetings.services import transcription as transcription_service
 from obywatele.services import citizens_audio_room_name, update_citizens_audio_session
 
 User = get_user_model()
+
+
+class TranscriptionRealtimeRegistrationTests(TestCase):
+    def test_transcription_state_is_registered_for_websocket_initial_payload(self):
+        state = collect_realtime_initial_state()
+
+        self.assertIn('transcription_state', state)
+        self.assertIn('active', state['transcription_state'])
+        self.assertIn('asr_configured', state['transcription_state'])
 
 
 @override_settings(LIVEKIT_INSTANCE_NUMBER='23')
@@ -31,14 +41,21 @@ class TranscriptionStateTests(TestCase):
         return other
 
     def test_state_endpoint_requires_login(self):
-        response = self.client.get(reverse('chat:transcription_state'))
+        response = self.client.get(reverse('meetings:transcription_state'))
         self.assertEqual(response.status_code, 302)
+
+    def test_legacy_chat_transcription_urls_remain_available(self):
+        self.client.force_login(self.user)
+
+        self.assertEqual(self.client.get('/chat/api/transcription/').status_code, 200)
+        self.assertEqual(self.client.post('/chat/api/transcription/toggle/', data='{}', content_type='application/json').status_code, 400)
+        self.assertEqual(self.client.post('/chat/api/transcription/segment/', data=b'RIFF-fake', content_type='audio/wav').status_code, 409)
 
     @override_settings(ASR_NIM_URL='http://nim:9000', ASR_NIM_API_KEY='', ASR_LANGUAGE='multi')
     def test_state_endpoint_includes_meeting_availability(self):
         self._seed_ready_room()
         self.client.force_login(self.user)
-        response = self.client.get(reverse('chat:transcription_state'))
+        response = self.client.get(reverse('meetings:transcription_state'))
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.json()['room_active'])
         self.assertEqual(response.json()['ready_account_count'], 2)
@@ -48,7 +65,7 @@ class TranscriptionStateTests(TestCase):
     def test_toggle_switches_state_and_is_broadcast_ready(self):
         self._seed_ready_room()
         self.client.force_login(self.user)
-        response = self.client.post(reverse('chat:transcription_toggle'), data='{"active": true}', content_type='application/json')
+        response = self.client.post(reverse('meetings:transcription_toggle'), data='{"active": true}', content_type='application/json')
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.json()['active'])
         self.assertEqual(response.json()['enabled_by'], self.user.pk)
@@ -57,7 +74,7 @@ class TranscriptionStateTests(TestCase):
         self.assertTrue(state['active'])
         self.assertTrue(state['asr_configured'])
 
-        response = self.client.post(reverse('chat:transcription_toggle'), data='{"active": false}', content_type='application/json')
+        response = self.client.post(reverse('meetings:transcription_toggle'), data='{"active": false}', content_type='application/json')
         self.assertFalse(response.json()['active'])
         self.assertIsNone(transcription_service.get_state()['enabled_by'])
 
@@ -65,13 +82,13 @@ class TranscriptionStateTests(TestCase):
     def test_toggle_off_remains_allowed_after_quorum_is_lost(self):
         other = self._seed_ready_room()
         self.client.force_login(self.user)
-        response = self.client.post(reverse('chat:transcription_toggle'), data='{"active": true}', content_type='application/json')
+        response = self.client.post(reverse('meetings:transcription_toggle'), data='{"active": true}', content_type='application/json')
         self.assertTrue(response.json()['active'])
         room_name = citizens_audio_room_name()
         update_citizens_audio_session(room_name, 'a' * 32, self.user.pk, '1' * 32, False, False)
         update_citizens_audio_session(room_name, 'b' * 32, other.pk, '2' * 32, False, False)
 
-        response = self.client.post(reverse('chat:transcription_toggle'), data='{"active": false}', content_type='application/json')
+        response = self.client.post(reverse('meetings:transcription_toggle'), data='{"active": false}', content_type='application/json')
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.json()['active'])
         self.assertFalse(response.json()['can_activate'])
@@ -79,7 +96,7 @@ class TranscriptionStateTests(TestCase):
     @override_settings(ASR_NIM_URL='http://nim:9000', ASR_NIM_API_KEY='', ASR_LANGUAGE='multi')
     def test_toggle_stays_off_without_room_quorum(self):
         self.client.force_login(self.user)
-        response = self.client.post(reverse('chat:transcription_toggle'), data='{"active": true}', content_type='application/json')
+        response = self.client.post(reverse('meetings:transcription_toggle'), data='{"active": true}', content_type='application/json')
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.json()['active'])
         self.assertFalse(response.json()['room_active'])
@@ -90,7 +107,7 @@ class TranscriptionStateTests(TestCase):
     def test_toggle_stays_off_with_one_ready_participant(self):
         update_citizens_audio_session(citizens_audio_room_name(), 'a' * 32, self.user.pk, '1' * 32, True, False)
         self.client.force_login(self.user)
-        response = self.client.post(reverse('chat:transcription_toggle'), data='{"active": true}', content_type='application/json')
+        response = self.client.post(reverse('meetings:transcription_toggle'), data='{"active": true}', content_type='application/json')
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.json()['active'])
         self.assertEqual(response.json()['ready_account_count'], 1)
@@ -99,13 +116,13 @@ class TranscriptionStateTests(TestCase):
     @override_settings(ASR_NIM_URL='', ASR_NIM_GRPC_TARGET='', ASR_NIM_API_KEY='', ASR_LANGUAGE='multi', ELEVENLABS_API_KEY='')
     def test_toggle_stays_off_without_asr_configuration(self):
         self.client.force_login(self.user)
-        response = self.client.post(reverse('chat:transcription_toggle'), data='{"active": true}', content_type='application/json')
+        response = self.client.post(reverse('meetings:transcription_toggle'), data='{"active": true}', content_type='application/json')
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.json()['active'])
 
     def test_toggle_rejects_invalid_payload(self):
         self.client.force_login(self.user)
-        response = self.client.post(reverse('chat:transcription_toggle'), data='{}', content_type='application/json')
+        response = self.client.post(reverse('meetings:transcription_toggle'), data='{}', content_type='application/json')
         self.assertEqual(response.status_code, 400)
 
 
@@ -125,7 +142,7 @@ class TranscriptionSegmentTests(TestCase):
 
     def test_segment_rejected_when_transcription_inactive(self):
         self.client.force_login(self.user)
-        response = self.client.post(reverse('chat:transcription_segment'), data=b'RIFF-fake', content_type='audio/wav')
+        response = self.client.post(reverse('meetings:transcription_segment'), data=b'RIFF-fake', content_type='audio/wav')
         self.assertEqual(response.status_code, 409)
 
     @override_settings(ASR_NIM_URL='http://nim:9000', ASR_NIM_API_KEY='', ASR_LANGUAGE='multi')
@@ -136,7 +153,7 @@ class TranscriptionSegmentTests(TestCase):
         self.client.force_login(self.user)
         wav = b'RIFF' + b'\x00' * 100
         with patch.object(transcription_service, 'transcribe_audio_file', return_value='trailing'):
-            response = self.client.post(f"{reverse('chat:transcription_segment')}?session_id=s1&seq=1&ts=1700000000", data=wav, content_type='audio/wav')
+            response = self.client.post(f"{reverse('meetings:transcription_segment')}?session_id=s1&seq=1&ts=1700000000", data=wav, content_type='audio/wav')
         self.assertEqual(response.status_code, 200)
 
     @override_settings(ASR_NIM_URL='http://nim:9000', ASR_NIM_API_KEY='', ASR_LANGUAGE='multi')
@@ -148,7 +165,7 @@ class TranscriptionSegmentTests(TestCase):
         cache.set(transcription_service.STATE_CACHE_KEY, state, transcription_service.STATE_CACHE_TTL)
         self.assertTrue(transcription_service.silence_exceeded())
         self.client.force_login(self.user)
-        response = self.client.post(reverse('chat:transcription_segment'), data=b'RIFF-fake', content_type='audio/wav')
+        response = self.client.post(reverse('meetings:transcription_segment'), data=b'RIFF-fake', content_type='audio/wav')
         self.assertEqual(response.status_code, 409)
         self.assertFalse(transcription_service.get_state()['active'])
 
@@ -168,7 +185,7 @@ class TranscriptionSegmentTests(TestCase):
         self._activate()
         self.client.force_login(self.user)
         with patch.object(transcription_service, 'transcribe_audio_file', return_value='coś'):
-            response = self.client.post(f"{reverse('chat:transcription_segment')}?session_id=s1&seq=0&ts=1700000000", data=b'RIFF' + b'\x00' * 100, content_type='audio/wav')
+            response = self.client.post(f"{reverse('meetings:transcription_segment')}?session_id=s1&seq=0&ts=1700000000", data=b'RIFF' + b'\x00' * 100, content_type='audio/wav')
         self.assertEqual(response.status_code, 200)
         self.assertIsNotNone(cache.get(transcription_service.LAST_SPEECH_CACHE_KEY))
 
@@ -176,7 +193,7 @@ class TranscriptionSegmentTests(TestCase):
     def test_segment_rejected_without_asr_configuration(self):
         cache.set(transcription_service.STATE_CACHE_KEY, {'active': True, 'enabled_by': self.user.pk, 'enabled_at': 'x'})
         self.client.force_login(self.user)
-        response = self.client.post(reverse('chat:transcription_segment'), data=b'RIFF-fake', content_type='audio/wav')
+        response = self.client.post(reverse('meetings:transcription_segment'), data=b'RIFF-fake', content_type='audio/wav')
         self.assertEqual(response.status_code, 503)
 
     @override_settings(ASR_NIM_URL='http://nim:9000', ASR_NIM_API_KEY='', ASR_LANGUAGE='multi')
@@ -186,7 +203,7 @@ class TranscriptionSegmentTests(TestCase):
         wav = b'RIFF' + b'\x00' * 100
 
         with patch.object(transcription_service, 'transcribe_audio_file', return_value='Dzień dobry') as mock_asr:
-            response = self.client.post(f"{reverse('chat:transcription_segment')}?session_id=s1&seq=0&ts=1700000000", data=wav, content_type='audio/wav')
+            response = self.client.post(f"{reverse('meetings:transcription_segment')}?session_id=s1&seq=0&ts=1700000000", data=wav, content_type='audio/wav')
 
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.json()['ok'])
@@ -226,5 +243,5 @@ class TranscriptionSegmentTests(TestCase):
     def test_segment_rejects_oversized_body(self):
         self._activate()
         self.client.force_login(self.user)
-        response = self.client.post(reverse('chat:transcription_segment'), data=b'x' * (transcription_service.MAX_SEGMENT_BYTES + 2048), content_type='audio/wav')
+        response = self.client.post(reverse('meetings:transcription_segment'), data=b'x' * (transcription_service.MAX_SEGMENT_BYTES + 2048), content_type='audio/wav')
         self.assertEqual(response.status_code, 400)

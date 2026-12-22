@@ -3,9 +3,8 @@ from django.utils import timezone
 from django.utils.html import escape
 from django.utils.translation import gettext as _
 
+from board.models import Post, PostCategory
 from core.richtext import plain_text_to_tinymce_html
-
-from .models import Post, PostCategory
 
 TRANSCRIPT_SLUG_PREFIX = 'transkrypcje-'
 TRANSCRIPTION_ANALYSIS_SECTION_MARKER = 'data-transcription-analysis="1"'
