@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 11:21+0100\n"
+"POT-Creation-Date: 2026-12-21 23:42+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -113,8 +113,8 @@ msgstr "Po tym czasie ankieta zostanie zamknięta."
 #: .\ankiety\models.py:15
 #: .\ankiety\templates\ankiety\_survey_detail_meta.html:19
 #: .\ankiety\templates\ankiety\_survey_detail_meta.html:21 .\board\models.py:48
-#: .\board\templates\board\_post_detail_meta.html:5
-#: .\board\templates\board\_post_detail_meta.html:7 .\bookkeeping\models.py:86
+#: .\board\templates\board\_post_detail_meta.html:6
+#: .\board\templates\board\_post_detail_meta.html:8 .\bookkeeping\models.py:86
 #: .\bookkeeping\models.py:229
 #: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:17
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:61
@@ -301,8 +301,8 @@ msgstr "Brak opcji."
 #: .\bookkeeping\templates\bookkeeping\_list_search.html:3
 #: .\bookkeeping\templates\bookkeeping\_resource_search.html:58
 #: .\glosowania\templates\glosowania\_search.html:5
-#: .\home\templates\home\base.html:341 .\home\templates\home\base.html:343
-#: .\home\templates\home\base.html:353 .\home\templates\home\search.html:15
+#: .\home\templates\home\base.html:343 .\home\templates\home\base.html:345
+#: .\home\templates\home\base.html:355 .\home\templates\home\search.html:15
 #: .\home\templates\home\search.html:37
 #: .\tasks\templates\tasks\_task_search.html:7
 msgid "Search"
@@ -476,7 +476,7 @@ msgid "Maximum file size: %(max_size)s MB."
 msgstr "Maksymalny rozmiar pliku: %(max_size)s MB."
 
 #: .\board\forms.py:55 .\obywatele\forms.py:373
-#: .\obywatele\tests\test_views.py:2009
+#: .\obywatele\tests\test_views.py:2052
 #, python-format
 msgid "Image is too large (max %(max_size)s MB)."
 msgstr "Obraz jest za duży (maks. %(max_size)s MB)."
@@ -491,16 +491,16 @@ msgid "Only me"
 msgstr "Tylko ja"
 
 #: .\board\migrations\0020_post_visibility.py:44 .\board\models.py:41
-#: .\board\templates\board\_post_detail_meta.html:64
-#: .\board\templates\board\_post_detail_meta.html:66
+#: .\board\templates\board\_post_detail_meta.html:70
+#: .\board\templates\board\_post_detail_meta.html:72
 #: .\board\templates\board\board.html:72 .\board\templates\board\board.html:96
 #: .\board\views.py:202
 msgid "Group"
 msgstr "Grupa"
 
 #: .\board\migrations\0020_post_visibility.py:44 .\board\models.py:42
-#: .\board\templates\board\_post_detail_meta.html:59
-#: .\board\templates\board\_post_detail_meta.html:61
+#: .\board\templates\board\_post_detail_meta.html:65
+#: .\board\templates\board\_post_detail_meta.html:67
 #: .\board\templates\board\board.html:71 .\board\templates\board\board.html:95
 #: .\board\views.py:203 .\chat\templates\chat\chat.html:82
 #: .\events\models.py:31 .\events\templates\events\_event_detail_badges.html:15
@@ -543,16 +543,12 @@ msgid "Subtitle"
 msgstr "Podtytuł"
 
 #: .\board\models.py:49 .\board\models.py:171
-#: .\board\templates\board\_post_detail_meta.html:19
-#: .\board\templates\board\_post_detail_meta.html:21
-#: .\board\templates\board\_post_detail_meta.html:27
-#: .\board\templates\board\_post_detail_meta.html:29
 msgid "Updated by"
 msgstr "Zaktualizowane przez"
 
 #: .\board\models.py:50 .\board\models.py:170
-#: .\board\templates\board\_post_detail_meta.html:36
-#: .\board\templates\board\_post_detail_meta.html:38 .\bookkeeping\models.py:87
+#: .\board\templates\board\_post_detail_meta.html:20
+#: .\board\templates\board\_post_detail_meta.html:22 .\bookkeeping\models.py:87
 #: .\bookkeeping\models.py:125 .\bookkeeping\models.py:219
 #: .\events\templates\events\event_detail.html:83
 #: .\glosowania\templates\glosowania\_detail_meta.html:14
@@ -564,16 +560,14 @@ msgstr "Zaktualizowane przez"
 msgid "Created"
 msgstr "Utworzone"
 
-#: .\board\models.py:51 .\board\templates\board\_post_detail_meta.html:41
-#: .\board\templates\board\_post_detail_meta.html:43
-#: .\board\templates\board\board.html:105
+#: .\board\models.py:51 .\board\templates\board\board.html:105
 #: .\events\templates\events\event_detail.html:85
 msgid "Updated"
 msgstr "Zaktualizowane"
 
 #: .\board\models.py:52 .\board\models.py:175
-#: .\board\templates\board\_post_detail_meta.html:47
-#: .\board\templates\board\_post_detail_meta.html:49 .\bookkeeping\forms.py:203
+#: .\board\templates\board\_post_detail_meta.html:53
+#: .\board\templates\board\_post_detail_meta.html:55 .\bookkeeping\forms.py:203
 #: .\bookkeeping\models.py:76 .\bookkeeping\models.py:115
 #: .\bookkeeping\models.py:224
 #: .\bookkeeping\templates\bookkeeping\_category_card.html:12
@@ -596,8 +590,8 @@ msgid "Category"
 msgstr "Kategoria"
 
 #: .\board\models.py:54 .\board\models.py:177
-#: .\board\templates\board\_post_detail_meta.html:54
-#: .\board\templates\board\_post_detail_meta.html:55
+#: .\board\templates\board\_post_detail_meta.html:60
+#: .\board\templates\board\_post_detail_meta.html:61
 #: .\board\templates\board\board.html:74 .\board\templates\board\board.html:98
 #: .\board\views.py:208 .\tasks\templates\tasks\_task_card.html:54
 #: .\tasks\views\lists.py:34
@@ -706,15 +700,27 @@ msgstr "Przenieś do kosza"
 msgid "Document"
 msgstr "Dokument"
 
-#: .\board\templates\board\_post_detail_meta.html:12
+#: .\board\templates\board\_post_detail_meta.html:13
 #: .\board\templates\board\board.html:75 .\board\templates\board\board.html:99
 #: .\chat\search.py:25 .\chat\templates\chat\room_link.html:57
 #: .\core\notifications.py:804
 msgid "System"
 msgstr "System"
 
-#: .\board\templates\board\_post_detail_meta.html:69
-#: .\board\templates\board\_post_detail_meta.html:71
+#: .\board\templates\board\_post_detail_meta.html:29
+#: .\board\templates\board\_post_detail_meta.html:31
+#: .\board\templates\board\_post_detail_meta.html:37
+#: .\board\templates\board\_post_detail_meta.html:39
+msgid "Editor"
+msgstr "Redaktor"
+
+#: .\board\templates\board\_post_detail_meta.html:46
+#: .\board\templates\board\_post_detail_meta.html:48
+msgid "Update"
+msgstr "Aktualizacja"
+
+#: .\board\templates\board\_post_detail_meta.html:75
+#: .\board\templates\board\_post_detail_meta.html:77
 #: .\board\templates\board\board.html:73 .\board\templates\board\board.html:97
 #: .\board\views.py:212
 msgid "Trash"
@@ -1013,7 +1019,7 @@ msgstr "Numer domu"
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:44
 #: .\bookkeeping\tests\test_views.py:352 .\obywatele\models.py:149
 #: .\obywatele\templates\obywatele\szczegoly.html:149
-#: .\obywatele\tests\test_views.py:1547 .\obywatele\tests\test_views.py:1563
+#: .\obywatele\tests\test_views.py:1590 .\obywatele\tests\test_views.py:1606
 #: .\resources\models.py:47
 msgid "Apartment number"
 msgstr "Numer mieszkania"
@@ -1508,7 +1514,7 @@ msgstr "Wspólna własność społeczności"
 
 #: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:28
 #: .\chat\i18n.py:18 .\chat\templates\chat\chat.html:307
-#: .\chat\templates\chat\chat.html:391 .\home\templates\home\base.html:389
+#: .\chat\templates\chat\chat.html:391 .\home\templates\home\base.html:391
 #: .\home\templates\home\includes\modal_header.html:14
 msgid "Close"
 msgstr "Zamknij"
@@ -2236,7 +2242,7 @@ msgstr "Jutro"
 msgid "Anonymous"
 msgstr "Anonim"
 
-#: .\chat\i18n.py:13 .\home\templates\home\base.html:449
+#: .\chat\i18n.py:13 .\home\templates\home\base.html:451
 msgid "Enable Notifications"
 msgstr "Włącz powiadomienia"
 
@@ -3089,7 +3095,7 @@ msgid "Add to Google Calendar"
 msgstr "Dodaj do swojego Kalendarza Google"
 
 #: .\events\templates\events\_event_card.html:56 .\events\views.py:29
-#: .\home\navigation.py:13 .\home\templates\home\base.html:416
+#: .\home\navigation.py:13 .\home\templates\home\base.html:418
 #: .\home\templates\home\home.html:474 .\home\views.py:42
 #: .\obywatele\views\profile.py:98
 msgid "Calendar"
@@ -3901,7 +3907,7 @@ msgid "Against"
 msgstr "Przeciw"
 
 #: .\glosowania\templates\glosowania\szczegoly.html:90
-#: .\obywatele\services.py:224
+#: .\obywatele\services.py:239
 msgid "Former group member"
 msgstr "Były członek grupy"
 
@@ -4193,7 +4199,7 @@ msgstr "Głosowania"
 msgid "…"
 msgstr "…"
 
-#: .\home\navigation.py:41 .\home\templates\home\base.html:369
+#: .\home\navigation.py:41 .\home\templates\home\base.html:371
 #: .\home\templates\home\home.html:87 .\home\templates\home\home.html:118
 #: .\home\templates\home\home.html:463
 #: .\tasks\templates\tasks\task_detail.html:367
@@ -4332,7 +4338,7 @@ msgstr "Zwiń/rozwiń menu"
 msgid "Open navigation"
 msgstr "Otwórz nawigację"
 
-#: .\home\templates\home\base.html:225 .\home\templates\home\base.html:405
+#: .\home\templates\home\base.html:225 .\home\templates\home\base.html:407
 msgid "Home"
 msgstr "Strona główna"
 
@@ -4381,8 +4387,8 @@ msgstr "Utrata pakietów przy odbiorze audio"
 msgid "Microphone on"
 msgstr "Mikrofon włączony"
 
-#: .\home\templates\home\base.html:270 .\home\templates\home\base.html:273
-#: .\home\templates\home\base.html:274
+#: .\home\templates\home\base.html:270 .\home\templates\home\base.html:274
+#: .\home\templates\home\base.html:275
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:12
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:44
 msgid "Microphone off"
@@ -5374,7 +5380,7 @@ msgstr "Wykonywany zawód"
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:68
 #: .\obywatele\templates\obywatele\my_profile.html:229
 #: .\obywatele\templates\obywatele\szczegoly.html:145
-#: .\obywatele\tests\test_views.py:1524
+#: .\obywatele\tests\test_views.py:1567
 msgid "Job"
 msgstr "Zawód"
 
@@ -5570,7 +5576,7 @@ msgstr "Żądanie usunięcia"
 msgid "Deletion requests"
 msgstr "Żądanie usunięcia"
 
-#: .\obywatele\services.py:225
+#: .\obywatele\services.py:240
 #, python-format
 msgid ""
 "Account-deletion feedback from a former group member. This message was published because its author chose to share it.\n"
@@ -5661,25 +5667,25 @@ msgstr "Gotowość do rozmowy grupowej"
 
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:13
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:56
-#: .\obywatele\tests\test_views.py:1576
+#: .\obywatele\tests\test_views.py:1619
 msgid "This person has low reputation points"
 msgstr "Ta osoba ma mało punktów reputacji"
 
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:14
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:48
-#: .\obywatele\tests\test_views.py:1595
+#: .\obywatele\tests\test_views.py:1638
 msgid "You support this person"
 msgstr "Popierasz tę osobę"
 
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:14
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:48
-#: .\obywatele\tests\test_views.py:1596
+#: .\obywatele\tests\test_views.py:1639
 msgid "You do not support this person"
 msgstr "Nie popierasz tej osoby"
 
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:14
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:48
-#: .\obywatele\tests\test_views.py:1597
+#: .\obywatele\tests\test_views.py:1640
 msgid "You are neutral about this person"
 msgstr "Masz neutralny stosunek do tej osoby"
 
@@ -5688,14 +5694,14 @@ msgstr "Masz neutralny stosunek do tej osoby"
 #: .\obywatele\templates\obywatele\poczekalnia.html:33
 #: .\obywatele\templates\obywatele\poczekalnia.html:67
 #: .\obywatele\templates\obywatele\szczegoly.html:104
-#: .\obywatele\tests\test_views.py:1599
+#: .\obywatele\tests\test_views.py:1642
 msgid "What is your attitude towards this person?"
 msgstr "Jaki jest twój stosunek do tej osoby?"
 
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:15
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:57
 #: .\obywatele\templates\obywatele\szczegoly.html:34
-#: .\obywatele\tests\test_views.py:1617
+#: .\obywatele\tests\test_views.py:1660
 msgid "This person has requested account deletion"
 msgstr "Ta osoba zażądała usunięcia swojego konta"
 
@@ -5723,7 +5729,7 @@ msgid "This is you"
 msgstr "To jesteś Ty"
 
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:66
-#: .\obywatele\tests\test_views.py:1523
+#: .\obywatele\tests\test_views.py:1566
 msgid "Business"
 msgstr "Biznes"
 
@@ -5799,7 +5805,7 @@ msgstr "Profil"
 
 #: .\obywatele\templates\obywatele\my_profile.html:54
 #: .\obywatele\templates\obywatele\onboarding_details.html:22
-#: .\obywatele\tests\test_views.py:2064
+#: .\obywatele\tests\test_views.py:2107
 msgid "The form could not be saved. Please correct the following errors:"
 msgstr "Nie udało się zapisać formularza. Popraw następujące błędy:"
 
