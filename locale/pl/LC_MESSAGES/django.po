@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 19:20+0100\n"
+"POT-Creation-Date: 2026-12-23 20:13+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -375,7 +375,7 @@ msgstr "Zapisz"
 #: .\board\templates\board\_post_chat_link.html:5
 #: .\board\templates\board\_post_chat_link.html:7 .\chat\notifications.py:67
 #: .\chat\notifications.py:103 .\chat\search.py:20
-#: .\chat\templates\chat\_embedded_chat.html:25
+#: .\chat\templates\chat\_embedded_chat.html:28
 #: .\glosowania\templates\glosowania\_proposal_card.html:61
 #: .\glosowania\templates\glosowania\_proposal_card.html:66
 #: .\home\navigation.py:18 .\home\templates\home\home.html:295
@@ -2613,11 +2613,11 @@ msgstr "W tym pokoju pojawiają się ważne dokumenty i ogłoszenia."
 msgid "This is the meeting room chat. Use it to share links and notes during the group conversation."
 msgstr "To czat pokoju spotkania. Używaj go do przekazywania linków i notatek podczas rozmowy grupowej."
 
-#: .\chat\templates\chat\_embedded_chat.html:24
+#: .\chat\templates\chat\_embedded_chat.html:27
 msgid "Open in chat"
 msgstr "Otwórz w czacie"
 
-#: .\chat\templates\chat\_embedded_chat.html:35
+#: .\chat\templates\chat\_embedded_chat.html:38
 msgid "Connecting…"
 msgstr "Łączenie…"
 
@@ -4350,7 +4350,7 @@ msgid "Incoming audio packet loss"
 msgstr "Utrata pakietów przy odbiorze audio"
 
 #: .\home\templates\home\base.html:213
-#: .\meetings\templates\meetings\index.html:123
+#: .\meetings\templates\meetings\index.html:120
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:12
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:44
 msgid "Microphone on"
@@ -4358,7 +4358,7 @@ msgstr "Mikrofon włączony"
 
 #: .\home\templates\home\base.html:214 .\home\templates\home\base.html:220
 #: .\home\templates\home\base.html:221
-#: .\meetings\templates\meetings\index.html:124
+#: .\meetings\templates\meetings\index.html:121
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:12
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:44
 msgid "Microphone off"
@@ -4983,109 +4983,105 @@ msgstr "Zadania do wykonania"
 msgid "No action points were detected."
 msgstr "Nie wykryto zadań do wykonania."
 
-#: .\meetings\templates\meetings\index.html:15
-msgid "Meeting controls"
-msgstr "Sterowanie spotkaniem"
-
-#: .\meetings\templates\meetings\index.html:22
+#: .\meetings\templates\meetings\index.html:19
 msgid "Meeting transcription on"
 msgstr "Transkrypcja spotkania włączona"
 
+#: .\meetings\templates\meetings\index.html:20
 #: .\meetings\templates\meetings\index.html:23
-#: .\meetings\templates\meetings\index.html:26
-#: .\meetings\templates\meetings\index.html:27
+#: .\meetings\templates\meetings\index.html:24
 msgid "Meeting transcription off"
 msgstr "Transkrypcja spotkania wyłączona"
 
-#: .\meetings\templates\meetings\index.html:24
-#: .\meetings\templates\meetings\index.html:63
+#: .\meetings\templates\meetings\index.html:21
+#: .\meetings\templates\meetings\index.html:60
 msgid "Requires at least two people in the conversation"
 msgstr "Wymaga co najmniej dwóch osób w rozmowie"
 
-#: .\meetings\templates\meetings\index.html:25
+#: .\meetings\templates\meetings\index.html:22
 msgid "Meeting transcription is not configured"
 msgstr "Transkrypcja spotkania nie jest skonfigurowana"
 
-#: .\meetings\templates\meetings\index.html:31
+#: .\meetings\templates\meetings\index.html:28
 msgid "Transcription"
 msgstr "Transkrypcja"
 
+#: .\meetings\templates\meetings\index.html:33
 #: .\meetings\templates\meetings\index.html:36
-#: .\meetings\templates\meetings\index.html:39
-#: .\meetings\templates\meetings\index.html:40
-#: .\meetings\templates\meetings\index.html:46
+#: .\meetings\templates\meetings\index.html:37
+#: .\meetings\templates\meetings\index.html:43
 msgid "Share screen"
 msgstr "Udostępnij ekran"
 
-#: .\meetings\templates\meetings\index.html:37
+#: .\meetings\templates\meetings\index.html:34
 msgid "Stop sharing screen"
 msgstr "Zatrzymaj udostępnianie ekranu"
 
-#: .\meetings\templates\meetings\index.html:38
+#: .\meetings\templates\meetings\index.html:35
 msgid "Requires another person in the conversation"
 msgstr "Wymaga jeszcze jednej osoby w rozmowie"
 
+#: .\meetings\templates\meetings\index.html:48
+#: .\meetings\templates\meetings\index.html:50
 #: .\meetings\templates\meetings\index.html:51
-#: .\meetings\templates\meetings\index.html:53
-#: .\meetings\templates\meetings\index.html:54
-#: .\meetings\templates\meetings\index.html:58
+#: .\meetings\templates\meetings\index.html:55
 msgid "Watch shared screen"
 msgstr "Obejrzyj udostępniony ekran"
 
-#: .\meetings\templates\meetings\index.html:52
+#: .\meetings\templates\meetings\index.html:49
 msgid "Hide shared screen"
 msgstr "Ukryj udostępniony ekran"
 
-#: .\meetings\templates\meetings\index.html:71
+#: .\meetings\templates\meetings\index.html:68
 msgid "Current topic"
 msgstr "Aktualny temat"
 
-#: .\meetings\templates\meetings\index.html:75
+#: .\meetings\templates\meetings\index.html:72
 msgid "No activity is being discussed right now."
 msgstr "Żadne działanie nie jest teraz omawiane."
 
-#: .\meetings\templates\meetings\index.html:80
+#: .\meetings\templates\meetings\index.html:77
 msgid "Set by"
 msgstr "Ustawił"
 
-#: .\meetings\templates\meetings\index.html:90
+#: .\meetings\templates\meetings\index.html:87
 msgid "Activities in realization"
 msgstr "Działania w realizacji"
 
-#: .\meetings\templates\meetings\index.html:102
-#: .\meetings\templates\meetings\index.html:103
+#: .\meetings\templates\meetings\index.html:99
+#: .\meetings\templates\meetings\index.html:100
 msgid "Discuss this activity now"
 msgstr "Omów teraz to działanie"
 
-#: .\meetings\templates\meetings\index.html:105
+#: .\meetings\templates\meetings\index.html:102
 msgid "Discuss now"
 msgstr "Omów teraz"
 
-#: .\meetings\templates\meetings\index.html:111
+#: .\meetings\templates\meetings\index.html:108
 msgid "Join the group conversation to switch the discussed activity."
 msgstr "Dołącz do rozmowy grupowej, aby zmienić omawiane działanie."
 
-#: .\meetings\templates\meetings\index.html:114
+#: .\meetings\templates\meetings\index.html:111
 msgid "No activities in realization"
 msgstr "Brak działań w realizacji"
 
-#: .\meetings\templates\meetings\index.html:121
+#: .\meetings\templates\meetings\index.html:118
 msgid "you"
 msgstr "ty"
 
-#: .\meetings\templates\meetings\index.html:122
+#: .\meetings\templates\meetings\index.html:119
 msgid "has the floor"
 msgstr "ma głos"
 
-#: .\meetings\templates\meetings\index.html:125
+#: .\meetings\templates\meetings\index.html:122
 msgid "Microphone is muted because someone else has the floor"
 msgstr "Mikrofon jest wyciszony, bo ktoś inny ma głos"
 
-#: .\meetings\templates\meetings\index.html:128
+#: .\meetings\templates\meetings\index.html:125
 msgid "Voice conversation participants"
 msgstr "Uczestnicy rozmowy głosowej"
 
-#: .\meetings\templates\meetings\index.html:132
+#: .\meetings\templates\meetings\index.html:129
 msgid "Nobody is in the voice conversation yet."
 msgstr "Na razie nikt nie jest w rozmowie głosowej."
 
