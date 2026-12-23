@@ -78,6 +78,23 @@
         </div>
       </div>
 
+      {# ── PARTICIPANTS ── #}
+      <div class="tw-card" data-meeting-participants-card
+           data-label-you="{% trans 'you' %}"
+           data-label-floor="{% trans 'has the floor' %}"
+           data-label-mic-on="{% trans 'Microphone on' %}"
+           data-label-mic-off="{% trans 'Microphone off' %}"
+           data-label-mic-blocked="{% trans 'Microphone is muted because someone else has the floor' %}"
+           data-presence-url="{% url 'meetings:presence' %}">
+        <div class="tw-card-header">
+          <i class="fas fa-users tw-me-1" aria-hidden="true"></i>{% trans 'Voice conversation participants' %}
+        </div>
+        <div class="tw-card-body">
+          <ul class="tw-list-none tw-p-0 tw-m-0 tw-flex tw-flex-col tw-gap-1" data-meeting-participants></ul>
+          <p class="tw-text-muted tw-mb-0" data-meeting-participants-empty>{% trans 'Nobody is in the voice conversation yet.' %}</p>
+        </div>
+      </div>
+
       {# ── TOPIC CANDIDATES ── #}
       <div class="tw-card">
         <div class="tw-card-header">

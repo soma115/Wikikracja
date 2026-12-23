@@ -144,6 +144,15 @@ def topic_state(request: HttpRequest):
 
 
 @login_required
+@require_http_methods(['GET'])
+def presence(request: HttpRequest):
+    """Meeting participants with microphone and floor state for the meetings page."""
+    from meetings.services.presence import meeting_participants
+
+    return JsonResponse({'participants': meeting_participants(request.user)})
+
+
+@login_required
 @require_http_methods(['POST'])
 def topic_set(request: HttpRequest):
     """Switch the discussed activity. Restricted to participants of the voice conversation."""

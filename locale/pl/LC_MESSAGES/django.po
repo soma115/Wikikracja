@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 08:58+0100\n"
+"POT-Creation-Date: 2026-12-23 10:48+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -82,7 +82,7 @@ msgstr "Ta opcja już istnieje."
 #: .\board\models.py:45 .\board\models.py:172 .\chat\i18n.py:30
 #: .\events\models.py:19 .\glosowania\models.py:36
 #: .\glosowania\views\history.py:45 .\home\templates\home\site_admin.html:37
-#: .\site_settings\models.py:106 .\tasks\templates\tasks\task_form.html:34
+#: .\site_settings\models.py:130 .\tasks\templates\tasks\task_form.html:34
 msgid "Title"
 msgstr "Tytuł"
 
@@ -118,7 +118,7 @@ msgstr "Po tym czasie ankieta zostanie zamknięta."
 #: .\bookkeeping\models.py:229
 #: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:17
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:61
-#: .\glosowania\models.py:147
+#: .\glosowania\models.py:150
 #: .\glosowania\templates\glosowania\_detail_meta.html:6
 #: .\glosowania\templates\glosowania\_detail_meta.html:8
 #: .\obywatele\models.py:290 .\resources\models.py:28
@@ -164,7 +164,7 @@ msgid "Added by"
 msgstr "Dodano przez"
 
 #: .\ankiety\models.py:48 .\bookkeeping\models.py:19
-#: .\site_settings\models.py:108
+#: .\site_settings\models.py:132
 msgid "Order"
 msgstr "Kolejność"
 
@@ -301,8 +301,8 @@ msgstr "Brak opcji."
 #: .\bookkeeping\templates\bookkeeping\_list_search.html:3
 #: .\bookkeeping\templates\bookkeeping\_resource_search.html:58
 #: .\glosowania\templates\glosowania\_search.html:5
-#: .\home\templates\home\base.html:244 .\home\templates\home\base.html:246
-#: .\home\templates\home\base.html:256 .\home\templates\home\search.html:16
+#: .\home\templates\home\base.html:250 .\home\templates\home\base.html:252
+#: .\home\templates\home\base.html:262 .\home\templates\home\search.html:16
 #: .\home\templates\home\search.html:38
 #: .\tasks\templates\tasks\_task_search.html:7
 msgid "Search"
@@ -354,7 +354,7 @@ msgstr "Dodaj ankietę"
 #: .\glosowania\templates\glosowania\_argument_actions.html:12
 #: .\glosowania\templates\glosowania\dodaj.html:27
 #: .\glosowania\templates\glosowania\edit.html:18
-#: .\glosowania\templates\glosowania\parameters_propose.html:60
+#: .\glosowania\templates\glosowania\parameters_propose.html:73
 #: .\home\templates\home\haslo.html:20 .\home\templates\home\site_admin.html:27
 #: .\obywatele\templates\obywatele\candidate_edit.html:28
 #: .\obywatele\templates\obywatele\candidate_edit.html:29
@@ -643,7 +643,7 @@ msgstr "Załączniki"
 msgid "Version date"
 msgstr "Data wersji"
 
-#: .\board\models.py:221 .\glosowania\models.py:166
+#: .\board\models.py:221 .\glosowania\models.py:169
 msgid "Version"
 msgstr "Wersja"
 
@@ -927,7 +927,7 @@ msgstr "Data"
 
 #: .\board\views.py:320 .\bookkeeping\views\base.py:100
 #: .\bookkeeping\views\transactions.py:273 .\events\views.py:174
-#: .\glosowania\views\parameters.py:150 .\glosowania\views\proposals.py:106
+#: .\glosowania\views\parameters.py:168 .\glosowania\views\proposals.py:106
 #: .\obywatele\views\profile.py:144 .\tasks\views\crud.py:120
 msgid "Saved."
 msgstr "Zapisane."
@@ -1508,7 +1508,7 @@ msgstr "Wspólna własność społeczności"
 
 #: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:28
 #: .\chat\i18n.py:18 .\chat\templates\chat\chat.html:300
-#: .\chat\templates\chat\chat.html:384 .\home\templates\home\base.html:292
+#: .\chat\templates\chat\chat.html:384 .\home\templates\home\base.html:298
 #: .\home\templates\home\includes\modal_header.html:14
 msgid "Close"
 msgstr "Zamknij"
@@ -2046,8 +2046,8 @@ msgid "Cannot delete asset because it is in use. Remove all transactions that us
 msgstr "Nie można usunąć zasobu, ponieważ jest w użyciu. Usuń najpierw wszystkie transakcje, które go wykorzystują."
 
 #: .\bookkeeping\views\base.py:59
-#: .\glosowania\templates\glosowania\szczegoly.html:179
-#: .\glosowania\templates\glosowania\szczegoly.html:220
+#: .\glosowania\templates\glosowania\szczegoly.html:192
+#: .\glosowania\templates\glosowania\szczegoly.html:233
 #: .\glosowania\templatetags\glosowania_stepper.py:53
 #: .\home\templates\home\site_admin.html:27
 #: .\home\templates\home\site_admin.html:39
@@ -2236,7 +2236,7 @@ msgstr "Jutro"
 msgid "Anonymous"
 msgstr "Anonim"
 
-#: .\chat\i18n.py:13 .\home\templates\home\base.html:352
+#: .\chat\i18n.py:13 .\home\templates\home\base.html:358
 msgid "Enable Notifications"
 msgstr "Włącz powiadomienia"
 
@@ -2627,7 +2627,7 @@ msgstr "Nowy pokój"
 
 #: .\chat\templates\chat\add.html:16
 #: .\glosowania\templates\glosowania\historia.html:14
-#: .\glosowania\templates\glosowania\parameters_propose.html:61
+#: .\glosowania\templates\glosowania\parameters_propose.html:74
 #: .\home\templates\home\includes\detail_header.html:19
 #: .\obywatele\templates\obywatele\dodaj.html:70
 msgid "Back"
@@ -2837,7 +2837,7 @@ msgstr "Działanie"
 msgid "Event"
 msgstr "Wydarzenie"
 
-#: .\core\models.py:17 .\glosowania\models.py:146 .\glosowania\models.py:163
+#: .\core\models.py:17 .\glosowania\models.py:149 .\glosowania\models.py:166
 #: .\home\models.py:17
 msgid "Decision"
 msgstr "Referendum"
@@ -3069,7 +3069,7 @@ msgid "Add to Google Calendar"
 msgstr "Dodaj do swojego Kalendarza Google"
 
 #: .\events\templates\events\_event_card.html:56 .\events\views.py:29
-#: .\home\navigation.py:13 .\home\templates\home\base.html:319
+#: .\home\navigation.py:13 .\home\templates\home\base.html:325
 #: .\home\templates\home\home.html:445 .\home\views.py:42
 #: .\obywatele\views\profile.py:98
 msgid "Calendar"
@@ -3171,34 +3171,58 @@ msgid "Why should these parameters change?"
 msgstr "Dlaczego te parametry powinny zostać zmienione?"
 
 #: .\glosowania\forms.py:43
-msgid "New logo (optional)"
+#, fuzzy
+#| msgid "New logo (optional)"
+msgid "New logo for light theme (optional)"
 msgstr "Nowe logo (opcjonalne)"
 
-#: .\glosowania\forms.py:44
-msgid "PNG only, max 5 MB, any longest side 64-4096 px. Use a transparent background. Automatically resized to 1024×1024 px PNG and applied as the site logo if the referendum is approved."
+#: .\glosowania\forms.py:45
+#, fuzzy
+#| msgid "PNG only, max 5 MB, any longest side 64-4096 px. Use a transparent background. Automatically resized to 1024×1024 px PNG and applied as the site logo if the referendum is approved."
+msgid "PNG with a transparent background, max 5 MB, longest side 64-4096 px. Shown in the light theme, so darker artwork usually works best. Automatically resized to 1024×1024 px PNG and applied as the site logo if the referendum is approved."
 msgstr "Tylko PNG, maks. 5 MB, dowolny najdłuższy bok 64–4096 px. Użyj przezroczystego tła. Automatycznie skalowane do formatu PNG 1024×1024 px i stosowane jako logo witryny w przypadku zatwierdzenia referendum."
 
-#: .\glosowania\forms.py:48
-msgid "Remove the proposed logo"
+#: .\glosowania\forms.py:50
+#, fuzzy
+#| msgid "Remove the proposed logo"
+msgid "Remove the proposed light-theme logo"
 msgstr "Usuń proponowane logo"
 
-#: .\glosowania\forms.py:48
+#: .\glosowania\forms.py:50 .\glosowania\forms.py:60
 msgid "This only removes the logo from this referendum; it does not change the current site logo."
 msgstr "Ta operacja usuwa logo tylko z referendum i nie zmienia obecnego logo witryny."
 
-#: .\glosowania\forms.py:72
+#: .\glosowania\forms.py:53
+#, fuzzy
+#| msgid "New logo (optional)"
+msgid "New logo for dark theme (optional)"
+msgstr "Nowe logo (opcjonalne)"
+
+#: .\glosowania\forms.py:55
+#, fuzzy
+#| msgid "PNG only, max 5 MB, any longest side 64-4096 px. Use a transparent background. Automatically resized to 1024×1024 px PNG and applied as the site logo if the referendum is approved."
+msgid "PNG with a transparent background, max 5 MB, longest side 64-4096 px. Shown in the dark theme, so lighter artwork usually works best. Automatically resized to 1024×1024 px PNG and applied as the site logo if the referendum is approved."
+msgstr "Tylko PNG, maks. 5 MB, dowolny najdłuższy bok 64–4096 px. Użyj przezroczystego tła. Automatycznie skalowane do formatu PNG 1024×1024 px i stosowane jako logo witryny w przypadku zatwierdzenia referendum."
+
+#: .\glosowania\forms.py:60
+#, fuzzy
+#| msgid "Remove the proposed logo"
+msgid "Remove the proposed dark-theme logo"
+msgstr "Usuń proponowane logo"
+
+#: .\glosowania\forms.py:84
 msgid "allowed range"
 msgstr "dozwolony zakres"
 
-#: .\glosowania\forms.py:103
+#: .\glosowania\forms.py:114
 msgid "The logo must be a PNG file with a transparent background."
 msgstr "Logo musi być plikiem PNG z przezroczystym tłem."
 
-#: .\glosowania\forms.py:111
+#: .\glosowania\forms.py:129
 msgid "Upload a replacement logo or remove the current one, not both."
 msgstr "Prześlij nowe logo albo usuń obecne — nie możesz zrobić obu rzeczy jednocześnie."
 
-#: .\glosowania\forms.py:116
+#: .\glosowania\forms.py:138
 msgid "You did not change any parameter."
 msgstr "Nie zmieniłeś żadnych parametrów."
 
@@ -3349,7 +3373,7 @@ msgstr "Odrzucone"
 msgid "Enter only existing bill numbers here"
 msgstr "Wpisz tutaj tylko numery istniejących przepisów"
 
-#: .\glosowania\models.py:29 .\glosowania\views\parameters.py:87
+#: .\glosowania\models.py:29 .\glosowania\views\parameters.py:94
 #: .\glosowania\views\proposals.py:28
 msgid "Proposition"
 msgstr "Propozycja"
@@ -3421,7 +3445,7 @@ msgstr "Licznik restartów referendum"
 msgid "How many times voting had to restart from scratch because the vote buffer was lost (e.g. Redis restart) before it closed."
 msgstr "Ile razy głosowanie musiało zostać zrestartowane od zera, ponieważ bufor głosów został utracony (np. restart Redis) przed zamknięciem."
 
-#: .\glosowania\models.py:79 .\glosowania\models.py:172
+#: .\glosowania\models.py:79 .\glosowania\models.py:175
 msgid "Proposed system parameters"
 msgstr "Proponowane parametry systemu"
 
@@ -3429,89 +3453,100 @@ msgstr "Proponowane parametry systemu"
 msgid "If set, this referendum changes system parameters. Applied when approved."
 msgstr "Jeśli zostanie użyte, referendum zmieni ustawienia systemu. Zmiana zostanie zastosowana po zatwierdzeniu."
 
-#: .\glosowania\models.py:82 .\glosowania\models.py:173
-#: .\glosowania\templates\glosowania\_proposed_brand_mark.html:3
-#: .\glosowania\templates\glosowania\_proposed_brand_mark.html:7
-#: .\glosowania\templates\glosowania\_proposed_brand_mark.html:13
-#: .\glosowania\templates\glosowania\_proposed_brand_mark.html:16
-#: .\glosowania\templates\glosowania\szczegoly.html:130
-msgid "Proposed logo"
+#: .\glosowania\models.py:82 .\glosowania\models.py:176
+#, fuzzy
+#| msgid "Proposed logo"
+msgid "Proposed logo for light theme"
 msgstr "Propozycja logo"
 
 #: .\glosowania\models.py:82
-msgid "If set, this referendum changes the site logo. Applied when approved."
+#, fuzzy
+#| msgid "If set, this referendum changes the site logo. Applied when approved."
+msgid "If set, this referendum changes the site logo for the light theme. Applied when approved."
 msgstr "Jeśli zostanie użyte, referendum zmieni logo witryny. Zmiana zostanie zastosowana po zatwierdzeniu."
 
-#: .\glosowania\models.py:107
+#: .\glosowania\models.py:85 .\glosowania\models.py:177
+#, fuzzy
+#| msgid "Proposed logo"
+msgid "Proposed logo for dark theme"
+msgstr "Propozycja logo"
+
+#: .\glosowania\models.py:85
+#, fuzzy
+#| msgid "If set, this referendum changes the site logo. Applied when approved."
+msgid "If set, this referendum changes the site logo for the dark theme. Applied when approved."
+msgstr "Jeśli zostanie użyte, referendum zmieni logo witryny. Zmiana zostanie zastosowana po zatwierdzeniu."
+
+#: .\glosowania\models.py:110
 msgid "draft"
 msgstr "szkic"
 
-#: .\glosowania\models.py:128
+#: .\glosowania\models.py:131
 msgid "System parameters"
 msgstr "Parametry systemu"
 
-#: .\glosowania\models.py:129 .\site_settings\models.py:23
+#: .\glosowania\models.py:132
 msgid "Brand mark"
 msgstr "Logo"
 
-#: .\glosowania\models.py:130
+#: .\glosowania\models.py:133
 msgid "Vote buffer acknowledgement"
 msgstr "Potwierdzenie bufora głosów"
 
-#: .\glosowania\models.py:144
+#: .\glosowania\models.py:147
 msgid "Positive"
 msgstr "Argument Za"
 
-#: .\glosowania\models.py:144
+#: .\glosowania\models.py:147
 msgid "Negative"
 msgstr "Argument Przeciw"
 
-#: .\glosowania\models.py:148
+#: .\glosowania\models.py:151
 msgid "Argument Type"
 msgstr "Typ argumentu"
 
-#: .\glosowania\models.py:148
+#: .\glosowania\models.py:151
 msgid "Is this a positive or negative argument?"
 msgstr "Czy to argument pozytywny czy negatywny?"
 
-#: .\glosowania\models.py:149
+#: .\glosowania\models.py:152
 msgid "Argument Content"
 msgstr "Treść argumentu"
 
-#: .\glosowania\models.py:149
+#: .\glosowania\models.py:152
 msgid "Enter your argument. You can include links."
 msgstr "Wprowadź swój argument. Możesz dodać linki."
 
-#: .\glosowania\models.py:150
+#: .\glosowania\models.py:153
 msgid "Created At"
 msgstr "Utworzono"
 
-#: .\glosowania\models.py:151
+#: .\glosowania\models.py:154
 msgid "Last Modified"
 msgstr "Ostatnia modyfikacja"
 
-#: .\glosowania\models.py:155
+#: .\glosowania\models.py:158
 #: .\glosowania\templates\glosowania\_argument_actions.html:30
 msgid "Argument"
 msgstr "Argument"
 
-#: .\glosowania\models.py:156
+#: .\glosowania\models.py:159
 msgid "Arguments"
 msgstr "Argumenty"
 
-#: .\glosowania\models.py:164
+#: .\glosowania\models.py:167
 msgid "Modified by"
 msgstr "Zmieniony przez"
 
-#: .\glosowania\models.py:165
+#: .\glosowania\models.py:168
 msgid "Modified at"
 msgstr "Zmieniono"
 
-#: .\glosowania\models.py:177
+#: .\glosowania\models.py:181
 msgid "Decision version"
 msgstr "Wersja przepisu"
 
-#: .\glosowania\models.py:178
+#: .\glosowania\models.py:182
 msgid "Decision versions"
 msgstr "Wersje przepisów"
 
@@ -3611,6 +3646,14 @@ msgstr "Data etapu"
 #: .\glosowania\templates\glosowania\szczegoly.html:118
 msgid "Consequences"
 msgstr "Konsekwencje"
+
+#: .\glosowania\templates\glosowania\_proposed_brand_mark.html:3
+#: .\glosowania\templates\glosowania\_proposed_brand_mark.html:7
+#: .\glosowania\templates\glosowania\_proposed_brand_mark.html:13
+#: .\glosowania\templates\glosowania\_proposed_brand_mark.html:16
+#: .\glosowania\templates\glosowania\szczegoly.html:130
+msgid "Proposed logo"
+msgstr "Propozycja logo"
 
 #: .\glosowania\templates\glosowania\dodaj.html:9
 msgid "Add new law proposal"
@@ -3788,15 +3831,26 @@ msgid "Adjust the values below. Only the parameters you change will be included 
 msgstr "Dostosuj poniższe wartości. Tylko zmienione przez Ciebie parametry zostaną uwzględnione w referendum."
 
 #: .\glosowania\templates\glosowania\parameters_propose.html:38
-#: .\glosowania\views\parameters.py:81
 msgid "Logo"
 msgstr "Logo"
 
-#: .\glosowania\templates\glosowania\parameters_propose.html:41
-msgid "Currently proposed logo:"
+#: .\glosowania\templates\glosowania\parameters_propose.html:39
+msgid "You can propose a separate logo for the light and the dark theme. If a variant is missing, the other one is used for both themes."
+msgstr ""
+
+#: .\glosowania\templates\glosowania\parameters_propose.html:43
+#, fuzzy
+#| msgid "Currently proposed logo:"
+msgid "Currently proposed light-theme logo:"
 msgstr "Obecnie proponowane logo:"
 
-#: .\glosowania\templates\glosowania\parameters_propose.html:60
+#: .\glosowania\templates\glosowania\parameters_propose.html:54
+#, fuzzy
+#| msgid "Currently proposed logo:"
+msgid "Currently proposed dark-theme logo:"
+msgstr "Obecnie proponowane logo:"
+
+#: .\glosowania\templates\glosowania\parameters_propose.html:73
 msgid "Create referendum"
 msgstr "Utwórz referendum"
 
@@ -3881,7 +3935,7 @@ msgid "Against"
 msgstr "Przeciw"
 
 #: .\glosowania\templates\glosowania\szczegoly.html:90
-#: .\obywatele\services.py:345
+#: .\obywatele\services.py:379
 msgid "Former group member"
 msgstr "Były członek grupy"
 
@@ -3889,35 +3943,43 @@ msgstr "Były członek grupy"
 msgid "Abolishes regulations"
 msgstr "Znosi przepisy"
 
-#: .\glosowania\templates\glosowania\szczegoly.html:146
+#: .\glosowania\templates\glosowania\szczegoly.html:134
+msgid "For light theme:"
+msgstr ""
+
+#: .\glosowania\templates\glosowania\szczegoly.html:140
+msgid "For dark theme:"
+msgstr ""
+
+#: .\glosowania\templates\glosowania\szczegoly.html:159
 msgid "Arguments FOR"
 msgstr "Argumenty ZA"
 
-#: .\glosowania\templates\glosowania\szczegoly.html:168
+#: .\glosowania\templates\glosowania\szczegoly.html:181
 msgid "No arguments for."
 msgstr "Brak argumentów za."
 
-#: .\glosowania\templates\glosowania\szczegoly.html:172
+#: .\glosowania\templates\glosowania\szczegoly.html:185
 msgid "Add an argument for"
 msgstr "Dodaj argument za"
 
-#: .\glosowania\templates\glosowania\szczegoly.html:178
+#: .\glosowania\templates\glosowania\szczegoly.html:191
 msgid "Your argument for..."
 msgstr "Twój argument za..."
 
-#: .\glosowania\templates\glosowania\szczegoly.html:187
+#: .\glosowania\templates\glosowania\szczegoly.html:200
 msgid "Arguments AGAINST"
 msgstr "Argumenty PRZECIW"
 
-#: .\glosowania\templates\glosowania\szczegoly.html:209
+#: .\glosowania\templates\glosowania\szczegoly.html:222
 msgid "No arguments against."
 msgstr "Brak argumentów przeciw."
 
-#: .\glosowania\templates\glosowania\szczegoly.html:213
+#: .\glosowania\templates\glosowania\szczegoly.html:226
 msgid "Add an argument against"
 msgstr "Dodaj argument przeciw"
 
-#: .\glosowania\templates\glosowania\szczegoly.html:219
+#: .\glosowania\templates\glosowania\szczegoly.html:232
 msgid "Your argument against..."
 msgstr "Twój argument przeciw..."
 
@@ -4021,33 +4083,45 @@ msgstr "Konsekwencje"
 msgid "Abolishes"
 msgstr "Znosi"
 
-#: .\glosowania\views\parameters.py:79
-msgid "Proposed logo removed from this referendum"
+#: .\glosowania\views\parameters.py:82
+msgid "Logo for light theme"
+msgstr ""
+
+#: .\glosowania\views\parameters.py:82
+#, fuzzy
+#| msgid "Choose files or drag them here"
+msgid "Logo for dark theme"
+msgstr "Wybierz pliki lub przeciągnij je tutaj"
+
+#: .\glosowania\views\parameters.py:86
+#, fuzzy
+#| msgid "Proposed logo removed from this referendum"
+msgid "removed from this referendum"
 msgstr "Proponowane logo usunięto z tego referendum."
 
-#: .\glosowania\views\parameters.py:81
+#: .\glosowania\views\parameters.py:88
 msgid "new logo"
 msgstr "nowe logo"
 
-#: .\glosowania\views\parameters.py:82
+#: .\glosowania\views\parameters.py:89
 msgid "Proposed change of system parameters:"
 msgstr "Proponowana zmiana parametrów systemu:"
 
-#: .\glosowania\views\parameters.py:87
+#: .\glosowania\views\parameters.py:94
 msgid "System parameters change"
 msgstr "Zmiana parametrów systemu"
 
-#: .\glosowania\views\parameters.py:128 .\glosowania\views\proposals.py:33
+#: .\glosowania\views\parameters.py:146 .\glosowania\views\proposals.py:33
 msgid "New proposal has been saved."
 msgstr "Nowa propozycja została zapisana."
 
-#: .\glosowania\views\parameters.py:135 .\glosowania\views\parameters.py:139
+#: .\glosowania\views\parameters.py:153 .\glosowania\views\parameters.py:157
 #: .\glosowania\views\proposals.py:37 .\glosowania\views\proposals.py:45
 #: .\glosowania\views\proposals.py:49
 msgid "New law proposal"
 msgstr "Nowa propozycja przepisu"
 
-#: .\glosowania\views\parameters.py:140 .\glosowania\views\proposals.py:50
+#: .\glosowania\views\parameters.py:158 .\glosowania\views\proposals.py:50
 #, python-brace-format
 msgid ""
 "{user} added new law proposal: \"{title}\"\n"
@@ -4177,14 +4251,14 @@ msgstr "Spotkania"
 msgid "…"
 msgstr "…"
 
-#: .\home\navigation.py:42 .\home\templates\home\base.html:272
+#: .\home\navigation.py:42 .\home\templates\home\base.html:278
 #: .\home\templates\home\home.html:87 .\home\templates\home\home.html:118
 #: .\home\templates\home\home.html:434
 #: .\tasks\templates\tasks\task_detail.html:359
 msgid "Activity"
 msgstr "Aktywność"
 
-#: .\home\navigation.py:44 .\home\templates\home\base.html:117
+#: .\home\navigation.py:44 .\home\templates\home\base.html:123
 #: .\home\tests.py:66
 msgid "Settings"
 msgstr "Ustawienia"
@@ -4240,192 +4314,194 @@ msgstr "Oznacz jako przeczytane"
 msgid "No activity"
 msgstr "Brak aktywności"
 
-#: .\home\templates\home\base.html:107
+#: .\home\templates\home\base.html:113
 msgid "Someone else is ready for a group conversation"
 msgstr "Ktoś jest gotowy do rozmowy grupowej"
 
-#: .\home\templates\home\base.html:123
+#: .\home\templates\home\base.html:129
 msgid "Log out"
 msgstr "Wyloguj"
 
-#: .\home\templates\home\base.html:129
+#: .\home\templates\home\base.html:135
 msgid "Close menu"
 msgstr "Zwiń menu"
 
-#: .\home\templates\home\base.html:135
+#: .\home\templates\home\base.html:141
 msgid "Collapse/expand menu"
 msgstr "Zwiń/rozwiń menu"
 
-#: .\home\templates\home\base.html:159
+#: .\home\templates\home\base.html:165
 msgid "Open navigation"
 msgstr "Otwórz nawigację"
 
-#: .\home\templates\home\base.html:162 .\home\templates\home\base.html:308
+#: .\home\templates\home\base.html:168 .\home\templates\home\base.html:314
 msgid "Home"
 msgstr "Strona główna"
 
-#: .\home\templates\home\base.html:185 .\home\templates\home\base.html:194
-#: .\home\templates\home\base.html:195
+#: .\home\templates\home\base.html:191 .\home\templates\home\base.html:200
+#: .\home\templates\home\base.html:201
 msgid "Join group conversation"
 msgstr "Dołącz do rozmowy"
 
-#: .\home\templates\home\base.html:186
+#: .\home\templates\home\base.html:192
 msgid "Leave group conversation on all devices"
 msgstr "Opuść rozmowę na wszystkich urządzeniach"
 
-#: .\home\templates\home\base.html:187
+#: .\home\templates\home\base.html:193
 msgid "Very good connection"
 msgstr "Bardzo dobra jakość połączenia"
 
-#: .\home\templates\home\base.html:188
+#: .\home\templates\home\base.html:194
 msgid "Good connection"
 msgstr "Dobra jakość połączenia"
 
-#: .\home\templates\home\base.html:189
+#: .\home\templates\home\base.html:195
 msgid "Connection quality degraded"
 msgstr "Pogorszona jakość połączenia"
 
-#: .\home\templates\home\base.html:190
+#: .\home\templates\home\base.html:196
 msgid "Poor connection"
 msgstr "Słaba jakość połączenia"
 
-#: .\home\templates\home\base.html:191
+#: .\home\templates\home\base.html:197
 msgid "Connection lost"
 msgstr "Połączenie utracone"
 
-#: .\home\templates\home\base.html:192
+#: .\home\templates\home\base.html:198
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:12
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:45
 msgid "Connection quality unknown"
 msgstr "Nieznana jakość połączenia"
 
-#: .\home\templates\home\base.html:193
+#: .\home\templates\home\base.html:199
 msgid "Incoming audio packet loss"
 msgstr "Utrata pakietów przy odbiorze audio"
 
-#: .\home\templates\home\base.html:207
+#: .\home\templates\home\base.html:213
+#: .\meetings\templates\meetings\index.html:85
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:12
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:44
 msgid "Microphone on"
 msgstr "Mikrofon włączony"
 
-#: .\home\templates\home\base.html:208 .\home\templates\home\base.html:214
-#: .\home\templates\home\base.html:215
+#: .\home\templates\home\base.html:214 .\home\templates\home\base.html:220
+#: .\home\templates\home\base.html:221
+#: .\meetings\templates\meetings\index.html:86
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:12
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:44
 msgid "Microphone off"
 msgstr "Mikrofon wyłączony"
 
-#: .\home\templates\home\base.html:209
+#: .\home\templates\home\base.html:215
 msgid "You have the floor"
 msgstr "Masz głos"
 
-#: .\home\templates\home\base.html:210
+#: .\home\templates\home\base.html:216
 msgid "Another participant is speaking; your microphone is temporarily blocked"
 msgstr "Mówi inny uczestnik; Twój mikrofon jest chwilowo zablokowany"
 
-#: .\home\templates\home\base.html:211
+#: .\home\templates\home\base.html:217
 msgid "Microphone capture did not resume after returning to the browser. Check the microphone permission or rejoin the group conversation."
 msgstr "Przechwytywanie mikrofonu nie wznowiło się po powrocie do przeglądarki. Sprawdź uprawnienie mikrofonu albo dołącz ponownie do rozmowy grupowej."
 
-#: .\home\templates\home\base.html:212
+#: .\home\templates\home\base.html:218
 msgid "Microphone could not be enabled. Check the microphone permission in your browser."
 msgstr "Nie udało się włączyć mikrofonu. Sprawdź uprawnienie mikrofonu w przeglądarce."
 
-#: .\home\templates\home\base.html:213
+#: .\home\templates\home\base.html:219
 msgid "Microphone was muted automatically because you were the only person with the microphone on for 5 minutes."
 msgstr "Mikrofon został wyciszony automatycznie, ponieważ przez 5 minut byłeś jedyną osobą z włączonym mikrofonem."
 
-#: .\home\templates\home\base.html:228
+#: .\home\templates\home\base.html:234
 msgid "System default microphone"
 msgstr "Domyślny mikrofon systemowy"
 
-#: .\home\templates\home\base.html:229
+#: .\home\templates\home\base.html:235
 msgid "Microphone"
 msgstr "Mikrofon"
 
-#: .\home\templates\home\base.html:230 .\home\templates\home\base.html:231
+#: .\home\templates\home\base.html:236 .\home\templates\home\base.html:237
 msgid "Choose microphone"
 msgstr "Wybierz mikrofon"
 
-#: .\home\templates\home\base.html:263
+#: .\home\templates\home\base.html:269
 msgid "Toggle light / dark mode"
 msgstr "Przełącz tryb jasny/ciemny"
 
-#: .\home\templates\home\base.html:283
+#: .\home\templates\home\base.html:289
 msgid "You"
 msgstr "Ty"
 
-#: .\home\templates\home\base.html:284
+#: .\home\templates\home\base.html:290
 msgid "Participant"
 msgstr "Uczestnik"
 
-#: .\home\templates\home\base.html:285
+#: .\home\templates\home\base.html:291
 msgid "Fullscreen"
 msgstr "Pełny ekran"
 
-#: .\home\templates\home\base.html:286
+#: .\home\templates\home\base.html:292
 msgid "Exit fullscreen"
 msgstr "Wyjdź z pełnego ekranu"
 
-#: .\home\templates\home\base.html:287
+#: .\home\templates\home\base.html:293
 msgid "is now sharing their screen — your share was stopped"
 msgstr "udostępnia teraz ekran — Twoje udostępnianie zostało zatrzymane"
 
-#: .\home\templates\home\base.html:290
+#: .\home\templates\home\base.html:296
 msgid "Shared screen"
 msgstr "Udostępniony ekran"
 
-#: .\home\templates\home\base.html:299
+#: .\home\templates\home\base.html:305
 msgid "Resize shared screen"
 msgstr "Zmień rozmiar udostępnionego ekranu"
 
-#: .\home\templates\home\base.html:315
+#: .\home\templates\home\base.html:321
 msgid "Announcements"
 msgstr "Ogłoszenia"
 
-#: .\home\templates\home\base.html:325
+#: .\home\templates\home\base.html:331
 msgid "Open menu"
 msgstr "Otwórz menu"
 
-#: .\home\templates\home\base.html:328 .\home\templates\home\home.html:16
+#: .\home\templates\home\base.html:334 .\home\templates\home\home.html:16
 msgid "Login"
 msgstr "Zaloguj"
 
-#: .\home\templates\home\base.html:329 .\home\templates\home\home.html:18
+#: .\home\templates\home\base.html:335 .\home\templates\home\home.html:18
 msgid "Join"
 msgstr "Dołącz"
 
-#: .\home\templates\home\base.html:330 .\home\templates\home\home.html:21
+#: .\home\templates\home\base.html:336 .\home\templates\home\home.html:21
 #: .\obywatele\models.py:274
 msgid "Contact"
 msgstr "Kontakt"
 
-#: .\home\templates\home\base.html:337 .\zzz\settings.py:179
+#: .\home\templates\home\base.html:343 .\zzz\settings.py:179
 msgid "English"
 msgstr "Angielski"
 
-#: .\home\templates\home\base.html:337 .\zzz\settings.py:179
+#: .\home\templates\home\base.html:343 .\zzz\settings.py:179
 msgid "Polish"
 msgstr "Polski"
 
-#: .\home\templates\home\base.html:340 .\obywatele\models.py:174
+#: .\home\templates\home\base.html:346 .\obywatele\models.py:174
 msgid "Theme"
 msgstr "Motyw"
 
-#: .\home\templates\home\base.html:350
+#: .\home\templates\home\base.html:356
 msgid "Enable notifications to stay updated with new messages and activities"
 msgstr "Włącz powiadomienia, aby być na bieżąco z nowymi wiadomościami i aktywnościami"
 
-#: .\home\templates\home\base.html:355
+#: .\home\templates\home\base.html:361
 msgid "Not now"
 msgstr "Nie teraz"
 
-#: .\home\templates\home\base.html:362
+#: .\home\templates\home\base.html:368
 msgid "Notifications are blocked. Please enable them in your browser settings"
 msgstr "Powiadomienia są zablokowane. Włącz je w ustawieniach przeglądarki"
 
-#: .\home\templates\home\base.html:364
+#: .\home\templates\home\base.html:370
 msgid "Dismiss"
 msgstr "Odrzuć"
 
@@ -4702,7 +4778,7 @@ msgstr "Ustawienia grupy"
 msgid "UI reference"
 msgstr "Wzorce interfejsu"
 
-#: .\home\templates\home\site_admin.html:24 .\site_settings\models.py:113
+#: .\home\templates\home\site_admin.html:24 .\site_settings\models.py:137
 msgid "Quick links"
 msgstr "Pierwsze kroki"
 
@@ -4715,7 +4791,7 @@ msgstr "Dodaj nowy link"
 msgid "Edit link"
 msgstr "Edytuj link"
 
-#: .\home\templates\home\site_admin.html:38 .\site_settings\models.py:107
+#: .\home\templates\home\site_admin.html:38 .\site_settings\models.py:131
 msgid "URL"
 msgstr "URL"
 
@@ -4853,52 +4929,52 @@ msgstr "Twoje hasło zostało zmienione."
 msgid "You typed something wrong. See what error appeared above and try again."
 msgstr "Coś źle wpisałeś. Zobacz, jaki błąd pojawił się powyżej i spróbuj ponownie."
 
-#: .\home\views.py:432 .\home\views.py:436 .\home\views.py:445
-#: .\home\views.py:453 .\home\views.py:475
+#: .\home\views.py:433 .\home\views.py:437 .\home\views.py:446
+#: .\home\views.py:454 .\home\views.py:476
 msgid "Invalid instance address."
 msgstr "Nieprawidłowy adres instancji."
 
-#: .\home\views.py:438
+#: .\home\views.py:439
 msgid "Federation secret generated."
 msgstr "Wygenerowano sekret federacji."
 
-#: .\home\views.py:450
+#: .\home\views.py:451
 msgid "Federation secret must contain between 32 and 512 bytes."
 msgstr "Sekret federacji musi mieć od 32 do 512 bajtów."
 
-#: .\home\views.py:455
+#: .\home\views.py:456
 msgid "Federation secret saved."
 msgstr "Zapisano sekret federacji."
 
-#: .\home\views.py:463
+#: .\home\views.py:464
 msgid "Could not connect to a valid Wikikracja instance."
 msgstr "Nie można połączyć się z prawidłową instancją Wikikracji."
 
-#: .\home\views.py:466
+#: .\home\views.py:467
 msgid "Other group added."
 msgstr "Dodano inną grupę."
 
-#: .\home\views.py:473
+#: .\home\views.py:474
 msgid "Other group archived."
 msgstr "Zarchiwizowano inną grupę."
 
-#: .\home\views.py:481 .\home\views.py:495
+#: .\home\views.py:482 .\home\views.py:496
 msgid "Enter a valid title and URL."
 msgstr "Wprowadź prawidłowy tytuł i adres URL."
 
-#: .\home\views.py:487
+#: .\home\views.py:488
 msgid "Link added."
 msgstr "Link dodany."
 
-#: .\home\views.py:499
+#: .\home\views.py:500
 msgid "Link updated."
 msgstr "Link zaktualizowany."
 
-#: .\home\views.py:501 .\home\views.py:527
+#: .\home\views.py:502 .\home\views.py:528
 msgid "Link doesn't exist."
 msgstr "Link nie istnieje."
 
-#: .\home\views.py:525
+#: .\home\views.py:526
 msgid "Link deleted."
 msgstr "Link usunięty."
 
@@ -4999,24 +5075,44 @@ msgstr "Obejrzyj udostępniony ekran"
 msgid "Hide shared screen"
 msgstr "Ukryj udostępniony ekran"
 
+#: .\meetings\templates\meetings\index.html:83
+msgid "you"
+msgstr "ty"
+
 #: .\meetings\templates\meetings\index.html:84
+msgid "has the floor"
+msgstr "ma głos"
+
+#: .\meetings\templates\meetings\index.html:87
+msgid "Microphone is muted because someone else has the floor"
+msgstr "Mikrofon jest wyciszony, bo ktoś inny ma głos"
+
+#: .\meetings\templates\meetings\index.html:90
+msgid "Voice conversation participants"
+msgstr "Uczestnicy rozmowy głosowej"
+
+#: .\meetings\templates\meetings\index.html:94
+msgid "Nobody is in the voice conversation yet."
+msgstr "Na razie nikt nie jest w rozmowie głosowej."
+
+#: .\meetings\templates\meetings\index.html:101
 msgid "Activities in realization"
 msgstr "Działania w realizacji"
 
-#: .\meetings\templates\meetings\index.html:96
-#: .\meetings\templates\meetings\index.html:97
+#: .\meetings\templates\meetings\index.html:113
+#: .\meetings\templates\meetings\index.html:114
 msgid "Discuss this activity now"
 msgstr "Omów teraz to działanie"
 
-#: .\meetings\templates\meetings\index.html:99
+#: .\meetings\templates\meetings\index.html:116
 msgid "Discuss now"
 msgstr "Omów teraz"
 
-#: .\meetings\templates\meetings\index.html:105
+#: .\meetings\templates\meetings\index.html:122
 msgid "Join the group conversation to switch the discussed activity."
 msgstr "Dołącz do rozmowy grupowej, aby zmienić omawiane działanie."
 
-#: .\meetings\templates\meetings\index.html:108
+#: .\meetings\templates\meetings\index.html:125
 msgid "No activities in realization"
 msgstr "Brak działań w realizacji"
 
@@ -5584,7 +5680,7 @@ msgstr "Żądanie usunięcia"
 msgid "Deletion requests"
 msgstr "Żądanie usunięcia"
 
-#: .\obywatele\services.py:346
+#: .\obywatele\services.py:380
 #, python-format
 msgid ""
 "Account-deletion feedback from a former group member. This message was published because its author chose to share it.\n"
@@ -5974,7 +6070,7 @@ msgid "You still need to confirm your email address using the link sent to your 
 msgstr "Twój email nie został jeszcze potwierdzony. Poprosimy o potwierdzenie go poprzez kliknięcie linka z emaila wysłanego do Ciebie."
 
 #: .\obywatele\templates\obywatele\parameters.html:15
-#: .\site_settings\models.py:36 .\site_settings\params.py:87
+#: .\site_settings\models.py:55 .\site_settings\params.py:87
 msgid "Acceptance threshold"
 msgstr "Próg akceptacji"
 
@@ -6385,55 +6481,65 @@ msgstr "Wybierz autora tej encji."
 msgid "Assign this entity to a member or the community."
 msgstr "Przypisz encję członkowi albo całej społeczności."
 
-#: .\site_settings\models.py:24
-msgid "Graphic mark (PNG/JPEG/WebP/GIF, max 5 MB, source 64-4096 px). Resized to 1024×1024 px PNG with letterbox and converted to favicon/PWA icons on save."
+#: .\site_settings\models.py:14
+#, fuzzy
+#| msgid "Graphic mark (PNG/JPEG/WebP/GIF, max 5 MB, source 64-4096 px). Resized to 1024×1024 px PNG with letterbox and converted to favicon/PWA icons on save."
+msgid "PNG with a transparent background (max 5 MB, source 64-4096 px). Resized to 1024×1024 px PNG with letterbox and converted to favicon/PWA icons on save."
 msgstr "Znak graficzny (PNG/JPEG/WebP/GIF, maks. 5 MB, źródło 64–4096 px). Zmieniono rozmiar na PNG o rozdzielczości 1024×1024 px z czarnymi paskami i przekonwertowano na ikony favicon/PWA podczas zapisywania."
 
-#: .\site_settings\models.py:28
+#: .\site_settings\models.py:34
+msgid "Brand mark for light theme"
+msgstr ""
+
+#: .\site_settings\models.py:42
+msgid "Brand mark for dark theme"
+msgstr ""
+
+#: .\site_settings\models.py:47
 msgid "Required signatures"
 msgstr "Wymaganych podpisów"
 
-#: .\site_settings\models.py:29
+#: .\site_settings\models.py:48
 msgid "Time to gather signatures (days)"
 msgstr "Maksymalny czas na zebranie podpisów to (dni)"
 
-#: .\site_settings\models.py:30
+#: .\site_settings\models.py:49
 msgid "Discussion period (days)"
 msgstr "Czas na dyskusję (dni):"
 
-#: .\site_settings\models.py:31
+#: .\site_settings\models.py:50
 msgid "Referendum duration (days)"
 msgstr "Czas trwania referendum (dni)"
 
-#: .\site_settings\models.py:33
+#: .\site_settings\models.py:52
 msgid "Archive public chat room after (days)"
 msgstr "Archiwizuj publiczny pokój czatu po upływie (dni)"
 
-#: .\site_settings\models.py:34
+#: .\site_settings\models.py:53
 msgid "Delete public chat room after (days)"
 msgstr "Usuń publiczny pokój czatu po upływie (dni)"
 
-#: .\site_settings\models.py:37
+#: .\site_settings\models.py:56
 msgid "Delete inactive user after (days)"
 msgstr "Usuń nieaktywnego użytkownika po upływie (dni)"
 
-#: .\site_settings\models.py:39 .\site_settings\params.py:92
+#: .\site_settings\models.py:58 .\site_settings\params.py:92
 msgid "Group is public"
 msgstr "Grupa jest publiczna"
 
-#: .\site_settings\models.py:41 .\site_settings\params.py:94
+#: .\site_settings\models.py:60 .\site_settings\params.py:94
 msgid "Site name"
 msgstr "Nazwa strony"
 
-#: .\site_settings\models.py:43
+#: .\site_settings\models.py:62
 msgid "Delete archived document after (days)"
 msgstr "Usuń zarchiwizowany dokument po upływie (dni)"
 
-#: .\site_settings\models.py:48 .\site_settings\models.py:49
+#: .\site_settings\models.py:67 .\site_settings\models.py:68
 msgid "Site settings"
 msgstr "Ustawienia witryny"
 
-#: .\site_settings\models.py:112
+#: .\site_settings\models.py:136
 msgid "Quick link"
 msgstr "Pierwsze kroki"
 

@@ -2,6 +2,18 @@
 
 {% raw %}
 
+## 2026-12-23: Panel uczestników rozmowy głosowej w module Meetings
+
+- **Zakres:** `meetings` (endpoint, serwis projekcji uczestników, panel UI, testy), `obywatele/services.py` (projekcja sesji audio), style, tłumaczenia i dokumentacja.
+- **Przyczyna:** podczas spotkania uczestnicy nie widzieli, kto jest w rozmowie głosowej, kto ma włączony mikrofon i — najważniejsze — kto aktualnie ma głos (floor control), co utrudniało zdyscyplinowaną rozmowę.
+- **Co się zmieniło:**
+  - nowy endpoint `GET /meetings/api/presence/` zwraca uczestników z pseudonimami: display name, stan mikrofonu (intencja użytkownika), oznaczenie mówcy i własnego wiersza; sortowanie serwerowe pod czytelność — mówca, potem włączone mikrofony alfabetycznie, na końcu słuchający;
+  - `citizens_audio_participants` w `obywatele/services.py` scala gotowe sesje audio per użytkownik (mikrofon włączony, gdy którakolwiek sesja publikuje otwarty mikrofon); moduł meetings projektuje stan głosowy, ale go nie posiada;
+  - nazwy nie jeżdżą broadcastem websocketu — realtime pozostaje pseudonimizowany zgodnie z kontraktem w `AGENTS.md`; klient odświeża panel przez REST, gdy globalny poller presence publikuje zdarzenia DOM `wk:citizens-audio-presence`/`wk:citizens-audio-floor` (co kilka sekund i przy zmianach), bez nowej infrastruktury realtime;
+  - panel w lewej kolumnie pod kontrolkami spotkania: cztery stany ikony mikrofonu spójne ze znacznikami listy obywateli (głos, zdławiony cudzym głosem, włączony, słuchanie), a mówca jest wyraźnie wyróżniony wierszem w tokenie `--color-success` z badgem „ma głos" — decyzje użytkownika; wzorzec udokumentowany w `docs/UI_STANDARDS.html` sekcja 23.
+- **Weryfikacja:** 12/12 testów backend `meetings/tests/test_presence.py` (projekcja sesji, oznaczanie mówcy, sortowanie, brak surowych ID w payloadzie, endpoint), 10/10 nowych testów Jest panelu (stany ikon, badge, zdławienie, XSS, koalescencja odświeżeń), pełny runner z pominiętym Ruff-format z powodu równoległej niezacommitowanej pracy użytkownika — format własnych plików zweryfikowany osobno; Playwright `meetings.spec.js` rozszerzony o obecność panelu.
+- **Spodziewany efekt:** wszyscy uczestnicy spotkania widzą na bieżąco, kto słucha, kto może mówić i kto aktualnie przemawia, co porządkuje przekazywanie głosu bez dodatkowej komunikacji.
+
 ## 2026-12-23: Moduł Meetings — centrum spotkania z tematem, czatem i kontrolkami mediów
 
 - **Zakres:** realizacja faz 2–6 `docs/PLAN_MEETINGS.md`: strona `/meetings/` z nawigacją, pokój systemowy `meeting` z embedded chatem, bieżący temat spotkania (serwis cache, API, realtime), przeniesienie kontrolek transkrypcji i udostępniania/oglądania ekranu z topbara do modułu, rozdziały tematów w transkrypcji oraz dokumentacja i tłumaczenia.

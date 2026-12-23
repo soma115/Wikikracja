@@ -16,6 +16,10 @@ się na istniejącym globalnym pokoju audio obywateli, a stan efemeryczny
   udostępniania ekranu i wskaźnik oglądania ekranu. Te kontrolki
   występują wyłącznie tutaj; w topbarze zostają tylko głośnik
   (dołączanie do rozmowy), mikrofon i wybór mikrofonu.
+- **Uczestnicy rozmowy głosowej** — panel pokazujący, kto słucha, kto ma
+  włączony mikrofon i kto aktualnie ma głos (floor). Mówca jest wyróżniony
+  wierszem w kolorze sukcesu i badgem „ma głos", żeby wszyscy widzieli,
+  kto przemawia. Szczegóły poniżej.
 - **Czat spotkania** — embedded chat pokoju systemowego `meeting`
   (publiczny, tworzony przez `ensure_system_rooms`). Pokój jest domyślnie
   wyciszony dla nowych użytkowników (`DEFAULT_MUTED_SYSTEM_KEYS`), bo
@@ -47,6 +51,30 @@ się na istniejącym globalnym pokoju audio obywateli, a stan efemeryczny
   fazy/statusu), odczyt API zwraca `topic: null` — cache nie jest
   czyszczony zawczasu, ale nieaktualny temat nie jest prezentowany
   ani broadcastowany.
+
+## Uczestnicy rozmowy głosowej
+
+- **Źródło danych:** gotowe sesje audio (`{room}:ready-sessions`) scalane
+  per użytkownik przez `citizens_audio_participants` w
+  `obywatele/services.py` (mikrofon włączony, gdy któraś sesja publikuje
+  otwarty mikrofon — to intencja użytkownika, nie stan zdławienia floor)
+  oraz stan floor z `get_citizens_audio_floor_state`. Moduł meetings nie
+  posiada stanu głosowego — tylko go projektuje.
+- **API:** `GET /meetings/api/presence/` zwraca `{participants}` z polami
+  `presence_key` (pseudonim), `display_name`, `microphone_enabled`,
+  `is_floor`, `is_self`. Sortowanie serwerowe: mówca, potem włączone
+  mikrofony alfabetycznie, potem słuchający. Surowe ID użytkowników nie
+  opuszczają serwera.
+- **Prywatność:** nazwy uczestników nie jeżdżą broadcastem websocketu —
+  realtime pozostaje pseudonimizowany zgodnie z kontraktem w `AGENTS.md`.
+  Klient odświeża panel przez REST, gdy globalny poller presence publikuje
+  zdarzenia DOM `wk:citizens-audio-presence`/`wk:citizens-audio-floor`
+  (co kilka sekund i przy każdej zmianie stanu) — bez nowej infrastruktury
+  realtime. Zobaczność nazw słuchających nie jest nowym ujawnieniem: te
+  same osoby są już oznaczone znacznikami głosowymi na liście obywateli
+  i widoczne po imieniu w samym pokoju LiveKit.
+- **Prezentacja:** cztery stany ikony mikrofonu i wyróżnienie mówcy —
+  udokumentowane w `docs/UI_STANDARDS.html` sekcja 23.
 
 ## Rozdziały tematów w transkrypcji
 

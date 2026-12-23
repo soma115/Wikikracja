@@ -188,6 +188,40 @@ def citizens_audio_user_is_ready(room_name, user_id):
     return False
 
 
+def citizens_audio_participants(room_name):
+    """Return unexpired ready sessions merged per user for the voice room.
+
+    Each entry carries the pseudonymized presence key (a deterministic hash of
+    the user id, shared by all sessions of that user) and a microphone flag that
+    is true when any of the user's sessions publishes an unmuted microphone.
+    Raw session internals stay in the audio module — consumers such as the
+    meetings module receive only this projection.
+    """
+    if not room_name:
+        return []
+    now = time.time()
+    sessions = cache.get(f'{room_name}:ready-sessions', {})
+    if not isinstance(sessions, dict):
+        return []
+    by_user = {}
+    for session in sessions.values():
+        if not isinstance(session, dict):
+            continue
+        user_id = session.get('user_id')
+        presence_key = session.get('presence_key')
+        if not user_id or not isinstance(presence_key, str):
+            continue
+        try:
+            if float(session.get('expires_at', 0)) <= now:
+                continue
+        except (TypeError, ValueError):
+            continue
+        entry = by_user.setdefault(user_id, {'user_id': user_id, 'presence_key': presence_key, 'microphone_enabled': False})
+        if session.get('microphone_enabled'):
+            entry['microphone_enabled'] = True
+    return list(by_user.values())
+
+
 def remove_citizens_audio_user_sessions(room_name, user_id):
     def mutate(sessions, _now):
         for session_id, session in list(sessions.items()):

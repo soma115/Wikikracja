@@ -871,6 +871,16 @@
       </ul>
     </div>
 
+    <h2>23. Panel uczestników rozmowy głosowej w module Meetings</h2>
+    <div class="section">
+      <ul class="rules">
+        <li>Panel <code>[data-meeting-participants-card]</code> pokazuje, kto jest w rozmowie głosowej: nazwę, stan mikrofonu i mówcę (floor). Dane pochodzą z REST <code>GET /meetings/api/presence/</code> — nazwy nie jeżdżą broadcastem websocketu, który pozostaje pseudonimizowany; klient odświeża panel, gdy globalny poller presence publikuje <code>wk:citizens-audio-presence</code>/<code>wk:citizens-audio-floor</code>.</li>
+        <li>Ikona mikrofonu ma cztery stany spójne ze znacznikami na liście obywateli: <code>fa-microphone-lines</code> w <code>tw-text-success</code> (ma głos), <code>fa-microphone-lines-slash</code> w <code>tw-text-warning</code> (mikrofon włączony, ale zdławiony cudzym głosem), <code>fa-microphone</code> w <code>tw-text-success</code> (mikrofon włączony), <code>fa-microphone-slash</code> w <code>tw-text-muted</code> (słucha). Stan zdławienia jest wyprowadzany w kliencie z pary „ktoś ma głos" + „mikrofon włączony".</li>
+        <li>Mówca (floor) jest wyróżniony wyraźnie: wiersz z klasą <code>tw-meeting-participant-floor</code> (tło i obrys w tokenie <code>--color-success</code>, pogrubienie) oraz badge <code>tw-badge tw-badge-approved</code> z etykietą „ma głos". Własny wiersz ma dopisek „(ty)" w <code>tw-text-muted</code>.</li>
+        <li>Lista jest sortowana serwerowo pod czytelność: mówca pierwszy, potem włączone mikrofony alfabetycznie, na końcu słuchający alfabetycznie. Nazwy renderowane wyłącznie przez <code>textContent</code>.</li>
+      </ul>
+    </div>
+
   </div>
 
   <script src="/static/common/js/tw-dropdown.js"></script>

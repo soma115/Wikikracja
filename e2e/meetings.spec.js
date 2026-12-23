@@ -14,6 +14,10 @@ test.describe('meetings — strona modułu', () => {
         await expect(page.locator('[data-transcription-toggle]')).toBeAttached();
         await expect(page.locator('[data-citizens-screen-share-indicator]')).toBeAttached();
 
+        // Panel uczestników rozmowy głosowej jest obecny; bez rozmowy pokazuje stan pusty.
+        await expect(page.locator('[data-meeting-participants-card]')).toBeVisible();
+        await expect(page.locator('[data-meeting-participants-empty]')).toBeVisible();
+
         // Embedded chat spotkania łączy się z pokojem systemowym (albo pokój nie
         // istnieje jeszcze na świeżej instancji — wtedy sekcji nie ma).
         const embedded = page.locator('.tw-embedded-chat');

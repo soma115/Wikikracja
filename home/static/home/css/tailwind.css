@@ -699,6 +699,10 @@
   }
   .tw-meeting-topic-active > a {font-weight: 600;
   }
+  .tw-meeting-participant-floor {background: color-mix(in srgb, var(--color-success) 12%, transparent);
+    outline: 1px solid color-mix(in srgb, var(--color-success) 45%, transparent);
+    font-weight: 600;
+  }
 
   .tw-chat-count {position: absolute;
     top: -0.35rem;
@@ -2622,6 +2626,13 @@
     height: 1em;
     object-fit: contain;
     vertical-align: -.125em;
+  }
+  /* Dual-theme brand mark: exactly one of the two variant <img> is visible.
+     The theme is resolved client-side into data-theme before CSS loads (early-boot.js). */
+  [data-theme="light"] .tw-brand-mark-dark {display: none;
+  }
+  [data-theme="dark"] .tw-brand-mark-light,
+  [data-theme="tokyo-night"] .tw-brand-mark-light {display: none;
   }
   .tw-topbar-logo .tw-brand-mark,
   .tw-anon-topbar .tw-brand-mark {width: 28px;
