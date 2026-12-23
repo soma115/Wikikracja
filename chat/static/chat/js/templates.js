@@ -139,7 +139,7 @@ const message_template = `
               <span class='tw-avatar tw-avatar-2xl tw-avatar-fallback<% if (typeof citizen_color_class !== "undefined" && citizen_color_class) { %> <%- citizen_color_class %><% } %>'><%= (typeof initials !== 'undefined' && initials) ? initials : (username || '').slice(0, 2).toUpperCase() %></span>
             <% } %>
             <span class='tw-presence-dot tw-presence-<%- typeof presence_status !== "undefined" ? presence_status : "red" %>' data-presence-user-id='<%- typeof user_id !== "undefined" ? user_id : "" %>' data-presence-status='<%- typeof presence_status !== "undefined" ? presence_status : "red" %>' data-presence-source='<%- typeof presence_source !== "undefined" ? presence_source : "" %>' data-presence-timestamp='<%- typeof presence_timestamp !== "undefined" ? presence_timestamp : "" %>' data-presence-green-minutes='<%- typeof window !== "undefined" && window.WK_PRESENCE_GREEN_MINUTES || 15 %>' data-presence-yellow-days='<%- typeof window !== "undefined" && window.WK_PRESENCE_YELLOW_DAYS || 7 %>'></span>
-          </span><%= (typeof display_name !== 'undefined' && display_name) ? display_name : (username || '') %>
+          </span><span class='tw-username-name'><%= (typeof display_name !== 'undefined' && display_name) ? display_name : (username || '') %></span>
         <% if (_hasProfileLink) { %></a><% } else { %></span><% } %>
       </div>
       <div class='tw-chat-message-header-right'>

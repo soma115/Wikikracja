@@ -9449,6 +9449,21 @@ body.tw-chat-page .tw-main-area {
   overflow-x: hidden;
 }
 
+/* Message lists are query containers: in very narrow chat cards the header
+   drops the timestamp and the author name entirely, so action buttons
+   and reactions keep fitting instead of wrapping mid-content. */
+
+.tw-chat-messages {
+  container: chat-messages / inline-size;
+}
+
+@container chat-messages (max-width: 340px) {
+  .tw-message-timestamp,
+    .tw-username-name {
+    display: none;
+  }
+}
+
 .tw-chat-messages .tw-empty-chat-message {
   font-size: 1.25rem;
   color: var(--text-muted);

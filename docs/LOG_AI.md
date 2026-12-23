@@ -2,6 +2,14 @@
 
 {% raw %}
 
+## 2026-12-23: Wąski czat ukrywa godzinę i nazwisko autora
+
+- **Zakres:** szablon wiadomości `templates.js`, style czatu w `tailwind.css`.
+- **Przyczyna:** w bardzo wąskiej karcie czatu (kolumna Meetings) elementy nagłówka wiadomości nie mieściły się — godzina łamała się w środku treści.
+- **Co się zmieniło:** lista wiadomości `.tw-chat-messages` jest kontenerem zapytania (`chat-messages / inline-size`); poniżej 340px CSS całkowicie ukrywa `.tw-message-timestamp` i owinięte nowym spanem `.tw-username-name` nazwisko autora — avatar, guziki akcji i reakcje zostają. Wzorzec container query już istniał w projekcie (stepper). Weryfikacja pozycjonowania: `.tw-msg-meta-row` ma `position: relative`, więc containment nie zmienia kontekstów pozycjonowania dropdownów.
+- **Weryfikacja:** 213/213 testów Jest czatu, build CSS zawiera zapytanie; regression scan i UI guard zielone.
+- **Spodziewany efekt:** w wąskiej kolumnie Meetings nagłówek wiadomości nie zawija się brzydko; szeroki czat główny bez zmian.
+
 ## 2026-12-23: Powrót do siatki 2+1 w Meetings, czat zostaje wyższy
 
 - **Zakres:** siatka `meetings/index.html`.
