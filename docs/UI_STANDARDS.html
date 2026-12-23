@@ -735,7 +735,8 @@
         <li><strong>Jeden komponent = jedno źródło.</strong> Jeśli guzik występuje w wielu miejscach, powinien korzystać z tego samego szablonu / klasy.</li>
         <li><strong>Ikona przy każdym guziku.</strong> Ikona po lewej, tekst po prawej.</li>
         <li><strong>Responsywne etykiety.</strong> Mobile: najpierw ukrywamy sam tekst nieaktywnego guzika i zostawiamy ikonę; całe guziki ukrywamy dopiero jako ostateczność.</li>
-        <li><strong>Długie treści.</strong> Długie adresy URL i ciągi bez spacji muszą łamać się wewnątrz dostępnej szerokości; treść nie może rozszerzać widoku poza ekran.</li>
+        <li><strong>Nic nie wystaje poza kontener.</strong> Żadna treść — tekst, guzik, etykieta, obraz, tabela — nie może wystawać poza swoją kartę lub kontener, a tym bardziej poza ekran. Długie treści zawijaj w czytelnych miejscach albo świadomie obcinaj z ellipsis; nigdy nie zostawiaj przypadkowego przelewu. Długie adresy URL i ciągi bez spacji muszą łamać się wewnątrz dostępnej szerokości.</li>
+        <li><strong>Wyjaśnienie stanu nieaktywnego nie jest etykietą guzika.</strong> Guzik zawsze nosi krótką nazwę akcji, także gdy jest nieaktywny. Powód niedostępności trafia do osobnego, zawijającego się tekstu pomocniczego obok guzika (wzorzec <code>data-*-unavailable-hint</code> z karty sterowania w module Meetings) oraz do <code>title</code>/<code>aria-label</code>. Sam <code>title</code> nie wystarcza, bo wyłączone guziki nie pokazują tooltipów.</li>
         <li><strong>CTA zawsze taki sam.</strong> Kompaktowy guzik z samą ikoną; etykieta tekstowa może istnieć dla dostępności, ale nie jest renderowana wizualnie.</li>
         <li><strong>Widoki: List / Grid.</strong> Zawsze te same ikony i etykiety, umieszczone po prawej stronie toolbaru.</li>
         <li><strong>Zakładki: ikona + etykieta.</strong> Mobile nieaktywne tylko ikona.</li>

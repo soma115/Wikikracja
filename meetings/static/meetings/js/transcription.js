@@ -90,6 +90,7 @@ function initializeTranscription() {
     const applyButtonState = () => {
         const canActivate = configured && roomActive;
         const unavailable = !active && !canActivate;
+        let explanation = '';
         document.querySelectorAll('[data-transcription-toggle]').forEach((button) => {
             const label = active
                 ? button.dataset.labelOn
@@ -98,6 +99,8 @@ function initializeTranscription() {
                     : !roomActive
                         ? button.dataset.labelUnavailableMeeting || button.dataset.labelOff
                         : button.dataset.labelOff;
+            if (!active && !configured) explanation = button.dataset.labelUnavailableConfiguration || '';
+            else if (!active && !roomActive) explanation = button.dataset.labelUnavailableMeeting || '';
             button.setAttribute('aria-label', label);
             button.setAttribute('title', label);
             button.setAttribute('aria-pressed', String(active));
@@ -108,6 +111,12 @@ function initializeTranscription() {
             button.classList.toggle('tw-transcription-active', active);
             button.querySelector('[data-transcription-icon]')?.classList.toggle('tw-transcription-blink', active);
             button.disabled = unavailable;
+        });
+        // The explanation of the unavailable state lives in a wrapping hint element
+        // next to the button — never inside the fixed-height button itself.
+        document.querySelectorAll('[data-transcription-unavailable-hint]').forEach((hint) => {
+            hint.textContent = explanation;
+            hint.classList.toggle('tw-d-none', !explanation);
         });
     };
 

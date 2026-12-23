@@ -42,6 +42,7 @@ describe('meeting transcription toggle', () => {
                     aria-pressed="false" disabled>
                 <i data-transcription-icon></i>
             </button>
+            <p class="tw-d-none" data-transcription-unavailable-hint></p>
         `;
         messageHandler = null;
         ws = {
@@ -75,6 +76,33 @@ describe('meeting transcription toggle', () => {
         expect(button.classList.contains('tw-disabled')).toBe(false);
         expect(button.classList.contains('tw-transcription-active')).toBe(false);
         expect(button.querySelector('[data-transcription-icon]').classList.contains('tw-transcription-blink')).toBe(false);
+    });
+
+    test('unavailable explanation goes to the hint element, not the button', async () => {
+        loadTranscription(() => ws);
+        await Promise.resolve();
+        await Promise.resolve();
+        const hint = document.querySelector('[data-transcription-unavailable-hint]');
+        // Room active and configured — no hint.
+        expect(hint.classList.contains('tw-d-none')).toBe(true);
+        expect(hint.textContent).toBe('');
+
+        messageHandler({transcription_state: {active: false, room_active: false}});
+        expect(hint.classList.contains('tw-d-none')).toBe(false);
+        expect(hint.textContent).toBe('Needs two people');
+
+        messageHandler({transcription_state: {active: false, room_active: true}});
+        expect(hint.classList.contains('tw-d-none')).toBe(true);
+    });
+
+    test('unconfigured transcription explains configuration in the hint', async () => {
+        window.fetch = jest.fn(() => jsonResponse({active: false, asr_configured: false, room_active: true, ready_account_count: 2, can_activate: false}));
+        loadTranscription(() => ws);
+        await Promise.resolve();
+        await Promise.resolve();
+        const hint = document.querySelector('[data-transcription-unavailable-hint]');
+        expect(hint.classList.contains('tw-d-none')).toBe(false);
+        expect(hint.textContent).toBe('Transcription unavailable');
     });
 
     test('websocket state message enables blinking indicator', async () => {

@@ -67,7 +67,7 @@ Korzystaj ze wspólnych wzorców z `docs/UI_STANDARDS.html`, `home/templates/hom
 - Zachowuj kolejność warstw stylów: tokeny/motyw → bazowe → wspólne → widok. Używaj `!important` tylko do koniecznych nadpisań.
 - Do szczegółów z kart prowadzą natywne linki `<a href>`. Nie zagnieżdżaj w nich innych akcji i zostaw tekst opisów możliwy do zaznaczenia.
 - Nie dodawaj wykonywalnych inline `<script>` w produkcyjnych szablonach. Zachowanie przenoś do statycznych modułów JavaScript, a konfigurację przekazuj przez atrybuty `data-*` albo `<script type="application/json">`; `scripts/regression_scan.py` egzekwuje tę zasadę.
-- Projektuj responsywnie: ograniczaj szerokość kolumn, zawijaj długie treści w czytelnych miejscach i sprawdzaj brak poziomego overflow. Na mobile kluczowe akcje umieszczaj w zasięgu kciuka, o ile nie pogarsza to czytelności.
+- Projektuj responsywnie: nic nie może wystawać poza kartę lub kontener, a tym bardziej poza ekran; ograniczaj szerokość kolumn, zawijaj długie treści w czytelnych miejscach i sprawdzaj brak poziomego overflow. Wyjaśnienia stanów nieaktywnych trafiają do zawijającego się tekstu pomocniczego, nie do etykiety guzika. Na mobile kluczowe akcje umieszczaj w zasięgu kciuka, o ile nie pogarsza to czytelności.
 - Po zmianach UI uruchamiaj `npm run build:css`, `.venv\Scripts\python.exe scripts\regression_scan.py` i — jeśli istnieje — `.venv\Scripts\python.exe scripts\ui_guard.py`. Nie edytuj ręcznie wygenerowanego `tailwind.build.css`.
 
 ## 7. Ważne kontrakty architektoniczne

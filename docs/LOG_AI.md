@@ -2,6 +2,14 @@
 
 {% raw %}
 
+## 2026-12-23: Wyjaśnienia stanów nieaktywnych jako podpowiedzi obok guzików
+
+- **Zakres:** karta sterowania w `meetings`, kontroler transkrypcji (`transcription.js`), logika screen share w `citizens_list.js`, zasady UI.
+- **Przyczyna:** wyjaśnienie niedostępności udostępniania ekranu trafiało do widocznej etykiety guzika o stałej wysokości, więc w wąskiej kolumnie wystawało poza kartę.
+- **Co się zmieniło:** guziki transkrypcji i udostępniania ekranu zawsze noszą krótką nazwę akcji; powód niedostępności renderuje się w osobnym, zawijającym się akapicie `data-*-unavailable-hint` obok guzika (wyjaśnienie pozostaje też w `title`/`aria-label`). W `docs/UI_STANDARDS.html` sekcja 16 doprecyzowano twardą zasadę: nic nie może wystawać poza kartę/kontener ani ekran, a wyjaśnienie stanu nieaktywnego nie jest etykietą guzika; wzmocniono też regułę responsywności w `AGENTS.md`.
+- **Weryfikacja:** 9/9 testów transcription i 63/63 citizens_list w Jest, w tym nowe asercje podpowiedzi i krótkiej etykiety; regression scan i UI guard zielone.
+- **Spodziewany efekt:** karta sterowania nie przelewa treści w wąskiej kolumnie, a powód niedostępności funkcji pozostaje czytelny mimo braku tooltipów na wyłączonych guzikach.
+
 ## 2026-12-23: Dwuwariantowe logo (jasny/ciemny motyw) w referendum parametrów
 
 - **Zakres:** `site_settings` (model, normalizacja, pochodne, aplikowanie), `glosowania` (model decyzji, formularz, widok, szablony), wyświetlanie (`_brand_mark.html`, favicon w `base.html`, manifest PWA, ikony powiadomień), testy, tłumaczenia i dokumentacja.
