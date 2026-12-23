@@ -16,11 +16,12 @@ class SiteParametersBrandingFieldsTest(TestCase):
     """Test 1 (TDD red): pola brandingowe istnieją na modelu + singleton działa."""
 
     def test_brand_mark_is_optional_image_field(self):
-        field = SiteParameters._meta.get_field('brand_mark')
-        self.assertIsInstance(field, ImageField)
-        self.assertTrue(field.blank)
-        self.assertTrue(field.null)
-        self.assertEqual(field.upload_to, 'site_branding/')
+        for variant in ('light', 'dark'):
+            field = SiteParameters._meta.get_field(f'brand_mark_{variant}')
+            self.assertIsInstance(field, ImageField)
+            self.assertTrue(field.blank)
+            self.assertTrue(field.null)
+            self.assertEqual(field.upload_to, 'site_branding/')
 
     def test_updated_at_is_auto_now_datetime(self):
         field = SiteParameters._meta.get_field('updated_at')
@@ -29,8 +30,9 @@ class SiteParametersBrandingFieldsTest(TestCase):
 
     def test_singleton_get_returns_settings_with_empty_branding_and_timestamp(self):
         ss = SiteParameters.get()
-        # brand_mark jest opcjonalne, na świeżym singletonie jest puste
-        self.assertFalse(bool(ss.brand_mark))
+        # warianty brand_mark są opcjonalne, na świeżym singletonie są puste
+        self.assertFalse(bool(ss.brand_mark_light))
+        self.assertFalse(bool(ss.brand_mark_dark))
         # updated_at musi być ustawiony automatycznie przez auto_now przy create
         self.assertIsNotNone(ss.updated_at)
 
@@ -57,8 +59,9 @@ class SiteParametersBrandingSizeValidatorTest(TestCase):
     def test_brand_mark_field_has_size_validator_attached(self):
         from site_settings.validators import validate_branding_image_size
 
-        field = SiteParameters._meta.get_field('brand_mark')
-        self.assertIn(validate_branding_image_size, field.validators)
+        for variant in ('light', 'dark'):
+            field = SiteParameters._meta.get_field(f'brand_mark_{variant}')
+            self.assertIn(validate_branding_image_size, field.validators)
 
 
 class SiteParametersBrandingDimensionsValidatorTest(TestCase):
@@ -97,8 +100,9 @@ class SiteParametersBrandingDimensionsValidatorTest(TestCase):
     def test_brand_mark_field_has_dimensions_validator_attached(self):
         from site_settings.validators import validate_brand_mark_dimensions
 
-        field = SiteParameters._meta.get_field('brand_mark')
-        self.assertIn(validate_brand_mark_dimensions, field.validators)
+        for variant in ('light', 'dark'):
+            field = SiteParameters._meta.get_field(f'brand_mark_{variant}')
+            self.assertIn(validate_brand_mark_dimensions, field.validators)
 
 
 class SiteParametersBrandMarkFormatValidatorTest(TestCase):
@@ -134,8 +138,9 @@ class SiteParametersBrandMarkFormatValidatorTest(TestCase):
     def test_brand_mark_field_has_format_validator_attached(self):
         from site_settings.validators import validate_brand_mark_format
 
-        field = SiteParameters._meta.get_field('brand_mark')
-        self.assertIn(validate_brand_mark_format, field.validators)
+        for variant in ('light', 'dark'):
+            field = SiteParameters._meta.get_field(f'brand_mark_{variant}')
+            self.assertIn(validate_brand_mark_format, field.validators)
 
 
 class SiteParametersBrandingDerivativesTest(TestCase):
@@ -150,22 +155,22 @@ class SiteParametersBrandingDerivativesTest(TestCase):
         self.override.disable()
         shutil.rmtree(self.tmp_media, ignore_errors=True)
 
-    def _save_brand_mark(self, size: int = 1024) -> SiteParameters:
+    def _save_brand_mark(self, size: int = 1024, variant: str = 'light') -> SiteParameters:
         ss = SiteParameters.get()
-        ss.brand_mark = make_branding_png(size, color=(255, 0, 0, 255))
+        setattr(ss, f'brand_mark_{variant}', make_branding_png(size, color=(255, 0, 0, 255)))
         ss.save()
         return ss
 
     def test_save_creates_favicon_ico(self):
         self._save_brand_mark()
-        path = os.path.join(settings.MEDIA_ROOT, 'site_branding', 'derived', 'favicon.ico')
+        path = os.path.join(settings.MEDIA_ROOT, 'site_branding', 'derived', 'light', 'favicon.ico')
         self.assertTrue(os.path.exists(path), f'favicon.ico not generated at {path}')
 
     def test_save_creates_apple_touch_icon_180x180(self):
         from PIL import Image
 
         self._save_brand_mark()
-        path = os.path.join(settings.MEDIA_ROOT, 'site_branding', 'derived', 'apple-touch-icon.png')
+        path = os.path.join(settings.MEDIA_ROOT, 'site_branding', 'derived', 'light', 'apple-touch-icon.png')
         self.assertTrue(os.path.exists(path))
         with Image.open(path) as img:
             self.assertEqual(img.size, (180, 180))
@@ -174,7 +179,7 @@ class SiteParametersBrandingDerivativesTest(TestCase):
         from PIL import Image
 
         self._save_brand_mark()
-        path = os.path.join(settings.MEDIA_ROOT, 'site_branding', 'derived', 'icon-192.png')
+        path = os.path.join(settings.MEDIA_ROOT, 'site_branding', 'derived', 'light', 'icon-192.png')
         self.assertTrue(os.path.exists(path))
         with Image.open(path) as img:
             self.assertEqual(img.size, (192, 192))
@@ -183,7 +188,7 @@ class SiteParametersBrandingDerivativesTest(TestCase):
         from PIL import Image
 
         self._save_brand_mark()
-        path = os.path.join(settings.MEDIA_ROOT, 'site_branding', 'derived', 'icon-512.png')
+        path = os.path.join(settings.MEDIA_ROOT, 'site_branding', 'derived', 'light', 'icon-512.png')
         self.assertTrue(os.path.exists(path))
         with Image.open(path) as img:
             self.assertEqual(img.size, (512, 512))
@@ -212,9 +217,9 @@ class SiteParametersBrandingNormalizationTest(TestCase):
         from PIL import Image
 
         ss = SiteParameters.get()
-        ss.brand_mark = make_branding_png(300, 200, color=(255, 0, 0, 255))
+        ss.brand_mark_light = make_branding_png(300, 200, color=(255, 0, 0, 255))
         ss.save()
-        with Image.open(ss.brand_mark.path) as img:
+        with Image.open(ss.brand_mark_light.path) as img:
             self.assertEqual(img.size, (1024, 1024))
             self.assertEqual(img.format, 'PNG')
 
@@ -222,9 +227,9 @@ class SiteParametersBrandingNormalizationTest(TestCase):
         from PIL import Image
 
         ss = SiteParameters.get()
-        ss.brand_mark = make_branding_image('JPEG', 3000, 2000)
+        ss.brand_mark_light = make_branding_image('JPEG', 3000, 2000)
         ss.save()
-        with Image.open(ss.brand_mark.path) as img:
+        with Image.open(ss.brand_mark_light.path) as img:
             self.assertEqual(img.size, (1024, 1024))
             self.assertEqual(img.format, 'PNG')
 
@@ -232,16 +237,95 @@ class SiteParametersBrandingNormalizationTest(TestCase):
         from PIL import Image
 
         ss = SiteParameters.get()
-        ss.brand_mark = make_branding_png(1024, 500, color=(255, 0, 0, 255))
+        ss.brand_mark_light = make_branding_png(1024, 500, color=(255, 0, 0, 255))
         ss.save()
-        with Image.open(ss.brand_mark.path) as img:
+        with Image.open(ss.brand_mark_light.path) as img:
             self.assertEqual(img.size, (1024, 1024))
 
     def test_save_letterboxes_tall_brand_mark_to_square(self):
         from PIL import Image
 
         ss = SiteParameters.get()
-        ss.brand_mark = make_branding_png(600, 1024, color=(255, 0, 0, 255))
+        ss.brand_mark_light = make_branding_png(600, 1024, color=(255, 0, 0, 255))
         ss.save()
-        with Image.open(ss.brand_mark.path) as img:
+        with Image.open(ss.brand_mark_light.path) as img:
             self.assertEqual(img.size, (1024, 1024))
+
+
+class SiteParametersDualVariantDerivativesTest(TestCase):
+    """Warianty light/dark generują niezależne derivatives; brakujący wariant dziedziczy po drugim (fallback)."""
+
+    def setUp(self):
+        self.tmp_media = tempfile.mkdtemp(prefix='wikikracja_test_media_')
+        self.override = override_settings(MEDIA_ROOT=self.tmp_media)
+        self.override.enable()
+
+    def tearDown(self):
+        self.override.disable()
+        shutil.rmtree(self.tmp_media, ignore_errors=True)
+
+    def _derived_pixel(self, variant, filename='icon-192.png', xy=(96, 96)):
+        from PIL import Image
+
+        path = os.path.join(settings.MEDIA_ROOT, 'site_branding', 'derived', variant, filename)
+        with Image.open(path) as img:
+            return img.convert('RGBA').getpixel(xy)
+
+    def test_light_only_variant_generates_dark_derivatives_as_fallback(self):
+        ss = SiteParameters.get()
+        ss.brand_mark_light = make_branding_png(1024, color=(255, 0, 0, 255))
+        ss.save()
+
+        dark_dir = os.path.join(settings.MEDIA_ROOT, 'site_branding', 'derived', 'dark')
+        self.assertTrue(os.path.isfile(os.path.join(dark_dir, 'favicon.ico')))
+        # fallback: dark derivatives pochodzą z jasnego wariantu (czerwony)
+        self.assertEqual(self._derived_pixel('dark'), (255, 0, 0, 255))
+
+    def test_dark_only_variant_generates_light_derivatives_as_fallback(self):
+        ss = SiteParameters.get()
+        ss.brand_mark_dark = make_branding_png(1024, color=(0, 0, 255, 255))
+        ss.save()
+
+        light_dir = os.path.join(settings.MEDIA_ROOT, 'site_branding', 'derived', 'light')
+        self.assertTrue(os.path.isfile(os.path.join(light_dir, 'favicon.ico')))
+        self.assertEqual(self._derived_pixel('light'), (0, 0, 255, 255))
+
+    def test_both_variants_generate_independent_derivatives(self):
+        ss = SiteParameters.get()
+        ss.brand_mark_light = make_branding_png(1024, color=(255, 0, 0, 255))
+        ss.brand_mark_dark = make_branding_png(1024, color=(0, 0, 255, 255))
+        ss.save()
+
+        self.assertEqual(self._derived_pixel('light'), (255, 0, 0, 255))
+        self.assertEqual(self._derived_pixel('dark'), (0, 0, 255, 255))
+
+    def test_replacing_one_variant_keeps_the_other(self):
+        ss = SiteParameters.get()
+        ss.brand_mark_light = make_branding_png(1024, color=(255, 0, 0, 255))
+        ss.save()
+
+        ss.refresh_from_db()
+        ss.brand_mark_dark = make_branding_png(1024, color=(0, 0, 255, 255))
+        ss.save()
+
+        ss.refresh_from_db()
+        self.assertTrue(bool(ss.brand_mark_light))
+        self.assertTrue(bool(ss.brand_mark_dark))
+        self.assertEqual(self._derived_pixel('light'), (255, 0, 0, 255))
+        self.assertEqual(self._derived_pixel('dark'), (0, 0, 255, 255))
+
+    def test_cleanup_removes_legacy_flat_and_variant_derivatives(self):
+        from site_settings.services import cleanup_brand_derivatives
+
+        ss = SiteParameters.get()
+        ss.brand_mark_light = make_branding_png(1024, color=(255, 0, 0, 255))
+        ss.save()
+        legacy = os.path.join(settings.MEDIA_ROOT, 'site_branding', 'derived', 'favicon.ico')
+        with open(legacy, 'wb') as f:
+            f.write(b'legacy')
+
+        cleanup_brand_derivatives(ss)
+
+        self.assertFalse(os.path.exists(legacy))
+        for variant in ('light', 'dark'):
+            self.assertFalse(os.path.exists(os.path.join(settings.MEDIA_ROOT, 'site_branding', 'derived', variant, 'favicon.ico')))

@@ -36,15 +36,28 @@
 
     <fieldset class="tw-border tw-border-subtle tw-rounded tw-p-3 tw-mb-3">
       <legend class="tw-text-base tw-font-bold">{% trans 'Logo' %}</legend>
-      {% if decyzja.proposed_brand_mark %}
+      <p class="tw-text-sm tw-text-muted tw-mb-3">{% trans 'You can propose a separate logo for the light and the dark theme. If a variant is missing, the other one is used for both themes.' %}</p>
+
+      {% if decyzja.proposed_brand_mark_light %}
         <div class="tw-mb-2">
-          <div class="tw-text-sm tw-text-muted">{% trans 'Currently proposed logo:' %}</div>
-          {% include "glosowania/_proposed_brand_mark.html" with brand_mark=decyzja.proposed_brand_mark img_class="tw-brand-mark-sm" %}
+          <div class="tw-text-sm tw-text-muted">{% trans 'Currently proposed light-theme logo:' %}</div>
+          {% include "glosowania/_proposed_brand_mark.html" with brand_mark=decyzja.proposed_brand_mark_light img_class="tw-brand-mark-sm" bg_class="tw-bg-white" %}
         </div>
       {% endif %}
-      {{ form.brand_mark|as_crispy_field }}
-      {% if decyzja.proposed_brand_mark %}
-        {{ form.remove_brand_mark|as_crispy_field }}
+      {{ form.brand_mark_light|as_crispy_field }}
+      {% if decyzja.proposed_brand_mark_light %}
+        {{ form.remove_brand_mark_light|as_crispy_field }}
+      {% endif %}
+
+      {% if decyzja.proposed_brand_mark_dark %}
+        <div class="tw-mb-2">
+          <div class="tw-text-sm tw-text-muted">{% trans 'Currently proposed dark-theme logo:' %}</div>
+          {% include "glosowania/_proposed_brand_mark.html" with brand_mark=decyzja.proposed_brand_mark_dark img_class="tw-brand-mark-sm" bg_class="tw-bg-black" %}
+        </div>
+      {% endif %}
+      {{ form.brand_mark_dark|as_crispy_field }}
+      {% if decyzja.proposed_brand_mark_dark %}
+        {{ form.remove_brand_mark_dark|as_crispy_field }}
       {% endif %}
     </fieldset>
 

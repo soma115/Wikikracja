@@ -1,6 +1,9 @@
-{% if branding.has_brand_mark_file %}
-  <img class="tw-brand-mark"
-       src="{{ branding.brand_mark.url }}?v={{ branding_version }}"
+{% if branding.has_brand_derivatives %}
+  <img class="tw-brand-mark tw-brand-mark-light"
+       src="{{ MEDIA_URL }}site_branding/derived/light/icon-512.png?v={{ branding_version }}"
+       alt="">
+  <img class="tw-brand-mark tw-brand-mark-dark"
+       src="{{ MEDIA_URL }}site_branding/derived/dark/icon-512.png?v={{ branding_version }}"
        alt="">
 {% else %}
   <i class="fas fa-fw fa-building-columns"></i>

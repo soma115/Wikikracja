@@ -24,10 +24,11 @@ NOTIF_LOG_TAG = "[NOTIFDBG]"
 
 def _icon_url():
     ss = SiteParameters.get()
-    derived_favicon = os.path.join(settings.MEDIA_ROOT, 'site_branding', 'derived', 'favicon.ico')
-    if ss.brand_mark and os.path.isfile(derived_favicon):
+    derived_favicon = os.path.join(settings.MEDIA_ROOT, 'site_branding', 'derived', 'light', 'favicon.ico')
+    if (ss.brand_mark_light or ss.brand_mark_dark) and os.path.isfile(derived_favicon):
         version = get_branding_version(ss)
-        return build_site_url(f'/media/site_branding/derived/favicon.ico?v={version}')
+        # Theme-unaware context: the light-theme variant is the canonical icon.
+        return build_site_url(f'/media/site_branding/derived/light/favicon.ico?v={version}')
     return build_site_url('/static/home/images/favicon.ico')
 
 

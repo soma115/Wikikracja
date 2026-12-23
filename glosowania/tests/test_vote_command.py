@@ -319,7 +319,7 @@ def test_failed_buffer_acknowledgement_is_recorded_and_retried(sample_users):
     ('field_name', 'field_value', 'effect_target', 'effect_kind'),
     [
         ('proposed_parameters', {'LANGUAGE_CODE': 'pl'}, 'glosowania.management.commands.vote.apply_parameters', ReferendumEffect.Kind.PARAMETERS),
-        ('proposed_brand_mark', 'site_branding/proposed/test.png', 'glosowania.management.commands.vote.apply_brand_mark', ReferendumEffect.Kind.BRAND_MARK),
+        ('proposed_brand_mark_light', 'site_branding/proposed/test.png', 'glosowania.management.commands.vote.apply_brand_mark', ReferendumEffect.Kind.BRAND_MARK),
     ],
 )
 @pytest.mark.django_db
@@ -384,3 +384,63 @@ def test_failure_processing_one_decision_does_not_rollback_another(sample_users)
     assert healthy.za == 1
     assert healthy.przeciw == 0
     assert list(VoteCode.objects.filter(project=healthy).values_list('code', flat=True)) == ['bbbbb']
+
+
+def _png_upload(name, color):
+    import io
+
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from PIL import Image
+
+    output = io.BytesIO()
+    Image.new('RGBA', (64, 64), color).save(output, format='PNG')
+    return SimpleUploadedFile(name, output.getvalue(), content_type='image/png')
+
+
+@pytest.mark.django_db(transaction=True)
+def test_approved_referendum_applies_both_brand_mark_variants(sample_users, settings, tmp_path):
+    """Zatwierdzone referendum z dwoma wariantami logo zapisuje oba na singletonie i regeneruje derivatives."""
+    settings.MEDIA_ROOT = str(tmp_path)
+    decyzja = _create_expired_referendum(sample_users[0])
+    decyzja.proposed_brand_mark_light.save('light.png', _png_upload('light.png', (200, 0, 0, 255)), save=True)
+    decyzja.proposed_brand_mark_dark.save('dark.png', _png_upload('dark.png', (0, 0, 200, 255)), save=True)
+    _record_voters(decyzja, sample_users[:1])
+
+    with (
+        patch('glosowania.management.commands.vote.claim_pending_votes', return_value=[{'code': 'aaaaa', 'vote': True}]),
+        patch('core.notification_delivery.send_notification_to_all_sync'),
+        patch('glosowania.management.commands.vote.Room.create_all_one2one_rooms'),
+    ):
+        call_command('vote')
+
+    ss = SiteParameters.get()
+    assert ss.brand_mark_light and tmp_path.joinpath(ss.brand_mark_light.name).exists()
+    assert ss.brand_mark_dark and tmp_path.joinpath(ss.brand_mark_dark.name).exists()
+    effect = ReferendumEffect.objects.get(decision=decyzja, kind=ReferendumEffect.Kind.BRAND_MARK)
+    assert effect.applied_at is not None
+    for variant in ('light', 'dark'):
+        assert tmp_path.joinpath('site_branding', 'derived', variant, 'favicon.ico').exists()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_approved_referendum_with_dark_variant_only_keeps_existing_light_logo(sample_users, settings, tmp_path):
+    """Warianty są niezależne: referendum zmieniające tylko wariant dark nie rusza istniejącego light."""
+    settings.MEDIA_ROOT = str(tmp_path)
+    ss = SiteParameters.get()
+    ss.brand_mark_light.save('existing-light.png', _png_upload('existing-light.png', (0, 200, 0, 255)), save=True)
+    existing_light_name = ss.brand_mark_light.name
+
+    decyzja = _create_expired_referendum(sample_users[0])
+    decyzja.proposed_brand_mark_dark.save('dark.png', _png_upload('dark.png', (0, 0, 200, 255)), save=True)
+    _record_voters(decyzja, sample_users[:1])
+
+    with (
+        patch('glosowania.management.commands.vote.claim_pending_votes', return_value=[{'code': 'aaaaa', 'vote': True}]),
+        patch('core.notification_delivery.send_notification_to_all_sync'),
+        patch('glosowania.management.commands.vote.Room.create_all_one2one_rooms'),
+    ):
+        call_command('vote')
+
+    ss.refresh_from_db()
+    assert ss.brand_mark_light.name == existing_light_name
+    assert ss.brand_mark_dark and tmp_path.joinpath(ss.brand_mark_dark.name).exists()

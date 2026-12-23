@@ -125,10 +125,23 @@
         <div class="tw-detail-section-text tw-text-sm">{{ id.uzasadnienie|richtext }}</div>
       </div>
       {% endif %}
-      {% if id.proposed_brand_mark %}
+      {% if id.proposed_brand_mark_light or id.proposed_brand_mark_dark %}
       <div class="tw-detail-subsection">
         <div class="tw-detail-section-label"><i class="fas fa-image"></i>{% trans 'Proposed logo' %}</div>
-        {% include "glosowania/_proposed_brand_mark.html" with brand_mark=id.proposed_brand_mark img_class="tw-brand-mark-lg" modal_id="proposedBrandMarkModal" %}
+        <div class="tw-flex tw-flex-wrap tw-gap-3">
+          {% if id.proposed_brand_mark_light %}
+          <div>
+            <div class="tw-text-sm tw-text-muted">{% trans 'For light theme:' %}</div>
+            {% include "glosowania/_proposed_brand_mark.html" with brand_mark=id.proposed_brand_mark_light img_class="tw-brand-mark-lg" modal_id="proposedBrandMarkLightModal" bg_class="tw-bg-white" %}
+          </div>
+          {% endif %}
+          {% if id.proposed_brand_mark_dark %}
+          <div>
+            <div class="tw-text-sm tw-text-muted">{% trans 'For dark theme:' %}</div>
+            {% include "glosowania/_proposed_brand_mark.html" with brand_mark=id.proposed_brand_mark_dark img_class="tw-brand-mark-lg" modal_id="proposedBrandMarkDarkModal" bg_class="tw-bg-black" %}
+          </div>
+          {% endif %}
+        </div>
       </div>
       {% endif %}
     </div>

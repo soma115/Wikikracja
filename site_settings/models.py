@@ -6,6 +6,17 @@ from django.utils.translation import gettext_lazy as _
 
 from site_settings.validators import validate_brand_mark_dimensions, validate_brand_mark_format, validate_branding_image_size
 
+# Logo variants keyed by the UI theme they are shown in. A missing variant
+# falls back to the other one, so a single logo still covers both themes.
+BRAND_VARIANTS = ('light', 'dark')
+
+_BRAND_MARK_VALIDATORS = [validate_branding_image_size, validate_brand_mark_dimensions, validate_brand_mark_format]
+_BRAND_MARK_HELP = _('PNG with a transparent background (max 5 MB, source 64-4096 px). Resized to 1024×1024 px PNG with letterbox and converted to favicon/PWA icons on save.')
+
+
+def brand_mark_field_name(variant):
+    return f'brand_mark_{variant}'
+
 
 class SiteParameters(models.Model):
     """Singleton holding all database-backed site configuration.
@@ -15,14 +26,8 @@ class SiteParameters(models.Model):
     well because logo changes use the same referendum flow.
     """
 
-    brand_mark = models.ImageField(
-        upload_to='site_branding/',
-        blank=True,
-        null=True,
-        validators=[validate_branding_image_size, validate_brand_mark_dimensions, validate_brand_mark_format],
-        verbose_name=_('Brand mark'),
-        help_text=_('Graphic mark (PNG/JPEG/WebP/GIF, max 5 MB, source 64-4096 px). Resized to 1024×1024 px PNG with letterbox and converted to favicon/PWA icons on save.'),
-    )
+    brand_mark_light = models.ImageField(upload_to='site_branding/', blank=True, null=True, validators=_BRAND_MARK_VALIDATORS, verbose_name=_('Brand mark for light theme'), help_text=_BRAND_MARK_HELP)
+    brand_mark_dark = models.ImageField(upload_to='site_branding/', blank=True, null=True, validators=_BRAND_MARK_VALIDATORS, verbose_name=_('Brand mark for dark theme'), help_text=_BRAND_MARK_HELP)
 
     # Voting parameters
     wymaganych_podpisow = models.PositiveIntegerField(default=2, verbose_name=_('Required signatures'))
@@ -56,34 +61,42 @@ class SiteParameters(models.Model):
         from site_settings.services import cleanup_brand_derivatives, normalize_brand_mark, regenerate_brand_derivatives
 
         # Normalizujemy do 1024×1024 px PNG PRZED super().save(), żeby na dysk trafił
-        # tylko gotowy plik (unikamy kolizji nazw i podwójnego zapisu).
-        if self.brand_mark:
-            old_name = self.brand_mark.name
-            new_name = os.path.splitext(os.path.basename(old_name))[0] + '.png' if old_name else 'brand_mark.png'
-            self.brand_mark = normalize_brand_mark(self.brand_mark, target_name=new_name)
+        # tylko gotowy plik (unikamy kolizji nazw i podwójnego zapisu). Dotyczy to
+        # wyłącznie świeżo wgranych (uncommitted) plików — znormalizowanego pliku nie
+        # wolno normalizować ponownie, bo zapis pod tę samą nazwę dostałby sufiks
+        # antykolizyjny i każdy save zostawiałby na dysku kolejną sierotę.
+        for variant in BRAND_VARIANTS:
+            field_file = getattr(self, brand_mark_field_name(variant))
+            if field_file and not getattr(field_file, '_committed', True):
+                old_name = field_file.name
+                new_name = os.path.splitext(os.path.basename(old_name))[0] + '.png' if old_name else f'brand_mark_{variant}.png'
+                setattr(self, brand_mark_field_name(variant), normalize_brand_mark(field_file, target_name=new_name))
 
         super().save(*args, **kwargs)
 
-        if self.brand_mark:
+        if self.brand_mark_light or self.brand_mark_dark:
             regenerate_brand_derivatives(self)
         else:
             cleanup_brand_derivatives(self)
 
-    def has_brand_mark_file(self):
-        """Check that brand_mark points to a file which actually exists on disk."""
-        if not self.brand_mark:
+    def _has_variant_file(self, variant):
+        field_file = getattr(self, brand_mark_field_name(variant))
+        if not field_file:
             return False
         try:
-            return os.path.isfile(self.brand_mark.path)
+            return os.path.isfile(field_file.path)
         except (ValueError, OSError) as _:
             return False
 
+    def has_brand_mark_file(self):
+        """Check that at least one brand mark variant points to a file existing on disk."""
+        return any(self._has_variant_file(variant) for variant in BRAND_VARIANTS)
+
     def has_brand_derivatives(self):
         """Check and, when necessary, regenerate derived branding files."""
-        if not self.brand_mark:
+        if not (self.brand_mark_light or self.brand_mark_dark):
             return False
-        derived_dir = os.path.join(settings.MEDIA_ROOT, 'site_branding', 'derived')
-        favicon_path = os.path.join(derived_dir, 'favicon.ico')
+        favicon_path = os.path.join(settings.MEDIA_ROOT, 'site_branding', 'derived', 'light', 'favicon.ico')
         if os.path.isfile(favicon_path):
             return True
 

@@ -28,7 +28,7 @@ def apply_pending_referendum_effects():
             if effect.kind == ReferendumEffect.Kind.PARAMETERS:
                 apply_parameters(effect.decision.proposed_parameters)
             elif effect.kind == ReferendumEffect.Kind.BRAND_MARK:
-                apply_brand_mark(effect.decision.proposed_brand_mark)
+                apply_brand_mark(effect.decision)
             elif effect.kind == ReferendumEffect.Kind.BUFFER_ACK:
                 acknowledge_claimed_votes(effect.decision_id)
             else:
@@ -224,7 +224,7 @@ class Command(TranslatedCommand):
                         i.path = i.path + " -> " + _("Approved")
                         if i.proposed_parameters:
                             ReferendumEffect.objects.get_or_create(decision=i, kind=ReferendumEffect.Kind.PARAMETERS)
-                        if i.proposed_brand_mark:
+                        if i.proposed_brand_mark_light or i.proposed_brand_mark_dark:
                             ReferendumEffect.objects.get_or_create(decision=i, kind=ReferendumEffect.Kind.BRAND_MARK)
                         # Reject bills
                         if i.znosi:

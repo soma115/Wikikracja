@@ -184,21 +184,35 @@ def apply_parameters(proposed):
     return sp
 
 
-def apply_brand_mark(image_field_file):
-    """Copy a proposed logo file onto the SiteParameters brand mark and save.
+def apply_brand_mark(decision):
+    """Copy the proposed logo variant files onto the SiteParameters brand marks and save.
 
-    Saving triggers SiteParameters.save(), which letterboxes the image and
-    regenerates favicon / PWA derivatives.
+    Each variant is applied independently: a referendum can replace only the
+    light, only the dark or both variants. Saving triggers SiteParameters.save(),
+    which letterboxes the images and regenerates favicon / PWA derivatives.
     """
     import os
 
-    from site_settings.models import SiteParameters
+    from django.core.files.base import ContentFile
 
-    if not image_field_file:
-        return
+    from site_settings.models import BRAND_VARIANTS, SiteParameters, brand_mark_field_name
+
     ss = SiteParameters.get()
-    image_field_file.open('rb')
-    ss.brand_mark.save(os.path.basename(image_field_file.name), image_field_file, save=True)
+    changed = False
+    for variant in BRAND_VARIANTS:
+        image_field_file = getattr(decision, f'proposed_brand_mark_{variant}')
+        if not image_field_file:
+            continue
+        # Przypisujemy uncommitted ContentFile zamiast FieldFile.save(): normalizacja
+        # w SiteParameters.save() dotyczy wyłącznie świeżych plików i sama zapisuje je
+        # na dysk, więc wstępny zapis storage tylko dublowałby plik.
+        image_field_file.open('rb')
+        content = ContentFile(image_field_file.read(), name=os.path.basename(image_field_file.name))
+        image_field_file.close()
+        setattr(ss, brand_mark_field_name(variant), content)
+        changed = True
+    if changed:
+        ss.save()
 
 
 def _sync_django_site(sp, fallback_domain=None, fallback_name=None):

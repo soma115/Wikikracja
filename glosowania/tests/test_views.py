@@ -57,7 +57,7 @@ def _edit_parameters_post_data(decision, **overrides):
 
 def _parameter_decision_with_logo(author):
     decision = Decyzja.objects.create(title='Parameter proposal', tresc='Old parameters', uzasadnienie='Old reason', status=Decyzja.Status.PROPOSITION, author=author, proposed_parameters={'acceptance': 10})
-    decision.proposed_brand_mark.save('old.png', _image_upload('old.png', 'PNG'), save=True)
+    decision.proposed_brand_mark_light.save('old.png', _image_upload('old.png', 'PNG'), save=True)
     return decision
 
 
@@ -81,25 +81,25 @@ def _detail_meta_labels(response):
 @pytest.mark.django_db
 def test_parameters_proposal_accepts_only_png_logo():
     form = ParametersProposalForm()
-    assert form.fields['brand_mark'].widget.attrs['accept'] == 'image/png'
+    assert form.fields['brand_mark_light'].widget.attrs['accept'] == 'image/png'
     with override('en'):
-        assert 'transparent background' in str(form.fields['brand_mark'].help_text)
+        assert 'transparent background' in str(form.fields['brand_mark_light'].help_text)
 
-    jpeg = form.fields['brand_mark'].clean(_image_upload('logo.jpg', 'JPEG'))
-    form.cleaned_data = {'brand_mark': jpeg}
+    jpeg = form.fields['brand_mark_light'].clean(_image_upload('logo.jpg', 'JPEG'))
+    form.cleaned_data = {'brand_mark_light': jpeg}
     with pytest.raises(forms.ValidationError, match='PNG'):
-        form.clean_brand_mark()
+        form.clean_brand_mark_light()
 
 
 @pytest.mark.django_db
 def test_parameters_proposal_accepts_png_logo():
     form = ParametersProposalForm()
-    png = form.fields['brand_mark'].clean(_image_upload('logo.png', 'PNG'))
-    form.cleaned_data = {'brand_mark': png}
+    png = form.fields['brand_mark_light'].clean(_image_upload('logo.png', 'PNG'))
+    form.cleaned_data = {'brand_mark_light': png}
 
-    normalized = form.clean_brand_mark()
+    normalized = form.clean_brand_mark_light()
 
-    assert normalized.name == 'brand_mark.png'
+    assert normalized.name == 'brand_mark_light.png'
 
 
 @pytest.mark.django_db
@@ -510,7 +510,7 @@ def test_edit_parameters_snapshots_values_and_preserves_logo_without_upload(samp
     settings.MEDIA_ROOT = tmp_path
     author = sample_users[0]
     decision = _parameter_decision_with_logo(author)
-    original_logo_name = decision.proposed_brand_mark.name
+    original_logo_name = decision.proposed_brand_mark_light.name
     client = Client()
     client.force_login(author)
 
@@ -520,12 +520,12 @@ def test_edit_parameters_snapshots_values_and_preserves_logo_without_upload(samp
     decision.refresh_from_db()
     version = DecyzjaWersja.objects.get(decyzja=decision, version_number=1)
     assert version.proposed_parameters == {'acceptance': 10}
-    assert version.proposed_brand_mark
-    assert version.proposed_brand_mark.name != original_logo_name
-    assert version.proposed_brand_mark.storage.exists(version.proposed_brand_mark.name)
+    assert version.proposed_brand_mark_light
+    assert version.proposed_brand_mark_light.name != original_logo_name
+    assert version.proposed_brand_mark_light.storage.exists(version.proposed_brand_mark_light.name)
     assert decision.proposed_parameters['acceptance'] == 11
-    assert decision.proposed_brand_mark.name == original_logo_name
-    assert decision.proposed_brand_mark.storage.exists(original_logo_name)
+    assert decision.proposed_brand_mark_light.name == original_logo_name
+    assert decision.proposed_brand_mark_light.storage.exists(original_logo_name)
 
 
 @pytest.mark.django_db(transaction=True)
@@ -533,8 +533,8 @@ def test_edit_parameters_replaces_logo_and_keeps_old_file_in_version(sample_user
     settings.MEDIA_ROOT = tmp_path
     author = sample_users[0]
     decision = _parameter_decision_with_logo(author)
-    original_logo_name = decision.proposed_brand_mark.name
-    data = _edit_parameters_post_data(decision, brand_mark=_image_upload('replacement.png', 'PNG'))
+    original_logo_name = decision.proposed_brand_mark_light.name
+    data = _edit_parameters_post_data(decision, brand_mark_light=_image_upload('replacement.png', 'PNG'))
     client = Client()
     client.force_login(author)
 
@@ -543,12 +543,12 @@ def test_edit_parameters_replaces_logo_and_keeps_old_file_in_version(sample_user
     assert response.status_code == 302
     decision.refresh_from_db()
     version = DecyzjaWersja.objects.get(decyzja=decision, version_number=1)
-    assert version.proposed_brand_mark.storage.exists(version.proposed_brand_mark.name)
-    assert version.proposed_brand_mark.name != original_logo_name
-    assert decision.proposed_brand_mark
-    assert decision.proposed_brand_mark.name != original_logo_name
-    assert decision.proposed_brand_mark.storage.exists(decision.proposed_brand_mark.name)
-    assert not decision.proposed_brand_mark.storage.exists(original_logo_name)
+    assert version.proposed_brand_mark_light.storage.exists(version.proposed_brand_mark_light.name)
+    assert version.proposed_brand_mark_light.name != original_logo_name
+    assert decision.proposed_brand_mark_light
+    assert decision.proposed_brand_mark_light.name != original_logo_name
+    assert decision.proposed_brand_mark_light.storage.exists(decision.proposed_brand_mark_light.name)
+    assert not decision.proposed_brand_mark_light.storage.exists(original_logo_name)
 
 
 @pytest.mark.django_db(transaction=True)
@@ -556,22 +556,22 @@ def test_edit_parameters_removes_logo_and_keeps_old_file_in_version(sample_users
     settings.MEDIA_ROOT = tmp_path
     author = sample_users[0]
     decision = _parameter_decision_with_logo(author)
-    original_logo_name = decision.proposed_brand_mark.name
+    original_logo_name = decision.proposed_brand_mark_light.name
     client = Client()
     client.force_login(author)
     form_response = client.get(f'/glosowania/parameters/propose/{decision.pk}/')
     assert form_response.status_code == 200
-    assert 'name="remove_brand_mark"' in form_response.content.decode()
+    assert 'name="remove_brand_mark_light"' in form_response.content.decode()
 
-    response = client.post(f'/glosowania/parameters/propose/{decision.pk}/', _edit_parameters_post_data(decision, remove_brand_mark='on'))
+    response = client.post(f'/glosowania/parameters/propose/{decision.pk}/', _edit_parameters_post_data(decision, remove_brand_mark_light='on'))
 
     assert response.status_code == 302
     decision.refresh_from_db()
     version = DecyzjaWersja.objects.get(decyzja=decision, version_number=1)
-    assert not decision.proposed_brand_mark
-    assert version.proposed_brand_mark.storage.exists(version.proposed_brand_mark.name)
-    assert version.proposed_brand_mark.name != original_logo_name
-    assert not version.proposed_brand_mark.storage.exists(original_logo_name)
+    assert not decision.proposed_brand_mark_light
+    assert version.proposed_brand_mark_light.storage.exists(version.proposed_brand_mark_light.name)
+    assert version.proposed_brand_mark_light.name != original_logo_name
+    assert not version.proposed_brand_mark_light.storage.exists(original_logo_name)
 
 
 @pytest.mark.django_db(transaction=True)
@@ -579,19 +579,19 @@ def test_edit_parameters_rejects_upload_and_remove_together(sample_users, settin
     settings.MEDIA_ROOT = tmp_path
     author = sample_users[0]
     decision = _parameter_decision_with_logo(author)
-    original_logo_name = decision.proposed_brand_mark.name
-    data = _edit_parameters_post_data(decision, brand_mark=_image_upload('replacement.png', 'PNG'), remove_brand_mark='on')
+    original_logo_name = decision.proposed_brand_mark_light.name
+    data = _edit_parameters_post_data(decision, brand_mark_light=_image_upload('replacement.png', 'PNG'), remove_brand_mark_light='on')
     client = Client()
     client.force_login(author)
 
     response = client.post(f'/glosowania/parameters/propose/{decision.pk}/', data)
 
     assert response.status_code == 200
-    assert 'remove_brand_mark' in response.context['form'].errors
+    assert 'remove_brand_mark_light' in response.context['form'].errors
     assert not DecyzjaWersja.objects.filter(decyzja=decision).exists()
     decision.refresh_from_db()
-    assert decision.proposed_brand_mark.name == original_logo_name
-    assert decision.proposed_brand_mark.storage.exists(original_logo_name)
+    assert decision.proposed_brand_mark_light.name == original_logo_name
+    assert decision.proposed_brand_mark_light.storage.exists(original_logo_name)
 
 
 @pytest.mark.django_db(transaction=True)
@@ -599,8 +599,8 @@ def test_edit_parameters_rolls_back_snapshot_and_uploaded_files_on_save_failure(
     settings.MEDIA_ROOT = tmp_path
     author = sample_users[0]
     decision = _parameter_decision_with_logo(author)
-    original_logo_name = decision.proposed_brand_mark.name
-    data = _edit_parameters_post_data(decision, brand_mark=_image_upload('replacement.png', 'PNG'))
+    original_logo_name = decision.proposed_brand_mark_light.name
+    data = _edit_parameters_post_data(decision, brand_mark_light=_image_upload('replacement.png', 'PNG'))
     client = Client()
     client.force_login(author)
     original_save = Decyzja.save
@@ -614,8 +614,8 @@ def test_edit_parameters_rolls_back_snapshot_and_uploaded_files_on_save_failure(
 
     decision.refresh_from_db()
     assert decision.proposed_parameters == {'acceptance': 10}
-    assert decision.proposed_brand_mark.name == original_logo_name
-    assert decision.proposed_brand_mark.storage.exists(original_logo_name)
+    assert decision.proposed_brand_mark_light.name == original_logo_name
+    assert decision.proposed_brand_mark_light.storage.exists(original_logo_name)
     assert not DecyzjaWersja.objects.filter(decyzja=decision).exists()
     stored_pngs = {path.relative_to(tmp_path).as_posix() for path in tmp_path.rglob('*.png')}
     assert stored_pngs == {original_logo_name}
@@ -627,7 +627,7 @@ def test_parameters_propose_saves_uploaded_logo(sample_users, settings, tmp_path
     author = sample_users[0]
     form = ParametersProposalForm()
     data = _parameters_proposal_data(form, 'Upload a logo')
-    data['brand_mark'] = _image_upload('logo.png', 'PNG')
+    data['brand_mark_light'] = _image_upload('logo.png', 'PNG')
     client = Client()
     client.force_login(author)
 
@@ -637,8 +637,95 @@ def test_parameters_propose_saves_uploaded_logo(sample_users, settings, tmp_path
     assert response.status_code == 302
     assert response.url == '/glosowania/proposition/'
     decision = Decyzja.objects.get(author=author)
-    assert decision.proposed_brand_mark
-    assert decision.proposed_brand_mark.storage.exists(decision.proposed_brand_mark.name)
+    assert decision.proposed_brand_mark_light
+    assert decision.proposed_brand_mark_light.storage.exists(decision.proposed_brand_mark_light.name)
+
+
+@pytest.mark.django_db
+def test_parameters_propose_saves_both_logo_variants(sample_users, settings, tmp_path):
+    settings.MEDIA_ROOT = tmp_path
+    author = sample_users[0]
+    form = ParametersProposalForm()
+    data = _parameters_proposal_data(form, 'Upload both logo variants')
+    data['brand_mark_light'] = _image_upload('logo-light.png', 'PNG')
+    data['brand_mark_dark'] = _image_upload('logo-dark.png', 'PNG')
+    client = Client()
+    client.force_login(author)
+
+    with patch('glosowania.views.parameters._safe_send_vote_state_changed'):
+        response = client.post('/glosowania/parameters/propose/', data)
+
+    assert response.status_code == 302
+    decision = Decyzja.objects.get(author=author)
+    assert decision.proposed_brand_mark_light and decision.proposed_brand_mark_light.storage.exists(decision.proposed_brand_mark_light.name)
+    assert decision.proposed_brand_mark_dark and decision.proposed_brand_mark_dark.storage.exists(decision.proposed_brand_mark_dark.name)
+    # warianty zapisywane są pod rozróżnialnymi nazwami
+    assert decision.proposed_brand_mark_light.name != decision.proposed_brand_mark_dark.name
+
+
+@pytest.mark.django_db
+def test_parameters_propose_dark_variant_only_is_a_valid_change(sample_users, settings, tmp_path):
+    """Sam upload wariantu dark (bez zmian parametrów liczbowych) wystarczy do utworzenia referendum."""
+    settings.MEDIA_ROOT = tmp_path
+    author = sample_users[0]
+    form = ParametersProposalForm()
+    data = _parameters_proposal_data(form, 'Only a dark logo variant')
+    data['brand_mark_dark'] = _image_upload('logo-dark.png', 'PNG')
+    client = Client()
+    client.force_login(author)
+
+    with patch('glosowania.views.parameters._safe_send_vote_state_changed'):
+        response = client.post('/glosowania/parameters/propose/', data)
+
+    assert response.status_code == 302
+    decision = Decyzja.objects.get(author=author)
+    assert decision.proposed_brand_mark_dark
+    assert not decision.proposed_brand_mark_light
+
+
+@pytest.mark.django_db(transaction=True)
+def test_edit_parameters_replaces_only_dark_variant_and_keeps_light(sample_users, settings, tmp_path):
+    """Warianty są niezależne: podmiana dark nie rusza istniejącego light, migawka zachowuje oba."""
+    settings.MEDIA_ROOT = tmp_path
+    author = sample_users[0]
+    decision = _parameter_decision_with_logo(author)
+    decision.proposed_brand_mark_dark.save('old-dark.png', _image_upload('old-dark.png', 'PNG'), save=True)
+    original_light_name = decision.proposed_brand_mark_light.name
+    original_dark_name = decision.proposed_brand_mark_dark.name
+    data = _edit_parameters_post_data(decision, brand_mark_dark=_image_upload('replacement-dark.png', 'PNG'))
+    client = Client()
+    client.force_login(author)
+
+    response = client.post(f'/glosowania/parameters/propose/{decision.pk}/', data)
+
+    assert response.status_code == 302
+    decision.refresh_from_db()
+    version = DecyzjaWersja.objects.get(decyzja=decision, version_number=1)
+    assert version.proposed_brand_mark_light and version.proposed_brand_mark_light.storage.exists(version.proposed_brand_mark_light.name)
+    assert version.proposed_brand_mark_dark and version.proposed_brand_mark_dark.storage.exists(version.proposed_brand_mark_dark.name)
+    assert decision.proposed_brand_mark_light.name == original_light_name
+    assert decision.proposed_brand_mark_dark.name != original_dark_name
+    assert decision.proposed_brand_mark_dark.storage.exists(decision.proposed_brand_mark_dark.name)
+    assert not decision.proposed_brand_mark_dark.storage.exists(original_dark_name)
+
+
+@pytest.mark.django_db
+def test_details_page_shows_both_proposed_logo_variants(sample_users, settings, tmp_path):
+    settings.MEDIA_ROOT = tmp_path
+    author = sample_users[0]
+    decision = _parameter_decision_with_logo(author)
+    decision.proposed_brand_mark_dark.save('dark.png', _image_upload('dark.png', 'PNG'), save=True)
+    client = Client()
+    client.force_login(author)
+
+    response = client.get(f'/glosowania/details/{decision.pk}/')
+
+    assert response.status_code == 200
+    content = response.content.decode()
+    assert 'proposedBrandMarkLightModal' in content
+    assert 'proposedBrandMarkDarkModal' in content
+    assert decision.proposed_brand_mark_light.url in content
+    assert decision.proposed_brand_mark_dark.url in content
 
 
 @pytest.mark.django_db
@@ -647,14 +734,14 @@ def test_parameters_propose_rerenders_invalid_uploaded_logo(sample_users, settin
     author = sample_users[0]
     form = ParametersProposalForm()
     data = _parameters_proposal_data(form, 'Upload an invalid logo')
-    data['brand_mark'] = SimpleUploadedFile('logo.png', b'invalid image content', content_type='image/png')
+    data['brand_mark_light'] = SimpleUploadedFile('logo.png', b'invalid image content', content_type='image/png')
     client = Client()
     client.force_login(author)
 
     response = client.post('/glosowania/parameters/propose/', data)
 
     assert response.status_code == 200
-    assert 'brand_mark' in response.context['form'].errors
+    assert 'brand_mark_light' in response.context['form'].errors
     assert not Decyzja.objects.filter(author=author).exists()
 
 

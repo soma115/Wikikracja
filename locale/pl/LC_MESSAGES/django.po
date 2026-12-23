@@ -3171,44 +3171,32 @@ msgid "Why should these parameters change?"
 msgstr "Dlaczego te parametry powinny zostać zmienione?"
 
 #: .\glosowania\forms.py:43
-#, fuzzy
-#| msgid "New logo (optional)"
 msgid "New logo for light theme (optional)"
-msgstr "Nowe logo (opcjonalne)"
+msgstr "Nowe logo dla jasnego motywu (opcjonalne)"
 
 #: .\glosowania\forms.py:45
-#, fuzzy
-#| msgid "PNG only, max 5 MB, any longest side 64-4096 px. Use a transparent background. Automatically resized to 1024×1024 px PNG and applied as the site logo if the referendum is approved."
 msgid "PNG with a transparent background, max 5 MB, longest side 64-4096 px. Shown in the light theme, so darker artwork usually works best. Automatically resized to 1024×1024 px PNG and applied as the site logo if the referendum is approved."
-msgstr "Tylko PNG, maks. 5 MB, dowolny najdłuższy bok 64–4096 px. Użyj przezroczystego tła. Automatycznie skalowane do formatu PNG 1024×1024 px i stosowane jako logo witryny w przypadku zatwierdzenia referendum."
+msgstr "PNG z przezroczystym tłem, maks. 5 MB, najdłuższy bok 64–4096 px. Wyświetlane w jasnym motywie, więc zwykle najlepiej sprawdza się ciemniejsza grafika. Automatycznie skalowane do PNG 1024×1024 px i stosowane jako logo witryny po zatwierdzeniu referendum."
 
 #: .\glosowania\forms.py:50
-#, fuzzy
-#| msgid "Remove the proposed logo"
 msgid "Remove the proposed light-theme logo"
-msgstr "Usuń proponowane logo"
+msgstr "Usuń proponowane logo dla jasnego motywu"
 
 #: .\glosowania\forms.py:50 .\glosowania\forms.py:60
 msgid "This only removes the logo from this referendum; it does not change the current site logo."
 msgstr "Ta operacja usuwa logo tylko z referendum i nie zmienia obecnego logo witryny."
 
 #: .\glosowania\forms.py:53
-#, fuzzy
-#| msgid "New logo (optional)"
 msgid "New logo for dark theme (optional)"
-msgstr "Nowe logo (opcjonalne)"
+msgstr "Nowe logo dla ciemnego motywu (opcjonalne)"
 
 #: .\glosowania\forms.py:55
-#, fuzzy
-#| msgid "PNG only, max 5 MB, any longest side 64-4096 px. Use a transparent background. Automatically resized to 1024×1024 px PNG and applied as the site logo if the referendum is approved."
 msgid "PNG with a transparent background, max 5 MB, longest side 64-4096 px. Shown in the dark theme, so lighter artwork usually works best. Automatically resized to 1024×1024 px PNG and applied as the site logo if the referendum is approved."
-msgstr "Tylko PNG, maks. 5 MB, dowolny najdłuższy bok 64–4096 px. Użyj przezroczystego tła. Automatycznie skalowane do formatu PNG 1024×1024 px i stosowane jako logo witryny w przypadku zatwierdzenia referendum."
+msgstr "PNG z przezroczystym tłem, maks. 5 MB, najdłuższy bok 64–4096 px. Wyświetlane w ciemnym motywie, więc zwykle najlepiej sprawdza się jaśniejsza grafika. Automatycznie skalowane do PNG 1024×1024 px i stosowane jako logo witryny po zatwierdzeniu referendum."
 
 #: .\glosowania\forms.py:60
-#, fuzzy
-#| msgid "Remove the proposed logo"
 msgid "Remove the proposed dark-theme logo"
-msgstr "Usuń proponowane logo"
+msgstr "Usuń proponowane logo dla ciemnego motywu"
 
 #: .\glosowania\forms.py:84
 msgid "allowed range"
@@ -3454,28 +3442,20 @@ msgid "If set, this referendum changes system parameters. Applied when approved.
 msgstr "Jeśli zostanie użyte, referendum zmieni ustawienia systemu. Zmiana zostanie zastosowana po zatwierdzeniu."
 
 #: .\glosowania\models.py:82 .\glosowania\models.py:176
-#, fuzzy
-#| msgid "Proposed logo"
 msgid "Proposed logo for light theme"
-msgstr "Propozycja logo"
+msgstr "Proponowane logo dla jasnego motywu"
 
 #: .\glosowania\models.py:82
-#, fuzzy
-#| msgid "If set, this referendum changes the site logo. Applied when approved."
 msgid "If set, this referendum changes the site logo for the light theme. Applied when approved."
-msgstr "Jeśli zostanie użyte, referendum zmieni logo witryny. Zmiana zostanie zastosowana po zatwierdzeniu."
+msgstr "Jeśli ustawione, referendum zmienia logo witryny dla jasnego motywu. Stosowane po zatwierdzeniu."
 
 #: .\glosowania\models.py:85 .\glosowania\models.py:177
-#, fuzzy
-#| msgid "Proposed logo"
 msgid "Proposed logo for dark theme"
-msgstr "Propozycja logo"
+msgstr "Proponowane logo dla ciemnego motywu"
 
 #: .\glosowania\models.py:85
-#, fuzzy
-#| msgid "If set, this referendum changes the site logo. Applied when approved."
 msgid "If set, this referendum changes the site logo for the dark theme. Applied when approved."
-msgstr "Jeśli zostanie użyte, referendum zmieni logo witryny. Zmiana zostanie zastosowana po zatwierdzeniu."
+msgstr "Jeśli ustawione, referendum zmienia logo witryny dla ciemnego motywu. Stosowane po zatwierdzeniu."
 
 #: .\glosowania\models.py:110
 msgid "draft"
@@ -3836,19 +3816,15 @@ msgstr "Logo"
 
 #: .\glosowania\templates\glosowania\parameters_propose.html:39
 msgid "You can propose a separate logo for the light and the dark theme. If a variant is missing, the other one is used for both themes."
-msgstr ""
+msgstr "Możesz zaproponować osobne logo dla jasnego i ciemnego motywu. Jeśli któregoś wariantu brakuje, w obu motywach używany jest ten drugi."
 
 #: .\glosowania\templates\glosowania\parameters_propose.html:43
-#, fuzzy
-#| msgid "Currently proposed logo:"
 msgid "Currently proposed light-theme logo:"
-msgstr "Obecnie proponowane logo:"
+msgstr "Aktualnie proponowane logo dla jasnego motywu:"
 
 #: .\glosowania\templates\glosowania\parameters_propose.html:54
-#, fuzzy
-#| msgid "Currently proposed logo:"
 msgid "Currently proposed dark-theme logo:"
-msgstr "Obecnie proponowane logo:"
+msgstr "Aktualnie proponowane logo dla ciemnego motywu:"
 
 #: .\glosowania\templates\glosowania\parameters_propose.html:73
 msgid "Create referendum"
@@ -3945,11 +3921,11 @@ msgstr "Znosi przepisy"
 
 #: .\glosowania\templates\glosowania\szczegoly.html:134
 msgid "For light theme:"
-msgstr ""
+msgstr "Dla jasnego motywu:"
 
 #: .\glosowania\templates\glosowania\szczegoly.html:140
 msgid "For dark theme:"
-msgstr ""
+msgstr "Dla ciemnego motywu:"
 
 #: .\glosowania\templates\glosowania\szczegoly.html:159
 msgid "Arguments FOR"
@@ -4085,19 +4061,15 @@ msgstr "Znosi"
 
 #: .\glosowania\views\parameters.py:82
 msgid "Logo for light theme"
-msgstr ""
+msgstr "Logo dla jasnego motywu"
 
 #: .\glosowania\views\parameters.py:82
-#, fuzzy
-#| msgid "Choose files or drag them here"
 msgid "Logo for dark theme"
-msgstr "Wybierz pliki lub przeciągnij je tutaj"
+msgstr "Logo dla ciemnego motywu"
 
 #: .\glosowania\views\parameters.py:86
-#, fuzzy
-#| msgid "Proposed logo removed from this referendum"
 msgid "removed from this referendum"
-msgstr "Proponowane logo usunięto z tego referendum."
+msgstr "usunięte z tego referendum"
 
 #: .\glosowania\views\parameters.py:88
 msgid "new logo"
@@ -6482,18 +6454,16 @@ msgid "Assign this entity to a member or the community."
 msgstr "Przypisz encję członkowi albo całej społeczności."
 
 #: .\site_settings\models.py:14
-#, fuzzy
-#| msgid "Graphic mark (PNG/JPEG/WebP/GIF, max 5 MB, source 64-4096 px). Resized to 1024×1024 px PNG with letterbox and converted to favicon/PWA icons on save."
 msgid "PNG with a transparent background (max 5 MB, source 64-4096 px). Resized to 1024×1024 px PNG with letterbox and converted to favicon/PWA icons on save."
-msgstr "Znak graficzny (PNG/JPEG/WebP/GIF, maks. 5 MB, źródło 64–4096 px). Zmieniono rozmiar na PNG o rozdzielczości 1024×1024 px z czarnymi paskami i przekonwertowano na ikony favicon/PWA podczas zapisywania."
+msgstr "PNG z przezroczystym tłem (maks. 5 MB, źródło 64–4096 px). Przy zapisie skalowane z letterboxem do PNG 1024×1024 px i konwertowane na ikony favicon/PWA."
 
 #: .\site_settings\models.py:34
 msgid "Brand mark for light theme"
-msgstr ""
+msgstr "Logo dla jasnego motywu"
 
 #: .\site_settings\models.py:42
 msgid "Brand mark for dark theme"
-msgstr ""
+msgstr "Logo dla ciemnego motywu"
 
 #: .\site_settings\models.py:47
 msgid "Required signatures"

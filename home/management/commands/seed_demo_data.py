@@ -271,13 +271,12 @@ class Command(BaseCommand):
 
     def _ensure_brand_mark(self):
         settings = SiteParameters.get()
-        if not settings.brand_mark:
-            self._attach_image(settings, "demo-brand-mark.png", "Riverside Commons", (512, 512), field="brand_mark")
+        if not settings.brand_mark_light:
+            self._attach_image(settings, "demo-brand-mark.png", "Riverside Commons", (512, 512), field="brand_mark_light")
 
     def _attach_image(self, instance, filename, label, size, field=None):
         field = field or "avatar"
-        image_field = getattr(instance, field)
-        if image_field:
+        if getattr(instance, field):
             return
         width, height = size
         image = Image.new("RGB", size, (20, 47, 74))
@@ -286,4 +285,8 @@ class Command(BaseCommand):
         draw.text((width * 0.12, height * 0.44), label[:32], fill=(245, 243, 232))
         buffer = BytesIO()
         image.save(buffer, format="PNG")
-        image_field.save(filename, ContentFile(buffer.getvalue()), save=True)
+        # Przypisanie uncommitted pliku + instance.save() pozwala pipeline'om
+        # normalizujacym w save() modelu (np. brand mark) zadzialac — storage save
+        # z save=True commitowalby plik zanim model go obrobi.
+        setattr(instance, field, ContentFile(buffer.getvalue(), name=filename))
+        instance.save()

@@ -13,7 +13,7 @@ from core.utils import build_site_url, user_display_name
 from glosowania.dashboard import get_vote_storage_reliability_context
 from glosowania.forms import ParametersProposalForm
 from glosowania.models import Decyzja, DecyzjaWersja
-from site_settings.models import SiteParameters
+from site_settings.models import BRAND_VARIANTS, SiteParameters
 from site_settings.params import describe_changes, specs_by_category
 
 from .common import _delete_stored_file, _safe_send_vote_state_changed, log
@@ -65,20 +65,27 @@ def parameters_propose(request: HttpRequest, pk: int = None):
         form = ParametersProposalForm(request.POST, request.FILES, decyzja=decyzja)
         if form.is_valid():
             changes = form.changed_parameters()
-            new_logo = form.cleaned_data.get('brand_mark')
-            removes_logo = bool(form.cleaned_data.get('remove_brand_mark'))
-            old_logo = decyzja.proposed_brand_mark if decyzja and decyzja.proposed_brand_mark else None
-            old_logo_name = old_logo.name if old_logo else None
+            new_logos = {variant: form.cleaned_data.get(f'brand_mark_{variant}') for variant in BRAND_VARIANTS}
+            removes_logos = {variant: bool(form.cleaned_data.get(f'remove_brand_mark_{variant}')) for variant in BRAND_VARIANTS}
+            # Capture the existing proposed FieldFiles before mutating the attributes,
+            # so the replaced files can be deleted from the right storage after commit.
+            old_logos = {}
+            for variant in BRAND_VARIANTS:
+                old_file = getattr(decyzja, f'proposed_brand_mark_{variant}') if decyzja else None
+                old_logos[variant] = (old_file, old_file.name) if old_file else (None, None)
             stored_files = []
 
             # Build a human readable change list used as the referendum body.
             # NOTE: the |richtext filter only keeps b/i/u/br/a tags, so we use <br>/<b>.
             rows = describe_changes(changes)
             lines = [f'{html.escape(str(label))}: <b>{html.escape(str(old))}</b> → <b>{html.escape(str(new))}</b>' for label, old, new in rows]
-            if removes_logo and old_logo:
-                lines.append(html.escape(str(_('Proposed logo removed from this referendum'))))
-            elif new_logo or old_logo:
-                lines.append(f'{html.escape(str(_("Logo")))}: <b>{html.escape(str(_("new logo")))}</b>')
+            variant_labels = {'light': _('Logo for light theme'), 'dark': _('Logo for dark theme')}
+            for variant in BRAND_VARIANTS:
+                label = html.escape(str(variant_labels[variant]))
+                if removes_logos[variant] and old_logos[variant][0]:
+                    lines.append(f'{label}: {html.escape(str(_("removed from this referendum")))}')
+                elif new_logos[variant] or old_logos[variant][0]:
+                    lines.append(f'{label}: <b>{html.escape(str(_("new logo")))}</b>')
             tresc = str(_('Proposed change of system parameters:')) + '<br>' + '<br>'.join(lines)
 
             try:
@@ -98,30 +105,41 @@ def parameters_propose(request: HttpRequest, pk: int = None):
                             znosi=decyzja.znosi,
                             proposed_parameters=decyzja.proposed_parameters,
                         )
-                        if old_logo:
-                            with old_logo.open('rb') as source:
-                                version.proposed_brand_mark.save(old_logo_name.rsplit('/', 1)[-1], File(source), save=False)
-                            stored_files.append((version.proposed_brand_mark.storage, version.proposed_brand_mark.name))
-                            version.save(update_fields=['proposed_brand_mark'])
+                        version_update_fields = []
+                        for variant in BRAND_VARIANTS:
+                            old_file, old_name = old_logos[variant]
+                            if old_file:
+                                version_field = getattr(version, f'proposed_brand_mark_{variant}')
+                                with old_file.open('rb') as source:
+                                    version_field.save(old_name.rsplit('/', 1)[-1], File(source), save=False)
+                                stored_files.append((version_field.storage, version_field.name))
+                                version_update_fields.append(f'proposed_brand_mark_{variant}')
+                        if version_update_fields:
+                            version.save(update_fields=version_update_fields)
 
                     decyzja.tresc = tresc
                     decyzja.uzasadnienie = form.cleaned_data['uzasadnienie']
                     decyzja.znosi = form.cleaned_data['znosi']
                     decyzja.proposed_parameters = changes
-                    if new_logo:
-                        decyzja.proposed_brand_mark.save(new_logo.name.rsplit('/', 1)[-1], new_logo, save=False)
-                        stored_files.append((decyzja.proposed_brand_mark.storage, decyzja.proposed_brand_mark.name))
-                    elif removes_logo:
-                        decyzja.proposed_brand_mark = None
+                    for variant in BRAND_VARIANTS:
+                        decision_field = getattr(decyzja, f'proposed_brand_mark_{variant}')
+                        if new_logos[variant]:
+                            decision_field.save(new_logos[variant].name.rsplit('/', 1)[-1], new_logos[variant], save=False)
+                            stored_files.append((decision_field.storage, decision_field.name))
+                        elif removes_logos[variant]:
+                            setattr(decyzja, f'proposed_brand_mark_{variant}', None)
                     decyzja.save()
             except Exception:
                 for storage, name in stored_files:
                     _delete_stored_file(storage, name)
                 raise
 
-            new_logo_name = decyzja.proposed_brand_mark.name if decyzja.proposed_brand_mark else None
-            if old_logo and old_logo_name != new_logo_name:
-                transaction.on_commit(lambda: _delete_stored_file(old_logo.storage, old_logo_name))
+            for variant in BRAND_VARIANTS:
+                old_file, old_name = old_logos[variant]
+                current = getattr(decyzja, f'proposed_brand_mark_{variant}')
+                current_name = current.name if current else None
+                if old_file and old_name != current_name:
+                    transaction.on_commit(lambda f=old_file, n=old_name: _delete_stored_file(f.storage, n))
 
             if pk is None:
                 log.info(f'New parameters referendum {decyzja.id} added by {request.user} changes={changes}')

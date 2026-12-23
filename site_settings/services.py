@@ -55,35 +55,72 @@ def normalize_brand_mark(file, *, target_name='brand_mark.png'):
     return InMemoryUploadedFile(output, field_name='brand_mark', name=target_name, content_type='image/png', size=len(output.getvalue()), charset=None)
 
 
+def _variant_source_path(site_settings, variant):
+    """Ścieżka źródła derivatives dla wariantu — z fallbackiem na drugi wariant.
+
+    Fallback jest wypiekany w generowane pliki, więc konsumenci (favicon linki,
+    manifest, logo na stronie) nie muszą znać logiki fallbacku; każdy zapis
+    singletona regeneruje derivatives z bieżącego stanu.
+    """
+    from site_settings.models import BRAND_VARIANTS, brand_mark_field_name
+
+    for candidate in (variant, *(v for v in BRAND_VARIANTS if v != variant)):
+        field_file = getattr(site_settings, brand_mark_field_name(candidate))
+        if field_file:
+            try:
+                if os.path.isfile(field_file.path):
+                    return field_file.path
+            except (ValueError, OSError):
+                continue
+    return None
+
+
 def regenerate_brand_derivatives(site_settings):
-    """Generuje favicon.ico + apple-touch-icon + PWA icons z brand_mark."""
-    if not site_settings.brand_mark:
-        return
+    """Generuje per wariant (light/dark) favicon.ico + apple-touch-icon + PWA icons.
 
-    derived_dir = os.path.join(settings.MEDIA_ROOT, DERIVED_SUBDIR)
-    os.makedirs(derived_dir, exist_ok=True)
+    Brakujący wariant dostaje derivatives drugiego wariantu (fallback)."""
+    from site_settings.models import BRAND_VARIANTS
 
-    with Image.open(site_settings.brand_mark.path) as img:
-        # konwersja na RGBA chroni przed plikami bez alpha (np. JPG) — derivatives zawsze z przezroczystością
-        rgba = img.convert('RGBA')
+    for variant in BRAND_VARIANTS:
+        source_path = _variant_source_path(site_settings, variant)
+        variant_dir = os.path.join(settings.MEDIA_ROOT, DERIVED_SUBDIR, variant)
+        if source_path is None:
+            continue
+        os.makedirs(variant_dir, exist_ok=True)
 
-        for filename, size in PNG_DERIVATIVES.items():
-            resized = rgba.resize((size, size), Image.Resampling.LANCZOS)
-            resized.save(os.path.join(derived_dir, filename), format='PNG')
+        with Image.open(source_path) as img:
+            # konwersja na RGBA chroni przed plikami bez alpha (np. JPG) — derivatives zawsze z przezroczystością
+            rgba = img.convert('RGBA')
 
-        # multi-size ICO — Pillow natywnie generuje wszystkie rozmiary z listy
-        rgba.save(os.path.join(derived_dir, 'favicon.ico'), format='ICO', sizes=FAVICON_SIZES)
+            for filename, size in PNG_DERIVATIVES.items():
+                resized = rgba.resize((size, size), Image.Resampling.LANCZOS)
+                resized.save(os.path.join(variant_dir, filename), format='PNG')
+
+            # multi-size ICO — Pillow natywnie generuje wszystkie rozmiary z listy
+            rgba.save(os.path.join(variant_dir, 'favicon.ico'), format='ICO', sizes=FAVICON_SIZES)
 
 
 def cleanup_brand_derivatives(site_settings):
-    """Usuwa wygenerowane derivatives faviconu/PWA z dysku — wołane gdy brand_mark zostaje wyczyszczony."""
+    """Usuwa wygenerowane derivatives faviconu/PWA z dysku — wołane gdy brand marki zostają wyczyszczone.
+
+    Sprząta też legacy płaski układ (bez podkatalogów per wariant) sprzed dwuwariantowego logo."""
+    from site_settings.models import BRAND_VARIANTS
+
     derived_dir = os.path.join(settings.MEDIA_ROOT, DERIVED_SUBDIR)
-    if not os.path.isdir(derived_dir):
-        return
     for filename in (*PNG_DERIVATIVES.keys(), 'favicon.ico'):
-        path = os.path.join(derived_dir, filename)
-        if os.path.isfile(path):
-            os.remove(path)
+        legacy_path = os.path.join(derived_dir, filename)
+        if os.path.isfile(legacy_path):
+            os.remove(legacy_path)
+    for variant in BRAND_VARIANTS:
+        variant_dir = os.path.join(derived_dir, variant)
+        if not os.path.isdir(variant_dir):
+            continue
+        for filename in (*PNG_DERIVATIVES.keys(), 'favicon.ico'):
+            path = os.path.join(variant_dir, filename)
+            if os.path.isfile(path):
+                os.remove(path)
+        if not os.listdir(variant_dir):
+            os.rmdir(variant_dir)
 
 
 def get_branding_version(site_settings):

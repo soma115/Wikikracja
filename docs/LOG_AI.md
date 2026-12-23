@@ -2,6 +2,19 @@
 
 {% raw %}
 
+## 2026-12-23: Dwuwariantowe logo (jasny/ciemny motyw) w referendum parametrów
+
+- **Zakres:** `site_settings` (model, normalizacja, pochodne, aplikowanie), `glosowania` (model decyzji, formularz, widok, szablony), wyświetlanie (`_brand_mark.html`, favicon w `base.html`, manifest PWA, ikony powiadomień), testy, tłumaczenia i dokumentacja.
+- **Przyczyna:** użytkownik chciał móc zaproponować w referendum osobne wersje logo dla jasnego i ciemnego motywu, żeby znak dobrze wyglądał w obu — zarówno na stronie, jak i jako favicon zgodny z motywem przeglądarki. SVG odrzucono na etapie planu: jednolity pipeline PNG wystarcza, a przezroczyste tło pozostaje zaleceniem w tekstach pomocy.
+- **Co się zmieniło:**
+  - `SiteParameters.brand_mark` przemianowane na `brand_mark_light` i uzupełnione o `brand_mark_dark` (analogicznie `Decyzja.proposed_brand_mark_*` i `DecyzjaWersja`); istniejące logo staje się automatycznie wariantem jasnym, więc wygląd strony nie zmienia się ani na chwilę — brakujący wariant dziedziczy wszystko po drugim;
+  - pochodne (favicon.ico, apple-touch-icon, ikony PWA) generowane są per wariant do `site_branding/derived/light/` i `derived/dark/` z dziedziczeniem fallbacku;
+  - formularz referendum ma dwa niezależne pola uploadu z podglądem i checkboxem usunięcia per wariant, a zatwierdzenie aplikuje warianty niezależnie;
+  - na stronie renderowane są oba warianty jako dwa `<img>`, a CSS przełącza widoczność po `[data-theme]`, więc logo reaguje na ręczny wybór motywu, nie tylko na `prefers-color-scheme`; favicon używa dwóch `<link>` z `media="(prefers-color-scheme: ...)"`; konteksty bez motywu (apple-touch-icon, manifest, e-maile, push) kanonicznie biorą wariant jasny z fallbackiem do ciemnego;
+  - przy okazji naprawiono pre-istniejący wyciek plików: każdy `save()` singletona parametrów (także przy referendum bez logo) normalizował znormalizowany już plik ponownie, co przez kolizję nazw zostawiało na dysku kolejną sierotę z rosnącym sufiksem; teraz normalizacja dotyczy wyłącznie świeżo wgranych (uncommitted) plików, a `apply_brand_mark` i seed przypisują `ContentFile` zamiast commitować plik obok pipeline'u.
+- **Weryfikacja:** testy `site_settings` i `glosowania` zielone z nowym pokryciem dwuwariantowości (niezależne aplikowanie wariantów, fallback pochodnych, przełączanie w HTML); regression scan, UI guard i kontrola wygenerowanego CSS zielone; `npm run build:css` przebudowany.
+- **Spodziewany efekt:** instancje mogą mieć logo czytelne w obu motywach bez ręcznej podmiany plików, a favicon podąża za motywem przeglądarki; katalog `site_branding` nie rośnie już przy każdym referendum parametrów.
+
 ## 2026-12-23: Układ Meetings — sterowanie nad czatem, embedded chat bez separatora
 
 - **Zakres:** szablon strony `meetings` oraz partial `chat/_embedded_chat.html`.
@@ -46,9 +59,9 @@
 ## 2026-12-22: Adaptacyjne dzielenie wadliwych partii transkrypcji
 
 - **Zakres:** wygładzanie transkrypcji NVIDIA w `meetings`, testy regresji oraz dokumentacja audio.
-- **Przyczyna:** test produkcyjnego dokumentu na instancji 1 pokazał trwałe zgubienie jednego z 19 wpisów partii (`expected_entries=19`, `returned_entries=18`) mimo trzech prób z instrukcją korekcyjną. Samo ponawianie identycznego wejścia nie wystarczało, a dokument pozostawał niezmieniony.
+- **Przyczyna:** kontrolowany test dokumentu na instancji 1 pokazał trwałe zgubienie jednego z 19 wpisów partii (`expected_entries=19`, `returned_entries=18`) mimo trzech prób z instrukcją korekcyjną. Samo ponawianie identycznego wejścia nie wystarczało, a dokument pozostawał niezmieniony.
 - **Co się zmieniło:** po wyczerpaniu zwykłych prób błąd niezgodnej liczby zwróconych wpisów powoduje rekurencyjne, ograniczone do dwóch poziomów podzielenie wyłącznie wadliwej partii na połowy. Każda podpartia nadal przechodzi pełną walidację liczby, kolejności, kształtu i długości wpisów, więc mechanizm nie osłabia zasad anty-halucynacyjnych ani nie zmienia atomowego zapisu dokumentu. Diagnostyka została rozszerzona o `split_path` oraz `global_first_entry_index`, nadal bez treści transkrypcji i nazwisk uczestników.
-- **Weryfikacja:** 22/22 testów `meetings/tests/test_transcription_analysis.py` przechodzi na `zzz.test_settings`, w tym sukces po podziale partii 4 wpisów na dwie podpartie oraz zachowanie zagnieżdżonej ścieżki i globalnego indeksu w terminalnym błędzie, a także ograniczenie głębokości podziału.
+- **Weryfikacja:** 22/22 testów `meetings/tests/test_transcription_analysis.py` przechodzi na `zzz.test_settings`, w tym sukces po podziale partii 4 wpisów na dwie podpartie oraz zachowanie zagnieżdżonej ścieżki i globalnego indeksu w terminalnym błędzie, a także ograniczenie głębokości podziału. Test end-to-end na instancji 1 dla postu 13 (`transkrypcje-2026-12-21`) zakończył się `status=analyzed`, dokument otrzymał sekcję analizy, a manualny przegląd użytkownika uznał jakość parafrazy za akceptowalną.
 - **Spodziewany efekt:** sporadyczne zgubienie pojedynczego wpisu w długiej partii nie powinno już przerywać całego nocnego przetwarzania; koszt dodatkowych wywołań NVIDIA powstaje tylko dla partii, która rzeczywiście nie przechodzi walidacji.
 
 ## 2026-12-22: Pomijanie powiadomień czatu dla nieaktywnych odbiorców

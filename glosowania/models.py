@@ -78,8 +78,21 @@ class Decyzja(ChatRoomModel, models.Model):
     proposed_parameters = models.JSONField(
         null=True, blank=True, editable=False, verbose_name=_('Proposed system parameters'), help_text=_('If set, this referendum changes system parameters. Applied when approved.')
     )
-    proposed_brand_mark = models.ImageField(
-        upload_to='site_branding/proposed/', null=True, blank=True, editable=False, verbose_name=_('Proposed logo'), help_text=_('If set, this referendum changes the site logo. Applied when approved.')
+    proposed_brand_mark_light = models.ImageField(
+        upload_to='site_branding/proposed/',
+        null=True,
+        blank=True,
+        editable=False,
+        verbose_name=_('Proposed logo for light theme'),
+        help_text=_('If set, this referendum changes the site logo for the light theme. Applied when approved.'),
+    )
+    proposed_brand_mark_dark = models.ImageField(
+        upload_to='site_branding/proposed/',
+        null=True,
+        blank=True,
+        editable=False,
+        verbose_name=_('Proposed logo for dark theme'),
+        help_text=_('If set, this referendum changes the site logo for the dark theme. Applied when approved.'),
     )
 
     def __str__(self):
@@ -170,7 +183,8 @@ class DecyzjaWersja(models.Model):
     uzasadnienie = models.TextField(max_length=4000, null=True)
     znosi = models.CharField(max_length=50, null=True, blank=True)
     proposed_parameters = models.JSONField(null=True, blank=True, editable=False, verbose_name=_('Proposed system parameters'))
-    proposed_brand_mark = models.ImageField(upload_to='site_branding/proposed/versions/', null=True, blank=True, editable=False, verbose_name=_('Proposed logo'))
+    proposed_brand_mark_light = models.ImageField(upload_to='site_branding/proposed/versions/', null=True, blank=True, editable=False, verbose_name=_('Proposed logo for light theme'))
+    proposed_brand_mark_dark = models.ImageField(upload_to='site_branding/proposed/versions/', null=True, blank=True, editable=False, verbose_name=_('Proposed logo for dark theme'))
 
     class Meta:
         ordering = ['version_number']

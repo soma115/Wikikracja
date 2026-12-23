@@ -332,7 +332,8 @@ def manifest(request):
     """Serve dynamic PWA manifest JSON"""
     ss = SiteParameters.get()
     if ss.has_brand_derivatives():
-        derived_url = settings.MEDIA_URL + 'site_branding/derived/'
+        # Theme-unaware context: the light-theme variant is the canonical PWA icon.
+        derived_url = settings.MEDIA_URL + 'site_branding/derived/light/'
         version_q = f'?v={get_branding_version(ss)}'
         favicon_src = derived_url + 'favicon.ico' + version_q
         icon_192_src = derived_url + 'icon-192.png' + version_q

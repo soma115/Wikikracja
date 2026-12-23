@@ -79,7 +79,7 @@ def edit(request: HttpRequest, pk: int):
         return redirect('glosowania:details', pk)
 
     # Parameter referenda use a dedicated form pre-filled with proposed values.
-    if decision.proposed_parameters is not None or decision.proposed_brand_mark:
+    if decision.proposed_parameters is not None or decision.proposed_brand_mark_light or decision.proposed_brand_mark_dark:
         return redirect('glosowania:parameters_edit', pk)
 
     if request.method == 'POST':
