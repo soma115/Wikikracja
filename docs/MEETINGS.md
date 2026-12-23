@@ -9,6 +9,12 @@ się na istniejącym globalnym pokoju audio obywateli, a stan efemeryczny
 
 ## Strona `/meetings/`
 
+Układ dwukolumnowy włącza się od breakpointu xl (1200 px): lewa, szersza
+kolumna mieści kolejno sterowanie spotkaniem, aktualny temat, działania
+w realizacji i uczestników rozmowy głosowej; prawa kolumna to wyłącznie
+czat spotkania (embedded z `flush` i `tall`). Poniżej xl wszystko układa
+się w jedną kolumnę, a czat renderuje na pełnej szerokości pod kartami.
+
 - **Aktualny temat** — karta z omawianym działaniem (tytuł, autor zmiany,
   czas zmiany, link do działania) oraz lista aktywnych działań
   w realizacji z przyciskami „Omów teraz".
