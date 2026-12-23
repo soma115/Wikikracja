@@ -9458,9 +9458,13 @@ body.tw-chat-page .tw-main-area {
 }
 
 @container chat-messages (max-width: 340px) {
+  /* Hard state override: the timestamp component rule chains four classes,
+       so plain display:none loses regardless of source order — hiding
+       must always win in the narrow-container state. */
+
   .tw-message-timestamp,
     .tw-username-name {
-    display: none;
+    display: none !important;
   }
 }
 

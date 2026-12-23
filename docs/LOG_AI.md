@@ -2,6 +2,13 @@
 
 {% raw %}
 
+## 2026-12-23: Naprawa ukrywania godziny w wąskim czacie (specyficzność)
+
+- **Zakres:** reguła `@container chat-messages` w `tailwind.css`.
+- **Przyczyna:** godzina nadal się łamała — reguła komponentu `.tw-chat-message .tw-chat-message-content .tw-chat-message-header .tw-message-timestamp` ma specyficzność czterech klas i zawsze wygrywała z `display: none` w zapytaniu kontenera (sam `@container` specyficzności nie dodaje). Nazwisko znikało, bo nie miało konkurencyjnej reguły — co potwierdziło diagnozę na zrzucie użytkownika.
+- **Co się zmieniło:** ukrywanie jako twarde nadpisanie stanu `display: none !important` — dozwolony wyjątek, bo wąski kontener jest stanem, który musi zawsze wygrywać z wyglądem komponentu.
+- **Weryfikacja:** build CSS zawiera regułę z `!important`; komentarz znormalizowany do ASCII po korupcji znaku wielobajtowego.
+
 ## 2026-12-23: Wąski czat ukrywa godzinę i nazwisko autora
 
 - **Zakres:** szablon wiadomości `templates.js`, style czatu w `tailwind.css`.
