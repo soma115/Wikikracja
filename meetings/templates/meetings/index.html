@@ -9,77 +9,6 @@
   <div class="tw-grid tw-grid-cols-1 lg:tw-grid-cols-3 tw-gap-4">
     <div class="lg:tw-col-span-2 tw-flex tw-flex-col tw-gap-4">
 
-      {# ── CURRENT TOPIC ── #}
-      <div class="tw-card" data-meeting-topic-card>
-        <div class="tw-card-header">
-          <i class="fas fa-bullseye tw-me-1" aria-hidden="true"></i>{% trans 'Current topic' %}
-        </div>
-        <div class="tw-card-body">
-          <div data-meeting-topic-empty{% if topic %} class="tw-d-none"{% endif %}>
-            <p class="tw-text-muted tw-mb-0">{% trans 'No activity is being discussed right now.' %}</p>
-          </div>
-          <div data-meeting-topic-current{% if not topic %} class="tw-d-none"{% endif %}>
-            <a href="{{ topic.url|default:'#' }}" data-meeting-topic-link class="tw-text-lg tw-font-semibold tw-no-underline"><span data-meeting-topic-title>{{ topic.title }}</span></a>
-            <div class="tw-text-muted tw-text-sm tw-mt-1">
-              {% trans 'Set by' %} <span data-meeting-topic-set-by>{{ topic.set_by_display_name }}</span>
-              · <span data-meeting-topic-set-at>{{ topic.set_at }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {# ── PARTICIPANTS ── #}
-      <div class="tw-card" data-meeting-participants-card
-           data-label-you="{% trans 'you' %}"
-           data-label-floor="{% trans 'has the floor' %}"
-           data-label-mic-on="{% trans 'Microphone on' %}"
-           data-label-mic-off="{% trans 'Microphone off' %}"
-           data-label-mic-blocked="{% trans 'Microphone is muted because someone else has the floor' %}"
-           data-presence-url="{% url 'meetings:presence' %}">
-        <div class="tw-card-header">
-          <i class="fas fa-users tw-me-1" aria-hidden="true"></i>{% trans 'Voice conversation participants' %}
-        </div>
-        <div class="tw-card-body">
-          <ul class="tw-list-none tw-p-0 tw-m-0 tw-flex tw-flex-col tw-gap-1" data-meeting-participants></ul>
-          <p class="tw-text-muted tw-mb-0" data-meeting-participants-empty>{% trans 'Nobody is in the voice conversation yet.' %}</p>
-        </div>
-      </div>
-
-      {# ── TOPIC CANDIDATES ── #}
-      <div class="tw-card">
-        <div class="tw-card-header">
-          <i class="fas fa-bolt tw-me-1" aria-hidden="true"></i>{% trans 'Activities in realization' %}
-        </div>
-        <div class="tw-card-body">
-          {% if topic_candidates %}
-          <ul class="tw-list-none tw-p-0 tw-m-0 tw-flex tw-flex-col tw-gap-2" data-meeting-topic-candidates>
-            {% for task in topic_candidates %}
-            <li class="tw-flex tw-items-center tw-justify-between tw-gap-2 tw-flex-wrap" data-meeting-topic-candidate data-task-id="{{ task.pk }}">
-              <a href="{% url 'tasks:detail' pk=task.pk %}" class="tw-no-underline tw-flex-1 tw-min-w-0 tw-break-words">{{ task.title }}</a>
-              <button type="button" class="tw-btn tw-btn-sm tw-btn-primary tw-flex-none"
-                      data-meeting-topic-set
-                      data-task-id="{{ task.pk }}"
-                      {% if not can_change_topic %}disabled{% endif %}
-                      title="{% trans 'Discuss this activity now' %}"
-                      aria-label="{% trans 'Discuss this activity now' %}">
-                <i class="fas fa-microphone-lines" aria-hidden="true"></i>
-                <span class="tw-ms-1">{% trans 'Discuss now' %}</span>
-              </button>
-            </li>
-            {% endfor %}
-          </ul>
-          <p class="tw-text-muted tw-text-sm tw-mt-2 tw-mb-0{% if can_change_topic %} tw-d-none{% endif %}" data-meeting-topic-permission-hint>
-            {% trans 'Join the group conversation to switch the discussed activity.' %}
-          </p>
-          {% else %}
-          {% include 'home/includes/empty_state.html' with compact=True icon='fa-bolt' title=_('No activities in realization') %}
-          {% endif %}
-        </div>
-      </div>
-    </div>
-
-    {# ── MEETING CONTROLS + CHAT ── #}
-    <div class="lg:tw-col-span-1 tw-flex tw-flex-col tw-gap-4">
       {# ── MEETING CONTROLS ── #}
       <div class="tw-card">
         <div class="tw-card-header">
@@ -132,6 +61,78 @@
         </div>
       </div>
 
+
+      {# ── CURRENT TOPIC ── #}
+      <div class="tw-card" data-meeting-topic-card>
+        <div class="tw-card-header">
+          <i class="fas fa-bullseye tw-me-1" aria-hidden="true"></i>{% trans 'Current topic' %}
+        </div>
+        <div class="tw-card-body">
+          <div data-meeting-topic-empty{% if topic %} class="tw-d-none"{% endif %}>
+            <p class="tw-text-muted tw-mb-0">{% trans 'No activity is being discussed right now.' %}</p>
+          </div>
+          <div data-meeting-topic-current{% if not topic %} class="tw-d-none"{% endif %}>
+            <a href="{{ topic.url|default:'#' }}" data-meeting-topic-link class="tw-text-lg tw-font-semibold tw-no-underline"><span data-meeting-topic-title>{{ topic.title }}</span></a>
+            <div class="tw-text-muted tw-text-sm tw-mt-1">
+              {% trans 'Set by' %} <span data-meeting-topic-set-by>{{ topic.set_by_display_name }}</span>
+              · <span data-meeting-topic-set-at>{{ topic.set_at }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {# ── TOPIC CANDIDATES ── #}
+      <div class="tw-card">
+        <div class="tw-card-header">
+          <i class="fas fa-bolt tw-me-1" aria-hidden="true"></i>{% trans 'Activities in realization' %}
+        </div>
+        <div class="tw-card-body">
+          {% if topic_candidates %}
+          <ul class="tw-list-none tw-p-0 tw-m-0 tw-flex tw-flex-col tw-gap-2" data-meeting-topic-candidates>
+            {% for task in topic_candidates %}
+            <li class="tw-flex tw-items-center tw-justify-between tw-gap-2 tw-flex-wrap" data-meeting-topic-candidate data-task-id="{{ task.pk }}">
+              <a href="{% url 'tasks:detail' pk=task.pk %}" class="tw-no-underline tw-flex-1 tw-min-w-0 tw-break-words">{{ task.title }}</a>
+              <button type="button" class="tw-btn tw-btn-sm tw-btn-primary tw-flex-none"
+                      data-meeting-topic-set
+                      data-task-id="{{ task.pk }}"
+                      {% if not can_change_topic %}disabled{% endif %}
+                      title="{% trans 'Discuss this activity now' %}"
+                      aria-label="{% trans 'Discuss this activity now' %}">
+                <i class="fas fa-microphone-lines" aria-hidden="true"></i>
+                <span class="tw-ms-1">{% trans 'Discuss now' %}</span>
+              </button>
+            </li>
+            {% endfor %}
+          </ul>
+          <p class="tw-text-muted tw-text-sm tw-mt-2 tw-mb-0{% if can_change_topic %} tw-d-none{% endif %}" data-meeting-topic-permission-hint>
+            {% trans 'Join the group conversation to switch the discussed activity.' %}
+          </p>
+          {% else %}
+          {% include 'home/includes/empty_state.html' with compact=True icon='fa-bolt' title=_('No activities in realization') %}
+          {% endif %}
+        </div>
+      </div>
+
+      {# ── PARTICIPANTS ── #}
+      <div class="tw-card" data-meeting-participants-card
+           data-label-you="{% trans 'you' %}"
+           data-label-floor="{% trans 'has the floor' %}"
+           data-label-mic-on="{% trans 'Microphone on' %}"
+           data-label-mic-off="{% trans 'Microphone off' %}"
+           data-label-mic-blocked="{% trans 'Microphone is muted because someone else has the floor' %}"
+           data-presence-url="{% url 'meetings:presence' %}">
+        <div class="tw-card-header">
+          <i class="fas fa-users tw-me-1" aria-hidden="true"></i>{% trans 'Voice conversation participants' %}
+        </div>
+        <div class="tw-card-body">
+          <ul class="tw-list-none tw-p-0 tw-m-0 tw-flex tw-flex-col tw-gap-1" data-meeting-participants></ul>
+          <p class="tw-text-muted tw-mb-0" data-meeting-participants-empty>{% trans 'Nobody is in the voice conversation yet.' %}</p>
+        </div>
+      </div>
+    </div>
+
+    {# ── CHAT ── #}
+    <div class="lg:tw-col-span-1 tw-flex tw-flex-col tw-gap-4">
       {% include 'chat/_embedded_chat.html' with flush=True %}
     </div>
   </div>

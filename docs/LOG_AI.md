@@ -2,6 +2,14 @@
 
 {% raw %}
 
+## 2026-12-23: Sterowanie spotkaniem nad aktualnym tematem
+
+- **Zakres:** układ szablonu `meetings/index.html`.
+- **Przyczyna:** karta sterowania była w prawej kolumnie nad czatem, z dala od tematu, a działania w realizacji nie sąsiadowały bezpośrednio z aktualnym tematem.
+- **Co się zmieniło:** lewa kolumna ma kolejność sterowanie spotkaniem → aktualny temat → działania w realizacji → uczestnicy rozmowy głosowej, a prawa kolumna zawiera wyłącznie czat spotkania.
+- **Weryfikacja:** szablon kompiluje się, regression scan i UI guard zielone; testy pozycyjnie niezależne.
+- **Spodziewany efekt:** najważniejsze akcje i kontekst rozmowy sąsiadują ze sobą na górze strony.
+
 ## 2026-12-23: Miniatury nowych obrazów czatu widoczne bez odświeżania
 
 - **Zakres:** potwierdzenie optymistycznej wiadomości w `chat.js` oraz regresyjny test E2E wysyłki załącznika.
