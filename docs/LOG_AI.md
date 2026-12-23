@@ -2,6 +2,13 @@
 
 {% raw %}
 
+## 2026-12-23: Karta sterowania spotkaniem bez paska tytułowego
+
+- **Zakres:** `meetings/index.html`.
+- **Przyczyna:** pasek tytułowy z ikoną i nagłówkiem „Sterowanie spotkaniem" zajmował miejsce bez wartości — guziki są samowystarczalne.
+- **Co się zmieniło:** usunięty `tw-card-header`; karta zawiera wyłącznie guziki i podpowiedź.
+- **Weryfikacja:** szablon kompiluje się; brak referencji w testach.
+
 ## 2026-12-23: Embedded chat przypięty do najnowszej wiadomości przy wejściu
 
 - **Zakres:** `chat-embedded.js` (ładowanie początkowe), test lifecycle.
