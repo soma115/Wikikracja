@@ -2,6 +2,14 @@
 
 {% raw %}
 
+## 2026-12-23: Miniatury nowych obrazów czatu widoczne bez odświeżania
+
+- **Zakres:** potwierdzenie optymistycznej wiadomości w `chat.js` oraz regresyjny test E2E wysyłki załącznika.
+- **Przyczyna:** główny czat renderuje własną wiadomość optymistycznie, zanim serwer przetworzy komendę `send`, więc `<img src="/media/uploads/...">` trafiał do DOM, zanim powstał wiersz `MessageAttachment`. Zabezpieczony endpoint mediów zwraca wtedy 404, przeglądarka oznacza obraz jako uszkodzony i nic już nie powtarza żądania — dopiero odświeżenie strony pokazywało miniaturę, bo wiersz w bazie już istniał.
+- **Co się zmieniło:** po echu serwera z `temp_id` potwierdzona wiadomość odtwarza załączniki z autorytatywnej listy serwera przez istniejący `DomApi.updateMessageAttachments` (ta sama ścieżka co edycja wiadomości). Elementy `<img>` są tworzone ponownie, więc przeglądarka pobiera plik, gdy uprawnienie już istnieje; polityka dostępu do mediów ani protokół uploadu się nie zmieniły. Embedded chat (np. w Meetings) nie renderuje optymistycznie — wiadomość powstaje dopiero z broadcastu serwera po zapisie załączników — więc reprodukcyjny skrypt potwierdził, że nie wymaga poprawki.
+- **Weryfikacja:** nowy test E2E początkowo reprodukował `naturalWidth == 0` i uszkodzoną miniaturę, a po poprawce przechodzi; diagnostyczny przebieg w Chromium i Firefox pokazał krótkie 404 optymistycznego renderu i ponowne żądanie z 200 po potwierdzeniu. Pełny `scripts/run_tests.py` zielony: Ruff lint/format, regression scan, architecture guard, UI guard, kontrola Tailwind, Django check, compilemessages, collectstatic, 1891 testów pytest, 535 testów Jest oraz 74 testy Playwright zaliczone i 19 pominiętych. Uwaga operacyjna: pierwszy przebieg Playwright obniżył test `meetings` wyłącznie środowiskowo — serwer E2E był jednocześnie przeglądany przez użytkownika trwającego w rozmowie głosowej, więc stan pusty uczestników nie mógł się pokazać; pełny zestaw przechodzi na dedykowanym serwerze z czystą, izolowaną bazą Redis.
+- **Spodziewany efekt:** miniaturki obrazów pojawiają się zaraz po potwierdzeniu wysłania wiadomości, bez ręcznego odświeżania strony.
+
 ## 2026-12-23: Wyjaśnienia stanów nieaktywnych jako podpowiedzi obok guzików
 
 - **Zakres:** karta sterowania w `meetings`, kontroler transkrypcji (`transcription.js`), logika screen share w `citizens_list.js`, zasady UI.

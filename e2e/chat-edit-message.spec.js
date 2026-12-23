@@ -96,6 +96,27 @@ test.describe('chat — edycja wiadomości zachowuje treść i załączniki', ()
         expect(text.trim()).toBe(`${original}${appended}`);
     });
 
+    test('desktop: nowo wysłany obraz jest widoczny bez odświeżenia', async ({ page }, testInfo) => {
+        test.skip(testInfo.project.name !== 'desktop-chromium', 'Desktop-only test');
+        await enterFirstRoom(page);
+
+        const text = `E2E Playwright: miniatura nowego obrazu ${Date.now()}`;
+        const input = page.locator('#message-input');
+        await input.click();
+        await input.fill(text);
+        await page.locator('#file-input').setInputFiles(imageFixture);
+        await expect(page.locator('.tw-preview-images .tw-new-attachment')).toHaveCount(1);
+        await page.locator('.tw-send-message').click();
+
+        const message = page.locator('.tw-chat-message.tw-chat-message--own')
+            .filter({ has: page.locator('.tw-msg-text', { hasText: text }) })
+            .last();
+        await expect(message).not.toHaveAttribute('data-temp-id', { timeout: 10000 });
+        const image = message.locator('.tw-attached-image').first();
+        await expect(image).toHaveCount(1, { timeout: 10000 });
+        await expect.poll(async () => image.evaluate(img => img.naturalWidth), { timeout: 10000 }).toBeGreaterThan(0);
+    });
+
     test('desktop: edycja wiadomosci dodaje i usuwa obrazy bez utraty tekstu', async ({ page }, testInfo) => {
         test.skip(testInfo.project.name !== 'desktop-chromium', 'Desktop-only test');
         await enterFirstRoom(page);

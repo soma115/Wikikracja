@@ -1229,6 +1229,9 @@ export async function onReceiveMessages(messages) {
             const pending = msgdiv?.querySelector(`.tw-chat-message[data-temp-id="${message.temp_id}"]`);
             if (pending) {
                 DOM_API.confirmMessage(message.temp_id, message.message_id);
+                if (message.attachments?.images?.length) {
+                    DOM_API.updateMessageAttachments(message.message_id, message.attachments);
+                }
                 const t = pendingTimeouts.get(message.temp_id);
                 if (t) { clearTimeout(t); pendingTimeouts.delete(message.temp_id); }
                 updateRoomListForMessage(message);
