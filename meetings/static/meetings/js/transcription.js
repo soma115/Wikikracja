@@ -1,7 +1,7 @@
 /**
  * @file
- * Meeting transcription: global on/off toggle in the topbar plus per-participant
- * microphone capture. While transcription is active, every connected client
+ * Meeting transcription: global on/off toggle (mounted in the meetings module)
+ * plus per-participant microphone capture. While transcription is active, every connected client
  * records its own published LiveKit microphone track in ~30s WAV segments and
  * uploads them to the backend, which transcribes them (ElevenLabs Scribe by
  * default, NVIDIA Riva NIM as fallback) and appends the text to the daily
@@ -69,13 +69,16 @@ function concatChunks(chunks) {
 }
 
 function initializeTranscription() {
-    const button = document.querySelector('[data-transcription-toggle]');
-    if (!button) return;
+    // Endpoint configuration lives on the hx-preserved <head> script tag: the
+    // recorder must keep working while the user is outside the meetings module,
+    // where the toggle button is not mounted at all.
+    const configScript = document.getElementById('meeting-transcription-script');
+    if (!configScript || window.wkTranscriptionInitialized) return;
+    window.wkTranscriptionInitialized = true;
 
-    const stateUrl = button.dataset.stateUrl;
-    const toggleUrl = button.dataset.toggleUrl;
-    const segmentUrl = button.dataset.segmentUrl;
-    const icon = button.querySelector('[data-transcription-icon]');
+    const stateUrl = configScript.dataset.stateUrl;
+    const toggleUrl = configScript.dataset.toggleUrl;
+    const segmentUrl = configScript.dataset.segmentUrl;
 
     let active = false;
     let configured = false;
@@ -87,23 +90,25 @@ function initializeTranscription() {
     const applyButtonState = () => {
         const canActivate = configured && roomActive;
         const unavailable = !active && !canActivate;
-        const label = active
-            ? button.dataset.labelOn
-            : !configured
-                ? button.dataset.labelUnavailableConfiguration || button.dataset.labelOff
-                : !roomActive
-                    ? button.dataset.labelUnavailableMeeting || button.dataset.labelOff
-                    : button.dataset.labelOff;
-        button.setAttribute('aria-label', label);
-        button.setAttribute('title', label);
-        button.setAttribute('aria-pressed', String(active));
-        button.classList.toggle('tw-btn-primary', !active && !unavailable);
-        button.classList.toggle('tw-btn-secondary', unavailable);
-        button.classList.toggle('tw-btn-success', active);
-        button.classList.toggle('tw-disabled', unavailable);
-        button.classList.toggle('tw-transcription-active', active);
-        icon?.classList.toggle('tw-transcription-blink', active);
-        button.disabled = unavailable;
+        document.querySelectorAll('[data-transcription-toggle]').forEach((button) => {
+            const label = active
+                ? button.dataset.labelOn
+                : !configured
+                    ? button.dataset.labelUnavailableConfiguration || button.dataset.labelOff
+                    : !roomActive
+                        ? button.dataset.labelUnavailableMeeting || button.dataset.labelOff
+                        : button.dataset.labelOff;
+            button.setAttribute('aria-label', label);
+            button.setAttribute('title', label);
+            button.setAttribute('aria-pressed', String(active));
+            button.classList.toggle('tw-btn-primary', !active && !unavailable);
+            button.classList.toggle('tw-btn-secondary', unavailable);
+            button.classList.toggle('tw-btn-success', active);
+            button.classList.toggle('tw-disabled', unavailable);
+            button.classList.toggle('tw-transcription-active', active);
+            button.querySelector('[data-transcription-icon]')?.classList.toggle('tw-transcription-blink', active);
+            button.disabled = unavailable;
+        });
     };
 
     const applyState = (data) => {
@@ -238,8 +243,9 @@ function initializeTranscription() {
         }
     };
 
-    button.addEventListener('click', async () => {
-        if (button.disabled) return;
+    document.addEventListener('click', async (event) => {
+        const button = event.target.closest('[data-transcription-toggle]');
+        if (!button || button.disabled) return;
         button.disabled = true;
         try {
             const response = await fetch(toggleUrl, {
@@ -274,6 +280,9 @@ function initializeTranscription() {
     getSharedWebSocket().subscribeMessages((data) => {
         if (data && data.transcription_state) applyState(data.transcription_state);
         if (data && data.citizens_audio_room_state) applyState(data.citizens_audio_room_state);
+    });
+    document.addEventListener('wk:page-content-loaded', () => {
+        applyButtonState();
     });
     document.addEventListener('visibilitychange', () => {
         if (!document.hidden && recorder) void recorder.context.resume().catch(() => {});

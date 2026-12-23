@@ -1,3 +1,5 @@
+import re
+
 from django.db import transaction
 from django.utils import timezone
 from django.utils.html import escape
@@ -89,6 +91,59 @@ def append_transcription_entry(*, speaker_name, text, when=None, actor=None):
     snippet = transcription_entry_html(local_when.strftime('%H:%M'), speaker_name, text)
     with transaction.atomic():
         post = Post.objects.select_for_update().get(pk=post.pk)
+        post.text = append_transcription_html(post.text, snippet)
+        post.updated_by = actor
+        post.save(update_fields=['text', 'updated_by', 'updated'])
+    return post
+
+
+TRANSCRIPTION_TOPIC_CHAPTER_RE = re.compile(r'<h2\b[^>]*data-transcription-topic="1"[^>]*>(.*?)</h2>', re.IGNORECASE | re.DOTALL)
+TRANSCRIPTION_TOPIC_CHAPTER_TASK_RE = re.compile(r'data-task-id="(\d+)"')
+
+
+def transcription_topic_chapter_html(task_id, task_title, when=None):
+    """Structural chapter heading marking the start of a discussed-activity section.
+
+    Chapters are server-generated only; the transcript parser treats them as
+    structural data rather than participant speech.
+    """
+    when = when or timezone.now()
+    local_when = timezone.localtime(when)
+    label = _('Topic')
+    return f'<h2 data-transcription-topic="1" data-task-id="{int(task_id)}">[{local_when.strftime("%H:%M")}] {escape(str(label))}: {escape(str(task_title))}</h2>'
+
+
+def _last_chapter_task_id(text):
+    """Task id of the final topic chapter before the analysis section, if any."""
+    text = strip_transcription_analysis_section(text or '')
+    last = None
+    for match in TRANSCRIPTION_TOPIC_CHAPTER_RE.finditer(text):
+        task_match = TRANSCRIPTION_TOPIC_CHAPTER_TASK_RE.search(match.group(0))
+        if task_match:
+            last = int(task_match.group(1))
+    return last
+
+
+def append_transcription_topic_chapter(*, task_id, task_title, when=None, actor=None):
+    """Append a topic chapter heading to the daily transcript document.
+
+    Direct repetition of the same topic does not duplicate the heading; returning
+    to an earlier topic after another chapter creates a new chronological chapter.
+    """
+    when = when or timezone.now()
+    local_when = timezone.localtime(when)
+    day = local_when.date()
+    title = _('Meeting transcripts — %(date)s') % {'date': day.strftime('%Y-%m-%d')}
+    slug = _daily_post_slug(day)
+
+    system_category = PostCategory.get_system_category()
+    post, _created = Post.objects.get_or_create(slug=slug, defaults={'title': title, 'text': '', 'visibility': Post.Visibility.GROUP, 'category': system_category, 'author': None})
+
+    snippet = transcription_topic_chapter_html(task_id, task_title, when)
+    with transaction.atomic():
+        post = Post.objects.select_for_update().get(pk=post.pk)
+        if _last_chapter_task_id(post.text) == int(task_id):
+            return post
         post.text = append_transcription_html(post.text, snippet)
         post.updated_by = actor
         post.save(update_fields=['text', 'updated_by', 'updated'])

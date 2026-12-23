@@ -71,7 +71,7 @@ def _task_tab_queryset(qs, user, tab):
     if tab == 'awaiting':
         return qs.filter(status=Task.Status.ACTIVE, phase=Task.Phase.PROPOSAL)
     if tab == 'active':
-        return qs.filter(status=Task.Status.ACTIVE, phase=Task.Phase.REALIZATION)
+        return qs.in_realization()
     return qs.filter(Q(status__in=(Task.Status.COMPLETED, Task.Status.CANCELLED), votes_score__gt=TASK_REJECTION_SCORE) | Q(votes_score__lte=TASK_REJECTION_SCORE))
 
 

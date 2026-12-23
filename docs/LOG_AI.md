@@ -2,6 +2,19 @@
 
 {% raw %}
 
+## 2026-12-23: Moduł Meetings — centrum spotkania z tematem, czatem i kontrolkami mediów
+
+- **Zakres:** realizacja faz 2–6 `docs/PLAN_MEETINGS.md`: strona `/meetings/` z nawigacją, pokój systemowy `meeting` z embedded chatem, bieżący temat spotkania (serwis cache, API, realtime), przeniesienie kontrolek transkrypcji i udostępniania/oglądania ekranu z topbara do modułu, rozdziały tematów w transkrypcji oraz dokumentacja i tłumaczenia.
+- **Przyczyna:** podczas rozmowy grupowej uczestnicy potrzebują przekazywać sobie linki, widzieć aktualnie omawiane działanie i sterować mediami spotkania w jednym miejscu; dotychczas kontrolki spotkania zagracały globalny topbar.
+- **Co się zmieniło:**
+  - strona `/meetings/` (wpis w nawigacji) pokazuje aktualny temat z autorem zmiany i czasem, listę aktywnych działań w realizacji z przyciskami „Omów teraz", kontrolki spotkania i embedded chat pokoju systemowego `meeting`; pokój jest publiczny i domyślnie wyciszony dla nowych użytkowników (`Room.DEFAULT_MUTED_SYSTEM_KEYS`), bo ruch podczas rozmowy byłby zbyt głośny;
+  - bieżący temat to efemeryczny stan cache z monotoniczną wersją (last-write-wins, atomowa mutacja przez blokadę cache); kandydatami są wyłącznie działania `Task.objects.in_realization()` — współdzielona reguła z zakładką „W realizacji"; zmieniać mogą tylko uczestnicy rozmowy głosowej (nowy helper `citizens_audio_user_is_ready`, niezależnie od stanu mikrofonu); broadcast `meeting_topic_state` idzie ustalonym wzorcem: provider initial state + `group_send` na `PRESENCE_GROUP` + cienki relay w konsumencie, bez zależności `chat → meetings`, a payload zawiera wyłącznie display name, nie surowe ID; temat wygasa leniwie przy odczycie, gdy działanie wyjdzie z realizacji;
+  - `transcription.js` pracuje teraz jako kontroler niezależny od DOM: konfiguracja endpointów na tagu skryptu w `<head>`, kliknięcia przez delegację na document, stan synchronizowany do wszystkich zamontowanych przycisków — nagrywanie segmentów trwa bez przerwy poza modułem; część screen share w `citizens_list.js` przestała polegać na początkowych referencjach DOM z `base.html`, a overlay jest route-gated: logiczny stan „otwarty" przetrwuje nawigację boost, ale poza `/meetings/` jest niewidoczny i nieinteraktywny; w topbarze zostały wyłącznie głośnik, mikrofon i wybór mikrofonu;
+  - zmiana tematu podczas aktywnej transkrypcji dopisuje strukturalny nagłówek rozdziału `<h2 data-transcription-topic>` do dziennego dokumentu transkrypcji (także przy starcie transkrypcji z ustawionym tematem); bezpośrednie powtórzenie tematu nie duplikuje nagłówka, a parser i nocne wygładzanie zachowują rozdziały bez przepisywania (sentinel w pipeline analizy);
+  - testy jednostkowe ustawiają zależności środowiskowe jawnie przez `override_settings` — pełny runner izoluje `.env` (`PYTHON_DOTENV_DISABLED`), więc poleganie na devowej konfiguracji LiveKit/ASR czyniło je kruchymi.
+- **Weryfikacja:** pełny `scripts/run_tests.py` zielony: Ruff lint/format, regression scan z lintami, architecture guard, UI guard, kontrola Tailwind, Django check, compilemessages, collectstatic, 1863 testów pytest oraz 523 testów Jest w 68 suitach; nowe testy: 25+3 backend (temat, API, rozdziały, wyciszenie pokoju), 11 Jest UI tematu; Playwright: pełny zestaw zielony — 73 zaliczone i 18 pominiętych, w tym 7/7 nowych testów `meetings.spec.js` na mobile i desktop (render strony, czysty topbar, ciągłość dokumentu przy boost).
+- **Spodziewany efekt:** uczestnicy spotkania mają jedno miejsce do linków, tematu i mediów, wszyscy widzą ten sam omawiany temat w czasie rzeczywistym, a transkrypcja zyskuje czytelne rozdziały chronologii omawianych działań.
+
 ## 2026-12-22: Zamknięcie planu nawigacji boostowanej czatu
 
 - **Zakres:** dokumentacja architektury czatu i audio (`AGENTS.md`, `docs/AUDIO.md`) oraz usunięcie `docs/PLAN_CHAT_HTMX.md`.

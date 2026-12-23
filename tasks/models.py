@@ -33,6 +33,10 @@ class Category(AbstractCategory):
 
 
 class TaskQuerySet(ChatRoomQuerySet):
+    def in_realization(self):
+        """Active activities currently worked on — the canonical 'W realizacji' rule shared with meetings."""
+        return self.filter(status=Task.Status.ACTIVE, phase=Task.Phase.REALIZATION)
+
     def with_metrics(self):
         return self.annotate(
             votes_up=Count("votes", filter=Q(votes__value=TaskVote.Value.UP), distinct=True),

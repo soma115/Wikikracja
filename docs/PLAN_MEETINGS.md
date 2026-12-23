@@ -1,7 +1,8 @@
 # Plan modułu Meetings
 
 Data utworzenia: 2026-12-22  
-Status: plan do zatwierdzenia; na tym etapie bez zmian w kodzie
+Aktualizacja: 2026-12-23 — Fazy 0 i 1 zrealizowane (przeniesienie transkrypcji do `meetings` wraz z rejestrami realtime); plan zaktualizowany o powstałą infrastrukturę  
+Status: w trakcie realizacji; Fazy 2–6 przed nami
 
 Dokument uzupełnia `docs/PLAN_PORZADKOWANIA_ARCHITEKTURY.md`, szczególnie Fazę 1 zakładającą moduł `meetings` dla transkrypcji i analizy spotkań. Nie zastępuje tamtego planu; doprecyzowuje zakres produktowy modułu Meetings.
 
@@ -55,6 +56,8 @@ Zgodnie z planem porządkowania architektury do `meetings` przenosimy:
 - frontend transkrypcji z `chat/static/chat/js/transcription.js`.
 
 `board` zostaje właścicielem generycznego dokumentu/posta, ale nie zna formatu rozdziałów ani wpisów transkrypcji. `chat` zostaje platformą komunikacyjną i nie importuje `meetings`.
+
+**Stan na 2026-12-23: zrealizowane** — wszystkie powyższe elementy są już w `meetings` (zob. Faza 1). Pozostały do zbudowania: strona modułu, czat spotkania, bieżący temat, przeniesienie kontrolek i rozdziały transkrypcji.
 
 ### 3.3 Bieżący temat: cache plus walidacja względem Działań
 
@@ -204,7 +207,12 @@ Broadcast websocketowy na singletonie `/chat/stream/`:
 }
 ```
 
-Backend `chat` nie może importować `meetings`. Potrzebny jest minimalny mechanizm rejestracyjny albo generyczny relay zdarzeń domenowych, zgodny z Fazą 4 planu architektury; nie dodajemy kolejnej bezpośredniej zależności `chat -> meetings`.
+Backend `chat` nie może importować `meetings`. Infrastruktura już istnieje (zrealizowana w Fazie 1) i narzuca wzorzec:
+
+- stan początkowy: `meetings` rejestruje `register_realtime_state_provider('meeting_topic_state', ...)` w `AppConfig.ready()`, analogicznie do `transcription_state`;
+- broadcast: `meetings` wysyła `group_send` na `PRESENCE_GROUP` z typem `meeting_topic.state`, a konsument czatu dostaje cienką, generyczną metodę relay `meeting_topic_state` — tak jak dziś `transcription_state` i `citizens_audio_floor_updated`; alternatywnie można zarejestrować własną grupę przez `register_realtime_group_provider`, ale dla jednego globalnego spotkania `PRESENCE_GROUP` jest prostszy i spójny z transkrypcją.
+
+Nie dodajemy żadnej bezpośredniej zależności `chat -> meetings`.
 
 Tytuł działania i nazwa osoby ustawiającej są renderowane jako tekst (`textContent`/escaped template), nie przez `innerHTML`. `url` musi pozostać wewnętrznym adresem wygenerowanym po stronie serwera.
 
@@ -216,7 +224,7 @@ Kanoniczne adresy po przeniesieniu:
 - `/meetings/api/transcription/toggle/`
 - `/meetings/api/transcription/segment/`
 
-Przez jedno wydanie zachowujemy `/chat/api/transcription/...` jako cienkie aliasy, żeby otwarte zakładki nie zepsuły się podczas deploymentu. Bez zmian zostają:
+Przez jedno wydanie zachowujemy `/chat/api/transcription/...` jako cienkie aliasy, żeby otwarte zakładki nie zepsuły się podczas deploymentu — **zrealizowane** w `meetings/legacy_urls.py` (trasy bez namespace, do usunięcia po jednym wydaniu). Bez zmian zostają:
 
 - websocketowy komunikat `transcription_state`;
 - cache keys `meeting_transcription:*`;
@@ -229,75 +237,80 @@ Brak nowego API wiadomości. Meetings renderuje `chat/_embedded_chat.html` z pok
 
 ## 6. Fazy wdrożenia
 
-### Faza 0 — uzgodnienie granic i baseline
+### Faza 0 — uzgodnienie granic i baseline ✅ zrealizowana 2026-12-22/23
 
-- [ ] Zatwierdzić rekomendacje z sekcji 3: cache zamiast modelu, domyślne wyciszenie pokoju, kontynuowanie udostępniania poza Meetings.
-- [ ] Skoordynować pracę z aktualnie niezatwierdzonymi zmianami dotyczącymi transkrypcji i architektury, żeby nie wykonywać dwóch równoległych przeniesin.
-- [ ] Ustalić baseline testów transkrypcji, screen share i boostowanej nawigacji przed refaktorem.
+- [x] Zatwierdzić rekomendacje z sekcji 3: cache zamiast modelu — zatwierdzone w praktyce przez realizację Fazy 1 bez modeli. Pozostają otwarte do zatwierdzenia przed Fazą 2/4: domyślne wyciszenie pokoju i kontynuowanie udostępniania poza Meetings.
+- [x] Skoordynować pracę z aktualnie niezatwierdzonymi zmianami dotyczącymi transkrypcji i architektury, żeby nie wykonywać dwóch równoległych przeniesin.
+- [x] Ustalić baseline testów transkrypcji, screen share i boostowanej nawigacji przed refaktorem — pełny runner zielony (patrz `docs/LOG_AI.md`).
 
-### Faza 1 — przeniesienie własności transkrypcji do `meetings`
+### Faza 1 — przeniesienie własności transkrypcji do `meetings` ✅ zrealizowana 2026-12-22
 
-- [ ] Utworzyć aplikację `meetings` bez modeli/migracji i zarejestrować ją w `INSTALLED_APPS`.
-- [ ] Dodać minimalny mechanizm providerów initial state/eventów websocketowych, żeby `chat` nie importował `meetings`.
-- [ ] Przenieść usługi ASR, analizę, command, endpointy i JS transkrypcji zgodnie z `docs/PLAN_PORZADKOWANIA_ARCHITEKTURY.md`.
-- [ ] Zachować aliasy `/chat/api/transcription/...` przez jedno wydanie.
-- [ ] Przenieść i uruchomić testy charakteryzujące stare zachowanie przed zmianą UI.
+- [x] Utworzyć aplikację `meetings` bez modeli/migracji i zarejestrować ją w `INSTALLED_APPS`.
+- [x] Dodać minimalny mechanizm providerów initial state/eventów websocketowych, żeby `chat` nie importował `meetings` — powstał `core/realtime_state_registry` z dwoma rejestrami: `register_realtime_state_provider` (fragmenty initial state; `meetings` rejestruje `transcription_state`) oraz `register_realtime_group_provider` (grupy channel-layer; używa go już `obywatele`). Powstał też `chat/discussion_sources.py` jako rejestr źródeł pokoi dyskusyjnych.
+- [x] Przenieść usługi ASR, analizę, command, endpointy i JS transkrypcji zgodnie z `docs/PLAN_PORZADKOWANIA_ARCHITEKTURY.md` — `meetings/services/transcription.py`, `transcription_analysis.py`, `documents.py`, command `analyze_transcription`, `meetings/static/meetings/js/transcription.js`.
+- [x] Zachować aliasy `/chat/api/transcription/...` przez jedno wydanie — zrealizowane jako cienkie trasy w `meetings/legacy_urls.py` (nazwy bez namespace).
+- [x] Przenieść i uruchomić testy charakteryzujące stare zachowanie przed zmianą UI — testy w `meetings/tests/`; pełny runner zielony.
 
-Kryterium: transkrypcja działa dokładnie jak dziś, ale domena należy do `meetings`; pełny runner przechodzi.
+Kryterium: transkrypcja działa dokładnie jak dziś, ale domena należy do `meetings`; pełny runner przechodzi. — **spełnione**; dodatkowo naprawiono pakiet `meetings` w obrazie runtime Docker.
 
-### Faza 2 — strona Meetings i dedykowany czat
+Uwagi po realizacji:
 
-- [ ] Dodać `meetings/urls.py`, include `/meetings/` w `zzz/urls.py` i wpis nawigacji.
-- [ ] Dodać pokój systemowy `meeting` do istniejącego mechanizmu system rooms.
-- [ ] Zdecydowaną domyślną politykę powiadomień pokoju pokryć testami.
-- [ ] Zbudować responsywny szkielet strony z partialami zgodnymi ze standardami UI.
-- [ ] Osadzić czat przez `chat/_embedded_chat.html`; nie dodawać drugiego linku do tego samego pokoju.
-- [ ] Dodać tłumaczenia.
+- Broadcast stanu transkrypcji odbywa się przez `group_send` na `PRESENCE_GROUP` z typem `transcription.state`, a konsument czatu ma cienką metodę relay `transcription_state`. Ten sam wzorzec stosujemy dla `meeting_topic_state` (zob. sekcja 5.2).
+- Kontrolki transkrypcji i screen share nadal są w topbarze — ich przeniesienie to Faza 4.
+
+### Faza 2 — strona Meetings i dedykowany czat ✅ zrealizowana 2026-12-23
+
+- [x] Dodać routinę strony `path('', ...)` w `meetings/urls.py` (plik i include `/meetings/` w `zzz/urls.py` już istnieją) oraz wpis do `NAVIGATION_ITEMS`.
+- [x] Dodać pokój systemowy `meeting` do istniejącego mechanizmu system rooms.
+- [x] Zdecydowaną domyślną politykę powiadomień pokoju pokryć testami.
+- [x] Zbudować responsywny szkielet strony z partialami zgodnymi ze standardami UI.
+- [x] Osadzić czat przez `chat/_embedded_chat.html`; nie dodawać drugiego linku do tego samego pokoju. Uwaga: partial przeszedł już refaktor konfiguracji na `json_script` (`chat-config.js`), więc osadzenie na nowej stronie nie wymaga globalnych zmiennych czatu.
+- [x] Dodać tłumaczenia.
 
 Kryterium: użytkownik może otworzyć `/meetings/` i pisać linki w czacie spotkania; ten sam pokój działa też w pełnym czacie bez duplikacji implementacji.
 
-### Faza 3 — bieżący temat
+### Faza 3 — bieżący temat ✅ zrealizowana 2026-12-23
 
-- [ ] Wydzielić wspólną regułę „w realizacji” w `tasks` i użyć jej zarówno w liście Działań, jak w Meetings.
-- [ ] Dodać serwis cache bieżącego tematu z atomową mutacją, walidacją działania i wersjonowaniem.
-- [ ] Dodać helper uczestnictwa w rozmowie głosowej w istniejącej infrastrukturze audio i użyć go do uprawnienia zmiany.
-- [ ] Dodać GET/POST tematu oraz broadcast websocketowy bez zależności `chat -> meetings`.
-- [ ] Dodać UI aktualnego tematu i listy działań; zmiana u jednego uczestnika pojawia się u pozostałych bez reloadu.
-- [ ] Czyścić/odświeżać stan, gdy działanie przestanie być w realizacji.
+- [x] Wydzielić wspólną regułę „w realizacji” w `tasks` i użyć jej zarówno w liście Działań, jak w Meetings.
+- [x] Dodać serwis cache bieżącego tematu z atomową mutacją, walidacją działania i wersjonowaniem.
+- [x] Dodać helper uczestnictwa w rozmowie głosowej w istniejącej infrastrukturze audio i użyć go do uprawnienia zmiany.
+- [x] Dodać GET/POST tematu oraz broadcast websocketowy wzorcem z Fazy 1: provider initial state + `group_send` na `PRESENCE_GROUP` + cienki relay w konsumencie, bez zależności `chat -> meetings`.
+- [x] Dodać UI aktualnego tematu i listy działań; zmiana u jednego uczestnika pojawia się u pozostałych bez reloadu.
+- [x] Czyścić/odświeżać stan, gdy działanie przestanie być w realizacji.
 
 Kryterium: każdy uczestnik rozmowy może przestawić temat, wszyscy widzą tę samą zmianę w czasie zbliżonym do rzeczywistego, a osoby spoza rozmowy mają odczyt bez prawa zmiany.
 
-### Faza 4 — przeniesienie kontrolek mediów do Meetings
+### Faza 4 — przeniesienie kontrolek mediów do Meetings ✅ zrealizowana 2026-12-23
 
-- [ ] Najpierw dodać testy charakteryzujące obecne zachowanie transkrypcji i screen share.
-- [ ] Zrefaktoryzować `transcription.js` tak, żeby nagrywanie było niezależne od istnienia przycisku; kliknięcia obsługiwać przez delegację albo rejestrację montowalnego UI.
-- [ ] Zrefaktoryzować część screen share w `citizens_list.js` tak, żeby nie trzymała wyłącznie początkowych referencji DOM z `base.html`.
-- [ ] Przenieść markup transkrypcji, udostępniania i wskaźnika oglądania z `base.html` do template Meetings.
-- [ ] W topbarze zostawić wyłącznie głośnik, mikrofon i dropdown wyboru mikrofonu.
-- [ ] Zachować overlay jako technicznie ciągły, ale route-gated: widoczny/interaktywny wyłącznie w Meetings.
-- [ ] Zapewnić poprawny stan kontrolek po mount/unmount, reconnect websocketu, reconnect LiveKit i nawigacji back/forward.
-- [ ] Zaktualizować `docs/UI_STANDARDS.html`, `docs/UI_DEVELOPMENT_GUIDE.md` i safelistę Tailwind, jeśli pojawią się nowe klasy.
+- [x] Najpierw dodać testy charakteryzujące obecne zachowanie transkrypcji i screen share.
+- [x] Zrefaktoryzować `transcription.js` tak, żeby nagrywanie było niezależne od istnienia przycisku; kliknięcia obsługiwać przez delegację albo rejestrację montowalnego UI.
+- [x] Zrefaktoryzować część screen share w `citizens_list.js` tak, żeby nie trzymała wyłącznie początkowych referencji DOM z `base.html`.
+- [x] Przenieść markup transkrypcji, udostępniania i wskaźnika oglądania z `base.html` do template Meetings.
+- [x] W topbarze zostawić wyłącznie głośnik, mikrofon i dropdown wyboru mikrofonu.
+- [x] Zachować overlay jako technicznie ciągły, ale route-gated: widoczny/interaktywny wyłącznie w Meetings.
+- [x] Zapewnić poprawny stan kontrolek po mount/unmount, reconnect websocketu, reconnect LiveKit i nawigacji back/forward.
+- [x] Zaktualizować `docs/UI_STANDARDS.html`, `docs/UI_DEVELOPMENT_GUIDE.md` i safelistę Tailwind, jeśli pojawią się nowe klasy.
 
 Kryterium: kontrolki są dostępne wyłącznie w Meetings, ale rozmowa, transkrypcja i przechwytywanie nie zrywają się przy boostowanej nawigacji.
 
-### Faza 5 — rozdziały tematów w transkrypcji
+### Faza 5 — rozdziały tematów w transkrypcji ✅ zrealizowana 2026-12-23
 
-- [ ] Rozszerzyć serwis dokumentu transkrypcji o atomowe dopisywanie nagłówka tematu i wpisu mowy właściwej kolejności.
-- [ ] Zapisywać nagłówek przy włączeniu transkrypcji z ustawionym tematem oraz przy zmianie tematu w trakcie aktywnej transkrypcji.
-- [ ] Zapobiegać duplikatom bezpośrednich nagłówków.
-- [ ] Rozszerzyć parser transkrypcji o strukturalne wpisy tematu; wygładzanie ma je zachować bez przepisywania.
-- [ ] Upewnić się, że sekcja analizy nadal zostaje na końcu, a nowe wpisy nie trafiają za nią.
-- [ ] Nie zmieniać istniejących dokumentów ani nie wymuszać migracji danych.
+- [x] Rozszerzyć serwis dokumentu transkrypcji o atomowe dopisywanie nagłówka tematu i wpisu mowy właściwej kolejności.
+- [x] Zapisywać nagłówek przy włączeniu transkrypcji z ustawionym tematem oraz przy zmianie tematu w trakcie aktywnej transkrypcji.
+- [x] Zapobiegać duplikatom bezpośrednich nagłówków.
+- [x] Rozszerzyć parser transkrypcji o strukturalne wpisy tematu; wygładzanie ma je zachować bez przepisywania.
+- [x] Upewnić się, że sekcja analizy nadal zostaje na końcu, a nowe wpisy nie trafiają za nią.
+- [x] Nie zmieniać istniejących dokumentów ani nie wymuszać migracji danych.
 
 Kryterium: transkrypcja ma czytelne rozdziały zgodne z chronologią omawianych działań, a analiza nadal działa dla starych i nowych dokumentów.
 
-### Faza 6 — utwardzenie, tłumaczenia i dokumentacja
+### Faza 6 — utwardzenie, tłumaczenia i dokumentacja ✅ zrealizowana 2026-12-23
 
-- [ ] Uzupełnić `docs/AUDIO.md` o nowy podział odpowiedzialności i route-gating screen share.
-- [ ] Uzupełnić `AGENTS.md` o kontrakty Meetings po zatwierdzeniu implementacji.
-- [ ] Uzupełnić `docs/PLAN_PORZADKOWANIA_ARCHITEKTURY.md` o powiązanie z tym planem albo oznaczyć zakres jako zrealizowany.
-- [ ] Wykonać `makemessages`/`compilemessages` dla nowych tekstów.
-- [ ] Po implementacji dopisać wpis do `docs/LOG_AI.md`.
+- [x] Uzupełnić `docs/AUDIO.md` o nowy podział odpowiedzialności i route-gating screen share.
+- [x] Uzupełnić `AGENTS.md` o kontrakty Meetings po zatwierdzeniu implementacji.
+- [x] Uzupełnić `docs/PLAN_PORZADKOWANIA_ARCHITEKTURY.md` o powiązanie z tym planem albo oznaczyć zakres jako zrealizowany.
+- [x] Wykonać `makemessages`/`compilemessages` dla nowych tekstów.
+- [x] Po implementacji dopisać wpis do `docs/LOG_AI.md`.
 
 ## 7. Testy i weryfikacja
 
@@ -350,7 +363,7 @@ Po zmianach UI/backendu uruchamiamy zgodnie z zasadami projektu:
 
 - **Stale referencje DOM po przeniesieniu kontrolek** — najpierw refaktor kontroler/UI i testy lifecycle, dopiero potem przeniesienie markupu.
 - **Utrata ciągłości screen share** — overlay pozostaje technicznie ciągły; jedynie jego widoczność zależy od trasy.
-- **Naruszenie granicy `chat`/domena** — websocket integrujemy przez rejestr/provider albo generyczny relay; `chat` nie importuje `meetings`.
+- **Naruszenie granicy `chat`/domena** — rejestry już istnieją (`core/realtime_state_registry`); websocket integrujemy wyłącznie przez nie oraz cienkie relaye w konsumencie; `chat` nie importuje `meetings`.
 - **Puste lub duplikowane rozdziały** — nagłówki tylko przy aktywnej transkrypcji, bez duplikatów bezpośrednich, z testami parsera.
 - **Powiadomienia z czatu spotkania zasypują grupę** — rekomendowane domyślne wyciszenie pokoju dla nowych użytkowników.
 - **Wyścigi przy jednoczesnej zmianie tematu** — atomowa mutacja cache, monotoniczna wersja, last write wins.

@@ -174,6 +174,8 @@ class Room(models.Model):
 
     SOURCE_URL_NAMES = {'tasks': 'tasks:detail', 'board': 'board:view_post', 'glosowania': 'glosowania:details', 'ankiety': 'ankiety:detail'}
     DEFAULT_MUTED_SOURCE_APPS = frozenset({'tasks', 'board', 'glosowania', 'ankiety'})
+    # System rooms whose traffic is noisy by design and should not notify the whole group.
+    DEFAULT_MUTED_SYSTEM_KEYS = frozenset({'meeting'})
 
     class Meta:
         constraints = [
@@ -183,14 +185,18 @@ class Room(models.Model):
 
     def has_default_muted_notifications(self):
         """Return whether new members should initially mute this room."""
-        return bool(self.federated_instance_url or self.source_app in self.DEFAULT_MUTED_SOURCE_APPS)
+        return bool(self.federated_instance_url or self.source_app in self.DEFAULT_MUTED_SOURCE_APPS or self.system_key in self.DEFAULT_MUTED_SYSTEM_KEYS)
 
     @classmethod
     def apply_default_notification_preferences(cls, room_ids, user_ids):
         """Mute newly added users in rooms whose default is notifications-off."""
         if not room_ids or not user_ids:
             return
-        muted_room_ids = cls.objects.filter(pk__in=room_ids).filter(models.Q(federated_instance_url__isnull=False) | models.Q(source_app__in=cls.DEFAULT_MUTED_SOURCE_APPS)).values_list('pk', flat=True)
+        muted_room_ids = (
+            cls.objects.filter(pk__in=room_ids)
+            .filter(models.Q(federated_instance_url__isnull=False) | models.Q(source_app__in=cls.DEFAULT_MUTED_SOURCE_APPS) | models.Q(system_key__in=cls.DEFAULT_MUTED_SYSTEM_KEYS))
+            .values_list('pk', flat=True)
+        )
         cls.muted_by.through.objects.bulk_create([cls.muted_by.through(room_id=room_id, user_id=user_id) for room_id in muted_room_ids for user_id in user_ids], ignore_conflicts=True)
 
     @classmethod

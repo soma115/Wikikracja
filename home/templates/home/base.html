@@ -69,7 +69,10 @@
   <script src="https://www.gstatic.com/firebasejs/12.10.0/firebase-messaging-compat.js"></script>
   <script src="{% static 'chat/js/push-notifications.js' %}" type="module"></script>
   <script src="{% static 'chat/js/notifications.js' %}" type="module"></script>
-  <script src="{% static 'meetings/js/transcription.js' %}" type="module"></script>
+  <script id="meeting-transcription-script" src="{% static 'meetings/js/transcription.js' %}" type="module"
+          data-state-url="{% url 'meetings:transcription_state' %}"
+          data-toggle-url="{% url 'meetings:transcription_toggle' %}"
+          data-segment-url="{% url 'meetings:transcription_segment' %}"></script>
 
   {% block extra_css %}{% endblock %}
 </head>
@@ -232,47 +235,6 @@
           <ul class="tw-dropdown-menu tw-dropdown-menu-end" id="citizens-audio-device-menu" data-citizens-audio-device-menu></ul>
         </div>
         </div>
-        <button id="global-transcription-toggle" type="button" hx-preserve
-                class="tw-btn tw-btn-secondary tw-btn-sm tw-w-8 tw-h-8 tw-p-0 tw-flex-none tw-disabled"
-                data-transcription-toggle
-                data-state-url="{% url 'meetings:transcription_state' %}"
-                data-toggle-url="{% url 'meetings:transcription_toggle' %}"
-                data-segment-url="{% url 'meetings:transcription_segment' %}"
-                data-label-on="{% trans 'Meeting transcription on' %}"
-                data-label-off="{% trans 'Meeting transcription off' %}"
-                data-label-unavailable-meeting="{% trans 'Transcription is available when at least two people are in the group conversation' %}"
-                data-label-unavailable-configuration="{% trans 'Meeting transcription is not configured' %}"
-                title="{% trans 'Meeting transcription off' %}"
-                aria-label="{% trans 'Meeting transcription off' %}"
-                aria-pressed="false"
-                disabled>
-          <i data-transcription-icon class="fas fa-closed-captioning tw-text-base" aria-hidden="true"></i>
-        </button>
-        <button id="global-citizens-screen-share" type="button" hx-preserve
-                class="tw-btn tw-btn-secondary tw-btn-sm tw-w-8 tw-h-8 tw-p-0 tw-flex-none tw-d-none tw-disabled"
-                data-citizens-screen-share
-                data-label-share="{% trans 'Share screen' %}"
-                data-label-stop="{% trans 'Stop sharing screen' %}"
-                data-label-unavailable="{% trans 'Screen sharing is available when another person is in the group conversation' %}"
-                title="{% trans 'Share screen' %}"
-                aria-label="{% trans 'Share screen' %}"
-                aria-pressed="false"
-                disabled>
-          <i data-screen-share-off class="fas fa-display tw-text-base" aria-hidden="true"></i>
-          <i data-screen-share-on class="fas fa-display tw-text-base tw-d-none" aria-hidden="true"></i>
-          <i data-screen-share-busy class="fas fa-circle-notch fa-spin tw-text-base tw-d-none" aria-hidden="true"></i>
-        </button>
-        <button id="citizens-screen-share-indicator" type="button" hx-preserve
-                class="tw-btn tw-btn-secondary tw-btn-sm tw-h-8 tw-px-2 tw-flex-none tw-d-none"
-                data-citizens-screen-share-indicator
-                data-label="{% trans 'Watch shared screen' %}"
-                data-label-hide="{% trans 'Hide shared screen' %}"
-                title="{% trans 'Watch shared screen' %}"
-                aria-label="{% trans 'Watch shared screen' %}"
-                aria-pressed="false">
-          <i data-screen-share-indicator-icon="visible" class="fas fa-eye tw-text-base tw-d-none" aria-hidden="true"></i>
-          <i data-screen-share-indicator-icon="hidden" class="fas fa-eye-slash tw-text-base" aria-hidden="true"></i>
-        </button>
       <!-- Search (always searches everywhere) -->
       <div class="tw-hidden sm:tw-block" id="topbar-search-wrapper">
         <form method="get" action="{% url 'search' %}" id="topbar-search-form" autocomplete="off" hx-preserve data-hx-allow>

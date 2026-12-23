@@ -284,9 +284,12 @@ Obok dźwięku użytkownicy połączeni z pokojem mogą udostępniać ekran
   `canPublishSources` z `microphone`, `screen_share` i `screen_share_audio`
   oraz claim `name` (wyświetlana w podpisach kafelków). Bez rozszerzenia
   serwer LiveKit odrzuciłby publikację wideo.
-- **Publikacja:** przycisk `[data-citizens-screen-share]` w topbarze
-  (`base.html`) jest widoczny tylko gdy przeglądarka ma
+- **Publikacja:** przycisk `[data-citizens-screen-share]` na stronie
+  modułu Meetings (`/meetings/`) jest widoczny tylko gdy przeglądarka ma
   `navigator.mediaDevices.getDisplayMedia` (brak np. na iOS Safari).
+  Kontrolki udostępniania i oglądania ekranu nie są częścią topbara —
+  publikacja trwa technicznie bez przerwy przy nawigacji boost, ale
+  sterowanie nią jest dostępne wyłącznie w module Meetings.
   Widoczny przycisk ma trzy stany: szary/niedostępny, gdy nikt inny
   nie czeka i pokój jest nieaktywny; niebieski, gdy można rozpocząć;
   zielony podczas transmisji. Dostępność używa potencjalnego kworum —
@@ -321,7 +324,11 @@ Obok dźwięku użytkownicy połączeni z pokojem mogą udostępniać ekran
 - **UI:** overlay `#citizens-screen-share-overlay` (hx-preserve)
   otwiera się automatycznie przy pierwszej zdalnej transmisji;
   świadome zamknięcie tłumi auto-otwarcie do końca epizodu
-  (reset przy zniknięciu wszystkich transmisji). Szczegóły we
+  (reset przy zniknięciu wszystkich transmisji). Overlay jest
+  route-gated: logiczny stan „otwarty" przetrwuje nawigację boost,
+  ale poza `/meetings/` overlay jest niewidoczny i nieinteraktywny
+  (klasa `tw-d-none`, `aria-hidden`), a wejście na Meetings przy
+  aktywnej transmisji pokazuje go ponownie. Szczegóły we
   `docs/UI_STANDARDS.html` sekcja 21.
 - **Echo:** przy włączonym dźwięku systemowym przeglądarka może
   przechwycić głosy rozmówców i odesłać je do pokoju. SDK 2.26.2
@@ -476,18 +483,22 @@ do wyboru konkretnego urządzenia wejściowego.
 
 ## Transkrypcja spotkań
 
-Globalny przełącznik transkrypcji głosu rozmowy grupowej znajduje się w
-topbarze (`#global-transcription-toggle`, ikona `fa-closed-captioning`).
-Każdy zalogowany użytkownik może go włączyć i wyłączyć — stan jest
-wspólny dla wszystkich i miga przyciskiem każdemu zalogowanemu, póki
-transkrypcja jest aktywna. Włączenie wymaga jednak skonfigurowanego ASR
-i aktywnego pokoju (`room_active`, czyli co najmniej dwóch unikalnych
-gotowych kont); wyłączenie jest zawsze możliwe. Miganie oznacza
-„transkrypcja jest włączona", nie „w tej chwili ktoś mówi". Jeżeli
-kworum zniknie po włączeniu, transkrypcja pozostaje włączona do ręcznego
-wyłączenia albo auto-wyłączenia po ciszy. W topbarze szary przycisk
-oznacza brak możliwości włączenia, niebieski — dostępny start, zielony —
-aktywną transkrypcję.
+Globalny przełącznik transkrypcji głosu rozmowy grupowej znajduje się na
+stronie modułu Meetings (`/meetings/`, `#global-transcription-toggle`,
+ikona `fa-closed-captioning`). Każdy zalogowany użytkownik może go
+włączyć i wyłączyć — stan jest wspólny dla wszystkich i miga przyciskiem
+każdemu zalogowanemu, póki transkrypcja jest aktywna. Włączenie wymaga
+jednak skonfigurowanego ASR i aktywnego pokoju (`room_active`, czyli co
+najmniej dwóch unikalnych gotowych kont); wyłączenie jest zawsze
+możliwe. Miganie oznacza „transkrypcja jest włączona", nie „w tej chwili
+ktoś mówi". Jeżeli kworum zniknie po włączeniu, transkrypcja pozostaje
+włączona do ręcznego wyłączenia albo auto-wyłączenia po ciszy. Szary
+przycisk oznacza brak możliwości włączenia, niebieski — dostępny start,
+zielony — aktywną transkrypcję. Kontroler `transcription.js` jest
+globalny i niezależny od DOM strony: wiąże się z przyciskiem przez
+delegację kliknięć na document i synchronizuje stan przy każdej zmianie
+zawartości body, więc działa identycznie niezależnie od tego, gdzie
+przycisk jest zamontowany.
 
 - **Stan:** Redis (cache `meeting_transcription:state`), broadcast przez
   `/chat/stream/` jako `transcription_state`; pełny stan (w tym
@@ -528,7 +539,13 @@ aktywną transkrypcję.
   więc podział linii zachowuje się też podczas edycji w TinyMCE. Starsze
   dokumenty czysto tekstowe są konwertowane do takiego formatu HTML
   przy pierwszym dopisaniu albo otwarciu w edytorze. Autorami segmentów są znani
-  uczestnicy, więc etykiety mówców są dokładne.
+  uczestnicy, więc etykiety mówców są dokładne. Zmiana omawianego działania
+  (bieżący temat modułu Meetings, zob. `docs/MEETINGS.md`) w trakcie aktywnej
+  transkrypcji dopisuje strukturalny nagłówek rozdziału
+  `<h2 data-transcription-topic="1" data-task-id="…">[HH:MM] Temat: …</h2>`;
+  pierwszy rozdział powstaje też przy starcie transkrypcji, gdy temat jest
+  już ustawiony. Nagłówki rozdziałów są zachowywane przez nocne wygładzanie
+  i analizę (sentinel chroni je przed przepisaniem i usunięciem).
 - **Auto-wyłączanie po ciszy:** serwer zapamiętuje czas ostatniej rozpoznanej
   mowy (dowolnego uczestnika, baseline to moment włączenia). Gdy przy
   kolejnym segmencie minęło ponad 10 minut bez rozpoznanego tekstu,

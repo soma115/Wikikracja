@@ -26,13 +26,15 @@ describe('meeting transcription toggle', () => {
     beforeEach(() => {
         jest.useFakeTimers();
         window.wkOnReady = (callback) => callback();
+        delete window.wkTranscriptionInitialized;
         document.cookie = 'csrftoken=test-token';
         document.body.innerHTML = `
-            <button id="global-transcription-toggle" data-transcription-toggle
-                    class="tw-btn tw-btn-secondary tw-disabled"
+            <script id="meeting-transcription-script"
                     data-state-url="/meetings/api/transcription/"
                     data-toggle-url="/meetings/api/transcription/toggle/"
-                    data-segment-url="/meetings/api/transcription/segment/"
+                    data-segment-url="/meetings/api/transcription/segment/"></script>
+            <button id="global-transcription-toggle" data-transcription-toggle
+                    class="tw-btn tw-btn-secondary tw-disabled"
                     data-label-on="Transcription on"
                     data-label-off="Transcription off"
                     data-label-unavailable-meeting="Needs two people"

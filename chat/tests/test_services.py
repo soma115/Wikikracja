@@ -907,3 +907,28 @@ class CleanupUserChatRoomsTest(TestCase):
         reply_data = _get_reply_to_data_sync(message.pk, unclassified_group.pk, user=other)
         self.assertEqual(reply_event['reply_to']['display_name'], 'JK')
         self.assertEqual(reply_data['display_name'], 'JK')
+
+
+class MeetingRoomMutingTest(TestCase):
+    def test_meeting_system_room_is_default_muted(self):
+        from chat.models import Room
+
+        room = Room(system_key='meeting', public=True)
+        self.assertTrue(room.has_default_muted_notifications())
+
+    def test_meeting_membership_mutes_new_members(self):
+        from django.contrib.auth import get_user_model
+
+        from chat.services import ensure_system_rooms
+
+        user = get_user_model().objects.create_user(username='meeting-member', password='pw')
+        rooms = ensure_system_rooms()
+        meeting_room = rooms['meeting']
+        self.assertIn(user, meeting_room.allowed.all())
+        self.assertIn(user, meeting_room.muted_by.all())
+
+    def test_inbox_is_not_default_muted(self):
+        from chat.models import Room
+
+        room = Room(system_key='inbox', public=True)
+        self.assertFalse(room.has_default_muted_notifications())

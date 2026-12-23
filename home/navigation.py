@@ -14,6 +14,7 @@ NAVIGATION_ITEMS = (
     {'namespace': 'glosowania', 'url_name': 'glosowania:proposition', 'label': _('Votings'), 'icon': 'landmark', 'prefs_scope': 'glosowania', 'active_class': 'active tw-active'},
     {'namespace': 'bookkeeping', 'url_name': 'bookkeeping:resource_list', 'label': _('Resources'), 'icon': 'wallet', 'active_class': 'active tw-active'},
     {'namespace': 'ankiety', 'url_name': 'ankiety:list', 'label': _('Surveys'), 'icon': 'clipboard-question', 'active_class': 'active tw-active'},
+    {'namespace': 'meetings', 'url_name': 'meetings:index', 'label': _('Meetings'), 'icon': 'people-group', 'active_class': 'active tw-active'},
     {'namespace': 'chat', 'url_name': 'chat:chat', 'label': _('Chat'), 'icon': 'comment-dots', 'data_nav': 'chat', 'active_class': 'tw-active'},
 )
 

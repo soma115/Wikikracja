@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 17:10+0100\n"
+"POT-Creation-Date: 2026-12-23 08:58+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -94,7 +94,7 @@ msgstr "Tytuł"
 #: .\categories\templates\categories\_category_manager_init.html:30
 #: .\events\models.py:20 .\events\templates\events\_event_card.html:67
 #: .\resources\models.py:27 .\tasks\templates\tasks\_task_card.html:79
-#: .\tasks\templates\tasks\task_detail.html:16 .\zzz\scheduler.py:244
+#: .\tasks\templates\tasks\task_detail.html:16 .\zzz\scheduler.py:250
 msgid "Description"
 msgstr "Opis"
 
@@ -273,8 +273,8 @@ msgstr "Zakończone"
 #: .\bookkeeping\templates\bookkeeping\payment_plan_detail.html:12
 #: .\events\templates\events\_event_detail_badges.html:10
 #: .\glosowania\templates\glosowania\_detail_meta.html:51
-#: .\home\management\commands\send_email_digest.py:312
-#: .\home\test_email_digest.py:745
+#: .\home\management\commands\send_email_digest.py:311
+#: .\home\test_email_digest.py:735
 #: .\tasks\templates\tasks\_task_detail_meta.html:18
 #: .\tasks\templates\tasks\_task_detail_meta.html:20
 #: .\tasks\templates\tasks\task_close.html:16
@@ -301,8 +301,8 @@ msgstr "Brak opcji."
 #: .\bookkeeping\templates\bookkeeping\_list_search.html:3
 #: .\bookkeeping\templates\bookkeeping\_resource_search.html:58
 #: .\glosowania\templates\glosowania\_search.html:5
-#: .\home\templates\home\base.html:282 .\home\templates\home\base.html:284
-#: .\home\templates\home\base.html:294 .\home\templates\home\search.html:16
+#: .\home\templates\home\base.html:244 .\home\templates\home\base.html:246
+#: .\home\templates\home\base.html:256 .\home\templates\home\search.html:16
 #: .\home\templates\home\search.html:38
 #: .\tasks\templates\tasks\_task_search.html:7
 msgid "Search"
@@ -378,7 +378,7 @@ msgstr "Zapisz"
 #: .\chat\templates\chat\_embedded_chat.html:22
 #: .\glosowania\templates\glosowania\_proposal_card.html:61
 #: .\glosowania\templates\glosowania\_proposal_card.html:66
-#: .\home\navigation.py:17 .\home\templates\home\home.html:295
+#: .\home\navigation.py:18 .\home\templates\home\home.html:295
 #: .\home\templates\home\home.html:304 .\home\templates\home\home.html:327
 #: .\home\templatetags\feed_filters.py:41 .\home\views.py:45
 #: .\home\views.py:301 .\obywatele\views\profile.py:102
@@ -697,7 +697,7 @@ msgstr "Dokument"
 #: .\board\templates\board\_post_detail_meta.html:13
 #: .\board\templates\board\board.html:75 .\board\templates\board\board.html:99
 #: .\chat\search.py:25 .\chat\templates\chat\room_link.html:57
-#: .\core\notifications.py:375
+#: .\core\notifications.py:369
 msgid "System"
 msgstr "System"
 
@@ -767,7 +767,7 @@ msgid "Saved version"
 msgstr "Zapisana wersja"
 
 #: .\board\templates\board\post_detail.html:17
-#: .\board\templates\board\post_detail.html:76 .\core\notifications.py:378
+#: .\board\templates\board\post_detail.html:76 .\core\notifications.py:372
 msgid "by"
 msgstr "przez"
 
@@ -927,7 +927,7 @@ msgstr "Data"
 
 #: .\board\views.py:320 .\bookkeeping\views\base.py:100
 #: .\bookkeeping\views\transactions.py:273 .\events\views.py:174
-#: .\glosowania\views\parameters.py:152 .\glosowania\views\proposals.py:108
+#: .\glosowania\views\parameters.py:150 .\glosowania\views\proposals.py:106
 #: .\obywatele\views\profile.py:144 .\tasks\views\crud.py:120
 msgid "Saved."
 msgstr "Zapisane."
@@ -1192,7 +1192,7 @@ msgstr "Miejscowość"
 #: .\bookkeeping\models.py:41
 #: .\bookkeeping\templates\bookkeeping\_partner_card.html:26
 #: .\bookkeeping\templates\bookkeeping\partner_detail.html:47
-#: .\bookkeeping\views\partners.py:13 .\tasks\forms.py:17 .\tasks\models.py:67
+#: .\bookkeeping\views\partners.py:13 .\tasks\forms.py:17 .\tasks\models.py:71
 #: .\tasks\templates\tasks\task_detail.html:67
 #: .\tasks\templates\tasks\task_form.html:107
 msgid "Notes"
@@ -1253,7 +1253,7 @@ msgstr "Ostatnio wygenerowany okres"
 #: .\events\templates\events\_event_detail_badges.html:8
 #: .\events\templates\events\_event_detail_badges.html:11
 #: .\home\templates\home\home.html:202 .\obywatele\models.py:69
-#: .\tasks\models.py:56
+#: .\tasks\models.py:60
 msgid "Active"
 msgstr "Aktywne"
 
@@ -1429,7 +1429,7 @@ msgstr "Opłacono"
 
 #: .\bookkeeping\templates\bookkeeping\_payment_due_card.html:24
 #: .\bookkeeping\templates\bookkeeping\payment_due_detail.html:15
-#: .\tasks\models.py:58 .\tasks\templates\tasks\_task_card.html:61
+#: .\tasks\models.py:62 .\tasks\templates\tasks\_task_card.html:61
 #: .\tasks\templates\tasks\_task_list_partial.html:11
 #: .\tasks\templates\tasks\task_stats.html:72
 msgid "Cancelled"
@@ -1437,7 +1437,7 @@ msgstr "Anulowane"
 
 #: .\bookkeeping\templates\bookkeeping\_payment_due_card.html:26
 #: .\bookkeeping\templates\bookkeeping\payment_due_detail.html:16
-#: .\home\management\commands\send_email_digest.py:345
+#: .\home\management\commands\send_email_digest.py:344
 msgid "Overdue"
 msgstr "Po terminie"
 
@@ -1508,7 +1508,7 @@ msgstr "Wspólna własność społeczności"
 
 #: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:28
 #: .\chat\i18n.py:18 .\chat\templates\chat\chat.html:300
-#: .\chat\templates\chat\chat.html:384 .\home\templates\home\base.html:330
+#: .\chat\templates\chat\chat.html:384 .\home\templates\home\base.html:292
 #: .\home\templates\home\includes\modal_header.html:14
 msgid "Close"
 msgstr "Zamknij"
@@ -2147,7 +2147,7 @@ msgid "Assigned to a member"
 msgstr "Przypisane członkowi"
 
 #: .\bookkeeping\views\resources.py:98
-#: .\meetings\services\transcription_analysis.py:464 .\resources\models.py:21
+#: .\meetings\services\transcription_analysis.py:539 .\resources\models.py:21
 msgid "Unassigned"
 msgstr "Nieprzypisane"
 
@@ -2236,7 +2236,7 @@ msgstr "Jutro"
 msgid "Anonymous"
 msgstr "Anonim"
 
-#: .\chat\i18n.py:13 .\home\templates\home\base.html:390
+#: .\chat\i18n.py:13 .\home\templates\home\base.html:352
 msgid "Enable Notifications"
 msgstr "Włącz powiadomienia"
 
@@ -2582,8 +2582,8 @@ msgstr "Pokój czatu"
 
 #: .\chat\notifications.py:67 .\chat\tests\test_consumers.py:303
 #: .\chat\tests\test_consumers.py:304
-#: .\home\management\commands\send_email_digest.py:296
-#: .\home\test_email_digest.py:471
+#: .\home\management\commands\send_email_digest.py:295
+#: .\home\test_email_digest.py:462
 msgid "mentioned you"
 msgstr "wzmianka o Tobie"
 
@@ -2608,6 +2608,10 @@ msgstr "Tutaj pojawiają się wiadomości od niezalogowanych ludzi z zewnątrz, 
 #: .\chat\services.py:38
 msgid "Important documents and announcements appear in this room."
 msgstr "W tym pokoju pojawiają się ważne dokumenty i ogłoszenia."
+
+#: .\chat\services.py:39
+msgid "This is the meeting room chat. Use it to share links and notes during the group conversation."
+msgstr "To czat pokoju spotkania. Używaj go do przekazywania linków i notatek podczas rozmowy grupowej."
 
 #: .\chat\templates\chat\_embedded_chat.html:21
 msgid "Open in chat"
@@ -2665,8 +2669,8 @@ msgid "Other Wikikracja groups"
 msgstr "Inne grupy Wikikracji"
 
 #: .\chat\templates\chat\chat.html:129 .\chat\templates\chat\chat.html:363
-#: .\home\management\commands\send_email_digest.py:284 .\home\navigation.py:10
-#: .\home\test_email_digest.py:776 .\home\views.py:39 .\home\views.py:301
+#: .\home\management\commands\send_email_digest.py:283 .\home\navigation.py:10
+#: .\home\test_email_digest.py:766 .\home\views.py:39 .\home\views.py:301
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:70
 #: .\obywatele\views\profile.py:95
 msgid "Activities"
@@ -2846,63 +2850,63 @@ msgstr "Aktywność obywatela"
 msgid "Voting argument"
 msgstr "Argument do głosowania"
 
-#: .\core\notifications.py:82
+#: .\core\notifications.py:80
 msgid "New citizen proposed"
 msgstr "Zaproponowano nową osobę"
 
-#: .\core\notifications.py:239
+#: .\core\notifications.py:234
 msgid "New argument added to a voting proposal"
 msgstr "Dodano nowy argument do propozycji głosowania"
 
-#: .\core\notifications.py:257
+#: .\core\notifications.py:252
 msgid "New event created"
 msgstr "Utworzono nowe wydarzenie"
 
-#: .\core\notifications.py:264
+#: .\core\notifications.py:259
 msgid "Calendar event updated"
 msgstr "Zaktualizowano wydarzenie w kalendarzu"
 
-#: .\core\notifications.py:285
+#: .\core\notifications.py:280
 msgid "starting now"
 msgstr "zaczyna się teraz"
 
-#: .\core\notifications.py:307
+#: .\core\notifications.py:301
 msgid "New activity created"
 msgstr "Utworzono nowe działanie"
 
-#: .\core\notifications.py:318
+#: .\core\notifications.py:312
 msgid "Someone wants to help with your activity"
 msgstr "Ktoś chce pomóc przy Twoim działaniu"
 
-#: .\core\notifications.py:340
+#: .\core\notifications.py:334
 msgid "Activity status changed"
 msgstr "Zmienił się stan działania"
 
-#: .\core\notifications.py:358
+#: .\core\notifications.py:352
 msgid "New document created"
 msgstr "Utworzono nowy dokument"
 
-#: .\core\notifications.py:369
+#: .\core\notifications.py:363
 msgid "Important post published"
 msgstr "Opublikowano ważny wpis"
 
-#: .\core\notifications.py:371
+#: .\core\notifications.py:365
 msgid "Important post updated"
 msgstr "Zaktualizowano ważny wpis"
 
-#: .\core\notifications.py:398
+#: .\core\notifications.py:392
 msgid "New financial transaction"
 msgstr "Nowa transakcja finansowa"
 
-#: .\core\notifications.py:407
+#: .\core\notifications.py:401
 msgid "Financial transaction updated"
 msgstr "Zaktualizowano transakcję finansową"
 
-#: .\core\notifications.py:425
+#: .\core\notifications.py:419
 msgid "New survey created"
 msgstr "Utworzono nową ankietę"
 
-#: .\core\notifications.py:444
+#: .\core\notifications.py:438
 msgid "Survey updated"
 msgstr "Zaktualizowano ankietę"
 
@@ -2991,7 +2995,7 @@ msgid "Optional link to event details, registration, or location"
 msgstr "Opcjonalny link do szczegółów wydarzenia, rejestrowania lub miejsca"
 
 #: .\events\models.py:22 .\events\templates\events\event_detail.html:53
-#: .\zzz\scheduler.py:238
+#: .\zzz\scheduler.py:244
 msgid "Place"
 msgstr "Miejsce"
 
@@ -3065,7 +3069,7 @@ msgid "Add to Google Calendar"
 msgstr "Dodaj do swojego Kalendarza Google"
 
 #: .\events\templates\events\_event_card.html:56 .\events\views.py:29
-#: .\home\navigation.py:13 .\home\templates\home\base.html:357
+#: .\home\navigation.py:13 .\home\templates\home\base.html:319
 #: .\home\templates\home\home.html:445 .\home\views.py:42
 #: .\obywatele\views\profile.py:98
 msgid "Calendar"
@@ -3231,8 +3235,8 @@ msgid "Last day to vote on proposal no."
 msgstr "Ostatni dzień głosowania nad propozycją nr."
 
 #: .\glosowania\management\commands\vote.py:97
-#: .\home\management\commands\send_email_digest.py:341
-#: .\home\test_email_digest.py:730
+#: .\home\management\commands\send_email_digest.py:340
+#: .\home\test_email_digest.py:720
 msgid "This is the last day to vote!"
 msgstr "Dzisiaj jest ostatni dzień głosowania!"
 
@@ -3334,7 +3338,7 @@ msgstr "Zatwierdzone"
 
 #: .\glosowania\management\commands\vote.py:247 .\glosowania\models.py:32
 #: .\glosowania\templates\glosowania\_detail_meta.html:46
-#: .\glosowania\templates\glosowania\_detail_meta.html:48 .\tasks\models.py:59
+#: .\glosowania\templates\glosowania\_detail_meta.html:48 .\tasks\models.py:63
 #: .\tasks\templates\tasks\_task_card.html:58
 #: .\tasks\templates\tasks\_task_list_partial.html:13
 #: .\tasks\templates\tasks\task_stats.html:73 .\tasks\views\lists.py:34
@@ -3546,7 +3550,7 @@ msgid "Are you sure you want to delete this proposal?"
 msgstr "Czy na pewno chcesz usunąć tę propozycję?"
 
 #: .\glosowania\templates\glosowania\_detail_actions.html:16
-#: .\tasks\models.py:62
+#: .\tasks\models.py:66
 msgid "Proposal"
 msgstr "Propozycja"
 
@@ -3866,18 +3870,18 @@ msgstr "Zapisywanie głosu..."
 msgid "You have already voted in this referendum"
 msgstr "Już zagłosowałeś w tym referendum"
 
-#: .\glosowania\templates\glosowania\szczegoly.html:84 .\tasks\models.py:192
+#: .\glosowania\templates\glosowania\szczegoly.html:84 .\tasks\models.py:196
 msgid "For"
 msgstr "Za"
 
-#: .\glosowania\templates\glosowania\szczegoly.html:85 .\tasks\models.py:191
+#: .\glosowania\templates\glosowania\szczegoly.html:85 .\tasks\models.py:195
 #: .\tasks\templates\tasks\_task_card.html:127
 #: .\tasks\templates\tasks\task_detail.html:170
 msgid "Against"
 msgstr "Przeciw"
 
 #: .\glosowania\templates\glosowania\szczegoly.html:90
-#: .\obywatele\services.py:321
+#: .\obywatele\services.py:345
 msgid "Former group member"
 msgstr "Były członek grupy"
 
@@ -3934,7 +3938,7 @@ msgstr "Dodano nowy argument do tego głosowania:"
 msgid "You have already voted in this referendum. Your second vote was not saved."
 msgstr "Twój głos w tym referendum został już zapisany. Drugi głos nie został zapisany."
 
-#: .\glosowania\tests\test_views.py:1426 .\glosowania\views\proposals.py:63
+#: .\glosowania\tests\test_views.py:1426 .\glosowania\views\proposals.py:61
 msgid "Please correct the errors below."
 msgstr "Popraw poniższe błędy."
 
@@ -4054,17 +4058,17 @@ msgstr ""
 "Możesz ją zobaczyć tutaj: {url}\n"
 "Możesz o niej dyskutować na czacie dołączonym do propozycji."
 
-#: .\glosowania\views\proposals.py:117 .\glosowania\views\proposals.py:121
+#: .\glosowania\views\proposals.py:115 .\glosowania\views\proposals.py:119
 #, python-brace-format
 msgid "Proposal no. {} has been modified"
 msgstr "Propozycja nr. {} została zmodyfikowana"
 
-#: .\glosowania\views\proposals.py:118
+#: .\glosowania\views\proposals.py:116
 #, python-brace-format
 msgid "{user} modified proposal: \"{title}\""
 msgstr "{user} zmodyfikował/a propozycję: \"{title}\""
 
-#: .\glosowania\views\proposals.py:122
+#: .\glosowania\views\proposals.py:120
 #, python-brace-format
 msgid ""
 "{user} modified proposal: \"{title}\"\n"
@@ -4073,7 +4077,7 @@ msgstr ""
 "{user} zmodyfikował/a propozycję przepisu: \"{title}\"\n"
 "Możesz zobaczyć nową wersję tutaj: {url}"
 
-#: .\glosowania\views\proposals.py:146
+#: .\glosowania\views\proposals.py:142
 msgid "Your proposal has been deleted."
 msgstr "Twoja propozycja została usunięta."
 
@@ -4082,8 +4086,8 @@ msgid "This motion is not currently open for voting."
 msgstr "Ten projekt nie jest obecnie otwarty do głosowania."
 
 #: .\home\management\commands\send_email_digest.py:99
-#: .\home\management\commands\send_email_digest.py:346
-#: .\home\test_email_digest.py:775
+#: .\home\management\commands\send_email_digest.py:345
+#: .\home\test_email_digest.py:765
 msgid "People who want to join your teams"
 msgstr "Osoby, które chcą dołączyć do Twoich zespołów"
 
@@ -4092,66 +4096,66 @@ msgstr "Osoby, które chcą dołączyć do Twoich zespołów"
 msgid "[{HOST}] Activity digest"
 msgstr "[{HOST}] Podsumowanie aktywności"
 
-#: .\home\management\commands\send_email_digest.py:218
-#: .\home\management\commands\send_email_digest.py:228
+#: .\home\management\commands\send_email_digest.py:217
+#: .\home\management\commands\send_email_digest.py:227
 msgid "Untitled referendum"
 msgstr "Referendum bez tytułu"
 
-#: .\home\management\commands\send_email_digest.py:298
+#: .\home\management\commands\send_email_digest.py:297
 msgid "messages"
 msgstr "wiadomości"
 
-#: .\home\management\commands\send_email_digest.py:300
+#: .\home\management\commands\send_email_digest.py:299
 msgid "updates"
 msgstr "aktualizacje"
 
-#: .\home\management\commands\send_email_digest.py:315
-#: .\home\test_email_digest.py:746
+#: .\home\management\commands\send_email_digest.py:314
+#: .\home\test_email_digest.py:736
 msgid "You can now add arguments for and against it."
 msgstr "Można już dodawać argumenty Za i Przeciw."
 
-#: .\home\management\commands\send_email_digest.py:335
+#: .\home\management\commands\send_email_digest.py:334
 msgid "Activity digest"
 msgstr "Podsumowanie aktywności"
 
-#: .\home\management\commands\send_email_digest.py:336
+#: .\home\management\commands\send_email_digest.py:335
 #, python-format
 msgid "Activity digest since %(date)s"
 msgstr "Podsumowanie aktywności od %(date)s"
 
-#: .\home\management\commands\send_email_digest.py:338
-#: .\home\test_email_digest.py:594 .\home\test_email_digest.py:657
-#: .\home\test_email_digest.py:660
+#: .\home\management\commands\send_email_digest.py:337
+#: .\home\test_email_digest.py:584 .\home\test_email_digest.py:647
+#: .\home\test_email_digest.py:650
 msgid "Important: voting was restarted after a technical failure"
 msgstr "Ważne: głosowanie zostało wznowione po awarii technicznej"
 
-#: .\home\management\commands\send_email_digest.py:339
+#: .\home\management\commands\send_email_digest.py:338
 msgid "Votes cast before the failure were lost and these referenda have started again. Please vote again:"
 msgstr "Głosy oddane przed awarią zostały utracone, a te referenda rozpoczęły się ponownie. Zagłosuj ponownie:"
 
-#: .\home\management\commands\send_email_digest.py:343
-#: .\home\test_email_digest.py:593
+#: .\home\management\commands\send_email_digest.py:342
+#: .\home\test_email_digest.py:583
 msgid "Important: unpaid membership payments"
 msgstr "Ważne: nieopłacone składki"
 
-#: .\home\management\commands\send_email_digest.py:344
+#: .\home\management\commands\send_email_digest.py:343
 msgid "Please settle the following membership payments:"
 msgstr "Ureguluj poniższe składki członkowskie:"
 
-#: .\home\management\commands\send_email_digest.py:347
+#: .\home\management\commands\send_email_digest.py:346
 msgid "No activity in this section."
 msgstr "Brak aktywności w tej sekcji."
 
-#: .\home\management\commands\send_email_digest.py:348
-#: .\home\test_email_digest.py:645
+#: .\home\management\commands\send_email_digest.py:347
+#: .\home\test_email_digest.py:635
 msgid "Manage email notifications"
 msgstr "Zarządzaj powiadomieniami"
 
-#: .\home\management\commands\send_email_digest.py:349
+#: .\home\management\commands\send_email_digest.py:348
 msgid "Unsubscribe from all notifications"
 msgstr "Wyłącz wszystkie powiadomienia"
 
-#: .\home\navigation.py:9 .\home\navigation.py:39
+#: .\home\navigation.py:9 .\home\navigation.py:40
 #: .\home\templates\home\home.html:31
 msgid "Desktop"
 msgstr "Pulpit"
@@ -4165,18 +4169,22 @@ msgstr "Ludzie"
 msgid "Votings"
 msgstr "Głosowania"
 
-#: .\home\navigation.py:37 .\home\navigation.py:47
+#: .\home\navigation.py:17 .\meetings\templates\meetings\index.html:7
+msgid "Meetings"
+msgstr "Spotkania"
+
+#: .\home\navigation.py:38 .\home\navigation.py:48
 msgid "…"
 msgstr "…"
 
-#: .\home\navigation.py:41 .\home\templates\home\base.html:310
+#: .\home\navigation.py:42 .\home\templates\home\base.html:272
 #: .\home\templates\home\home.html:87 .\home\templates\home\home.html:118
 #: .\home\templates\home\home.html:434
 #: .\tasks\templates\tasks\task_detail.html:359
 msgid "Activity"
 msgstr "Aktywność"
 
-#: .\home\navigation.py:43 .\home\templates\home\base.html:114
+#: .\home\navigation.py:44 .\home\templates\home\base.html:117
 #: .\home\tests.py:66
 msgid "Settings"
 msgstr "Ustawienia"
@@ -4232,231 +4240,192 @@ msgstr "Oznacz jako przeczytane"
 msgid "No activity"
 msgstr "Brak aktywności"
 
-#: .\home\templates\home\base.html:104
+#: .\home\templates\home\base.html:107
 msgid "Someone else is ready for a group conversation"
 msgstr "Ktoś jest gotowy do rozmowy grupowej"
 
-#: .\home\templates\home\base.html:120
+#: .\home\templates\home\base.html:123
 msgid "Log out"
 msgstr "Wyloguj"
 
-#: .\home\templates\home\base.html:126
+#: .\home\templates\home\base.html:129
 msgid "Close menu"
 msgstr "Zwiń menu"
 
-#: .\home\templates\home\base.html:132
+#: .\home\templates\home\base.html:135
 msgid "Collapse/expand menu"
 msgstr "Zwiń/rozwiń menu"
 
-#: .\home\templates\home\base.html:156
+#: .\home\templates\home\base.html:159
 msgid "Open navigation"
 msgstr "Otwórz nawigację"
 
-#: .\home\templates\home\base.html:159 .\home\templates\home\base.html:346
+#: .\home\templates\home\base.html:162 .\home\templates\home\base.html:308
 msgid "Home"
 msgstr "Strona główna"
 
-#: .\home\templates\home\base.html:182 .\home\templates\home\base.html:191
-#: .\home\templates\home\base.html:192
+#: .\home\templates\home\base.html:185 .\home\templates\home\base.html:194
+#: .\home\templates\home\base.html:195
 msgid "Join group conversation"
 msgstr "Dołącz do rozmowy"
 
-#: .\home\templates\home\base.html:183
+#: .\home\templates\home\base.html:186
 msgid "Leave group conversation on all devices"
 msgstr "Opuść rozmowę na wszystkich urządzeniach"
 
-#: .\home\templates\home\base.html:184
+#: .\home\templates\home\base.html:187
 msgid "Very good connection"
 msgstr "Bardzo dobra jakość połączenia"
 
-#: .\home\templates\home\base.html:185
+#: .\home\templates\home\base.html:188
 msgid "Good connection"
 msgstr "Dobra jakość połączenia"
 
-#: .\home\templates\home\base.html:186
+#: .\home\templates\home\base.html:189
 msgid "Connection quality degraded"
 msgstr "Pogorszona jakość połączenia"
 
-#: .\home\templates\home\base.html:187
+#: .\home\templates\home\base.html:190
 msgid "Poor connection"
 msgstr "Słaba jakość połączenia"
 
-#: .\home\templates\home\base.html:188
+#: .\home\templates\home\base.html:191
 msgid "Connection lost"
 msgstr "Połączenie utracone"
 
-#: .\home\templates\home\base.html:189
+#: .\home\templates\home\base.html:192
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:12
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:45
 msgid "Connection quality unknown"
 msgstr "Nieznana jakość połączenia"
 
-#: .\home\templates\home\base.html:190
+#: .\home\templates\home\base.html:193
 msgid "Incoming audio packet loss"
 msgstr "Utrata pakietów przy odbiorze audio"
 
-#: .\home\templates\home\base.html:204
+#: .\home\templates\home\base.html:207
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:12
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:44
 msgid "Microphone on"
 msgstr "Mikrofon włączony"
 
-#: .\home\templates\home\base.html:205 .\home\templates\home\base.html:211
-#: .\home\templates\home\base.html:212
+#: .\home\templates\home\base.html:208 .\home\templates\home\base.html:214
+#: .\home\templates\home\base.html:215
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:12
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:44
 msgid "Microphone off"
 msgstr "Mikrofon wyłączony"
 
-#: .\home\templates\home\base.html:206
+#: .\home\templates\home\base.html:209
 msgid "You have the floor"
 msgstr "Masz głos"
 
-#: .\home\templates\home\base.html:207
+#: .\home\templates\home\base.html:210
 msgid "Another participant is speaking; your microphone is temporarily blocked"
 msgstr "Mówi inny uczestnik; Twój mikrofon jest chwilowo zablokowany"
 
-#: .\home\templates\home\base.html:208
+#: .\home\templates\home\base.html:211
 msgid "Microphone capture did not resume after returning to the browser. Check the microphone permission or rejoin the group conversation."
 msgstr "Przechwytywanie mikrofonu nie wznowiło się po powrocie do przeglądarki. Sprawdź uprawnienie mikrofonu albo dołącz ponownie do rozmowy grupowej."
 
-#: .\home\templates\home\base.html:209
+#: .\home\templates\home\base.html:212
 msgid "Microphone could not be enabled. Check the microphone permission in your browser."
 msgstr "Nie udało się włączyć mikrofonu. Sprawdź uprawnienie mikrofonu w przeglądarce."
 
-#: .\home\templates\home\base.html:210
+#: .\home\templates\home\base.html:213
 msgid "Microphone was muted automatically because you were the only person with the microphone on for 5 minutes."
 msgstr "Mikrofon został wyciszony automatycznie, ponieważ przez 5 minut byłeś jedyną osobą z włączonym mikrofonem."
 
-#: .\home\templates\home\base.html:225
+#: .\home\templates\home\base.html:228
 msgid "System default microphone"
 msgstr "Domyślny mikrofon systemowy"
 
-#: .\home\templates\home\base.html:226
+#: .\home\templates\home\base.html:229
 msgid "Microphone"
 msgstr "Mikrofon"
 
-#: .\home\templates\home\base.html:227 .\home\templates\home\base.html:228
+#: .\home\templates\home\base.html:230 .\home\templates\home\base.html:231
 msgid "Choose microphone"
 msgstr "Wybierz mikrofon"
 
-#: .\home\templates\home\base.html:241
-msgid "Meeting transcription on"
-msgstr "Transkrypcja spotkania włączona"
-
-#: .\home\templates\home\base.html:242 .\home\templates\home\base.html:245
-#: .\home\templates\home\base.html:246
-msgid "Meeting transcription off"
-msgstr "Transkrypcja spotkania wyłączona"
-
-#: .\home\templates\home\base.html:243
-msgid "Transcription is available when at least two people are in the group conversation"
-msgstr "Transkrypcja jest dostępna, gdy w rozmowie grupowej są co najmniej dwie osoby"
-
-#: .\home\templates\home\base.html:244
-msgid "Meeting transcription is not configured"
-msgstr "Transkrypcja spotkania nie jest skonfigurowana"
-
-#: .\home\templates\home\base.html:254 .\home\templates\home\base.html:257
-#: .\home\templates\home\base.html:258
-msgid "Share screen"
-msgstr "Udostępnij ekran"
-
-#: .\home\templates\home\base.html:255
-msgid "Stop sharing screen"
-msgstr "Zatrzymaj udostępnianie ekranu"
-
-#: .\home\templates\home\base.html:256
-msgid "Screen sharing is available when another person is in the group conversation"
-msgstr "Udostępnianie ekranu jest dostępne, gdy w rozmowie grupowej jest jeszcze jedna osoba"
-
-#: .\home\templates\home\base.html:268 .\home\templates\home\base.html:270
-#: .\home\templates\home\base.html:271
-msgid "Watch shared screen"
-msgstr "Obejrzyj udostępniony ekran"
-
-#: .\home\templates\home\base.html:269
-msgid "Hide shared screen"
-msgstr "Ukryj udostępniony ekran"
-
-#: .\home\templates\home\base.html:301
+#: .\home\templates\home\base.html:263
 msgid "Toggle light / dark mode"
 msgstr "Przełącz tryb jasny/ciemny"
 
-#: .\home\templates\home\base.html:321
+#: .\home\templates\home\base.html:283
 msgid "You"
 msgstr "Ty"
 
-#: .\home\templates\home\base.html:322
+#: .\home\templates\home\base.html:284
 msgid "Participant"
 msgstr "Uczestnik"
 
-#: .\home\templates\home\base.html:323
+#: .\home\templates\home\base.html:285
 msgid "Fullscreen"
 msgstr "Pełny ekran"
 
-#: .\home\templates\home\base.html:324
+#: .\home\templates\home\base.html:286
 msgid "Exit fullscreen"
 msgstr "Wyjdź z pełnego ekranu"
 
-#: .\home\templates\home\base.html:325
+#: .\home\templates\home\base.html:287
 msgid "is now sharing their screen — your share was stopped"
 msgstr "udostępnia teraz ekran — Twoje udostępnianie zostało zatrzymane"
 
-#: .\home\templates\home\base.html:328
+#: .\home\templates\home\base.html:290
 msgid "Shared screen"
 msgstr "Udostępniony ekran"
 
-#: .\home\templates\home\base.html:337
+#: .\home\templates\home\base.html:299
 msgid "Resize shared screen"
 msgstr "Zmień rozmiar udostępnionego ekranu"
 
-#: .\home\templates\home\base.html:353
+#: .\home\templates\home\base.html:315
 msgid "Announcements"
 msgstr "Ogłoszenia"
 
-#: .\home\templates\home\base.html:363
+#: .\home\templates\home\base.html:325
 msgid "Open menu"
 msgstr "Otwórz menu"
 
-#: .\home\templates\home\base.html:366 .\home\templates\home\home.html:16
+#: .\home\templates\home\base.html:328 .\home\templates\home\home.html:16
 msgid "Login"
 msgstr "Zaloguj"
 
-#: .\home\templates\home\base.html:367 .\home\templates\home\home.html:18
+#: .\home\templates\home\base.html:329 .\home\templates\home\home.html:18
 msgid "Join"
 msgstr "Dołącz"
 
-#: .\home\templates\home\base.html:368 .\home\templates\home\home.html:21
+#: .\home\templates\home\base.html:330 .\home\templates\home\home.html:21
 #: .\obywatele\models.py:274
 msgid "Contact"
 msgstr "Kontakt"
 
-#: .\home\templates\home\base.html:375 .\zzz\settings.py:179
+#: .\home\templates\home\base.html:337 .\zzz\settings.py:179
 msgid "English"
 msgstr "Angielski"
 
-#: .\home\templates\home\base.html:375 .\zzz\settings.py:179
+#: .\home\templates\home\base.html:337 .\zzz\settings.py:179
 msgid "Polish"
 msgstr "Polski"
 
-#: .\home\templates\home\base.html:378 .\obywatele\models.py:174
+#: .\home\templates\home\base.html:340 .\obywatele\models.py:174
 msgid "Theme"
 msgstr "Motyw"
 
-#: .\home\templates\home\base.html:388
+#: .\home\templates\home\base.html:350
 msgid "Enable notifications to stay updated with new messages and activities"
 msgstr "Włącz powiadomienia, aby być na bieżąco z nowymi wiadomościami i aktywnościami"
 
-#: .\home\templates\home\base.html:393
+#: .\home\templates\home\base.html:355
 msgid "Not now"
 msgstr "Nie teraz"
 
-#: .\home\templates\home\base.html:400
+#: .\home\templates\home\base.html:362
 msgid "Notifications are blocked. Please enable them in your browser settings"
 msgstr "Powiadomienia są zablokowane. Włącz je w ustawieniach przeglądarki"
 
-#: .\home\templates\home\base.html:402
+#: .\home\templates\home\base.html:364
 msgid "Dismiss"
 msgstr "Odrzuć"
 
@@ -4933,34 +4902,123 @@ msgstr "Link nie istnieje."
 msgid "Link deleted."
 msgstr "Link usunięty."
 
-#: .\meetings\services\documents.py:83
+#: .\meetings\services\documents.py:85 .\meetings\services\documents.py:136
 #, python-format
 msgid "Meeting transcripts — %(date)s"
 msgstr ""
 
-#: .\meetings\services\transcription_analysis.py:446
+#: .\meetings\services\documents.py:112
+msgid "Topic"
+msgstr "Temat"
+
+#: .\meetings\services\transcription_analysis.py:521
 msgid "Transcript analysis"
 msgstr "Analiza transkrypcji"
 
-#: .\meetings\services\transcription_analysis.py:447
+#: .\meetings\services\transcription_analysis.py:522
 msgid "The transcript text was automatically smoothed by AI."
 msgstr "Tekst transkrypcji został automatycznie wygładzony przez AI."
 
-#: .\meetings\services\transcription_analysis.py:448
+#: .\meetings\services\transcription_analysis.py:523
 msgid "Substantive knowledge"
 msgstr "Wiedza merytoryczna"
 
-#: .\meetings\services\transcription_analysis.py:456
+#: .\meetings\services\transcription_analysis.py:531
 msgid "No substantive knowledge was detected."
 msgstr "Nie wykryto wiedzy merytorycznej."
 
-#: .\meetings\services\transcription_analysis.py:458
+#: .\meetings\services\transcription_analysis.py:533
 msgid "Action points"
 msgstr "Zadania do wykonania"
 
-#: .\meetings\services\transcription_analysis.py:471
+#: .\meetings\services\transcription_analysis.py:546
 msgid "No action points were detected."
 msgstr "Nie wykryto zadań do wykonania."
+
+#: .\meetings\templates\meetings\index.html:15
+msgid "Current topic"
+msgstr "Aktualny temat"
+
+#: .\meetings\templates\meetings\index.html:19
+msgid "No activity is being discussed right now."
+msgstr "Żadne działanie nie jest teraz omawiane."
+
+#: .\meetings\templates\meetings\index.html:24
+msgid "Set by"
+msgstr "Ustawił"
+
+#: .\meetings\templates\meetings\index.html:34
+msgid "Meeting controls"
+msgstr "Sterowanie spotkaniem"
+
+#: .\meetings\templates\meetings\index.html:40
+msgid "Meeting transcription on"
+msgstr "Transkrypcja spotkania włączona"
+
+#: .\meetings\templates\meetings\index.html:41
+#: .\meetings\templates\meetings\index.html:44
+#: .\meetings\templates\meetings\index.html:45
+msgid "Meeting transcription off"
+msgstr "Transkrypcja spotkania wyłączona"
+
+#: .\meetings\templates\meetings\index.html:42
+msgid "Transcription is available when at least two people are in the group conversation"
+msgstr "Transkrypcja jest dostępna, gdy w rozmowie grupowej są co najmniej dwie osoby"
+
+#: .\meetings\templates\meetings\index.html:43
+msgid "Meeting transcription is not configured"
+msgstr "Transkrypcja spotkania nie jest skonfigurowana"
+
+#: .\meetings\templates\meetings\index.html:49
+msgid "Transcription"
+msgstr "Transkrypcja"
+
+#: .\meetings\templates\meetings\index.html:54
+#: .\meetings\templates\meetings\index.html:57
+#: .\meetings\templates\meetings\index.html:58
+#: .\meetings\templates\meetings\index.html:64
+msgid "Share screen"
+msgstr "Udostępnij ekran"
+
+#: .\meetings\templates\meetings\index.html:55
+msgid "Stop sharing screen"
+msgstr "Zatrzymaj udostępnianie ekranu"
+
+#: .\meetings\templates\meetings\index.html:56
+msgid "Screen sharing is available when another person is in the group conversation"
+msgstr "Udostępnianie ekranu jest dostępne, gdy w rozmowie grupowej jest jeszcze jedna osoba"
+
+#: .\meetings\templates\meetings\index.html:69
+#: .\meetings\templates\meetings\index.html:71
+#: .\meetings\templates\meetings\index.html:72
+#: .\meetings\templates\meetings\index.html:76
+msgid "Watch shared screen"
+msgstr "Obejrzyj udostępniony ekran"
+
+#: .\meetings\templates\meetings\index.html:70
+msgid "Hide shared screen"
+msgstr "Ukryj udostępniony ekran"
+
+#: .\meetings\templates\meetings\index.html:84
+msgid "Activities in realization"
+msgstr "Działania w realizacji"
+
+#: .\meetings\templates\meetings\index.html:96
+#: .\meetings\templates\meetings\index.html:97
+msgid "Discuss this activity now"
+msgstr "Omów teraz to działanie"
+
+#: .\meetings\templates\meetings\index.html:99
+msgid "Discuss now"
+msgstr "Omów teraz"
+
+#: .\meetings\templates\meetings\index.html:105
+msgid "Join the group conversation to switch the discussed activity."
+msgstr "Dołącz do rozmowy grupowej, aby zmienić omawiane działanie."
+
+#: .\meetings\templates\meetings\index.html:108
+msgid "No activities in realization"
+msgstr "Brak działań w realizacji"
 
 #: .\obywatele\forms.py:48 .\obywatele\forms.py:90
 #: .\obywatele\tests\test_localities.py:296
@@ -5123,21 +5181,21 @@ msgstr "Ta osoba została zbanowana"
 msgid "has been blocked"
 msgstr "został zablokowany"
 
-#: .\obywatele\management\commands\count_citizens.py:294
+#: .\obywatele\management\commands\count_citizens.py:292
 #, python-format
 msgid "Your account will be deleted in %(days)s days"
 msgstr "Twoje konto zostanie usunięte za %(days)s dni"
 
-#: .\obywatele\management\commands\count_citizens.py:295
+#: .\obywatele\management\commands\count_citizens.py:293
 #, python-format
 msgid "Your account on %(host)s is scheduled for permanent deletion on %(date)s. All your data will be permanently removed from the site."
 msgstr "Twoje konto w serwisie %(host)s zostanie trwale usunięte w dniu %(date)s. Wszystkie Twoje dane zostaną trwale usunięte ze strony."
 
-#: .\obywatele\management\commands\count_citizens.py:296
+#: .\obywatele\management\commands\count_citizens.py:294
 msgid "If you want to keep your account, you can cancel the deletion at any time before then in your profile settings."
 msgstr "Jeśli chcesz zachować swoje konto, możesz anulować usunięcie w dowolnym momencie przed tym terminem w ustawieniach profilu."
 
-#: .\obywatele\management\commands\count_citizens.py:297
+#: .\obywatele\management\commands\count_citizens.py:295
 msgid "Open profile settings"
 msgstr "Otwórz ustawienia profilu"
 
@@ -5526,7 +5584,7 @@ msgstr "Żądanie usunięcia"
 msgid "Deletion requests"
 msgstr "Żądanie usunięcia"
 
-#: .\obywatele\services.py:322
+#: .\obywatele\services.py:346
 #, python-format
 msgid ""
 "Account-deletion feedback from a former group member. This message was published because its author chose to share it.\n"
@@ -6495,7 +6553,7 @@ msgstr "Jest przeciwko działaniu"
 msgid "— no category —"
 msgstr "- brak kategorii -"
 
-#: .\tasks\forms.py:12 .\tasks\models.py:70
+#: .\tasks\forms.py:12 .\tasks\models.py:74
 #: .\tasks\templates\tasks\task_detail.html:40
 msgid "Estimated cost and currency"
 msgstr "Szacowany koszt i waluta"
@@ -6512,63 +6570,63 @@ msgstr "Opisz działanie. Ctrl+B / Ctrl+I / Ctrl+U formatuje tekst."
 msgid "Invalid closing status."
 msgstr "Nieprawidłowy status zamknięcia."
 
-#: .\tasks\models.py:57 .\tasks\templates\tasks\_task_card.html:61
+#: .\tasks\models.py:61 .\tasks\templates\tasks\_task_card.html:61
 #: .\tasks\templates\tasks\_task_list_partial.html:9
 #: .\tasks\templates\tasks\task_help.html:38
 #: .\tasks\templates\tasks\task_stats.html:71 .\tasks\tests\test_views.py:422
 msgid "Completed"
 msgstr "Ukończone"
 
-#: .\tasks\models.py:63
+#: .\tasks\models.py:67
 msgid "Realization"
 msgstr "Realizacja"
 
-#: .\tasks\models.py:71 .\tasks\templates\tasks\task_detail.html:41
+#: .\tasks\models.py:75 .\tasks\templates\tasks\task_detail.html:41
 #: .\tasks\templates\tasks\task_form.html:51
 msgid "People required"
 msgstr "Wymagana liczba osób"
 
-#: .\tasks\models.py:72 .\tasks\templates\tasks\task_detail.html:42
+#: .\tasks\models.py:76 .\tasks\templates\tasks\task_detail.html:42
 msgid "External approval required"
 msgstr "Wymaga zgody kogoś spoza grupy"
 
-#: .\tasks\models.py:73
+#: .\tasks\models.py:77
 msgid "Success criteria"
 msgstr "Miara sukcesu"
 
-#: .\tasks\models.py:74 .\tasks\templates\tasks\task_detail.html:59
+#: .\tasks\models.py:78 .\tasks\templates\tasks\task_detail.html:59
 #: .\tasks\tests\test_views.py:570 .\tasks\tests\test_views.py:571
 msgid "Due date"
 msgstr "Termin wykonania"
 
-#: .\tasks\models.py:82
+#: .\tasks\models.py:86
 msgid "Team mode"
 msgstr "Tryb zespołowy"
 
-#: .\tasks\models.py:83
+#: .\tasks\models.py:87
 msgid "Approved helpers"
 msgstr "Zatwierdzeni pomocnicy"
 
-#: .\tasks\models.py:181
+#: .\tasks\models.py:185
 msgid "User is not a willing helper for this activity."
 msgstr "Ten użytkownik nie zgłosił się jako pomocnik tego działania."
 
-#: .\tasks\models.py:219
+#: .\tasks\models.py:223
 msgid "A task and its nested tasks must belong to the same activity."
 msgstr "Zadanie i jego zadania zagnieżdżone muszą należeć do tego samego działania."
 
-#: .\tasks\models.py:221
+#: .\tasks\models.py:225
 msgid "Tasks can only be nested one level deep."
 msgstr "Zadania mogą być zagnieżdżone tylko na jednym poziomie."
 
-#: .\tasks\models.py:229 .\tasks\templates\tasks\task_detail.html:23
+#: .\tasks\models.py:233 .\tasks\templates\tasks\task_detail.html:23
 #: .\tasks\templates\tasks\task_detail.html:340
 #: .\tasks\templates\tasks\task_stats.html:20
 #: .\tasks\templates\tasks\task_stats.html:91
 msgid "Success"
 msgstr "Sukces"
 
-#: .\tasks\models.py:230 .\tasks\templates\tasks\task_detail.html:24
+#: .\tasks\models.py:234 .\tasks\templates\tasks\task_detail.html:24
 #: .\tasks\templates\tasks\task_detail.html:348
 #: .\tasks\templates\tasks\task_stats.html:26
 #: .\tasks\templates\tasks\task_stats.html:92
@@ -7407,7 +7465,7 @@ msgstr "Odebrano powiadomienie push"
 msgid "File is too large (max %s MB)."
 msgstr "Plik jest za duży (maks. %s MB)."
 
-#: .\zzz\scheduler.py:235
+#: .\zzz\scheduler.py:241
 msgid "Time"
 msgstr "Godzina"
 

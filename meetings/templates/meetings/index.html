@@ -1,0 +1,126 @@
+{% extends 'home/base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block content %}
+<div class="tw-container tw-my-4" data-meetings-page>
+  <h1 class="tw-text-2xl tw-font-bold tw-mb-4"><i class="fas fa-people-group tw-me-2" aria-hidden="true"></i>{% trans 'Meetings' %}</h1>
+
+  <div class="tw-grid tw-grid-cols-1 lg:tw-grid-cols-3 tw-gap-4">
+    <div class="lg:tw-col-span-2 tw-flex tw-flex-col tw-gap-4">
+
+      {# ── CURRENT TOPIC ── #}
+      <div class="tw-card" data-meeting-topic-card>
+        <div class="tw-card-header">
+          <i class="fas fa-bullseye tw-me-1" aria-hidden="true"></i>{% trans 'Current topic' %}
+        </div>
+        <div class="tw-card-body">
+          <div data-meeting-topic-empty{% if topic %} class="tw-d-none"{% endif %}>
+            <p class="tw-text-muted tw-mb-0">{% trans 'No activity is being discussed right now.' %}</p>
+          </div>
+          <div data-meeting-topic-current{% if not topic %} class="tw-d-none"{% endif %}>
+            <a href="{{ topic.url|default:'#' }}" data-meeting-topic-link class="tw-text-lg tw-font-semibold tw-no-underline"><span data-meeting-topic-title>{{ topic.title }}</span></a>
+            <div class="tw-text-muted tw-text-sm tw-mt-1">
+              {% trans 'Set by' %} <span data-meeting-topic-set-by>{{ topic.set_by_display_name }}</span>
+              · <span data-meeting-topic-set-at>{{ topic.set_at }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {# ── MEETING CONTROLS ── #}
+      <div class="tw-card">
+        <div class="tw-card-header">
+          <i class="fas fa-sliders tw-me-1" aria-hidden="true"></i>{% trans 'Meeting controls' %}
+        </div>
+        <div class="tw-card-body tw-flex tw-flex-wrap tw-items-center tw-gap-2">
+          <button id="global-transcription-toggle" type="button"
+                  class="tw-btn tw-btn-secondary tw-btn-sm tw-h-8 tw-px-2 tw-flex-none tw-disabled"
+                  data-transcription-toggle
+                  data-label-on="{% trans 'Meeting transcription on' %}"
+                  data-label-off="{% trans 'Meeting transcription off' %}"
+                  data-label-unavailable-meeting="{% trans 'Transcription is available when at least two people are in the group conversation' %}"
+                  data-label-unavailable-configuration="{% trans 'Meeting transcription is not configured' %}"
+                  title="{% trans 'Meeting transcription off' %}"
+                  aria-label="{% trans 'Meeting transcription off' %}"
+                  aria-pressed="false"
+                  disabled>
+            <i data-transcription-icon class="fas fa-closed-captioning tw-text-base" aria-hidden="true"></i>
+            <span class="tw-ms-1">{% trans 'Transcription' %}</span>
+          </button>
+          <button id="global-citizens-screen-share" type="button"
+                  class="tw-btn tw-btn-secondary tw-btn-sm tw-h-8 tw-px-2 tw-flex-none tw-d-none tw-disabled"
+                  data-citizens-screen-share
+                  data-label-share="{% trans 'Share screen' %}"
+                  data-label-stop="{% trans 'Stop sharing screen' %}"
+                  data-label-unavailable="{% trans 'Screen sharing is available when another person is in the group conversation' %}"
+                  title="{% trans 'Share screen' %}"
+                  aria-label="{% trans 'Share screen' %}"
+                  aria-pressed="false"
+                  disabled>
+            <i data-screen-share-off class="fas fa-display tw-text-base" aria-hidden="true"></i>
+            <i data-screen-share-on class="fas fa-display tw-text-base tw-d-none" aria-hidden="true"></i>
+            <i data-screen-share-busy class="fas fa-circle-notch fa-spin tw-text-base tw-d-none" aria-hidden="true"></i>
+            <span class="tw-ms-1" data-screen-share-label>{% trans 'Share screen' %}</span>
+          </button>
+          <button id="citizens-screen-share-indicator" type="button"
+                  class="tw-btn tw-btn-secondary tw-btn-sm tw-h-8 tw-px-2 tw-flex-none tw-d-none"
+                  data-citizens-screen-share-indicator
+                  data-label="{% trans 'Watch shared screen' %}"
+                  data-label-hide="{% trans 'Hide shared screen' %}"
+                  title="{% trans 'Watch shared screen' %}"
+                  aria-label="{% trans 'Watch shared screen' %}"
+                  aria-pressed="false">
+            <i data-screen-share-indicator-icon="visible" class="fas fa-eye tw-text-base tw-d-none" aria-hidden="true"></i>
+            <i data-screen-share-indicator-icon="hidden" class="fas fa-eye-slash tw-text-base" aria-hidden="true"></i>
+            <span class="tw-ms-1" data-screen-share-indicator-label>{% trans 'Watch shared screen' %}</span>
+          </button>
+        </div>
+      </div>
+
+      {# ── TOPIC CANDIDATES ── #}
+      <div class="tw-card">
+        <div class="tw-card-header">
+          <i class="fas fa-bolt tw-me-1" aria-hidden="true"></i>{% trans 'Activities in realization' %}
+        </div>
+        <div class="tw-card-body">
+          {% if topic_candidates %}
+          <ul class="tw-list-none tw-p-0 tw-m-0 tw-flex tw-flex-col tw-gap-2" data-meeting-topic-candidates>
+            {% for task in topic_candidates %}
+            <li class="tw-flex tw-items-center tw-justify-between tw-gap-2 tw-flex-wrap" data-meeting-topic-candidate data-task-id="{{ task.pk }}">
+              <a href="{% url 'tasks:detail' pk=task.pk %}" class="tw-no-underline tw-flex-1 tw-min-w-0 tw-break-words">{{ task.title }}</a>
+              <button type="button" class="tw-btn tw-btn-sm tw-btn-primary tw-flex-none"
+                      data-meeting-topic-set
+                      data-task-id="{{ task.pk }}"
+                      {% if not can_change_topic %}disabled{% endif %}
+                      title="{% trans 'Discuss this activity now' %}"
+                      aria-label="{% trans 'Discuss this activity now' %}">
+                <i class="fas fa-microphone-lines" aria-hidden="true"></i>
+                <span class="tw-ms-1">{% trans 'Discuss now' %}</span>
+              </button>
+            </li>
+            {% endfor %}
+          </ul>
+          <p class="tw-text-muted tw-text-sm tw-mt-2 tw-mb-0{% if can_change_topic %} tw-d-none{% endif %}" data-meeting-topic-permission-hint>
+            {% trans 'Join the group conversation to switch the discussed activity.' %}
+          </p>
+          {% else %}
+          {% include 'home/includes/empty_state.html' with compact=True icon='fa-bolt' title=_('No activities in realization') %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {# ── MEETING CHAT ── #}
+    <div class="lg:tw-col-span-1">
+      {% include 'chat/_embedded_chat.html' %}
+    </div>
+  </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script src="{% static 'meetings/js/meetings.js' %}" type="module"
+        data-topic-state-url="{% url 'meetings:topic_state' %}"
+        data-topic-set-url="{% url 'meetings:topic_set' %}"></script>
+{% endblock extra_js %}

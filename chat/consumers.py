@@ -190,6 +190,10 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
         """Relay the global meeting-transcription on/off state to every connected user."""
         await self.send_json({'transcription_state': {'active': bool(event.get('active')), 'enabled_at': event.get('enabled_at')}})
 
+    async def meeting_topic_state(self, event):
+        """Relay the current meeting topic without interpreting its domain payload."""
+        await self.send_json({'meeting_topic_state': {'topic': event.get('topic')}})
+
     async def chat_room_unread(self, event):
         """Relay a per-room unread counter update to every user's tab."""
         if event["room_id"] in self.rooms.items():

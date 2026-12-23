@@ -59,8 +59,6 @@ window.wkOnReady(function () {
         });
         const configButton = document.getElementById('global-citizens-audio-mute');
         const joinConfigButton = document.getElementById('global-citizens-audio-join');
-        const shareButton = document.getElementById('global-citizens-screen-share');
-        const shareIndicatorButton = document.getElementById('citizens-screen-share-indicator');
         const shareOverlay = document.getElementById('citizens-screen-share-overlay');
         const shareGrid = document.getElementById('citizens-screen-share-grid');
         const shareCloseButton = document.getElementById('citizens-screen-share-close');
@@ -82,11 +80,17 @@ window.wkOnReady(function () {
         }
 
         const screenShareViewing = Boolean(shareOverlay && shareGrid && shareCloseButton);
+        // The publish/watch controls live on the meetings page, so they mount and
+        // unmount with hx-boost swaps — always query the current DOM instead of
+        // capturing references. Publishing capability is independent of whether
+        // the button is currently mounted.
+        const getShareButton = () => document.querySelector('[data-citizens-screen-share]');
+        const getShareIndicatorButton = () => document.querySelector('[data-citizens-screen-share-indicator]');
+        const meetingsPageActive = () => Boolean(document.querySelector('[data-meetings-page]'));
         const screenSharePublishing = Boolean(
-            screenShareViewing && shareButton &&
+            screenShareViewing &&
             navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function',
         );
-        if (shareButton && screenSharePublishing) shareButton.classList.remove('tw-d-none');
         const TRACK_SOURCE_SCREEN_SHARE = 'screen_share';
         const TRACK_SOURCE_SCREEN_SHARE_AUDIO = 'screen_share_audio';
         const LOCAL_SCREEN_SHARE_TILE_KEY = 'local-screen-share';
@@ -821,6 +825,9 @@ window.wkOnReady(function () {
             });
             updatePresence();
             syncScreenWakeLock();
+            // Meetings and other modules react to the local participation state
+            // (e.g. topic controls are limited to voice participants).
+            document.dispatchEvent(new CustomEvent('wk:citizens-audio-join-state', {detail: {joined}}));
         };
 
         const saveMutedPreference = (isMuted) => {
@@ -1248,6 +1255,7 @@ window.wkOnReady(function () {
         };
 
         const syncScreenShareIndicatorState = () => {
+            const shareIndicatorButton = getShareIndicatorButton();
             if (!shareIndicatorButton) return;
             const open = screenShareOverlayOpen;
             shareIndicatorButton.setAttribute('aria-pressed', String(open));
@@ -1260,19 +1268,31 @@ window.wkOnReady(function () {
             }
             shareIndicatorButton.querySelector('[data-screen-share-indicator-icon="visible"]')?.classList.toggle('tw-d-none', !open);
             shareIndicatorButton.querySelector('[data-screen-share-indicator-icon="hidden"]')?.classList.toggle('tw-d-none', open);
+            const labelTarget = shareIndicatorButton.querySelector('[data-screen-share-indicator-label]');
+            if (labelTarget && label) labelTarget.replaceChildren(document.createTextNode(label));
+        };
+
+        // The overlay element is hx-preserved so media never detach mid-navigation,
+        // but it is only visible inside the meetings module. `screenShareOverlayOpen`
+        // stays the logical watch state across routes — publishing continues and the
+        // overlay reappears when the user returns to Meetings.
+        const applyScreenShareOverlayVisibility = () => {
+            if (!screenShareViewing) return;
+            shareOverlay.classList.toggle('tw-d-none', !(screenShareOverlayOpen && meetingsPageActive()));
         };
 
         const updateScreenShareIndicator = () => {
             if (!screenShareViewing) return;
             const hasShares = screenShareTiles.size > 0;
+            const shareIndicatorButton = getShareIndicatorButton();
             if (shareIndicatorButton) {
                 shareIndicatorButton.classList.toggle('tw-d-none', !hasShares);
             }
             if (!hasRemoteScreenShares()) screenShareSuppressed = false;
             if (screenShareOverlayOpen && !hasShares) {
                 screenShareOverlayOpen = false;
-                shareOverlay.classList.add('tw-d-none');
             }
+            applyScreenShareOverlayVisibility();
             syncScreenShareIndicatorState();
         };
 
@@ -1280,7 +1300,7 @@ window.wkOnReady(function () {
             if (!screenShareViewing) return;
             screenShareSuppressed = false;
             screenShareOverlayOpen = true;
-            shareOverlay.classList.remove('tw-d-none');
+            applyScreenShareOverlayVisibility();
             syncScreenShareIndicatorState();
             markAudioActivity();
         };
@@ -1288,7 +1308,7 @@ window.wkOnReady(function () {
         const closeScreenShareOverlay = (manual = true) => {
             if (!screenShareViewing) return;
             screenShareOverlayOpen = false;
-            shareOverlay.classList.add('tw-d-none');
+            applyScreenShareOverlayVisibility();
             syncScreenShareIndicatorState();
             if (manual && hasRemoteScreenShares()) screenShareSuppressed = true;
         };
@@ -1517,7 +1537,10 @@ window.wkOnReady(function () {
         };
 
         const syncScreenShareButton = () => {
-            if (!shareButton || !screenSharePublishing) return;
+            const shareButton = getShareButton();
+            if (!shareButton) return;
+            shareButton.classList.toggle('tw-d-none', !screenSharePublishing);
+            if (!screenSharePublishing) return;
             const unavailable = !sharingScreen && !canStartScreenShare();
             const label = sharingScreen
                 ? shareButton.dataset.labelStop
@@ -1535,6 +1558,8 @@ window.wkOnReady(function () {
             shareButton.querySelector('[data-screen-share-off]')?.classList.toggle('tw-d-none', sharingScreen || sharingScreenPending);
             shareButton.querySelector('[data-screen-share-on]')?.classList.toggle('tw-d-none', !sharingScreen);
             shareButton.querySelector('[data-screen-share-busy]')?.classList.toggle('tw-d-none', !sharingScreenPending);
+            const shareLabelTarget = shareButton.querySelector('[data-screen-share-label]');
+            if (shareLabelTarget) shareLabelTarget.replaceChildren(document.createTextNode(label));
         };
 
         const createScreenShareTile = (label, isLocal) => {
@@ -2568,6 +2593,9 @@ window.wkOnReady(function () {
             updatePresence();
             updateVoiceQualityMarkers();
             retryAudioPlayback();
+            syncScreenShareButton();
+            updateScreenShareIndicator();
+            applyScreenShareOverlayVisibility();
         });
         ['click', 'input', 'keydown', 'pointerdown', 'scroll'].forEach((eventName) => {
             window.addEventListener(eventName, markAudioActivity, {capture: true, passive: true});
@@ -2620,7 +2648,7 @@ window.wkOnReady(function () {
             });
         }
         document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && screenShareOverlayOpen) closeScreenShareOverlay(true);
+            if (event.key === 'Escape' && screenShareOverlayOpen && meetingsPageActive()) closeScreenShareOverlay(true);
         });
         setJoinState(false);
         setJoinControlsDisabled(false);

@@ -164,6 +164,30 @@ def citizens_audio_session_can_connect(room_name, session_id, user_id):
     return _audio_ready_state(sessions, now)['room_active']
 
 
+def citizens_audio_user_is_ready(room_name, user_id):
+    """Return whether the user has at least one unexpired ready session in the voice room.
+
+    Readiness means the participant joined the group conversation (speaker on),
+    regardless of microphone state — this is the participation contract used by
+    the meetings module for meeting-wide actions.
+    """
+    if not room_name or not user_id:
+        return False
+    now = time.time()
+    sessions = cache.get(f'{room_name}:ready-sessions', {})
+    if not isinstance(sessions, dict):
+        return False
+    for session in sessions.values():
+        if not isinstance(session, dict) or session.get('user_id') != user_id:
+            continue
+        try:
+            if float(session.get('expires_at', 0)) > now:
+                return True
+        except (TypeError, ValueError):
+            continue
+    return False
+
+
 def remove_citizens_audio_user_sessions(room_name, user_id):
     def mutate(sessions, _now):
         for session_id, session in list(sessions.items()):

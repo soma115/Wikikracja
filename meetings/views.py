@@ -5,6 +5,7 @@ from datetime import timezone as dt_timezone
 
 from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest, JsonResponse
+from django.shortcuts import render
 from django.views.decorators.http import require_http_methods
 
 from meetings.services import transcription as transcription_service
@@ -101,3 +102,66 @@ def transcription_segment(request: HttpRequest):
         return JsonResponse({'error': 'transcription_failed'}, status=502)
     log.info('Transcription segment done: user=%s seq=%s chars=%s', request.user.pk, seq, len(text))
     return JsonResponse({'ok': True, 'chars': len(text)})
+
+
+def _meeting_room():
+    from chat.models import Room
+
+    return Room.objects.filter(system_key='meeting').first()
+
+
+@login_required
+def index(request: HttpRequest):
+    """The shared meeting workspace: current topic, media controls and the meeting chat."""
+    from django.conf import settings as django_settings
+
+    from chat.i18n import get_translations as get_chat_translations
+    from meetings.services import topic as topic_service
+    from tasks.models import Task
+
+    candidates = Task.objects.in_realization().select_related('category').order_by('title')
+    return render(
+        request,
+        'meetings/index.html',
+        {
+            'chat_room': _meeting_room(),
+            'MESSAGE_MAX_LENGTH': django_settings.MESSAGE_MAX_LENGTH,
+            'ec_translations': get_chat_translations(),
+            'topic': topic_service.current_topic(),
+            'topic_candidates': candidates,
+            'can_change_topic': topic_service.user_can_change_topic(request.user),
+        },
+    )
+
+
+@login_required
+@require_http_methods(['GET'])
+def topic_state(request: HttpRequest):
+    """Current meeting topic for every member; `can_change` depends on voice participation."""
+    from meetings.services import topic as topic_service
+
+    return JsonResponse({'topic': topic_service.current_topic(), 'can_change': topic_service.user_can_change_topic(request.user)})
+
+
+@login_required
+@require_http_methods(['POST'])
+def topic_set(request: HttpRequest):
+    """Switch the discussed activity. Restricted to participants of the voice conversation."""
+    from meetings.services import topic as topic_service
+
+    if not topic_service.user_can_change_topic(request.user):
+        return JsonResponse({'error': 'not_a_participant'}, status=403)
+    try:
+        payload = json.loads(request.body or b'{}')
+    except json.JSONDecodeError:
+        return JsonResponse({'error': 'invalid_json'}, status=400)
+    task_id = payload.get('task_id')
+    if not isinstance(task_id, int) or isinstance(task_id, bool):
+        return JsonResponse({'error': 'invalid_task'}, status=400)
+    try:
+        topic = topic_service.set_topic(task_id, request.user)
+    except ValueError:
+        return JsonResponse({'error': 'task_not_in_realization'}, status=400)
+    except TimeoutError:
+        return JsonResponse({'error': 'topic_busy'}, status=503)
+    return JsonResponse({'topic': topic, 'can_change': True})

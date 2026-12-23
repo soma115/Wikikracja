@@ -36,6 +36,7 @@ SYSTEM_ROOM_DEFINITIONS = {
         'welcome_message': gettext_lazy('This is where messages from unregistered people outside the group appear. They used the Contact (Send a message to the group) option.'),
     },
     'important': {'title': 'Ważne', 'welcome_message': gettext_lazy('Important documents and announcements appear in this room.')},
+    'meeting': {'title': 'Spotkanie', 'welcome_message': gettext_lazy('This is the meeting room chat. Use it to share links and notes during the group conversation.')},
 }
 
 

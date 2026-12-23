@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 import time
 from dataclasses import dataclass, replace
 from datetime import date as date_type
@@ -100,6 +101,9 @@ class TranscriptEntry:
     time_label: str | None
     speaker: str | None
     text: str
+    # Structural topic-chapter entries carry the discussed activity id instead of
+    # being participant speech; smoothing must preserve them verbatim.
+    chapter_task_id: int | None = None
 
 
 @dataclass(frozen=True)
@@ -132,8 +136,27 @@ def find_transcription_post(day=None):
     return queryset.first()
 
 
+CHAPTER_SENTINEL = '\x00chapter\x00'
+_CHAPTER_ELEMENT_RE = re.compile(r'<h2\b(?=[^>]*data-transcription-topic="1")[^>]*>.*?</h2>', re.IGNORECASE | re.DOTALL)
+_CHAPTER_TASK_RE = re.compile(r'data-task-id="(\d+)"')
+
+
+def _chapter_sentinel_replacements(html):
+    # Chapter headings are server-generated structural data; converting them to
+    # sentinel lines keeps them recognizable instead of letting them masquerade as
+    # participant speech once tags are stripped.
+    def replace(match):
+        element = match.group(0)
+        task_match = _CHAPTER_TASK_RE.search(element)
+        task_id = task_match.group(1) if task_match else '0'
+        inner = re.sub(r'</?h2\b[^>]*>', '', element, flags=re.IGNORECASE)
+        return f'<p>{CHAPTER_SENTINEL}{task_id}\x00{inner}</p>'
+
+    return _CHAPTER_ELEMENT_RE.sub(replace, html)
+
+
 def transcript_plain_text(post):
-    return plain_text(strip_transcription_analysis_section(post.text))
+    return plain_text(_chapter_sentinel_replacements(strip_transcription_analysis_section(post.text)))
 
 
 def _is_time_label(value):
@@ -165,6 +188,12 @@ def parse_transcript_entries(transcript_text):
         if not line:
             continuation = False
             continue
+        if line.startswith(CHAPTER_SENTINEL):
+            parts = line.split('\x00')
+            if len(parts) >= 4 and parts[2].isdigit():
+                entries.append(TranscriptEntry(None, None, parts[3].strip(), chapter_task_id=int(parts[2])))
+                continuation = False
+                continue
         parsed = _parse_prefixed_line(line)
         if parsed:
             time_label, speaker, text = parsed
@@ -190,7 +219,15 @@ def transcript_entries_plain_text(entries):
 
 
 def render_transcript_html(entries):
-    return ''.join(transcription_entry_html(entry.time_label, entry.speaker, entry.text) for entry in entries if entry.text)
+    parts = []
+    for entry in entries:
+        if not entry.text:
+            continue
+        if entry.chapter_task_id is not None:
+            parts.append(f'<h2 data-transcription-topic="1" data-task-id="{entry.chapter_task_id}">{escape(entry.text)}</h2>')
+        else:
+            parts.append(transcription_entry_html(entry.time_label, entry.speaker, entry.text))
+    return ''.join(parts)
 
 
 def _chunk_transcript_entries(entries):
@@ -441,6 +478,12 @@ def _smooth_chunk_entries(chunk, *, chunk_number, first_entry_index, split_path=
 
 
 def smooth_transcript_entries(entries):
+    if any(entry.chapter_task_id is not None for entry in entries):
+        speech_entries = [entry for entry in entries if entry.chapter_task_id is None]
+        smoothed_speech = smooth_transcript_entries(speech_entries)
+        speech_iter = iter(smoothed_speech)
+        return [entry if entry.chapter_task_id is not None else next(speech_iter) for entry in entries]
+
     smoothed_entries = []
     chunks = _chunk_transcript_entries(entries)
     first_entry_indexes = []

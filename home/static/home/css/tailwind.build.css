@@ -2248,6 +2248,17 @@ a.tw-content-card-header:focus-visible {
   box-shadow: none;
 }
 
+.tw-meeting-topic-active {
+  background: var(--accent-muted);
+  border-radius: var(--radius-badge, 6px);
+  padding: .35rem .5rem;
+  margin: -.35rem -.5rem;
+}
+
+.tw-meeting-topic-active > a {
+  font-weight: 600;
+}
+
 .tw-chat-count {
   position: absolute;
   top: -0.35rem;

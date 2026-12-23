@@ -48,7 +48,7 @@ class NavigationContextTest(TestCase):
 
         self.assertEqual(
             [item['url_name'] for item in context['navigation_items']],
-            ['home', 'tasks:list', 'obywatele:obywatele', 'board:start', 'events:list', 'glosowania:proposition', 'bookkeeping:resource_list', 'ankiety:list', 'chat:chat'],
+            ['home', 'tasks:list', 'obywatele:obywatele', 'board:start', 'events:list', 'glosowania:proposition', 'bookkeeping:resource_list', 'ankiety:list', 'meetings:index', 'chat:chat'],
         )
         self.assertEqual(items['tasks:list']['href'], reverse('tasks:list'))
         self.assertEqual(items['tasks:list']['base_href'], reverse('tasks:list'))

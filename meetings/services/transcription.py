@@ -63,6 +63,14 @@ def set_active(active, user, auto=False):
     else:
         log.info('Meeting transcription toggled by user %s -> %s', user.pk, 'on' if active else 'off')
     broadcast_state()
+    if active:
+        # Activation starts a chapter for the topic already under discussion;
+        # topic changes while transcription is off never create empty chapters.
+        from meetings.services import topic as topic_service
+
+        topic = topic_service.current_topic()
+        if topic:
+            topic_service.maybe_write_chapter(topic['task_id'], topic['title'], actor=user)
     return get_state()
 
 

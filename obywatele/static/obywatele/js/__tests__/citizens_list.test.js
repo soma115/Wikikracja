@@ -1971,6 +1971,7 @@ describe('citizens list presence refresh', () => {
         <button id="global-citizens-audio-mute" data-citizens-audio-mute
             data-token-url="/obywatele/audio/token/" data-preference-url="/obywatele/audio/preference/"
             data-label-on="Microphone on" data-label-off="Microphone off"></button>
+        <div data-meetings-page>
         <button id="global-citizens-screen-share" data-citizens-screen-share
             data-label-share="Share screen" data-label-stop="Stop sharing screen"
             data-label-unavailable="Needs another participant" class="tw-d-none tw-btn-secondary tw-disabled" disabled>
@@ -1980,6 +1981,7 @@ describe('citizens list presence refresh', () => {
             data-label="Watch shared screen" data-label-hide="Hide shared screen" class="tw-d-none">
             <i data-screen-share-indicator-icon="visible" class="fas fa-eye tw-d-none"></i><i data-screen-share-indicator-icon="hidden" class="fas fa-eye-slash"></i>
         </button>
+        </div>
         <div id="citizens-screen-share-overlay" class="tw-screen-share-overlay tw-d-none"
             data-self-label="You" data-unknown-label="Participant" data-fullscreen-label="Fullscreen"
             data-fullscreen-exit-label="Exit fullscreen"
