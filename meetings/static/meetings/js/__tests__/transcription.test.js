@@ -42,7 +42,7 @@ describe('meeting transcription toggle', () => {
                     aria-pressed="false" disabled>
                 <i data-transcription-icon></i>
             </button>
-            <p class="tw-d-none" data-transcription-unavailable-hint></p>
+            <p data-meeting-controls-hint data-text-people="Needs two people">Needs two people</p>
         `;
         messageHandler = null;
         ws = {
@@ -82,17 +82,17 @@ describe('meeting transcription toggle', () => {
         loadTranscription(() => ws);
         await Promise.resolve();
         await Promise.resolve();
-        const hint = document.querySelector('[data-transcription-unavailable-hint]');
-        // Room active and configured — no hint.
-        expect(hint.classList.contains('tw-d-none')).toBe(true);
-        expect(hint.textContent).toBe('');
+        const hint = document.querySelector('[data-meeting-controls-hint]');
+        // Room active and configured — no flag, static people text stays in place.
+        expect(hint.hasAttribute('data-transcription-unavailable')).toBe(false);
+        expect(hint.textContent).toBe('Needs two people');
 
         messageHandler({transcription_state: {active: false, room_active: false}});
-        expect(hint.classList.contains('tw-d-none')).toBe(false);
+        expect(hint.hasAttribute('data-transcription-unavailable')).toBe(true);
         expect(hint.textContent).toBe('Needs two people');
 
         messageHandler({transcription_state: {active: false, room_active: true}});
-        expect(hint.classList.contains('tw-d-none')).toBe(true);
+        expect(hint.hasAttribute('data-transcription-unavailable')).toBe(false);
     });
 
     test('unconfigured transcription explains configuration in the hint', async () => {
@@ -100,8 +100,8 @@ describe('meeting transcription toggle', () => {
         loadTranscription(() => ws);
         await Promise.resolve();
         await Promise.resolve();
-        const hint = document.querySelector('[data-transcription-unavailable-hint]');
-        expect(hint.classList.contains('tw-d-none')).toBe(false);
+        const hint = document.querySelector('[data-meeting-controls-hint]');
+        expect(hint.hasAttribute('data-transcription-unavailable')).toBe(true);
         expect(hint.textContent).toBe('Transcription unavailable');
     });
 

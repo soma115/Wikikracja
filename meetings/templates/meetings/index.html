@@ -14,7 +14,8 @@
         <div class="tw-card-header">
           <i class="fas fa-sliders tw-me-1" aria-hidden="true"></i>{% trans 'Meeting controls' %}
         </div>
-        <div class="tw-card-body tw-flex tw-flex-wrap tw-items-center tw-gap-2">
+        <div class="tw-card-body">
+          <div class="tw-flex tw-flex-wrap tw-items-center tw-gap-2">
           <button id="global-transcription-toggle" type="button"
                   class="tw-btn tw-btn-secondary tw-btn-sm tw-h-8 tw-px-2 tw-flex-none tw-disabled"
                   data-transcription-toggle
@@ -29,7 +30,6 @@
             <i data-transcription-icon class="fas fa-closed-captioning tw-text-base" aria-hidden="true"></i>
             <span class="tw-ms-1">{% trans 'Transcription' %}</span>
           </button>
-          <p class="tw-w-full tw-text-sm tw-text-muted tw-mb-0 tw-d-none" data-transcription-unavailable-hint></p>
           <button id="global-citizens-screen-share" type="button"
                   class="tw-btn tw-btn-secondary tw-btn-sm tw-h-8 tw-px-2 tw-flex-none tw-d-none tw-disabled"
                   data-citizens-screen-share
@@ -45,7 +45,6 @@
             <i data-screen-share-busy class="fas fa-circle-notch fa-spin tw-text-base tw-d-none" aria-hidden="true"></i>
             <span class="tw-ms-1" data-screen-share-label>{% trans 'Share screen' %}</span>
           </button>
-          <p class="tw-w-full tw-text-sm tw-text-muted tw-mb-0 tw-d-none" data-screen-share-unavailable-hint></p>
           <button id="citizens-screen-share-indicator" type="button"
                   class="tw-btn tw-btn-secondary tw-btn-sm tw-h-8 tw-px-2 tw-flex-none tw-d-none"
                   data-citizens-screen-share-indicator
@@ -58,6 +57,10 @@
             <i data-screen-share-indicator-icon="hidden" class="fas fa-eye-slash tw-text-base" aria-hidden="true"></i>
             <span class="tw-ms-1" data-screen-share-indicator-label>{% trans 'Watch shared screen' %}</span>
           </button>
+          </div>
+          <p class="tw-text-sm tw-text-muted tw-mb-0 tw-mt-2"
+             data-meeting-controls-hint
+             data-text-people="{% trans 'Requires at least two people in the conversation' %}">{% trans 'Requires at least two people in the conversation' %}</p>
         </div>
       </div>
 

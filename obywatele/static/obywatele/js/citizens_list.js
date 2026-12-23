@@ -1558,16 +1558,16 @@ window.wkOnReady(function () {
             shareButton.querySelector('[data-screen-share-off]')?.classList.toggle('tw-d-none', sharingScreen || sharingScreenPending);
             shareButton.querySelector('[data-screen-share-on]')?.classList.toggle('tw-d-none', !sharingScreen);
             shareButton.querySelector('[data-screen-share-busy]')?.classList.toggle('tw-d-none', !sharingScreenPending);
-            // The visible label stays the short action name — the explanation of the
-            // unavailable state goes to the wrapping hint element, never into the
-            // fixed-height button (long text would overflow narrow containers).
+            // The visible label stays the short action name — the unavailable state
+            // is only flagged on the shared controls hint with a dedicated attribute,
+            // never rendered into the fixed-height button. Visibility is the CSS OR
+            // of every module's flag, so writers never override each other; the hint
+            // text itself is static and owned by the template/transcription module.
             const visibleLabel = sharingScreen ? shareButton.dataset.labelStop : shareButton.dataset.labelShare;
             const shareLabelTarget = shareButton.querySelector('[data-screen-share-label]');
             if (shareLabelTarget) shareLabelTarget.replaceChildren(document.createTextNode(visibleLabel));
-            const explanation = unavailable ? shareButton.dataset.labelUnavailable || '' : '';
-            document.querySelectorAll('[data-screen-share-unavailable-hint]').forEach((hint) => {
-                hint.textContent = explanation;
-                hint.classList.toggle('tw-d-none', !explanation);
+            document.querySelectorAll('[data-meeting-controls-hint]').forEach((hint) => {
+                hint.toggleAttribute('data-screen-share-unavailable', unavailable);
             });
         };
 

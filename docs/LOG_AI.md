@@ -2,6 +2,14 @@
 
 {% raw %}
 
+## 2026-12-23: Jedna wspólna podpowiedź kontrolek spotkania, guziki inline
+
+- **Zakres:** karta sterowania `meetings/index.html`, `transcription.js`, `citizens_list.js`, style w `tailwind.css`, wzorzec w UI_STANDARDS.
+- **Przyczyna:** dwie niemal identyczne podpowiedzi niedostępności (transkrypcja i udostępnianie ekranu) renderowały się osobno, a pełnowymiarowy akapit między guzikami łamał rząd flex, przez co guziki nie były inline.
+- **Co się zmieniło:** guziki zebrały się we własnym rzędzie flex, a pod spodem jest jedna wspólna, statyczna podpowiedź `data-meeting-controls-hint`. Każdy moduł przełącza wyłącznie własny atrybut-flagę (`data-transcription-unavailable` / `data-screen-share-unavailable`), a widoczność jest ich sumą logiczną przez CSS — niezależni autorzy nigdy się nie nadpisują. Tekst konfiguracji serwera podmieniany tylko przy braku konfiguracji ASR (stan statyczny w runtime, więc bez wyścigów). Wzorzec opisany w UI_STANDARDS sekcja 16.
+- **Weryfikacja:** 72/72 testów Jest obu modułów z nowymi asercjami flag; zbudowany CSS zawiera regułę; diff django.po bez zmian netto msgid.
+- **Spodziewany efekt:** guziki zawsze obok siebie, pod nimi co najwyżej jedna linia wyjaśnienia.
+
 ## 2026-12-23: Krótsze podpowiedzi niedostępności kontrolek spotkania
 
 - **Zakres:** teksty `data-label-unavailable*` w karcie sterowania `meetings/index.html` oraz tłumaczenia pl.

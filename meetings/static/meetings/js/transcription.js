@@ -90,7 +90,7 @@ function initializeTranscription() {
     const applyButtonState = () => {
         const canActivate = configured && roomActive;
         const unavailable = !active && !canActivate;
-        let explanation = '';
+        let configurationLabel = '';
         document.querySelectorAll('[data-transcription-toggle]').forEach((button) => {
             const label = active
                 ? button.dataset.labelOn
@@ -99,8 +99,7 @@ function initializeTranscription() {
                     : !roomActive
                         ? button.dataset.labelUnavailableMeeting || button.dataset.labelOff
                         : button.dataset.labelOff;
-            if (!active && !configured) explanation = button.dataset.labelUnavailableConfiguration || '';
-            else if (!active && !roomActive) explanation = button.dataset.labelUnavailableMeeting || '';
+            configurationLabel = button.dataset.labelUnavailableConfiguration || configurationLabel;
             button.setAttribute('aria-label', label);
             button.setAttribute('title', label);
             button.setAttribute('aria-pressed', String(active));
@@ -112,11 +111,19 @@ function initializeTranscription() {
             button.querySelector('[data-transcription-icon]')?.classList.toggle('tw-transcription-blink', active);
             button.disabled = unavailable;
         });
-        // The explanation of the unavailable state lives in a wrapping hint element
-        // next to the button — never inside the fixed-height button itself.
-        document.querySelectorAll('[data-transcription-unavailable-hint]').forEach((hint) => {
-            hint.textContent = explanation;
-            hint.classList.toggle('tw-d-none', !explanation);
+        // The unavailable state is flagged on the shared controls hint with a
+        // dedicated attribute — never inside the fixed-height button itself.
+        // Visibility is the CSS OR of every module's flag, so independent
+        // writers never override each other. The hint text is the static shared
+        // people-requirement; only a server misconfiguration swaps it, and the
+        // configured state never changes at runtime, so the swap is race-free.
+        document.querySelectorAll('[data-meeting-controls-hint]').forEach((hint) => {
+            hint.toggleAttribute('data-transcription-unavailable', unavailable);
+            if (!active && !configured) {
+                hint.textContent = configurationLabel;
+            } else if (hint.dataset.textPeople) {
+                hint.textContent = hint.dataset.textPeople;
+            }
         });
     };
 

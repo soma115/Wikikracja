@@ -703,6 +703,11 @@
     outline: 1px solid color-mix(in srgb, var(--color-success) 45%, transparent);
     font-weight: 600;
   }
+  /* Shared meeting-controls hint: hidden unless a feature flags itself unavailable.
+     Each control module toggles only its own attribute, so independent writers
+     never override each other — visibility is the CSS OR of the flags. */
+  [data-meeting-controls-hint]:not([data-transcription-unavailable]):not([data-screen-share-unavailable]) {display: none;
+  }
 
   .tw-chat-count {position: absolute;
     top: -0.35rem;

@@ -1978,7 +1978,7 @@ describe('citizens list presence refresh', () => {
             <i data-screen-share-off></i><i data-screen-share-on class="tw-d-none"></i><i data-screen-share-busy class="tw-d-none"></i>
             <span data-screen-share-label>Share screen</span>
         </button>
-        <p class="tw-d-none" data-screen-share-unavailable-hint></p>
+        <p data-meeting-controls-hint data-text-people="Needs another participant">Needs another participant</p>
         <button id="citizens-screen-share-indicator" data-citizens-screen-share-indicator
             data-label="Watch shared screen" data-label-hide="Hide shared screen" class="tw-d-none">
             <i data-screen-share-indicator-icon="visible" class="fas fa-eye tw-d-none"></i><i data-screen-share-indicator-icon="hidden" class="fas fa-eye-slash"></i>
@@ -2086,11 +2086,10 @@ describe('citizens list presence refresh', () => {
         expect(shareButton.classList.contains('tw-btn-secondary')).toBe(true);
         expect(shareButton.classList.contains('tw-disabled')).toBe(true);
         expect(shareButton.getAttribute('aria-label')).toBe('Needs another participant');
-        const hint = document.querySelector('[data-screen-share-unavailable-hint]');
+        const hint = document.querySelector('[data-meeting-controls-hint]');
         const visibleLabel = shareButton.querySelector('[data-screen-share-label]');
-        // The explanation lives in the wrapping hint; the button keeps the short action label.
-        expect(hint.classList.contains('tw-d-none')).toBe(false);
-        expect(hint.textContent).toBe('Needs another participant');
+        // The unavailable state is only flagged on the shared hint; the button keeps the short action label.
+        expect(hint.hasAttribute('data-screen-share-unavailable')).toBe(true);
         expect(visibleLabel.textContent).toBe('Share screen');
 
         document.dispatchEvent(new CustomEvent('wk:citizens-audio-presence', {
@@ -2101,8 +2100,7 @@ describe('citizens list presence refresh', () => {
         expect(shareButton.classList.contains('tw-btn-secondary')).toBe(false);
         expect(shareButton.classList.contains('tw-disabled')).toBe(false);
         expect(shareButton.getAttribute('aria-label')).toBe('Share screen');
-        expect(hint.classList.contains('tw-d-none')).toBe(true);
-        expect(hint.textContent).toBe('');
+        expect(hint.hasAttribute('data-screen-share-unavailable')).toBe(false);
 
         document.dispatchEvent(new CustomEvent('wk:citizens-audio-presence', {
             detail: {presenceKeys: [], microphoneStates: {}, qualities: {}, room_active: false, ready_account_count: 0},
