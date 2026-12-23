@@ -69,11 +69,39 @@ function makeEmbeddedHarness({ roomId = 7 } = {}) {
     const updateReactions = () => {};
     const updateVotes = () => {};
 
+    // jsdom does not implement element scrolling — shim it.
+    messagesEl.scrollTo = jest.fn();
+    Object.defineProperty(messagesEl, 'scrollHeight', { value: 500, configurable: true });
+
     // ── 1:1 z initEmbeddedChat ────────────────────────────────────────────
     let joined = false;
     let pendingMessages = [];
     let joinDone = false;
     let joinInFlight = false;
+
+    // Initial scroll pinning — kopia 1:1 z chat-embedded.js
+    let initialPinning = false;
+
+    function scrollToBottomInstant() {
+        messagesEl.scrollTo({ top: messagesEl.scrollHeight, behavior: 'instant' });
+    }
+
+    function armInitialScrollPinning() {
+        if (initialPinning) return;
+        initialPinning = true;
+        const onMediaLoad = () => { if (initialPinning) scrollToBottomInstant(); };
+        const stop = () => {
+            if (!initialPinning) return;
+            initialPinning = false;
+            messagesEl.removeEventListener('load', onMediaLoad, true);
+            messagesEl.removeEventListener('wheel', stop);
+            messagesEl.removeEventListener('touchstart', stop);
+        };
+        messagesEl.addEventListener('load', onMediaLoad, true);
+        messagesEl.addEventListener('wheel', stop, { passive: true });
+        messagesEl.addEventListener('touchstart', stop, { passive: true });
+        setTimeout(stop, 10000);
+    }
 
     function joinRoom() {
         if (joined || joinInFlight) return;
@@ -87,6 +115,8 @@ function makeEmbeddedHarness({ roomId = 7 } = {}) {
                     messagesEl.innerHTML = '';
                     for (const msg of pendingMessages) appendMessage(msg);
                     pendingMessages = [];
+                    scrollToBottomInstant();
+                    armInitialScrollPinning();
                     if (messagesEl.children.length === 0) {
                         messagesEl.innerHTML = '<div class="tw-ec-empty tw-empty-chat-message">Brak wiadomości. Napisz pierwszy!</div>';
                     }
@@ -167,6 +197,7 @@ function makeEmbeddedHarness({ roomId = 7 } = {}) {
         joinRoom, onMessage, onBeforeUnload, flushJoin,
         get joined() { return joined; },
         get joinDone() { return joinDone; },
+        get pinning() { return initialPinning; },
         get pendingCount() { return pendingMessages.length; },
         set selectedFiles(v) { selectedFiles = v; },
         get selectedFiles() { return selectedFiles; },
@@ -342,4 +373,49 @@ test('embedded chat maps edit payload fields and keeps content for incomplete up
     h.onMessage({ edit_message: { message_id: 44, timestamp: Number.NaN } });
     expect(h.messagesEl.querySelector('.tw-msg-text').textContent).toBe('Updated');
     expect(h.messagesEl.querySelector('.tw-message-timestamp').textContent).toBe('123456');
+});
+
+
+describe('embedded chat — initial scroll pinning', () => {
+    const joinWithMessages = async (h) => {
+        h.ws.connSub.onOpen();
+        h.onMessage({ messages: [{ message_id: 1, room_id: 7, username: 'a', message: 'x', timestamp: 1 }] });
+        await h.flushJoin();
+    };
+
+    test('po joinie widok skacze na dol natychmiastowo i uzbraja pinning', async () => {
+        const h = makeEmbeddedHarness();
+        await joinWithMessages(h);
+        expect(h.messagesEl.scrollTo).toHaveBeenCalledWith({ top: 500, behavior: 'instant' });
+        expect(h.pinning).toBe(true);
+    });
+
+    test('zaladowanie obrazka w trakcie pinningu ponawia skok na dol', async () => {
+        const h = makeEmbeddedHarness();
+        await joinWithMessages(h);
+        h.messagesEl.scrollTo.mockClear();
+        const img = document.createElement('img');
+        h.messagesEl.appendChild(img);
+        img.dispatchEvent(new Event('load'));
+        expect(h.messagesEl.scrollTo).toHaveBeenCalledWith({ top: 500, behavior: 'instant' });
+    });
+
+    test('reczne przewiniecie (wheel) konczy pinning — obrazki juz nie skacza', async () => {
+        const h = makeEmbeddedHarness();
+        await joinWithMessages(h);
+        h.messagesEl.dispatchEvent(new Event('wheel'));
+        expect(h.pinning).toBe(false);
+        h.messagesEl.scrollTo.mockClear();
+        const img = document.createElement('img');
+        h.messagesEl.appendChild(img);
+        img.dispatchEvent(new Event('load'));
+        expect(h.messagesEl.scrollTo).not.toHaveBeenCalled();
+    });
+
+    test('touchstart rowniez konczy pinning', async () => {
+        const h = makeEmbeddedHarness();
+        await joinWithMessages(h);
+        h.messagesEl.dispatchEvent(new Event('touchstart'));
+        expect(h.pinning).toBe(false);
+    });
 });

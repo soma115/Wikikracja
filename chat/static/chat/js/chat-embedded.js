@@ -266,6 +266,34 @@ async function initEmbeddedChat(container) {
 
     let joinInFlight = false;
 
+    // ── Initial scroll pinning ────────────────────────────────────────────
+    // Lazy attachment images keep expanding the list after the first render,
+    // so a one-time scroll lands mid-chat. Pin the view to the newest message
+    // with instant jumps until media settle or the user scrolls away manually.
+    let initialPinning = false;
+
+    function scrollToBottomInstant() {
+        messagesEl.scrollTo({ top: messagesEl.scrollHeight, behavior: 'instant' });
+    }
+
+    function armInitialScrollPinning() {
+        if (initialPinning) return;
+        initialPinning = true;
+        const onMediaLoad = () => { if (initialPinning) scrollToBottomInstant(); };
+        const stop = () => {
+            if (!initialPinning) return;
+            initialPinning = false;
+            messagesEl.removeEventListener('load', onMediaLoad, true);
+            messagesEl.removeEventListener('wheel', stop);
+            messagesEl.removeEventListener('touchstart', stop);
+        };
+        // 'load' does not bubble — capture phase catches image loads inside.
+        messagesEl.addEventListener('load', onMediaLoad, true);
+        messagesEl.addEventListener('wheel', stop, { passive: true });
+        messagesEl.addEventListener('touchstart', stop, { passive: true });
+        setTimeout(stop, 10000);
+    }
+
     function joinRoom() {
         if (joined || joinInFlight) return;
         joinInFlight = true;
@@ -279,6 +307,8 @@ async function initEmbeddedChat(container) {
                     lastDateBanner = null;
                     for (const msg of pendingMessages) appendMessage(msg);
                     pendingMessages = [];
+                    scrollToBottomInstant();
+                    armInitialScrollPinning();
                     if (messagesEl.children.length === 0) {
                         messagesEl.innerHTML = '<div class="tw-ec-empty tw-empty-chat-message">' + window.escapeHtml(_('No messages. Write the first one!')) + '</div>';
                     }

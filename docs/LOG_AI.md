@@ -2,6 +2,14 @@
 
 {% raw %}
 
+## 2026-12-23: Embedded chat przypięty do najnowszej wiadomości przy wejściu
+
+- **Zakres:** `chat-embedded.js` (ładowanie początkowe), test lifecycle.
+- **Przyczyna:** po odświeżeniu strony czat pokazywał środek historii — jednorazowy scroll wykonywał się zanim leniwe obrazki załączników się załadowały, a one rozpychają listę w trakcie ładowania; dodatkowo `scroll-behavior: smooth` rozciągał animacje w czasie.
+- **Co się zmieniło:** po zrenderowaniu początkowej paczki wiadomości widok skacze na dół natychmiastowo (`behavior: 'instant'` pomija smooth z CSS), a do czasu załadowania mediów widok jest przypięty do dołu — każdy `load` obrazka w fazie capture ponawia skok. Przypięcie kończy się przy pierwszym ręcznym przewinięciu (wheel/touchstart) albo po 10 s, więc użytkownik czytający historię nie jest szarpany.
+- **Weryfikacja:** 14/14 testów lifecycle embedded chatu, w tym nowe: skok instant po joinie, ponowienie przy load obrazka, koniec pinningu na wheel/touchstart.
+- **Spodziewany efekt:** odświeżenie strony zawsze otwiera czat na najnowszej wiadomości.
+
 ## 2026-12-23: Meetings przechodzi na dwie kolumny dopiero od xl
 
 - **Zakres:** siatka `meetings/index.html` (breakpoint lg → xl).
