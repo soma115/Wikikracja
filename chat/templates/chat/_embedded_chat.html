@@ -11,13 +11,16 @@ Opcjonalne:
   flush      — truthy usuwa separację sekcji (górny border i margines)
                klasą tw-ec-section--flush; do osadzenia jako element
                kolumny kart zamiast sekcji strony
+  tall       — truthy podnosi sufit listy wiadomości o 30%
+               klasą tw-ec-section--tall; dla stron, gdzie czat jest
+               głównym elementem kolumny
 
 Użycie:
   {% include 'chat/_embedded_chat.html' %}
 {% endcomment %}
 
 {% if request.user.is_authenticated and chat_room %}
-<section class="tw-ec-section tw-w-full{% if flush %} tw-ec-section--flush{% endif %}">
+<section class="tw-ec-section tw-w-full{% if flush %} tw-ec-section--flush{% endif %}{% if tall %} tw-ec-section--tall{% endif %}">
   <h2 class="tw-ec-section-title">
     <i class="fas fa-comments fa-fw"></i>
     <a href="{% url 'chat:chat' %}#room_id={{ chat_room.pk }}"

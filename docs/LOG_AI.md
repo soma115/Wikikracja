@@ -2,6 +2,14 @@
 
 {% raw %}
 
+## 2026-12-23: Wyższy i szerszy czat spotkania, skanowanie szablonów meetings w Tailwindzie
+
+- **Zakres:** `_embedded_chat.html` (parametr `tall`), siatka `meetings/index.html`, `tailwind.config.js`, style.
+- **Przyczyna:** czat w kolumnie Meetings pokazywał za mało treści (sufit 400px, kolumna 1/3 szerokości).
+- **Co się zmieniło:** embedded chat ma opcjonalny parametr `tall` (modyfikator `tw-ec-section--tall`, sufit wiadomości 520px = +30%) analogiczny do `flush`; Meetings używa go i zmienia siatkę na 3+2 kolumn z pięciu (prawa kolumna 40% zamiast 33%). Przy okazji naprawiono pre-istniejący brak: `./meetings/templates/**/*.html` nie było skanowane przez Tailwinda, więc klasy używane wyłącznie w tym module nie generowały się w ogóle.
+- **Weryfikacja:** build CSS zawiera `lg:tw-grid-cols-5`, `lg:tw-col-span-3` i modyfikator tall; szablony kompilują się; regression scan i UI guard zielone.
+- **Spodziewany efekt:** czat spotkania pokazuje ~30% więcej wiadomości i ma wygodniejszą szerokość; pozostałe osadzenia czatu bez zmian.
+
 ## 2026-12-23: Jedna wspólna podpowiedź kontrolek spotkania, guziki inline
 
 - **Zakres:** karta sterowania `meetings/index.html`, `transcription.js`, `citizens_list.js`, style w `tailwind.css`, wzorzec w UI_STANDARDS.

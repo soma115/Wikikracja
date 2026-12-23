@@ -1368,6 +1368,8 @@
     border-top: 0;
     padding-top: 0;
   }
+  .tw-ec-section--tall .tw-ec-messages {max-height: 520px;
+  }
   .tw-ec-section-title {font-size: .85rem;
     font-weight: 700;
     text-transform: uppercase;

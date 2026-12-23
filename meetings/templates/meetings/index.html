@@ -6,8 +6,8 @@
 <div class="tw-container tw-my-4" data-meetings-page>
   <h1 class="tw-text-2xl tw-font-bold tw-mb-4"><i class="fas fa-people-group tw-me-2" aria-hidden="true"></i>{% trans 'Meetings' %}</h1>
 
-  <div class="tw-grid tw-grid-cols-1 lg:tw-grid-cols-3 tw-gap-4">
-    <div class="lg:tw-col-span-2 tw-flex tw-flex-col tw-gap-4">
+  <div class="tw-grid tw-grid-cols-1 lg:tw-grid-cols-5 tw-gap-4">
+    <div class="lg:tw-col-span-3 tw-flex tw-flex-col tw-gap-4">
 
       {# ── MEETING CONTROLS ── #}
       <div class="tw-card">
@@ -135,8 +135,8 @@
     </div>
 
     {# ── CHAT ── #}
-    <div class="lg:tw-col-span-1 tw-flex tw-flex-col tw-gap-4">
-      {% include 'chat/_embedded_chat.html' with flush=True %}
+    <div class="lg:tw-col-span-2 tw-flex tw-flex-col tw-gap-4">
+      {% include 'chat/_embedded_chat.html' with flush=True tall=True %}
     </div>
   </div>
 </div>

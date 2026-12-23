@@ -3174,6 +3174,10 @@ a.tw-content-card-header:focus-visible {
   padding-top: 0;
 }
 
+.tw-ec-section--tall .tw-ec-messages {
+  max-height: 520px;
+}
+
 .tw-ec-section-title {
   font-size: .85rem;
   font-weight: 700;
@@ -12052,5 +12056,9 @@ body.tw-chat-page .tw-main-area {
 
   .lg\:tw-grid-cols-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .lg\:tw-grid-cols-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }

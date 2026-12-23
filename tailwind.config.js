@@ -9,6 +9,7 @@ module.exports = {
     './bookkeeping/templates/**/*.html',
     './chat/templates/**/*.html',
     './events/templates/**/*.html',
+    './meetings/templates/**/*.html',
     './glosowania/templates/**/*.html',
     './obywatele/templates/**/*.html',
     './tasks/templates/**/*.html',
