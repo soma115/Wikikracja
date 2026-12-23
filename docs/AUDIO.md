@@ -594,9 +594,9 @@ z dodatkową instrukcją korekcyjną zawierającą wyłącznie techniczny powód
 odrzucenia, bez treści transkrypcji. Jeżeli po wyczerpaniu prób model nadal
 zwraca nieprawidłową liczbę wpisów, aplikacja rekurencyjnie dzieli wyłącznie
 wadliwą partię na połowy (maksymalnie dwa poziomy podziału) i przetwarza
-podpartie niezależnie; poprawnie
-przetworzone partie nie generują dodatkowych wywołań. Finalny wyjątek walidacji
-zawiera numer partii, ścieżkę podziału, początkowy globalny indeks partii,
+podpartie niezależnie. Poprawnie przetworzone partie nie generują
+dodatkowych wywołań. Finalny wyjątek walidacji zawiera numer partii,
+ścieżkę podziału, początkowy globalny indeks partii,
 indeks i etykietę czasu wpisu oraz długości wejścia/wyjścia, więc log
 produkcyjny pozwala zlokalizować problem bez zapisywania treści ani nazwisk
 uczestników w logach.
@@ -610,7 +610,10 @@ komenda kończy się bez wywołania API. Zmienne środowiskowe:
 strict JSON schema i wyłącza reasoning przez `chat_template_kwargs`, żeby model nie
 zużywał limitu odpowiedzi na ukryte rozumowanie. Gdy NVIDIA
 zakolejkuje żądanie (HTTP 202), backend odpytuje wynik w ramach tego samego
-limitu czasu. Przetwarzanie wysyła treść transkrypcji do zewnętrznej
+limitu czasu. Limit `NVIDIA_LLM_TIMEOUT_SECONDS` dotyczy pojedynczego wywołania
+modelu, nie całej komendy: długi dokument jest przetwarzany sekwencyjnie
+partiami, a adaptacyjny podział może dodać wywołania dla wadliwej partii.
+Przetwarzanie wysyła treść transkrypcji do zewnętrznej
 usługi NVIDIA (raz partiami do wygładzenia i raz całość do analizy), więc
 klucz należy włączyć świadomie na danym środowisku. Przed produkcyjnym
 użyciem trzeba zweryfikować warunki retencji i użycia danych dla posiadanego
@@ -621,6 +624,26 @@ opcjonalnie `--date YYYY-MM-DD` wybiera konkretny dokument, a `--force`
 ponownie przetwarza aktualną treść transkrypcji i zastępuje istniejącą sekcję
 analizy nowym wynikiem. `--force` nie przywraca automatycznie surowej wersji
 z historii dokumentu.
+
+Brak zmiany dokumentu po nieudanym przetworzeniu jest oczekiwany, bo zapis jest
+atomowy i aplikacja nie pokazuje częściowego wyniku. Podczas diagnozy w logach
+schedulera szukaj `Transcription analysis status` oraz `Scheduler command failed`.
+Statusy: `analyzed` — zapisano analizę; `no_transcript` — nie znaleziono
+dokumentu transkrypcji; `not_configured` — brak klucza NVIDIA; `already_analyzed` —
+sekcja analizy już istnieje; `empty_transcript` — dokument nie ma treści do
+analizy; `transcript_changed` — dokument zmienił się podczas przetwarzania.
+Jeżeli dokumentu dziennego w ogóle nie ma, problem jest wcześniej w nagrywaniu,
+wysyłce segmentów albo ASR, a nie w nocnej analizie. Spotkanie przechodzące przez
+północ tworzy dwa dokumenty, a automat wybiera wyłącznie najnowszy. Wyjątki
+walidacji zawierają techniczne pola (`chunk`, `split_path`,
+`global_first_entry_index`, `entry_index`, `time_label` oraz liczniki znaków),
+więc operator nie musi logować treści transkrypcji ani nazwisk uczestników.
+
+Walidacja jest strukturalna, nie semantyczna: wykrywa m.in. zgubienie wpisu,
+zmianę kolejności i nienaturalne wydłużenie, ale nie ocenia jakości parafrazy.
+Po zmianie modelu, promptu albo pierwszym wdrożeniu przetwarzania trzeba
+manualnie porównać próbkę wyniku z surową wersją w historii dokumentu oraz
+sprawdzić przypisania zadań.
 
 ### Decyzje architektoniczne i uwagi
 
