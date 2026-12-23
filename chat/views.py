@@ -215,7 +215,7 @@ def upload_image(request: HttpRequest):
 
         image.seek(0)
         with Image.open(image) as img:
-            img = img.convert('RGBA') if img.mode in ('RGBA', 'LA', 'P') else img.convert('RGB')
+            img = img.convert('RGBA') if img.has_transparency_data else img.convert('RGB')
             if max(img.width, img.height) > MAX_LONG_SIDE:
                 img.thumbnail((MAX_LONG_SIDE, MAX_LONG_SIDE), Image.LANCZOS)
 

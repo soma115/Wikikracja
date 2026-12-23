@@ -9656,7 +9656,6 @@ body.tw-chat-page .tw-main-area {
   width: auto;
   -o-object-fit: contain;
      object-fit: contain;
-  background-color: #fff;
   border-radius: .375rem;
 }
 
@@ -10854,7 +10853,6 @@ body.tw-chat-page .tw-main-area {
   height: auto;
   -o-object-fit: contain;
      object-fit: contain;
-  background-color: #fff;
   transition: opacity 0.2s ease;
   animation: imageViewerImgFadeIn 0.3s ease-out;
 }

@@ -89,7 +89,7 @@ test.describe('chat — komponenty tw-* po migracji Tailwind', () => {
         await expect(page.locator('body')).not.toHaveClass(/tw-modal-open/);
     });
 
-    test('lightbox obrazów: klik w .attached-image otwiera overlay, Escape zamyka', async ({ page }, testInfo) => {
+    test('lightbox obrazów: klik otwiera overlay, Escape zamyka, przezroczystość nie dostaje tła', async ({ page }, testInfo) => {
         test.skip(testInfo.project.name !== 'desktop-chromium', 'Desktop-only test');
         await setupChatPage(page);
 
@@ -99,13 +99,15 @@ test.describe('chat — komponenty tw-* po migracji Tailwind', () => {
             const box = document.querySelector('.tw-chat-root-messages') || document.body;
             box.insertAdjacentHTML('beforeend',
                 `<div class="tw-attachment-image-container">
-                   <img class="tw-attached-image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==">
+                   <img class="tw-attached-image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==">
                  </div>`);
         });
+        await expect(page.locator('.tw-attached-image')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
         // dispatchEvent omija actionability (1px img w scrollowalnym panelu);
         // bubbling click trafia w ten sam delegowany handler co realny klik.
         await page.locator('.tw-attached-image').dispatchEvent('click');
         await expect(page.locator('#image-viewer-overlay')).toBeVisible();
+        await expect(page.locator('.tw-image-viewer-img')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
         await expect(page.locator('body')).toHaveClass(/tw-modal-open/);
 
         await page.keyboard.press('Escape');

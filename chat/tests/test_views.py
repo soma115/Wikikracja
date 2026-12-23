@@ -1,14 +1,19 @@
 # Standard library imports
+import io
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 # Third party imports
 from captcha.models import CaptchaStore
 from django.conf import settings
 from django.core.cache import cache
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.translation import gettext as _
+from PIL import Image
 from push_notifications.models import GCMDevice
 
 # Local folder imports
@@ -257,6 +262,24 @@ class ChatViewsTest(TestCase):
         response = self.client.post("/chat/upload/")
         self.assertEqual(response.status_code, 200)
         self.assertIn("filenames", response.json())
+
+    def test_upload_image_preserves_rgb_png_color_transparency(self):
+        source_image = Image.new("RGB", (2, 2), (255, 0, 0))
+        source_image.putpixel((1, 1), (0, 255, 0))
+        source = io.BytesIO()
+        source_image.save(source, format="PNG", transparency=(255, 0, 0))
+        upload = SimpleUploadedFile("transparent.png", source.getvalue(), content_type="image/png")
+        self.client.force_login(self.user)
+
+        with TemporaryDirectory() as media_root, self.settings(MEDIA_ROOT=media_root):
+            response = self.client.post("/chat/upload/", {"images": upload})
+
+            self.assertEqual(response.status_code, 200)
+            filename = response.json()["filenames"][0]
+            with Image.open(Path(media_root) / "uploads" / filename) as stored:
+                self.assertEqual(stored.format, "WEBP")
+                self.assertEqual(stored.mode, "RGBA")
+                self.assertEqual(stored.getchannel("A").getextrema(), (0, 255))
 
     def test_open_dm_title_collision_does_not_modify_an_unrelated_room(self):
         self.client.force_login(self.user)

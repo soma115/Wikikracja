@@ -10,6 +10,14 @@
 - **Weryfikacja:** nowy test E2E początkowo reprodukował `naturalWidth == 0` i uszkodzoną miniaturę, a po poprawce przechodzi; diagnostyczny przebieg w Chromium i Firefox pokazał krótkie 404 optymistycznego renderu i ponowne żądanie z 200 po potwierdzeniu. Pełny `scripts/run_tests.py` zielony: Ruff lint/format, regression scan, architecture guard, UI guard, kontrola Tailwind, Django check, compilemessages, collectstatic, 1891 testów pytest, 535 testów Jest oraz 74 testy Playwright zaliczone i 19 pominiętych. Uwaga operacyjna: pierwszy przebieg Playwright obniżył test `meetings` wyłącznie środowiskowo — serwer E2E był jednocześnie przeglądany przez użytkownika trwającego w rozmowie głosowej, więc stan pusty uczestników nie mógł się pokazać; pełny zestaw przechodzi na dedykowanym serwerze z czystą, izolowaną bazą Redis.
 - **Spodziewany efekt:** miniaturki obrazów pojawiają się zaraz po potwierdzeniu wysłania wiadomości, bez ręcznego odświeżania strony.
 
+## 2026-12-23: Przezroczyste tło obrazów czatu
+
+- **Zakres:** konwersja uploadów czatu do WebP, style miniaturek i powiększonego podglądu, testy backendu oraz E2E.
+- **Przyczyna:** przezroczyste obrazy mogły tracić przezroczystość na dwóch warstwach: PNG z przezroczystością zapisaną jako `tRNS` był konwertowany do nieprzezroczystego RGB, a interfejs dokładał sztywne białe tło pod miniaturą i lightboxem.
+- **Co się zmieniło:** upload używa `Image.has_transparency_data`, więc zachowuje kanał alfa niezależnie od sposobu zapisu przezroczystości w pliku źródłowym; usunięto białą podkładkę z `.tw-attached-image` i `.tw-image-viewer-img`. Wycofuje to decyzję o białym tle z 2026-12-03.
+- **Weryfikacja:** nowy test uploadu początkowo reprodukował zapis RGB zamiast RGBA, a po zmianie przechodzi. Pełny `scripts/run_tests.py` zielony: Ruff lint/format, regression scan, architecture guard, UI guard, kontrola Tailwind, Django check, compilemessages, collectstatic, 1891 testów pytest, 535 testów Jest oraz 74 testy Playwright zaliczone i 19 pominiętych; serwer E2E działał na izolowanej bazie Redis, bo współdzielony dev cache zawierał aktywny stan rozmowy głosowej.
+- **Spodziewany efekt:** obsługiwane obrazy z przezroczystością zachowują ją po wysłaniu na czat, a przezroczyste obszary przejmują tło motywu użytkownika zamiast pozostawać białe.
+
 ## 2026-12-23: Wyjaśnienia stanów nieaktywnych jako podpowiedzi obok guzików
 
 - **Zakres:** karta sterowania w `meetings`, kontroler transkrypcji (`transcription.js`), logika screen share w `citizens_list.js`, zasady UI.
