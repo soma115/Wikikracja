@@ -3160,6 +3160,12 @@ a.tw-content-card-header:focus-visible {
   padding-top: 1.25rem;
 }
 
+.tw-ec-section.tw-ec-section--flush {
+  margin-top: 0;
+  border-top: 0;
+  padding-top: 0;
+}
+
 .tw-ec-section-title {
   font-size: .85rem;
   font-weight: 700;
@@ -5100,6 +5106,18 @@ html,
   -o-object-fit: contain;
      object-fit: contain;
   vertical-align: -.125em;
+}
+
+/* Dual-theme brand mark: exactly one of the two variant <img> is visible.
+     The theme is resolved client-side into data-theme before CSS loads (early-boot.js). */
+
+[data-theme="light"] .tw-brand-mark-dark {
+  display: none;
+}
+
+[data-theme="dark"] .tw-brand-mark-light,
+  [data-theme="tokyo-night"] .tw-brand-mark-light {
+  display: none;
 }
 
 .tw-topbar-logo .tw-brand-mark,
@@ -11191,10 +11209,6 @@ body.tw-chat-page .tw-main-area {
   margin-top: 1.5rem;
 }
 
-.tw-mt-8 {
-  margin-top: 2rem;
-}
-
 .tw-mt-auto {
   margin-top: auto;
 }
@@ -11626,6 +11640,11 @@ body.tw-chat-page .tw-main-area {
   background-color: var(--bg-card);
 }
 
+.tw-bg-black {
+  --tw-bg-opacity: 1;
+  background-color: rgb(0 0 0 / var(--tw-bg-opacity, 1));
+}
+
 .tw-bg-danger {
   background-color: var(--badge-rejected-color);
 }
@@ -11741,10 +11760,6 @@ body.tw-chat-page .tw-main-area {
 
 .tw-pt-4 {
   padding-top: 1rem;
-}
-
-.tw-pt-5 {
-  padding-top: 1.25rem;
 }
 
 .tw-text-center {

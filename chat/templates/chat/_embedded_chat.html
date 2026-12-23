@@ -8,15 +8,16 @@ Wymagane zmienne z kontekstu:
 Opcjonalne:
   can_post   — literalne False oznacza pokój tylko do odczytu (np. tasks bez
                zatwierdzonego helpera); brak zmiennej = pisanie dozwolone
-  flush      — truthy usuwa separację sekcji (górny border i margines),
-               do osadzenia jako element kolumny kart zamiast sekcji strony
+  flush      — truthy usuwa separację sekcji (górny border i margines)
+               klasą tw-ec-section--flush; do osadzenia jako element
+               kolumny kart zamiast sekcji strony
 
 Użycie:
   {% include 'chat/_embedded_chat.html' %}
 {% endcomment %}
 
 {% if request.user.is_authenticated and chat_room %}
-<section class="tw-ec-section tw-w-full{% if not flush %} tw-mt-8 tw-pt-5 tw-border-t{% endif %}">
+<section class="tw-ec-section tw-w-full{% if flush %} tw-ec-section--flush{% endif %}">
   <h2 class="tw-ec-section-title">
     <i class="fas fa-comments fa-fw"></i>
     <a href="{% url 'chat:chat' %}#room_id={{ chat_room.pk }}"

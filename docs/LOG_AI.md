@@ -6,7 +6,7 @@
 
 - **Zakres:** szablon strony `meetings` oraz partial `chat/_embedded_chat.html`.
 - **Przyczyna:** kontrolki spotkania (transkrypcja, ekran) były zasłaniane przez długą lewą kolumnę, a osadzony w kolumnie czat miał zbędny, stronicowy separator (górny border z dużym marginesem).
-- **Co się zmieniło:** karta „Sterowanie spotkaniem" przeniesiona do prawej kolumny nad czat; partial embedded chatu ma nowy opcjonalny parametr `flush` — truthy usuwa separację sekcji (`tw-mt-8 tw-pt-5 tw-border-t`), domyślne zachowanie pozostałych osadzeń (szczegóły zadania, postu, referendum, ankiety) jest bez zmian.
+- **Co się zmieniło:** karta „Sterowanie spotkaniem" przeniesiona do prawej kolumny nad czat; partial embedded chatu ma nowy opcjonalny parametr `flush` — truthy dodaje klasę `tw-ec-section--flush` zerującą separację sekcji (górny border, margines i padding), domyślne zachowanie pozostałych osadzeń (szczegóły zadania, postu, referendum, ankiety) jest bez zmian. Pierwsza wersja usuwała wyłącznie redundantne klasy utility, które dublowały wartości samej klasy komponentu `tw-ec-section` — wizualnie nic nie zmieniała, dopiero modyfikator komponentu zeruje faktyczną separację.
 - **Weryfikacja:** szablony kompilują się, regression scan z lintami zielony, hooki pre-commit przechodzą.
 - **Spodziewany efekt:** kontrolki mediów są widoczniejsze obok czatu, a kolumna wygląda spójnie bez podwójnej separacji.
 
