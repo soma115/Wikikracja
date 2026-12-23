@@ -12053,10 +12053,6 @@ body.tw-chat-page .tw-main-area {
 }
 
 @media (min-width: 992px) {
-  .lg\:tw-col-span-1 {
-    grid-column: span 1 / span 1;
-  }
-
   .lg\:tw-col-span-2 {
     grid-column: span 2 / span 2;
   }
@@ -12079,5 +12075,19 @@ body.tw-chat-page .tw-main-area {
 
   .lg\:tw-grid-cols-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .xl\:tw-col-span-1 {
+    grid-column: span 1 / span 1;
+  }
+
+  .xl\:tw-col-span-2 {
+    grid-column: span 2 / span 2;
+  }
+
+  .xl\:tw-grid-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

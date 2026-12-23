@@ -2,6 +2,13 @@
 
 {% raw %}
 
+## 2026-12-23: Meetings przechodzi na dwie kolumny dopiero od xl
+
+- **Zakres:** siatka `meetings/index.html` (breakpoint lg → xl).
+- **Przyczyna:** w szerokościach 992–1200px prawa kolumna z czatem była tak wąska (~285px), że guzik wysyłania wiadomości nie mieścił się w pasku redaktora.
+- **Co się zmieniło:** układ dwukolumnowy włącza się dopiero od 1200px; poniżej czat renderuje się na pełnej szerokości pod kartami, więc pasek redaktora zawsze ma miejsce na wszystkie guziki.
+- **Weryfikacja:** build CSS generuje warianty `xl:tw-grid-cols-3`/`xl:tw-col-span-*` w media query 1200px; szablon kompiluje się.
+
 ## 2026-12-23: Naprawa ukrywania godziny w wąskim czacie (specyficzność)
 
 - **Zakres:** reguła `@container chat-messages` w `tailwind.css`.
