@@ -2,6 +2,13 @@
 
 {% raw %}
 
+## 2026-12-23: Powrót do siatki 2+1 w Meetings, czat zostaje wyższy
+
+- **Zakres:** siatka `meetings/index.html`.
+- **Przyczyna:** użytkownik zobaczył stronę złożoną w jedną kolumnę (czat pod spodem zamiast po prawej) — stan przejściowy podczas edycji, gdy szablon używał już klas `cols-5`/`span-3`, których nie generował jeszcze przebudowywany CSS, ewentualnie wzmożone przez brak cache-bustingu arkusza w trybie dev.
+- **Co się zmieniło:** siatka wraca do 2+1 kolumn z trzech jak przed zmianą szerokości; parametr `tall` czatu (520px) zostaje. Klasy tej siatki istnieją także w starszych arkuszach, więc układ dwukolumnowy działa nawet z nieodświeżonym cache przeglądarki.
+- **Weryfikacja:** szablon kompiluje się, build CSS przebudowany; regression scan i UI guard zielone.
+
 ## 2026-12-23: Wyższy i szerszy czat spotkania, skanowanie szablonów meetings w Tailwindzie
 
 - **Zakres:** `_embedded_chat.html` (parametr `tall`), siatka `meetings/index.html`, `tailwind.config.js`, style.

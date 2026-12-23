@@ -12034,6 +12034,10 @@ body.tw-chat-page .tw-main-area {
 }
 
 @media (min-width: 992px) {
+  .lg\:tw-col-span-1 {
+    grid-column: span 1 / span 1;
+  }
+
   .lg\:tw-col-span-2 {
     grid-column: span 2 / span 2;
   }
@@ -12056,9 +12060,5 @@ body.tw-chat-page .tw-main-area {
 
   .lg\:tw-grid-cols-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .lg\:tw-grid-cols-5 {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
