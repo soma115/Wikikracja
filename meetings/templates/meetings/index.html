@@ -28,56 +28,6 @@
         </div>
       </div>
 
-      {# ── MEETING CONTROLS ── #}
-      <div class="tw-card">
-        <div class="tw-card-header">
-          <i class="fas fa-sliders tw-me-1" aria-hidden="true"></i>{% trans 'Meeting controls' %}
-        </div>
-        <div class="tw-card-body tw-flex tw-flex-wrap tw-items-center tw-gap-2">
-          <button id="global-transcription-toggle" type="button"
-                  class="tw-btn tw-btn-secondary tw-btn-sm tw-h-8 tw-px-2 tw-flex-none tw-disabled"
-                  data-transcription-toggle
-                  data-label-on="{% trans 'Meeting transcription on' %}"
-                  data-label-off="{% trans 'Meeting transcription off' %}"
-                  data-label-unavailable-meeting="{% trans 'Transcription is available when at least two people are in the group conversation' %}"
-                  data-label-unavailable-configuration="{% trans 'Meeting transcription is not configured' %}"
-                  title="{% trans 'Meeting transcription off' %}"
-                  aria-label="{% trans 'Meeting transcription off' %}"
-                  aria-pressed="false"
-                  disabled>
-            <i data-transcription-icon class="fas fa-closed-captioning tw-text-base" aria-hidden="true"></i>
-            <span class="tw-ms-1">{% trans 'Transcription' %}</span>
-          </button>
-          <button id="global-citizens-screen-share" type="button"
-                  class="tw-btn tw-btn-secondary tw-btn-sm tw-h-8 tw-px-2 tw-flex-none tw-d-none tw-disabled"
-                  data-citizens-screen-share
-                  data-label-share="{% trans 'Share screen' %}"
-                  data-label-stop="{% trans 'Stop sharing screen' %}"
-                  data-label-unavailable="{% trans 'Screen sharing is available when another person is in the group conversation' %}"
-                  title="{% trans 'Share screen' %}"
-                  aria-label="{% trans 'Share screen' %}"
-                  aria-pressed="false"
-                  disabled>
-            <i data-screen-share-off class="fas fa-display tw-text-base" aria-hidden="true"></i>
-            <i data-screen-share-on class="fas fa-display tw-text-base tw-d-none" aria-hidden="true"></i>
-            <i data-screen-share-busy class="fas fa-circle-notch fa-spin tw-text-base tw-d-none" aria-hidden="true"></i>
-            <span class="tw-ms-1" data-screen-share-label>{% trans 'Share screen' %}</span>
-          </button>
-          <button id="citizens-screen-share-indicator" type="button"
-                  class="tw-btn tw-btn-secondary tw-btn-sm tw-h-8 tw-px-2 tw-flex-none tw-d-none"
-                  data-citizens-screen-share-indicator
-                  data-label="{% trans 'Watch shared screen' %}"
-                  data-label-hide="{% trans 'Hide shared screen' %}"
-                  title="{% trans 'Watch shared screen' %}"
-                  aria-label="{% trans 'Watch shared screen' %}"
-                  aria-pressed="false">
-            <i data-screen-share-indicator-icon="visible" class="fas fa-eye tw-text-base tw-d-none" aria-hidden="true"></i>
-            <i data-screen-share-indicator-icon="hidden" class="fas fa-eye-slash tw-text-base" aria-hidden="true"></i>
-            <span class="tw-ms-1" data-screen-share-indicator-label>{% trans 'Watch shared screen' %}</span>
-          </button>
-        </div>
-      </div>
-
       {# ── PARTICIPANTS ── #}
       <div class="tw-card" data-meeting-participants-card
            data-label-you="{% trans 'you' %}"
@@ -128,8 +78,58 @@
       </div>
     </div>
 
-    {# ── MEETING CHAT ── #}
-    <div class="lg:tw-col-span-1">
+    {# ── MEETING CONTROLS + CHAT ── #}
+    <div class="lg:tw-col-span-1 tw-flex tw-flex-col tw-gap-4">
+      {# ── MEETING CONTROLS ── #}
+      <div class="tw-card">
+        <div class="tw-card-header">
+          <i class="fas fa-sliders tw-me-1" aria-hidden="true"></i>{% trans 'Meeting controls' %}
+        </div>
+        <div class="tw-card-body tw-flex tw-flex-wrap tw-items-center tw-gap-2">
+          <button id="global-transcription-toggle" type="button"
+                  class="tw-btn tw-btn-secondary tw-btn-sm tw-h-8 tw-px-2 tw-flex-none tw-disabled"
+                  data-transcription-toggle
+                  data-label-on="{% trans 'Meeting transcription on' %}"
+                  data-label-off="{% trans 'Meeting transcription off' %}"
+                  data-label-unavailable-meeting="{% trans 'Transcription is available when at least two people are in the group conversation' %}"
+                  data-label-unavailable-configuration="{% trans 'Meeting transcription is not configured' %}"
+                  title="{% trans 'Meeting transcription off' %}"
+                  aria-label="{% trans 'Meeting transcription off' %}"
+                  aria-pressed="false"
+                  disabled>
+            <i data-transcription-icon class="fas fa-closed-captioning tw-text-base" aria-hidden="true"></i>
+            <span class="tw-ms-1">{% trans 'Transcription' %}</span>
+          </button>
+          <button id="global-citizens-screen-share" type="button"
+                  class="tw-btn tw-btn-secondary tw-btn-sm tw-h-8 tw-px-2 tw-flex-none tw-d-none tw-disabled"
+                  data-citizens-screen-share
+                  data-label-share="{% trans 'Share screen' %}"
+                  data-label-stop="{% trans 'Stop sharing screen' %}"
+                  data-label-unavailable="{% trans 'Screen sharing is available when another person is in the group conversation' %}"
+                  title="{% trans 'Share screen' %}"
+                  aria-label="{% trans 'Share screen' %}"
+                  aria-pressed="false"
+                  disabled>
+            <i data-screen-share-off class="fas fa-display tw-text-base" aria-hidden="true"></i>
+            <i data-screen-share-on class="fas fa-display tw-text-base tw-d-none" aria-hidden="true"></i>
+            <i data-screen-share-busy class="fas fa-circle-notch fa-spin tw-text-base tw-d-none" aria-hidden="true"></i>
+            <span class="tw-ms-1" data-screen-share-label>{% trans 'Share screen' %}</span>
+          </button>
+          <button id="citizens-screen-share-indicator" type="button"
+                  class="tw-btn tw-btn-secondary tw-btn-sm tw-h-8 tw-px-2 tw-flex-none tw-d-none"
+                  data-citizens-screen-share-indicator
+                  data-label="{% trans 'Watch shared screen' %}"
+                  data-label-hide="{% trans 'Hide shared screen' %}"
+                  title="{% trans 'Watch shared screen' %}"
+                  aria-label="{% trans 'Watch shared screen' %}"
+                  aria-pressed="false">
+            <i data-screen-share-indicator-icon="visible" class="fas fa-eye tw-text-base tw-d-none" aria-hidden="true"></i>
+            <i data-screen-share-indicator-icon="hidden" class="fas fa-eye-slash tw-text-base" aria-hidden="true"></i>
+            <span class="tw-ms-1" data-screen-share-indicator-label>{% trans 'Watch shared screen' %}</span>
+          </button>
+        </div>
+      </div>
+
       {% include 'chat/_embedded_chat.html' %}
     </div>
   </div>
