@@ -2,6 +2,14 @@
 
 {% raw %}
 
+## 2026-12-23: Układ Meetings — sterowanie nad czatem, embedded chat bez separatora
+
+- **Zakres:** szablon strony `meetings` oraz partial `chat/_embedded_chat.html`.
+- **Przyczyna:** kontrolki spotkania (transkrypcja, ekran) były zasłaniane przez długą lewą kolumnę, a osadzony w kolumnie czat miał zbędny, stronicowy separator (górny border z dużym marginesem).
+- **Co się zmieniło:** karta „Sterowanie spotkaniem" przeniesiona do prawej kolumny nad czat; partial embedded chatu ma nowy opcjonalny parametr `flush` — truthy usuwa separację sekcji (`tw-mt-8 tw-pt-5 tw-border-t`), domyślne zachowanie pozostałych osadzeń (szczegóły zadania, postu, referendum, ankiety) jest bez zmian.
+- **Weryfikacja:** szablony kompilują się, regression scan z lintami zielony, hooki pre-commit przechodzą.
+- **Spodziewany efekt:** kontrolki mediów są widoczniejsze obok czatu, a kolumna wygląda spójnie bez podwójnej separacji.
+
 ## 2026-12-23: Panel uczestników rozmowy głosowej w module Meetings
 
 - **Zakres:** `meetings` (endpoint, serwis projekcji uczestników, panel UI, testy), `obywatele/services.py` (projekcja sesji audio), style, tłumaczenia i dokumentacja.
