@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 10:48+0100\n"
+"POT-Creation-Date: 2026-12-23 18:59+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -82,7 +82,7 @@ msgstr "Ta opcja już istnieje."
 #: .\board\models.py:45 .\board\models.py:172 .\chat\i18n.py:30
 #: .\events\models.py:19 .\glosowania\models.py:36
 #: .\glosowania\views\history.py:45 .\home\templates\home\site_admin.html:37
-#: .\site_settings\models.py:130 .\tasks\templates\tasks\task_form.html:34
+#: .\site_settings\models.py:119 .\tasks\templates\tasks\task_form.html:34
 msgid "Title"
 msgstr "Tytuł"
 
@@ -118,7 +118,7 @@ msgstr "Po tym czasie ankieta zostanie zamknięta."
 #: .\bookkeeping\models.py:229
 #: .\bookkeeping\templates\bookkeeping\_resource_manage_card.html:17
 #: .\bookkeeping\templates\bookkeeping\transaction_detail.html:61
-#: .\glosowania\models.py:150
+#: .\glosowania\models.py:160
 #: .\glosowania\templates\glosowania\_detail_meta.html:6
 #: .\glosowania\templates\glosowania\_detail_meta.html:8
 #: .\obywatele\models.py:290 .\resources\models.py:28
@@ -164,7 +164,7 @@ msgid "Added by"
 msgstr "Dodano przez"
 
 #: .\ankiety\models.py:48 .\bookkeeping\models.py:19
-#: .\site_settings\models.py:132
+#: .\site_settings\models.py:121
 msgid "Order"
 msgstr "Kolejność"
 
@@ -375,7 +375,7 @@ msgstr "Zapisz"
 #: .\board\templates\board\_post_chat_link.html:5
 #: .\board\templates\board\_post_chat_link.html:7 .\chat\notifications.py:67
 #: .\chat\notifications.py:103 .\chat\search.py:20
-#: .\chat\templates\chat\_embedded_chat.html:22
+#: .\chat\templates\chat\_embedded_chat.html:25
 #: .\glosowania\templates\glosowania\_proposal_card.html:61
 #: .\glosowania\templates\glosowania\_proposal_card.html:66
 #: .\home\navigation.py:18 .\home\templates\home\home.html:295
@@ -643,7 +643,7 @@ msgstr "Załączniki"
 msgid "Version date"
 msgstr "Data wersji"
 
-#: .\board\models.py:221 .\glosowania\models.py:169
+#: .\board\models.py:221 .\glosowania\models.py:179
 msgid "Version"
 msgstr "Wersja"
 
@@ -2613,11 +2613,11 @@ msgstr "W tym pokoju pojawiają się ważne dokumenty i ogłoszenia."
 msgid "This is the meeting room chat. Use it to share links and notes during the group conversation."
 msgstr "To czat pokoju spotkania. Używaj go do przekazywania linków i notatek podczas rozmowy grupowej."
 
-#: .\chat\templates\chat\_embedded_chat.html:21
+#: .\chat\templates\chat\_embedded_chat.html:24
 msgid "Open in chat"
 msgstr "Otwórz w czacie"
 
-#: .\chat\templates\chat\_embedded_chat.html:32
+#: .\chat\templates\chat\_embedded_chat.html:35
 msgid "Connecting…"
 msgstr "Łączenie…"
 
@@ -2782,7 +2782,7 @@ msgstr "Archiwa"
 msgid "Click the archive button (folder icon) next to each category to show archived rooms."
 msgstr "Kliknij przycisk archiwum (ikona folderu) obok każdej kategorii, aby pokazać zarchiwizowane pokoje."
 
-#: .\chat\templates\chat\guest_message.html:5 .\chat\tests\test_views.py:398
+#: .\chat\templates\chat\guest_message.html:5 .\chat\tests\test_views.py:421
 msgid "Send a message"
 msgstr "Wyślij wiadomość"
 
@@ -2837,7 +2837,7 @@ msgstr "Działanie"
 msgid "Event"
 msgstr "Wydarzenie"
 
-#: .\core\models.py:17 .\glosowania\models.py:149 .\glosowania\models.py:166
+#: .\core\models.py:17 .\glosowania\models.py:159 .\glosowania\models.py:176
 #: .\home\models.py:17
 msgid "Decision"
 msgstr "Referendum"
@@ -3147,7 +3147,7 @@ msgstr "Stwórz pierwsze wydarzenie"
 #: .\glosowania\templates\glosowania\_detail_meta.html:43
 #: .\glosowania\templates\glosowania\parameters.html:40
 #: .\glosowania\templatetags\glosowania_stepper.py:44
-#: .\glosowania\tests\test_views.py:861 .\glosowania\views\details.py:224
+#: .\glosowania\tests\test_views.py:948 .\glosowania\views\details.py:224
 msgid "Referendum"
 msgstr "Referendum"
 
@@ -3178,39 +3178,39 @@ msgstr "Nowe logo dla jasnego motywu (opcjonalne)"
 msgid "PNG with a transparent background, max 5 MB, longest side 64-4096 px. Shown in the light theme, so darker artwork usually works best. Automatically resized to 1024×1024 px PNG and applied as the site logo if the referendum is approved."
 msgstr "PNG z przezroczystym tłem, maks. 5 MB, najdłuższy bok 64–4096 px. Wyświetlane w jasnym motywie, więc zwykle najlepiej sprawdza się ciemniejsza grafika. Automatycznie skalowane do PNG 1024×1024 px i stosowane jako logo witryny po zatwierdzeniu referendum."
 
-#: .\glosowania\forms.py:50
+#: .\glosowania\forms.py:51
 msgid "Remove the proposed light-theme logo"
 msgstr "Usuń proponowane logo dla jasnego motywu"
 
-#: .\glosowania\forms.py:50 .\glosowania\forms.py:60
+#: .\glosowania\forms.py:51 .\glosowania\forms.py:63
 msgid "This only removes the logo from this referendum; it does not change the current site logo."
 msgstr "Ta operacja usuwa logo tylko z referendum i nie zmienia obecnego logo witryny."
 
-#: .\glosowania\forms.py:53
+#: .\glosowania\forms.py:55
 msgid "New logo for dark theme (optional)"
 msgstr "Nowe logo dla ciemnego motywu (opcjonalne)"
 
-#: .\glosowania\forms.py:55
+#: .\glosowania\forms.py:57
 msgid "PNG with a transparent background, max 5 MB, longest side 64-4096 px. Shown in the dark theme, so lighter artwork usually works best. Automatically resized to 1024×1024 px PNG and applied as the site logo if the referendum is approved."
 msgstr "PNG z przezroczystym tłem, maks. 5 MB, najdłuższy bok 64–4096 px. Wyświetlane w ciemnym motywie, więc zwykle najlepiej sprawdza się jaśniejsza grafika. Automatycznie skalowane do PNG 1024×1024 px i stosowane jako logo witryny po zatwierdzeniu referendum."
 
-#: .\glosowania\forms.py:60
+#: .\glosowania\forms.py:63
 msgid "Remove the proposed dark-theme logo"
 msgstr "Usuń proponowane logo dla ciemnego motywu"
 
-#: .\glosowania\forms.py:84
+#: .\glosowania\forms.py:88
 msgid "allowed range"
 msgstr "dozwolony zakres"
 
-#: .\glosowania\forms.py:114
+#: .\glosowania\forms.py:118
 msgid "The logo must be a PNG file with a transparent background."
 msgstr "Logo musi być plikiem PNG z przezroczystym tłem."
 
-#: .\glosowania\forms.py:129
+#: .\glosowania\forms.py:133
 msgid "Upload a replacement logo or remove the current one, not both."
 msgstr "Prześlij nowe logo albo usuń obecne — nie możesz zrobić obu rzeczy jednocześnie."
 
-#: .\glosowania\forms.py:138
+#: .\glosowania\forms.py:142
 msgid "You did not change any parameter."
 msgstr "Nie zmieniłeś żadnych parametrów."
 
@@ -3433,7 +3433,7 @@ msgstr "Licznik restartów referendum"
 msgid "How many times voting had to restart from scratch because the vote buffer was lost (e.g. Redis restart) before it closed."
 msgstr "Ile razy głosowanie musiało zostać zrestartowane od zera, ponieważ bufor głosów został utracony (np. restart Redis) przed zamknięciem."
 
-#: .\glosowania\models.py:79 .\glosowania\models.py:175
+#: .\glosowania\models.py:79 .\glosowania\models.py:185
 msgid "Proposed system parameters"
 msgstr "Proponowane parametry systemu"
 
@@ -3441,92 +3441,92 @@ msgstr "Proponowane parametry systemu"
 msgid "If set, this referendum changes system parameters. Applied when approved."
 msgstr "Jeśli zostanie użyte, referendum zmieni ustawienia systemu. Zmiana zostanie zastosowana po zatwierdzeniu."
 
-#: .\glosowania\models.py:82 .\glosowania\models.py:176
+#: .\glosowania\models.py:86 .\glosowania\models.py:186
 msgid "Proposed logo for light theme"
 msgstr "Proponowane logo dla jasnego motywu"
 
-#: .\glosowania\models.py:82
+#: .\glosowania\models.py:87
 msgid "If set, this referendum changes the site logo for the light theme. Applied when approved."
 msgstr "Jeśli ustawione, referendum zmienia logo witryny dla jasnego motywu. Stosowane po zatwierdzeniu."
 
-#: .\glosowania\models.py:85 .\glosowania\models.py:177
+#: .\glosowania\models.py:94 .\glosowania\models.py:187
 msgid "Proposed logo for dark theme"
 msgstr "Proponowane logo dla ciemnego motywu"
 
-#: .\glosowania\models.py:85
+#: .\glosowania\models.py:95
 msgid "If set, this referendum changes the site logo for the dark theme. Applied when approved."
 msgstr "Jeśli ustawione, referendum zmienia logo witryny dla ciemnego motywu. Stosowane po zatwierdzeniu."
 
-#: .\glosowania\models.py:110
+#: .\glosowania\models.py:120
 msgid "draft"
 msgstr "szkic"
 
-#: .\glosowania\models.py:131
+#: .\glosowania\models.py:141
 msgid "System parameters"
 msgstr "Parametry systemu"
 
-#: .\glosowania\models.py:132
+#: .\glosowania\models.py:142
 msgid "Brand mark"
 msgstr "Logo"
 
-#: .\glosowania\models.py:133
+#: .\glosowania\models.py:143
 msgid "Vote buffer acknowledgement"
 msgstr "Potwierdzenie bufora głosów"
 
-#: .\glosowania\models.py:147
+#: .\glosowania\models.py:157
 msgid "Positive"
 msgstr "Argument Za"
 
-#: .\glosowania\models.py:147
+#: .\glosowania\models.py:157
 msgid "Negative"
 msgstr "Argument Przeciw"
 
-#: .\glosowania\models.py:151
+#: .\glosowania\models.py:161
 msgid "Argument Type"
 msgstr "Typ argumentu"
 
-#: .\glosowania\models.py:151
+#: .\glosowania\models.py:161
 msgid "Is this a positive or negative argument?"
 msgstr "Czy to argument pozytywny czy negatywny?"
 
-#: .\glosowania\models.py:152
+#: .\glosowania\models.py:162
 msgid "Argument Content"
 msgstr "Treść argumentu"
 
-#: .\glosowania\models.py:152
+#: .\glosowania\models.py:162
 msgid "Enter your argument. You can include links."
 msgstr "Wprowadź swój argument. Możesz dodać linki."
 
-#: .\glosowania\models.py:153
+#: .\glosowania\models.py:163
 msgid "Created At"
 msgstr "Utworzono"
 
-#: .\glosowania\models.py:154
+#: .\glosowania\models.py:164
 msgid "Last Modified"
 msgstr "Ostatnia modyfikacja"
 
-#: .\glosowania\models.py:158
+#: .\glosowania\models.py:168
 #: .\glosowania\templates\glosowania\_argument_actions.html:30
 msgid "Argument"
 msgstr "Argument"
 
-#: .\glosowania\models.py:159
+#: .\glosowania\models.py:169
 msgid "Arguments"
 msgstr "Argumenty"
 
-#: .\glosowania\models.py:167
+#: .\glosowania\models.py:177
 msgid "Modified by"
 msgstr "Zmieniony przez"
 
-#: .\glosowania\models.py:168
+#: .\glosowania\models.py:178
 msgid "Modified at"
 msgstr "Zmieniono"
 
-#: .\glosowania\models.py:181
+#: .\glosowania\models.py:191
 msgid "Decision version"
 msgstr "Wersja przepisu"
 
-#: .\glosowania\models.py:182
+#: .\glosowania\models.py:192
 msgid "Decision versions"
 msgstr "Wersje przepisów"
 
@@ -3967,16 +3967,16 @@ msgstr "Propozycje"
 msgid "How do votes work?"
 msgstr "Jak działają głosowania?"
 
-#: .\glosowania\tests\test_views.py:836 .\glosowania\tests\test_views.py:859
+#: .\glosowania\tests\test_views.py:923 .\glosowania\tests\test_views.py:946
 #: .\glosowania\views\details.py:223
 msgid "A new argument was added to this referendum:"
 msgstr "Dodano nowy argument do tego głosowania:"
 
-#: .\glosowania\tests\test_views.py:1229 .\glosowania\views\voting.py:57
+#: .\glosowania\tests\test_views.py:1316 .\glosowania\views\voting.py:57
 msgid "You have already voted in this referendum. Your second vote was not saved."
 msgstr "Twój głos w tym referendum został już zapisany. Drugi głos nie został zapisany."
 
-#: .\glosowania\tests\test_views.py:1426 .\glosowania\views\proposals.py:61
+#: .\glosowania\tests\test_views.py:1513 .\glosowania\views\proposals.py:61
 msgid "Please correct the errors below."
 msgstr "Popraw poniższe błędy."
 
@@ -4350,7 +4350,7 @@ msgid "Incoming audio packet loss"
 msgstr "Utrata pakietów przy odbiorze audio"
 
 #: .\home\templates\home\base.html:213
-#: .\meetings\templates\meetings\index.html:85
+#: .\meetings\templates\meetings\index.html:120
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:12
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:44
 msgid "Microphone on"
@@ -4358,7 +4358,7 @@ msgstr "Mikrofon włączony"
 
 #: .\home\templates\home\base.html:214 .\home\templates\home\base.html:220
 #: .\home\templates\home\base.html:221
-#: .\meetings\templates\meetings\index.html:86
+#: .\meetings\templates\meetings\index.html:121
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:12
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:44
 msgid "Microphone off"
@@ -4750,7 +4750,7 @@ msgstr "Ustawienia grupy"
 msgid "UI reference"
 msgstr "Wzorce interfejsu"
 
-#: .\home\templates\home\site_admin.html:24 .\site_settings\models.py:137
+#: .\home\templates\home\site_admin.html:24 .\site_settings\models.py:126
 msgid "Quick links"
 msgstr "Pierwsze kroki"
 
@@ -4763,7 +4763,7 @@ msgstr "Dodaj nowy link"
 msgid "Edit link"
 msgstr "Edytuj link"
 
-#: .\home\templates\home\site_admin.html:38 .\site_settings\models.py:131
+#: .\home\templates\home\site_admin.html:38 .\site_settings\models.py:120
 msgid "URL"
 msgstr "URL"
 
@@ -4984,109 +4984,109 @@ msgid "No action points were detected."
 msgstr "Nie wykryto zadań do wykonania."
 
 #: .\meetings\templates\meetings\index.html:15
-msgid "Current topic"
-msgstr "Aktualny temat"
-
-#: .\meetings\templates\meetings\index.html:19
-msgid "No activity is being discussed right now."
-msgstr "Żadne działanie nie jest teraz omawiane."
-
-#: .\meetings\templates\meetings\index.html:24
-msgid "Set by"
-msgstr "Ustawił"
-
-#: .\meetings\templates\meetings\index.html:34
 msgid "Meeting controls"
 msgstr "Sterowanie spotkaniem"
 
-#: .\meetings\templates\meetings\index.html:40
+#: .\meetings\templates\meetings\index.html:21
 msgid "Meeting transcription on"
 msgstr "Transkrypcja spotkania włączona"
 
-#: .\meetings\templates\meetings\index.html:41
-#: .\meetings\templates\meetings\index.html:44
-#: .\meetings\templates\meetings\index.html:45
+#: .\meetings\templates\meetings\index.html:22
+#: .\meetings\templates\meetings\index.html:25
+#: .\meetings\templates\meetings\index.html:26
 msgid "Meeting transcription off"
 msgstr "Transkrypcja spotkania wyłączona"
 
-#: .\meetings\templates\meetings\index.html:42
-msgid "Transcription is available when at least two people are in the group conversation"
-msgstr "Transkrypcja jest dostępna, gdy w rozmowie grupowej są co najmniej dwie osoby"
+#: .\meetings\templates\meetings\index.html:23
+msgid "Requires at least two people in the conversation"
+msgstr "Wymaga co najmniej dwóch osób w rozmowie"
 
-#: .\meetings\templates\meetings\index.html:43
+#: .\meetings\templates\meetings\index.html:24
 msgid "Meeting transcription is not configured"
 msgstr "Transkrypcja spotkania nie jest skonfigurowana"
 
-#: .\meetings\templates\meetings\index.html:49
+#: .\meetings\templates\meetings\index.html:30
 msgid "Transcription"
 msgstr "Transkrypcja"
 
-#: .\meetings\templates\meetings\index.html:54
-#: .\meetings\templates\meetings\index.html:57
-#: .\meetings\templates\meetings\index.html:58
-#: .\meetings\templates\meetings\index.html:64
+#: .\meetings\templates\meetings\index.html:36
+#: .\meetings\templates\meetings\index.html:39
+#: .\meetings\templates\meetings\index.html:40
+#: .\meetings\templates\meetings\index.html:46
 msgid "Share screen"
 msgstr "Udostępnij ekran"
 
-#: .\meetings\templates\meetings\index.html:55
+#: .\meetings\templates\meetings\index.html:37
 msgid "Stop sharing screen"
 msgstr "Zatrzymaj udostępnianie ekranu"
 
-#: .\meetings\templates\meetings\index.html:56
-msgid "Screen sharing is available when another person is in the group conversation"
-msgstr "Udostępnianie ekranu jest dostępne, gdy w rozmowie grupowej jest jeszcze jedna osoba"
+#: .\meetings\templates\meetings\index.html:38
+msgid "Requires another person in the conversation"
+msgstr "Wymaga jeszcze jednej osoby w rozmowie"
 
-#: .\meetings\templates\meetings\index.html:69
-#: .\meetings\templates\meetings\index.html:71
-#: .\meetings\templates\meetings\index.html:72
-#: .\meetings\templates\meetings\index.html:76
+#: .\meetings\templates\meetings\index.html:52
+#: .\meetings\templates\meetings\index.html:54
+#: .\meetings\templates\meetings\index.html:55
+#: .\meetings\templates\meetings\index.html:59
 msgid "Watch shared screen"
 msgstr "Obejrzyj udostępniony ekran"
 
-#: .\meetings\templates\meetings\index.html:70
+#: .\meetings\templates\meetings\index.html:53
 msgid "Hide shared screen"
 msgstr "Ukryj udostępniony ekran"
 
-#: .\meetings\templates\meetings\index.html:83
-msgid "you"
-msgstr "ty"
+#: .\meetings\templates\meetings\index.html:68
+msgid "Current topic"
+msgstr "Aktualny temat"
 
-#: .\meetings\templates\meetings\index.html:84
-msgid "has the floor"
-msgstr "ma głos"
+#: .\meetings\templates\meetings\index.html:72
+msgid "No activity is being discussed right now."
+msgstr "Żadne działanie nie jest teraz omawiane."
+
+#: .\meetings\templates\meetings\index.html:77
+msgid "Set by"
+msgstr "Ustawił"
 
 #: .\meetings\templates\meetings\index.html:87
-msgid "Microphone is muted because someone else has the floor"
-msgstr "Mikrofon jest wyciszony, bo ktoś inny ma głos"
-
-#: .\meetings\templates\meetings\index.html:90
-msgid "Voice conversation participants"
-msgstr "Uczestnicy rozmowy głosowej"
-
-#: .\meetings\templates\meetings\index.html:94
-msgid "Nobody is in the voice conversation yet."
-msgstr "Na razie nikt nie jest w rozmowie głosowej."
-
-#: .\meetings\templates\meetings\index.html:101
 msgid "Activities in realization"
 msgstr "Działania w realizacji"
 
-#: .\meetings\templates\meetings\index.html:113
-#: .\meetings\templates\meetings\index.html:114
+#: .\meetings\templates\meetings\index.html:99
+#: .\meetings\templates\meetings\index.html:100
 msgid "Discuss this activity now"
 msgstr "Omów teraz to działanie"
 
-#: .\meetings\templates\meetings\index.html:116
+#: .\meetings\templates\meetings\index.html:102
 msgid "Discuss now"
 msgstr "Omów teraz"
 
-#: .\meetings\templates\meetings\index.html:122
+#: .\meetings\templates\meetings\index.html:108
 msgid "Join the group conversation to switch the discussed activity."
 msgstr "Dołącz do rozmowy grupowej, aby zmienić omawiane działanie."
 
-#: .\meetings\templates\meetings\index.html:125
+#: .\meetings\templates\meetings\index.html:111
 msgid "No activities in realization"
 msgstr "Brak działań w realizacji"
+
+#: .\meetings\templates\meetings\index.html:118
+msgid "you"
+msgstr "ty"
+
+#: .\meetings\templates\meetings\index.html:119
+msgid "has the floor"
+msgstr "ma głos"
+
+#: .\meetings\templates\meetings\index.html:122
+msgid "Microphone is muted because someone else has the floor"
+msgstr "Mikrofon jest wyciszony, bo ktoś inny ma głos"
+
+#: .\meetings\templates\meetings\index.html:125
+msgid "Voice conversation participants"
+msgstr "Uczestnicy rozmowy głosowej"
+
+#: .\meetings\templates\meetings\index.html:129
+msgid "Nobody is in the voice conversation yet."
+msgstr "Na razie nikt nie jest w rozmowie głosowej."
 
 #: .\obywatele\forms.py:48 .\obywatele\forms.py:90
 #: .\obywatele\tests\test_localities.py:296
@@ -6042,7 +6042,7 @@ msgid "You still need to confirm your email address using the link sent to your 
 msgstr "Twój email nie został jeszcze potwierdzony. Poprosimy o potwierdzenie go poprzez kliknięcie linka z emaila wysłanego do Ciebie."
 
 #: .\obywatele\templates\obywatele\parameters.html:15
-#: .\site_settings\models.py:55 .\site_settings\params.py:87
+#: .\site_settings\models.py:41 .\site_settings\params.py:87
 msgid "Acceptance threshold"
 msgstr "Próg akceptacji"
 
@@ -6457,59 +6457,59 @@ msgstr "Przypisz encję członkowi albo całej społeczności."
 msgid "PNG with a transparent background (max 5 MB, source 64-4096 px). Resized to 1024×1024 px PNG with letterbox and converted to favicon/PWA icons on save."
 msgstr "PNG z przezroczystym tłem (maks. 5 MB, źródło 64–4096 px). Przy zapisie skalowane z letterboxem do PNG 1024×1024 px i konwertowane na ikony favicon/PWA."
 
-#: .\site_settings\models.py:34
+#: .\site_settings\models.py:29
 msgid "Brand mark for light theme"
 msgstr "Logo dla jasnego motywu"
 
-#: .\site_settings\models.py:42
+#: .\site_settings\models.py:30
 msgid "Brand mark for dark theme"
 msgstr "Logo dla ciemnego motywu"
 
-#: .\site_settings\models.py:47
+#: .\site_settings\models.py:33
 msgid "Required signatures"
 msgstr "Wymaganych podpisów"
 
-#: .\site_settings\models.py:48
+#: .\site_settings\models.py:34
 msgid "Time to gather signatures (days)"
 msgstr "Maksymalny czas na zebranie podpisów to (dni)"
 
-#: .\site_settings\models.py:49
+#: .\site_settings\models.py:35
 msgid "Discussion period (days)"
 msgstr "Czas na dyskusję (dni):"
 
-#: .\site_settings\models.py:50
+#: .\site_settings\models.py:36
 msgid "Referendum duration (days)"
 msgstr "Czas trwania referendum (dni)"
 
-#: .\site_settings\models.py:52
+#: .\site_settings\models.py:38
 msgid "Archive public chat room after (days)"
 msgstr "Archiwizuj publiczny pokój czatu po upływie (dni)"
 
-#: .\site_settings\models.py:53
+#: .\site_settings\models.py:39
 msgid "Delete public chat room after (days)"
 msgstr "Usuń publiczny pokój czatu po upływie (dni)"
 
-#: .\site_settings\models.py:56
+#: .\site_settings\models.py:42
 msgid "Delete inactive user after (days)"
 msgstr "Usuń nieaktywnego użytkownika po upływie (dni)"
 
-#: .\site_settings\models.py:58 .\site_settings\params.py:92
+#: .\site_settings\models.py:44 .\site_settings\params.py:92
 msgid "Group is public"
 msgstr "Grupa jest publiczna"
 
-#: .\site_settings\models.py:60 .\site_settings\params.py:94
+#: .\site_settings\models.py:46 .\site_settings\params.py:94
 msgid "Site name"
 msgstr "Nazwa strony"
 
-#: .\site_settings\models.py:62
+#: .\site_settings\models.py:48
 msgid "Delete archived document after (days)"
 msgstr "Usuń zarchiwizowany dokument po upływie (dni)"
 
-#: .\site_settings\models.py:67 .\site_settings\models.py:68
+#: .\site_settings\models.py:53 .\site_settings\models.py:54
 msgid "Site settings"
 msgstr "Ustawienia witryny"
 
-#: .\site_settings\models.py:136
+#: .\site_settings\models.py:125
 msgid "Quick link"
 msgstr "Pierwsze kroki"
 

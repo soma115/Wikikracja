@@ -2,6 +2,13 @@
 
 {% raw %}
 
+## 2026-12-23: Krótsze podpowiedzi niedostępności kontrolek spotkania
+
+- **Zakres:** teksty `data-label-unavailable*` w karcie sterowania `meetings/index.html` oraz tłumaczenia pl.
+- **Przyczyna:** zdaniowe opisy warunków dostępności były zbyt długie jak na tekst pomocniczy pod guzikami.
+- **Co się zmieniło:** telegraficzne formuły „Requires at least two people in the conversation" / „Requires another person in the conversation" (pl. „Wymaga co najmniej dwóch osób w rozmowie" / „Wymaga jeszcze jednej osoby w rozmowie").
+- **Weryfikacja:** makemessages/compilemessages, diff django.po zawiera wyłącznie dwie zamiany msgid.
+
 ## 2026-12-23: Sterowanie spotkaniem nad aktualnym tematem
 
 - **Zakres:** układ szablonu `meetings/index.html`.
