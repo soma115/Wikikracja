@@ -1,11 +1,12 @@
 {% load i18n %}
 {% load l10n %}
 {% load feed_filters %}
+{% load richtext %}
 {% for option in options %}
   <div class="tw-mb-3">
     <div class="tw-flex tw-items-start tw-justify-between tw-gap-2 tw-text-sm">
       <span class="tw-min-w-0 tw-break-words">
-        {{ option.text }}
+        {{ option.text|plain_link_icons }}
         {% if option.created_by %}<i class="fas fa-user-plus tw-text-muted tw-ms-1" title="{% trans 'Added by a participant' %}" aria-label="{% trans 'Added by a participant' %}"></i>{% endif %}
       </span>
       <span class="tw-whitespace-nowrap">

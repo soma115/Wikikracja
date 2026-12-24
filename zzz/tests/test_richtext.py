@@ -9,9 +9,9 @@ filter / RichTextWidget initial value nie produkował ghost empty lines.
 from unittest.mock import patch
 
 from django.test import TestCase
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext_lazy, override
 
-from core.richtext import linkify_plain_text, one_line_snippet, plain_text, plain_text_to_tinymce_html, sanitize, sanitize_tinymce, strip_tags
+from core.richtext import linkify_plain_text, linkify_plain_text_with_icons, one_line_snippet, plain_text, plain_text_to_tinymce_html, sanitize, sanitize_tinymce, strip_tags
 
 
 class SanitizeNormalizesNewlinesTests(TestCase):
@@ -100,6 +100,40 @@ class LinkifyPlainTextTests(TestCase):
     def test_empty_input_returns_empty(self):
         self.assertEqual(linkify_plain_text(''), '')
         self.assertEqual(linkify_plain_text(None), '')
+
+
+class LinkifyPlainTextWithIconsTests(TestCase):
+    """Link w zwykłym tekście może mieć osobną, ikonową akcję otwarcia."""
+
+    def test_https_url_is_plain_text_followed_by_icon_link(self):
+        with override('en'):
+            result = linkify_plain_text_with_icons('Zobacz https://example.com/a?x=1&y=2')
+        self.assertEqual(
+            result,
+            'Zobacz example.com/a?x=1&amp;y=2'
+            '<a href="https://example.com/a?x=1&amp;y=2" target="_blank" rel="noopener" class="tw-inline-link-icon" '
+            'aria-label="Open link in a new tab" title="Open link in a new tab">'
+            '<i class="fas fa-external-link-alt" aria-hidden="true"></i></a>',
+        )
+
+    def test_http_scheme_is_hidden_in_displayed_text(self):
+        with override('en'):
+            result = linkify_plain_text_with_icons('http://example.com/docs')
+        self.assertTrue(result.startswith('example.com/docs<a href="http://example.com/docs"'))
+        self.assertNotIn('>http://example.com/docs</a>', result)
+
+    def test_bare_domain_keeps_visible_text_and_gets_icon_link(self):
+        with override('en'):
+            result = linkify_plain_text_with_icons('www.example.com/test')
+        self.assertTrue(result.startswith('www.example.com/test<a href="http://www.example.com/test"'))
+        self.assertIn('class="tw-inline-link-icon"', result)
+
+    def test_user_html_is_escaped_not_rendered(self):
+        self.assertEqual(linkify_plain_text_with_icons('<script>alert(1)</script> <b>ważne</b>'), '&lt;script&gt;alert(1)&lt;/script&gt; &lt;b&gt;ważne&lt;/b&gt;')
+
+    def test_empty_input_returns_empty(self):
+        self.assertEqual(linkify_plain_text_with_icons(''), '')
+        self.assertEqual(linkify_plain_text_with_icons(None), '')
 
 
 class TinyMCEContentTests(TestCase):

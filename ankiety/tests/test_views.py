@@ -129,6 +129,27 @@ class SurveyViewsTests(TestCase):
         self.assertTrue(response.context["ec_translations"])
         self.assertEqual(response.context["MESSAGE_MAX_LENGTH"], 1500)
 
+    def test_option_url_is_displayed_as_text_with_icon_only_link(self):
+        survey = self._create_survey(self.author)
+        option = survey.options.first()
+        option.text = "Zobacz https://example.com/docs"
+        option.save()
+        self.client.login(username="author", password="pass")
+
+        detail_response = self.client.get(reverse("ankiety:detail", args=[survey.pk]))
+        list_response = self.client.get(reverse("ankiety:list"), {"tab": "active"})
+
+        detail_content = detail_response.content.decode()
+        list_content = list_response.content.decode()
+        for content in (detail_content, list_content):
+            self.assertIn('Zobacz example.com/docs<a href="https://example.com/docs" target="_blank" rel="noopener" class="tw-inline-link-icon" aria-label="', content)
+            self.assertIn('fa-external-link-alt', content)
+            self.assertNotIn('>https://example.com/docs</a>', content)
+        self.assertRegex(detail_content, rf'<label class="tw-form-check-label" for="option_{option.pk}">\s*Zobacz example\.com/docs<a\b')
+        self.assertRegex(list_content, rf'<label class="tw-form-check-label" for="survey_{survey.pk}_option_{option.pk}">\s*Zobacz example\.com/docs<a\b')
+        self.assertEqual(detail_content.count('tw-inline-link-icon'), 2)  # voting form + results
+        self.assertEqual(list_content.count('tw-inline-link-icon'), 1)
+
     def test_deleting_survey_deletes_chat_room(self):
         survey = self._create_survey(self.author)
         room_id = survey.chat_room_id

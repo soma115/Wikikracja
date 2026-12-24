@@ -2,6 +2,14 @@
 
 {% raw %}
 
+## 2026-12-24: Linki w opcjach ankiety otwierane osobną ikoną
+
+- **Zakres:** `core/richtext.py`, filtr `plain_link_icons`, szablony listy i szczegółów ankiet, wyniki ankiety, wspólny komponent `tw-inline-link-icon`, tłumaczenia oraz testy.
+- **Przyczyna:** wiersz opcji ankiety jest jednocześnie etykietą pola radio/checkbox, więc uczynienie całego adresu klikalnym linkiem kolidowałoby z zaznaczaniem opcji.
+- **Co się zmieniło:** adres w treści opcji pozostaje zwykłym tekstem, przy czym wyświetlanie pomija schemat `http://`/`https://`. Bezpośrednio za adresem pojawia się dostępna ikona z lokalizowanym `title`/`aria-label`, która otwiera pełny adres w nowej karcie (`target="_blank"`, `rel="noopener"`). Kliknięcie tekstu nadal zaznacza opcję; kliknięcie ikony otwiera link bez zaznaczania opcji. Wzorzec jest scentralizowany, sanitizowany przez istniejącą ścieżkę `bleach` i udokumentowany w standardach UI.
+- **Weryfikacja:** pełny `scripts/run_tests.py` zielony: Ruff lint/format, regression scan, architecture guard, UI guard, kontrola świeżości Tailwind CSS, Django check, compilemessages, collectstatic, 1897 testów pytest, 539 testów Jest oraz 74 testy Playwright zaliczone i 19 pominiętych. Dodatkowy test w Chromium na wyrenderowanym fragmencie potwierdził, że ikona otwiera `https://example.com/docs` bez zaznaczania radio, a kliknięcie tekstu zaznacza radio. Docelowy serwer E2E działał na tymczasowej kopii bazy i mediów z izolowanym cache/kanałami, więc ten przebieg nie zapisywał deweloperskiej bazy ani współdzielonego stanu Redis.
+- **Spodziewany efekt:** uczestnik może otworzyć adres z opcji ankiety bez ryzyka przypadkowej zmiany swojego wyboru.
+
 ## 2026-12-23: Karta sterowania spotkaniem bez paska tytułowego
 
 - **Zakres:** `meetings/index.html`.

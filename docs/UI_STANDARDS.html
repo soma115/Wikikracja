@@ -708,7 +708,12 @@
 
         </tbody>
       </table>
+      <div class="component-label">Ikonowe otwieranie linku w zwykłym tekście</div>
+      <p>Zobacz example.com/docs<a href="https://example.com/docs" target="_blank" rel="noopener" class="tw-inline-link-icon" title="Open link in a new tab" aria-label="Open link in a new tab"><i class="fas fa-external-link-alt" aria-hidden="true"></i></a></p>
       <ul class="rules">
+        <li><code>tw-inline-link-icon</code> stosujemy, gdy adres zapisany w zwykłym tekście ma pozostać tekstem, a jedyną klikalną akcją ma być ikona obok niego.</li>
+        <li>Wyświetlany adres może pomijać schemat <code>https://</code> lub <code>http://</code>; docelowy <code>href</code> zawsze zachowuje pełny adres, <code>target="_blank"</code> i <code>rel="noopener"</code>.</li>
+        <li>Ikona ma lokalizowane <code>title</code> i <code>aria-label</code>; sam tekst adresu nie jest linkiem. W wierszach radio/checkbox kliknięcie tekstu nadal zaznacza opcję, a ikona otwiera adres bez przejmowania tej akcji.</li>
         <li>Używaj <code>fa-fw</code> przed <code>me-1</code> (np. <code>&lt;i class="fas fa-clock fa-fw tw-me-1"&gt;&lt;/i&gt;</code>), żeby ikony były wyrównane w pionie i oddzielone od tekstu.</li>
         <li>Ikony w guzikach zawsze po lewej stronie tekstu, z wyjątkiem CTA (okrągły plus bez tekstu).</li>
         <li>Ikona przed etykietą sortowania reprezentuje sortowane pole: <code>fa-list</code> — A-Z, <code>fa-clock</code> — czas/data, <code>fa-user</code> — autor, <code>fa-tag</code> — kategoria, <code>fa-pen-nib</code> — ocena.</li>

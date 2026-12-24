@@ -2,6 +2,7 @@
 {% load i18n %}
 {% load l10n %}
 {% load feed_filters %}
+{% load richtext %}
 
 {% block prefs_scope %}ankiety{% endblock %}
 {% block prefs_tab %}surveys{% endblock %}
@@ -86,7 +87,7 @@
                            value="{{ option.pk }}"
                            {% if option.pk in survey.user_vote_ids %}checked{% endif %}>
                     <label class="tw-form-check-label" for="survey_{{ survey.pk }}_option_{{ option.pk }}">
-                      {{ option.text }}
+                      {{ option.text|plain_link_icons }}
                       {% if option.created_by %}<i class="fas fa-user-plus tw-text-muted tw-ms-1" title="{% trans 'Added by a participant' %}" aria-label="{% trans 'Added by a participant' %}"></i>{% endif %}
                     </label>
                   </div>

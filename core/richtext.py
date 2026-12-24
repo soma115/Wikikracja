@@ -12,9 +12,13 @@ import re
 import bleach
 import tinycss2
 from bleach.css_sanitizer import CSSSanitizer
+from django.utils.translation import gettext as _
 
 ALLOWED_TAGS = ['b', 'i', 'u', 'br', 'a']
 ALLOWED_ATTRS = {'a': ['href', 'rel', 'target']}
+LINKIFIED_ANCHOR_RE = re.compile(r'<a\s+(?P<attrs>[^>]*)>(?P<text>[^<]*)</a>')
+HREF_ATTR_RE = re.compile(r'(?:^|\s)href="(?P<href>[^"]*)"')
+DISPLAYED_URL_SCHEME_RE = re.compile(r'^https?://', re.IGNORECASE)
 TINYMCE_URL_ATTRS = {'action', 'cite', 'formaction', 'href', 'poster', 'src', 'srcdoc'}
 TINYMCE_UNSAFE_PROTOCOLS = ('javascript:', 'vbscript:', 'data:')
 TINYMCE_TAG_RE = re.compile(r'<\s*/?\s*([A-Za-z][^\s/>]*)')
@@ -127,6 +131,26 @@ def linkify_plain_text(text: str) -> str:
     escaped = _html.escape(text)
     normalized = escaped.replace('\r\n', '\n').replace('\r', '\n').replace('\n', '<br>')
     return bleach.linkify(normalized, callbacks=[_set_link_target_new_tab])
+
+
+def linkify_plain_text_with_icons(text: str) -> str:
+    """Render plain text with URLs as text followed by icon-only links."""
+    linked = linkify_plain_text(text)
+    if not linked:
+        return ''
+    label = _html.escape(str(_('Open link in a new tab')), quote=True)
+
+    def replace_anchor(match):
+        href_match = HREF_ATTR_RE.search(match.group('attrs'))
+        if not href_match:
+            return match.group(0)
+        href = href_match.group('href')
+        visible_text = DISPLAYED_URL_SCHEME_RE.sub('', match.group('text'), count=1)
+        attrs = f'href="{href}" target="_blank" rel="noopener" class="tw-inline-link-icon" aria-label="{label}" title="{label}"'
+        icon = '<i class="fas fa-external-link-alt" aria-hidden="true"></i>'
+        return f'{visible_text}<a {attrs}>{icon}</a>'
+
+    return LINKIFIED_ANCHOR_RE.sub(replace_anchor, linked)
 
 
 def sanitize_tinymce(text: str) -> str:

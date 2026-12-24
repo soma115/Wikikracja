@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 20:13+0100\n"
+"POT-Creation-Date: 2026-12-24 13:55+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Plural-Forms: nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
 
 #: .\ankiety\forms.py:13 .\ankiety\templates\ankiety\survey_form.html:52
-#: .\ankiety\templates\ankiety\survey_list.html:49
+#: .\ankiety\templates\ankiety\survey_list.html:50
 msgid "Options"
 msgstr "Opcje"
 
@@ -102,7 +102,7 @@ msgstr "Opis"
 #: .\ankiety\templates\ankiety\_survey_detail_meta.html:4
 #: .\ankiety\templates\ankiety\_survey_detail_meta.html:6
 #: .\ankiety\templates\ankiety\survey_form.html:45
-#: .\ankiety\templates\ankiety\survey_list.html:42
+#: .\ankiety\templates\ankiety\survey_list.html:43
 msgid "End date"
 msgstr "Data końca"
 
@@ -246,7 +246,7 @@ msgstr "Czy na pewno chcesz usunąć tą ankietę?"
 
 #: .\ankiety\templates\ankiety\_survey_detail_meta.html:9
 #: .\ankiety\templates\ankiety\_survey_detail_meta.html:11
-#: .\ankiety\templates\ankiety\survey_list.html:47
+#: .\ankiety\templates\ankiety\survey_list.html:48
 #: .\tasks\templates\tasks\task_detail.html:22
 #: .\tasks\templates\tasks\task_detail.html:142
 #: .\tasks\templates\tasks\task_detail.html:179
@@ -255,13 +255,13 @@ msgstr "Głosy"
 
 #: .\ankiety\templates\ankiety\_survey_detail_meta.html:14
 #: .\ankiety\templates\ankiety\_survey_detail_meta.html:17
-#: .\ankiety\templates\ankiety\survey_list.html:53 .\ankiety\views.py:125
+#: .\ankiety\templates\ankiety\survey_list.html:54 .\ankiety\views.py:125
 msgid "Ongoing"
 msgstr "Trwające"
 
 #: .\ankiety\templates\ankiety\_survey_detail_meta.html:14
 #: .\ankiety\templates\ankiety\_survey_detail_meta.html:17
-#: .\ankiety\templates\ankiety\survey_list.html:55 .\ankiety\views.py:126
+#: .\ankiety\templates\ankiety\survey_list.html:56 .\ankiety\views.py:126
 #: .\tasks\templatetags\tasks_extras.py:40
 msgid "Finished"
 msgstr "Zakończone"
@@ -281,18 +281,18 @@ msgstr "Zakończone"
 msgid "Status"
 msgstr "Status"
 
-#: .\ankiety\templates\ankiety\_survey_results.html:9
+#: .\ankiety\templates\ankiety\_survey_results.html:10
 #: .\ankiety\templates\ankiety\survey_detail.html:52
-#: .\ankiety\templates\ankiety\survey_list.html:90
+#: .\ankiety\templates\ankiety\survey_list.html:91
 msgid "Added by a participant"
 msgstr "Dodane przez uczestnika"
 
-#: .\ankiety\templates\ankiety\_survey_results.html:21
+#: .\ankiety\templates\ankiety\_survey_results.html:22
 msgid "Voters"
 msgstr "Głosujący"
 
-#: .\ankiety\templates\ankiety\_survey_results.html:32
-#: .\ankiety\templates\ankiety\survey_list.html:97
+#: .\ankiety\templates\ankiety\_survey_results.html:33
+#: .\ankiety\templates\ankiety\survey_list.html:98
 msgid "No options"
 msgstr "Brak opcji."
 
@@ -309,18 +309,18 @@ msgid "Search"
 msgstr "Szukaj"
 
 #: .\ankiety\templates\ankiety\survey_detail.html:32
-#: .\ankiety\templates\ankiety\survey_list.html:121
+#: .\ankiety\templates\ankiety\survey_list.html:122
 msgid "You can change your vote."
 msgstr "Możesz zmienić swój głos."
 
 #: .\ankiety\templates\ankiety\survey_detail.html:37
 #: .\ankiety\templates\ankiety\survey_detail.html:64
-#: .\ankiety\templates\ankiety\survey_list.html:113
+#: .\ankiety\templates\ankiety\survey_list.html:114
 msgid "Save vote"
 msgstr "Zapisz głos"
 
 #: .\ankiety\templates\ankiety\survey_detail.html:40
-#: .\ankiety\templates\ankiety\survey_list.html:126
+#: .\ankiety\templates\ankiety\survey_list.html:127
 msgid "You can select more than one option."
 msgstr "Możesz wybrać więcej niż jedną opcję."
 
@@ -371,7 +371,7 @@ msgstr "Dodaj ankietę"
 msgid "Save"
 msgstr "Zapisz"
 
-#: .\ankiety\templates\ankiety\survey_list.html:59
+#: .\ankiety\templates\ankiety\survey_list.html:60
 #: .\board\templates\board\_post_chat_link.html:5
 #: .\board\templates\board\_post_chat_link.html:7 .\chat\notifications.py:67
 #: .\chat\notifications.py:103 .\chat\search.py:20
@@ -386,15 +386,15 @@ msgstr "Zapisz"
 msgid "Chat"
 msgstr "Czat"
 
-#: .\ankiety\templates\ankiety\survey_list.html:140
+#: .\ankiety\templates\ankiety\survey_list.html:141
 msgid "No ongoing surveys."
 msgstr "Brak trwających ankiet."
 
-#: .\ankiety\templates\ankiety\survey_list.html:142
+#: .\ankiety\templates\ankiety\survey_list.html:143
 msgid "No finished surveys."
 msgstr "Brak ukończonych ankiet."
 
-#: .\ankiety\templates\ankiety\survey_list.html:145
+#: .\ankiety\templates\ankiety\survey_list.html:146
 msgid "Add the first survey"
 msgstr "Stwórz pierwszą ankietę"
 
@@ -2909,6 +2909,10 @@ msgstr "Utworzono nową ankietę"
 #: .\core\notifications.py:438
 msgid "Survey updated"
 msgstr "Zaktualizowano ankietę"
+
+#: .\core\richtext.py:141
+msgid "Open link in a new tab"
+msgstr "Otwórz link w nowej karcie"
 
 #: .\core\utils.py:54 .\home\templates\home\includes\toolbar.html:60
 msgid "List"
@@ -7542,6 +7546,6 @@ msgstr "Plik jest za duży (maks. %s MB)."
 msgid "Time"
 msgstr "Godzina"
 
-#: .\zzz\tests\test_richtext.py:188
+#: .\zzz\tests\test_richtext.py:222
 msgid "<b>Translated</b>"
 msgstr ""

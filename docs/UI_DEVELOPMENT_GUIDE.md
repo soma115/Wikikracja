@@ -218,6 +218,8 @@ Prefer these existing components before writing new markup:
 
 Repeated empty states, card structures, counters, toolbars and modals should be extended centrally instead of copied into each application.
 
+Plain-text URLs normally use `plain_links` when the whole address may be clickable. When the surrounding row or label already has its own activation behavior, use `plain_link_icons`: the address remains plain text (with the scheme hidden in the display) and only the adjacent `tw-inline-link-icon` anchor opens it in a new tab. This is the shared pattern for survey options; do not nest a second full-text link or add row-specific JavaScript for it.
+
 For an add CTA that opens a contextual modal, pass `cta_modal_id` to the shared toolbar. It retains the round CTA treatment while binding the standard `data-tw-toggle="modal"` / `data-tw-target` contract.
 
 ### 3.6 Full-page form actions

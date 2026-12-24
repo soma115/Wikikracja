@@ -1,7 +1,7 @@
 from django import template
 from django.utils.safestring import mark_safe
 
-from core.richtext import linkify_plain_text, plain_text, sanitize, sanitize_tinymce
+from core.richtext import linkify_plain_text, linkify_plain_text_with_icons, plain_text, sanitize, sanitize_tinymce
 
 register = template.Library()
 
@@ -25,6 +25,14 @@ def plain_links(value):
     if not value:
         return ''
     return mark_safe(linkify_plain_text(str(value)))
+
+
+@register.filter(name='plain_link_icons', is_safe=True)
+def plain_link_icons(value):
+    """Render plain text with URLs as text followed by icon-only links."""
+    if not value:
+        return ''
+    return mark_safe(linkify_plain_text_with_icons(str(value)))
 
 
 @register.filter(name='plain_text')

@@ -32,7 +32,7 @@ module.exports = {
     'tw-form-text', 'tw-form-check', 'tw-form-check-input', 'tw-form-check-label', 'tw-form-switch',
     'tw-locality-picker', 'tw-locality-status', 'tw-locality-attribution',
     'tw-form-control-sm', 'tw-form-select-sm', 'tw-input-group', 'tw-input-group-text', 'tw-invalid-feedback', 'tw-file-upload', 'tw-file-upload-input', 'tw-file-upload-prompt', 'tw-file-upload-list', 'tw-file-upload-current', 'tw-file-upload-preview', 'tw-file-upload-item', 'tw-file-upload-name', 'tw-file-upload-size', 'tw-file-upload--active',
-    'tw-richtext-wrapper', 'tw-message-input-rich',
+    'tw-richtext-wrapper', 'tw-message-input-rich', 'tw-inline-link-icon',
     'tw-alert', 'tw-alert-primary', 'tw-alert-secondary', 'tw-alert-info', 'tw-alert-success', 'tw-alert-warning', 'tw-alert-danger', 'tw-alert-dark',
     'tw-badge', 'tw-badge-proposition', 'tw-badge-discussion', 'tw-badge-referendum',
     'tw-badge-approved', 'tw-badge-rejected',

@@ -663,6 +663,27 @@
     color: var(--text-primary);
     line-height: 1.6;
   }
+  .tw-inline-link-icon {display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin-inline-start: .2rem;
+    vertical-align: middle;
+    border-radius: 9999px;
+    color: var(--accent);
+    line-height: 1;
+    text-decoration: none;
+    transition: background var(--transition-fast), color var(--transition-fast);
+  }
+  .tw-inline-link-icon:hover {background: var(--accent-muted);
+    color: var(--accent-hover);
+  }
+  .tw-inline-link-icon:focus-visible {outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .tw-inline-link-icon i {font-size: .72em;
+  }
   .tw-chat-link,
   .tw-btn,
   .tw-room-link-meta {position: relative;
