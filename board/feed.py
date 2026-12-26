@@ -1,5 +1,6 @@
 from django.utils import timezone
 
+from core.models import ReadStatus
 from core.richtext import plain_text
 
 from .models import Post
@@ -34,6 +35,12 @@ def prepare_items(items, user):
     if user.is_authenticated:
         return items
     return [item if item['visibility'] == Post.Visibility.PUBLIC else None for item in items]
+
+
+def count_unread_feed_items(items, user, read_status_map) -> int:
+    """Count visible posts without copying every feed item for preparation."""
+    read_ids = read_status_map.get(ReadStatus.ContentType.POST, ())
+    return sum(1 for item in items if (user.is_authenticated or item['visibility'] == Post.Visibility.PUBLIC) and item['object_id'] not in read_ids)
 
 
 def prepare_digest_items(items, user, since):

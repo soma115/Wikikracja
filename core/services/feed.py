@@ -2,6 +2,7 @@ import logging
 from datetime import datetime
 from datetime import timedelta as td
 from datetime import timezone as dt_timezone
+from itertools import islice
 
 from django.core.cache import cache
 from django.utils import timezone
@@ -14,6 +15,7 @@ log = logging.getLogger(__name__)
 FEED_CACHE_KEY = "feed_raw_v8"
 FEED_CACHE_TTL = 3600
 FEED_DAYS = 90
+FEED_PREPARE_BATCH_SIZE = 64
 
 
 def invalidate_feed_cache():
@@ -37,6 +39,32 @@ def build_bookmark_map(user):
 
 def _bookmark_key(item):
     return (item.get('bookmark_content_type', item['content_type']), item.get('bookmark_object_id', item['object_id']))
+
+
+def _read_status_map_for_items(user, items):
+    keys = {(item['content_type'], item['object_id']) for item in items}
+    if not keys:
+        return {}
+
+    content_types = {content_type for content_type, _object_id in keys}
+    object_ids = {object_id for _content_type, object_id in keys}
+    read_status_map = {}
+    statuses = ReadStatus.objects.filter(user=user, content_type__in=content_types, object_id__in=object_ids).values_list('content_type', 'object_id')
+    for content_type, object_id in statuses:
+        if (content_type, object_id) in keys:
+            read_status_map.setdefault(content_type, set()).add(object_id)
+    return read_status_map
+
+
+def _bookmark_map_for_items(user, items):
+    keys = {_bookmark_key(item) for item in items}
+    if not keys:
+        return set()
+
+    content_types = {content_type for content_type, _object_id in keys}
+    object_ids = {object_id for _content_type, object_id in keys}
+    bookmarks = FeedBookmark.objects.filter(user=user, content_type__in=content_types, object_id__in=object_ids).values_list('content_type', 'object_id')
+    return set(bookmarks) & keys
 
 
 def toggle_feed_bookmark(user, content_type: str, object_id: int) -> bool:
@@ -158,11 +186,76 @@ def generate_feed_items(user):
     return feed_items
 
 
+def generate_recent_feed_items(user, *, limit: int, unread_only: bool = False):
+    """Prepare only enough recent non-event items for the dashboard preview."""
+    if limit <= 0:
+        return []
+
+    raw_items = (item for item in generate_feed_raw() if item['content_type'] != 'event')
+    seen_room_ids = set()
+    feed_items = []
+
+    while batch := list(islice(raw_items, FEED_PREPARE_BATCH_SIZE)):
+        prepared = _prepare_provider_items(batch, user)
+        read_status_map = _read_status_map_for_items(user, batch)
+        bookmark_map = _bookmark_map_for_items(user, batch)
+
+        for raw_item in batch:
+            content_type = raw_item['content_type']
+            item = next(prepared[content_type]) if content_type in prepared else raw_item
+            if item is None:
+                continue
+
+            if 'is_read' not in item:
+                item = {**item, 'is_read': item['object_id'] in read_status_map.get(content_type, ())}
+            if unread_only and item['is_read']:
+                continue
+
+            if content_type == 'room_messages':
+                room_id = item['room_id']
+                if room_id in seen_room_ids:
+                    continue
+                seen_room_ids.add(room_id)
+
+            item = {**item, 'is_bookmarked': _bookmark_key(item) in bookmark_map}
+            feed_items.append(item)
+            if len(feed_items) >= limit:
+                return feed_items
+
+    return feed_items
+
+
 def get_unread_count(user, items=None):
     """Return the number of unread feed items for a user."""
-    if items is None:
-        items = generate_feed_items(user)
-    return sum(1 for item in items if not item['is_read'])
+    if items is not None:
+        return sum(1 for item in items if not item['is_read'])
+
+    read_status_map = build_read_status_map(user)
+    batches = {}
+    for item in generate_feed_raw():
+        batches.setdefault(item['content_type'], []).append(item)
+
+    unread_count = 0
+    for content_type, batch in batches.items():
+        provider = get_provider(content_type)
+        if provider and provider.count_unread_items:
+            unread_count += provider.count_unread_items(batch, user, read_status_map)
+            continue
+
+        if provider and provider.prepare_items:
+            prepared_items = provider.prepare_items([dict(item) for item in batch], user)
+            if len(prepared_items) != len(batch):
+                raise ValueError(f"Feed provider {content_type} must return one result per input item")
+        else:
+            prepared_items = batch
+
+        for item in prepared_items:
+            if item is None:
+                continue
+            if not item.get('is_read', item['object_id'] in read_status_map.get(content_type, ())):
+                unread_count += 1
+
+    return unread_count
 
 
 def _normalize_content_type(content_type: str) -> str:

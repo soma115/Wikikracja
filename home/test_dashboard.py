@@ -94,6 +94,25 @@ def test_dashboard_feed_filter_unread(dashboard_user):
 
 
 @pytest.mark.django_db
+def test_dashboard_requests_bounded_feed_preview_and_separate_unread_count(dashboard_user, monkeypatch):
+    from home.services import dashboard
+
+    preview = [{'content_type': 'post', 'object_id': 42, 'is_read': False}]
+    calls = []
+    monkeypatch.setattr(dashboard, 'generate_recent_feed_items', lambda user, *, limit, unread_only: calls.append((limit, unread_only)) or preview)
+    monkeypatch.setattr(dashboard, 'get_unread_count', lambda user: 17)
+    monkeypatch.setattr(dashboard, 'get_bookmarked_items', lambda user: [])
+    monkeypatch.setattr(dashboard, 'collect_dashboard_context', lambda user, month_param: {})
+
+    context = dashboard.build_dashboard_context(dashboard_user, filter_unread=True)
+
+    assert calls == [(6, True)]
+    assert context['feed_items'] == preview
+    assert context['last_feed_items'] == preview
+    assert context['_unread_count'] == 17
+
+
+@pytest.mark.django_db
 def test_dashboard_activity_shows_only_latest_message_per_chat_room(dashboard_user):
     now = timezone.now()
     feed_items = [

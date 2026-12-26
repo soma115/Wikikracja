@@ -115,6 +115,13 @@
       {% endfor %}
     </div>
   </div>
+  {% if is_paginated %}
+  <nav class="tw-flex tw-items-center tw-justify-between tw-gap-3" aria-label="{% trans 'Activity' %}">
+    {% if has_previous %}<a class="tw-btn tw-btn-outline-secondary tw-btn-sm" href="{% querystring page=previous_page_number %}">{% trans "Previous" %}</a>{% else %}<span></span>{% endif %}
+    <span class="tw-text-sm tw-text-muted">{% blocktrans with current=page_number total=num_pages %}Page {{ current }} of {{ total }}{% endblocktrans %}</span>
+    {% if has_next %}<a class="tw-btn tw-btn-outline-secondary tw-btn-sm" href="{% querystring page=next_page_number %}">{% trans "Next" %}</a>{% else %}<span></span>{% endif %}
+  </nav>
+  {% endif %}
 
 </div>
 

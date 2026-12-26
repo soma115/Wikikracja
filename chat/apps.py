@@ -13,7 +13,7 @@ class ChatConfig(AppConfig):
 
         from .dashboard import get_context as get_dashboard_context
         from .dashboard import get_group_settings_context
-        from .feed import get_feed_items, get_items_by_ids, mark_as_read, mark_as_unread, prepare_digest_items, prepare_items
+        from .feed import count_unread_feed_items, get_feed_items, get_items_by_ids, mark_as_read, mark_as_unread, prepare_digest_items, prepare_items
         from .search import search
 
         register_feed_provider(
@@ -24,6 +24,7 @@ class ChatConfig(AppConfig):
             prepare_items=prepare_items,
             prepare_digest_items=prepare_digest_items,
             get_items_by_ids=get_items_by_ids,
+            count_unread_items=count_unread_feed_items,
         )
         register_search_provider('chat', search=search)
         register_dashboard_provider('chat', get_context=get_dashboard_context, get_group_settings_context=get_group_settings_context)

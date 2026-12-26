@@ -63,6 +63,66 @@ def test_normal_preparation_batches_interleaved_rows_without_reordering(user, mo
     assert raw == original == cache.get(feed.FEED_CACHE_KEY)
 
 
+def test_recent_feed_stops_preparing_after_filling_the_requested_limit(user, monkeypatch):
+    now = timezone.now()
+    raw = [row('custom', index, f'item-{index}', now - timedelta(seconds=index)) for index in range(200)]
+    prepared_batch_sizes = []
+
+    def prepare(items, viewer):
+        assert viewer == user
+        prepared_batch_sizes.append(len(items))
+        return items
+
+    register_feed_provider('custom', get_items=lambda since: [], prepare_items=prepare)
+    monkeypatch.setattr(feed, 'generate_feed_raw', lambda: raw)
+
+    items = feed.generate_recent_feed_items(user, limit=6)
+
+    assert [item['object_id'] for item in items] == list(range(6))
+    assert prepared_batch_sizes == [feed.FEED_PREPARE_BATCH_SIZE]
+    assert prepared_batch_sizes[0] < len(raw)
+
+
+def test_recent_unread_feed_skips_read_messages_before_deduplicating_rooms(user, monkeypatch):
+    now = timezone.now()
+    raw = [
+        {**row('room_messages', 3, 'latest-read', now), 'room_id': 1},
+        {**row('room_messages', 2, 'older-unread', now - timedelta(seconds=1)), 'room_id': 1},
+        {**row('room_messages', 1, 'other-room', now - timedelta(seconds=2)), 'room_id': 2},
+    ]
+
+    def prepare(items, viewer):
+        assert viewer == user
+        for item in items:
+            item['is_read'] = item['object_id'] == 3
+        return items
+
+    register_feed_provider('room_messages', get_items=lambda since: [], prepare_items=prepare)
+    monkeypatch.setattr(feed, 'generate_feed_raw', lambda: raw)
+
+    items = feed.generate_recent_feed_items(user, limit=6, unread_only=True)
+
+    assert [item['object_id'] for item in items] == [2, 1]
+    assert all(not item['is_read'] for item in items)
+
+
+def test_unread_count_uses_provider_count_hook(user, monkeypatch):
+    raw = [row('custom', 1, 'first', timezone.now()), row('custom', 2, 'second', timezone.now())]
+    received_items = []
+
+    def count_unread(items, viewer, read_status_map):
+        assert viewer == user
+        assert read_status_map == {}
+        received_items.extend(items)
+        return 1
+
+    register_feed_provider('custom', get_items=lambda since: [], count_unread_items=count_unread)
+    monkeypatch.setattr(feed, 'generate_feed_raw', lambda: raw)
+
+    assert feed.get_unread_count(user) == 1
+    assert [item['object_id'] for item in received_items] == [1, 2]
+
+
 def test_digest_preparation_groups_by_private_key_and_counts_source_rows(user, monkeypatch):
     now = timezone.now()
     since = now - timedelta(days=1)

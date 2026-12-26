@@ -97,6 +97,17 @@ def prepare_items(items, user) -> list[dict | None]:
     return prepared_items
 
 
+def count_unread_feed_items(items, user, _read_status_map) -> int:
+    """Count visible unread feed messages without preparing every feed row."""
+    seen_room_ids = set(user.seen_rooms.values_list('id', flat=True))
+    message_ids = {item['object_id'] for item in items if (item.get('_is_public') or user.id in item.get('_allowed_user_ids', set())) and item['room_id'] not in seen_room_ids}
+    if not message_ids:
+        return 0
+
+    read_message_ids = set(Message.objects.filter(pk__in=message_ids).filter(Q(sender_id=user.id) | Q(read_by__user_id=user.id)).values_list('pk', flat=True))
+    return len(message_ids - read_message_ids)
+
+
 def _chat_digest_stats(user, room_ids, since):
     """Return ({room_id: message_count}, {mentioned_room_id, ...}) since `since`.
 

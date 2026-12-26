@@ -1,7 +1,7 @@
 import logging
 
 from core.dashboard_registry import collect_dashboard_context, collect_group_settings_context, collect_public_context
-from core.services.feed import generate_feed_items, get_bookmarked_items, get_unread_count
+from core.services.feed import generate_recent_feed_items, get_bookmarked_items, get_unread_count
 from site_settings.models import QuickLink
 
 log = logging.getLogger(__name__)
@@ -46,21 +46,23 @@ def _get_last_feed_items(feed_items):
 
 
 def build_dashboard_context(user, feed_items=None, filter_unread=False, month_param=''):
-    """Build the full context dict for the home/dashboard view."""
+    """Build the dashboard context, loading only its recent activity preview."""
     if feed_items is None:
-        feed_items = generate_feed_items(user)
-
-    request_unread_count = get_unread_count(user, feed_items)
-
-    if filter_unread:
-        feed_items = [item for item in feed_items if not item['is_read']]
+        request_unread_count = get_unread_count(user)
+        feed_items = generate_recent_feed_items(user, limit=6, unread_only=filter_unread)
+        last_feed_items = feed_items
+    else:
+        request_unread_count = get_unread_count(user, feed_items)
+        if filter_unread:
+            feed_items = [item for item in feed_items if not item['is_read']]
+        last_feed_items = _get_last_feed_items(feed_items)
 
     context = collect_dashboard_context(user, month_param)
     context.update(
         {
             'feed_items': feed_items,
             'filter_unread': filter_unread,
-            'last_feed_items': _get_last_feed_items(feed_items),
+            'last_feed_items': last_feed_items,
             'bookmarked_items': get_bookmarked_items(user),
             '_unread_count': request_unread_count,
             'quick_links': list(QuickLink.objects.order_by('order')),

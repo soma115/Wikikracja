@@ -14,6 +14,7 @@ from core.models import FeedBookmark, ReadStatus
 from core.services.feed import FEED_CACHE_KEY, generate_feed_items, generate_feed_raw, get_bookmarked_items
 from events.models import Event
 from glosowania.models import Argument, Decyzja
+from home import views as home_views
 from resources.models import Entity
 from tasks.models import Task, TaskVote
 from tests.factories import DecyzjaFactory, PostCategoryFactory, PostFactory, UserFactory
@@ -33,6 +34,28 @@ def test_activity_sort_and_toggles_keep_selected_types_without_form_marker(clien
     assert parse_qs(urlsplit(context['toolbar_sort_items'][0]['url']).query) == {'type': ['post', 'task'], 'sort': ['none'], 'unread': ['1'], 'bookmarks': ['1']}
     assert parse_qs(urlsplit(context['unread_filter_url']).query) == {'type': ['post', 'task'], 'sort': ['date'], 'order': ['desc'], 'bookmarks': ['1']}
     assert parse_qs(urlsplit(context['bookmarks_filter_url']).query) == {'type': ['post', 'task'], 'sort': ['date'], 'order': ['desc'], 'unread': ['1']}
+
+
+@pytest.mark.django_db
+def test_activity_page_paginates_after_filters_and_keeps_query_parameters(client, activity_user, monkeypatch):
+    now = timezone.now()
+    items = [
+        {'content_type': 'post', 'object_id': index, 'title': f'Activity {index}', 'timestamp': now - timezone.timedelta(seconds=index), 'url': f'/board/view/{index}/', 'is_read': False, 'is_bookmarked': False}
+        for index in range(55)
+    ]
+    monkeypatch.setattr(home_views.feed_service, 'generate_feed_items', lambda user: items)
+    monkeypatch.setattr(home_views.feed_service, 'get_bookmarked_items', lambda user: [])
+    client.force_login(activity_user)
+
+    response = client.get(reverse('activity'), {'filtered': '1', 'type': 'post', 'sort': 'date', 'order': 'desc', 'page': '2'})
+
+    assert response.status_code == 200
+    assert len(response.context['feed_items']) == 5
+    assert response.context['page_number'] == 2
+    assert response.context['num_pages'] == 2
+    assert response.content.decode().count('class="tw-feed-row') == 5
+    assert 'type=post' in response.content.decode()
+    assert 'page=1' in response.content.decode()
 
 
 @pytest.mark.django_db

@@ -20,6 +20,7 @@ ItemsByIdsHook = Callable[[set[int]], list[dict]]
 MarkHook = Callable[[int, object], None]
 PrepareItemsHook = Callable[[list[dict], object], list[Optional[dict]]]
 PrepareDigestItemsHook = Callable[[list[dict], object, datetime], list[Optional[dict]]]
+UnreadCountHook = Callable[[list[dict], object, dict[str, set[int]]], int]
 
 DIGEST_GROUP_ID = '_digest_group_id'
 
@@ -33,6 +34,7 @@ class FeedEntry:
     prepare_items: Optional[PrepareItemsHook] = None
     prepare_digest_items: Optional[PrepareDigestItemsHook] = None
     get_items_by_ids: Optional[ItemsByIdsHook] = None
+    count_unread_items: Optional[UnreadCountHook] = None
 
 
 _providers: dict[str, FeedEntry] = {}
@@ -47,6 +49,7 @@ def register_feed_provider(
     prepare_items: Optional[PrepareItemsHook] = None,
     prepare_digest_items: Optional[PrepareDigestItemsHook] = None,
     get_items_by_ids: Optional[ItemsByIdsHook] = None,
+    count_unread_items: Optional[UnreadCountHook] = None,
 ) -> None:
     _providers[content_type] = FeedEntry(
         content_type=content_type,
@@ -56,6 +59,7 @@ def register_feed_provider(
         prepare_items=prepare_items,
         prepare_digest_items=prepare_digest_items,
         get_items_by_ids=get_items_by_ids,
+        count_unread_items=count_unread_items,
     )
 
 

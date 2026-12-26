@@ -2,6 +2,14 @@
 
 {% raw %}
 
+## 2026-12-26: Ograniczenie kosztu feedu dashboardu i stronicowanie aktywności
+
+- **Zakres:** `core/feed_registry.py`, `core/services/feed.py`, `board/feed.py`, `chat/feed.py`, `home/services/dashboard.py`, widok i szablon aktywności oraz testy.
+- **Przyczyna:** dashboard przygotowywał pełny spersonalizowany feed, mimo że pokazuje najwyżej sześć ostatnich pozycji; lista aktywności renderowała całość w jednej odpowiedzi.
+- **Co się zmieniło:** dashboard przygotowuje wpisy porcjami i zatrzymuje się po znalezieniu sześciu widocznych pozycji. Licznik nieprzeczytanych działa osobno, a provider czatu liczy tylko widoczne, nieprzeczytane wiadomości, zachowując wyjątki dla własnych wiadomości, odczytanych wiadomości i przeczytanych pokoi. Strona `/aktywnosc/` pokazuje po 50 wpisów; filtry, liczniki i akcja „oznacz jako przeczytane” nadal obejmują cały dopasowany zbiór.
+- **Weryfikacja:** pełny runner `--no-playwright` przeszedł: Ruff, regression scan, architecture/UI guard, kontrola Tailwind, Django check, collectstatic, 1903 testy pytest i 539 testów Jest. Osobny przebieg Playwright przez runner: 74 zaliczone, 19 pominiętych.
+- **Spodziewany efekt:** mniejsza liczba przygotowywanych obiektów na żądanie dashboardu oraz krótszy DOM i odpowiedź HTML strony aktywności bez zmiany widoczności ani semantyki liczników.
+
 ## 2026-12-24: Linki w opcjach ankiety otwierane osobną ikoną
 
 - **Zakres:** `core/richtext.py`, filtr `plain_link_icons`, szablony listy i szczegółów ankiet, wyniki ankiety, wspólny komponent `tw-inline-link-icon`, tłumaczenia oraz testy.

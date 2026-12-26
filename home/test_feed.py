@@ -197,6 +197,33 @@ def test_get_unread_count_ignores_self_authored_chat_messages(feed_user, another
 
 
 @pytest.mark.django_db
+def test_optimized_unread_count_matches_chat_visibility_and_read_state(feed_user, another_user):
+    cache.delete(FEED_CACHE_KEY)
+    public_room = Room.objects.create(title='Unread count public', public=True)
+    unread_message = Message.objects.create(room=public_room, sender=another_user, text='Unread')
+    read_message = Message.objects.create(room=public_room, sender=another_user, text='Read')
+    MessageReadBy.objects.create(message=read_message, user=feed_user)
+    Message.objects.create(room=public_room, sender=feed_user, text='Own')
+
+    private_room = Room.objects.create(title='Unread count private', public=False)
+    private_room.allowed.add(another_user)
+    Message.objects.create(room=private_room, sender=another_user, text='Private')
+
+    seen_room = Room.objects.create(title='Unread count seen', public=False)
+    seen_room.allowed.add(feed_user)
+    seen_room.seen_by.add(feed_user)
+    Message.objects.create(room=seen_room, sender=another_user, text='Already seen')
+
+    optimized_count = get_unread_count(feed_user)
+    full_items = generate_feed_items(feed_user)
+    full_count = sum(1 for item in full_items if not item['is_read'])
+    chat_unread_items = [item for item in full_items if item['content_type'] == 'room_messages' and not item['is_read']]
+
+    assert optimized_count == full_count
+    assert [item['object_id'] for item in chat_unread_items] == [unread_message.pk]
+
+
+@pytest.mark.django_db
 def test_mark_feed_item_as_read_and_unread_for_post(feed_user):
     cache.delete(FEED_CACHE_KEY)
     category = PostCategoryFactory()

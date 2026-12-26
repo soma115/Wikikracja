@@ -10,6 +10,7 @@ from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.core.cache import cache
+from django.core.paginator import Paginator
 from django.db import connection
 from django.http import HttpRequest, HttpResponse, JsonResponse, QueryDict
 from django.shortcuts import redirect, render
@@ -44,6 +45,7 @@ ACTIVITY_CONTENT_TYPES = (
     ('citizen', _('Citizens')),
     ('room_messages', _('Chat')),
 )
+ACTIVITY_PAGE_SIZE = 50
 
 
 @require_GET
@@ -137,6 +139,15 @@ def activity_page(request):
     sort, order = normalize_sort_order(request.GET, ('date', 'none'))
     if sort == 'date':
         feed_items.sort(key=lambda item: (item['timestamp'] is not None, item['timestamp']), reverse=(order == 'desc'))
+    page_obj = Paginator(feed_items, ACTIVITY_PAGE_SIZE).get_page(request.GET.get('page'))
+    page_number = page_obj.number
+    num_pages = page_obj.paginator.num_pages
+    has_previous = page_obj.has_previous()
+    previous_page_number = page_obj.previous_page_number() if has_previous else None
+    has_next = page_obj.has_next()
+    next_page_number = page_obj.next_page_number() if has_next else None
+    feed_items = list(page_obj.object_list)
+    del all_items, older_bookmarked_items, page_obj
 
     params = QueryDict(mutable=True)
     params.setlist('type', active_types)
@@ -153,6 +164,13 @@ def activity_page(request):
         'home/activity.html',
         {
             'feed_items': feed_items,
+            'page_number': page_number,
+            'num_pages': num_pages,
+            'has_previous': has_previous,
+            'previous_page_number': previous_page_number,
+            'has_next': has_next,
+            'next_page_number': next_page_number,
+            'is_paginated': num_pages > 1,
             'active_types': active_types,
             'is_filtered': is_filtered,
             'selected_types': selected_types,
