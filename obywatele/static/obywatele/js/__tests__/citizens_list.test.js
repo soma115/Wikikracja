@@ -5,7 +5,13 @@ const fs = require('fs');
 const path = require('path');
 
 const SCRIPT_PATH = path.join(__dirname, '..', 'citizens_list.js');
+const HELPERS_SCRIPT_PATH = path.join(__dirname, '..', 'citizens_list_helpers.js');
 const PRESENCE_SCRIPT_PATH = path.join(__dirname, '..', '..', '..', '..', '..', 'chat', 'static', 'chat', 'js', 'presence.js');
+
+function loadCitizensListHelpers() {
+    const source = fs.readFileSync(HELPERS_SCRIPT_PATH, 'utf8');
+    new Function(source)();
+}
 
 function loadCitizensList() {
     const source = fs.readFileSync(SCRIPT_PATH, 'utf8');
@@ -42,6 +48,7 @@ describe('citizens list presence refresh', () => {
         window.wkOnReady = callback => callback();
         window.debounce = callback => callback;
         window.PagePrefs = {applyView: jest.fn(), write: jest.fn()};
+        loadCitizensListHelpers();
         window.sessionStorage.clear();
         window.localStorage.clear();
         document.body.innerHTML = `
@@ -64,6 +71,7 @@ describe('citizens list presence refresh', () => {
         delete window.LivekitClient;
         delete window.apiFetch;
         delete window.wkCitizensListControllerInitialized;
+        delete window.wkCitizensListHelpers;
         delete window.wkCitizensAudioRoomInitialized;
         delete window.wkCitizensAudioPresenceKeys;
         delete window.wkCitizensAudioMicrophoneStates;
@@ -100,6 +108,32 @@ describe('citizens list presence refresh', () => {
         expect(document.querySelector('#citizens-list-view [data-user-id="2"]')).not.toBeNull();
         expect(document.querySelector('#citizens-grid-view [data-user-id="2"]')).not.toBeNull();
         expect(window.PagePrefs.applyView).toHaveBeenCalledWith('list');
+    });
+
+    test('filters both citizen views with a trimmed case-insensitive query', () => {
+        document.body.innerHTML = `
+            <input id="citizens-search" value="  aLiCe  ">
+            <span id="citizens-count"></span>
+            <div data-view-container>
+                <div id="citizens-list-view">
+                    <div class="tw-user-row" data-search="Alice Example"></div>
+                    <div class="tw-user-row" data-search="Bob Example"></div>
+                </div>
+                <div id="citizens-grid-view">
+                    <div class="tw-citizen-card" data-search="Alice Example"></div>
+                    <div class="tw-citizen-card" data-search="Bob Example"></div>
+                </div>
+            </div>
+        `;
+        loadCitizensList();
+
+        document.getElementById('citizens-search').dispatchEvent(new Event('input'));
+
+        expect(document.querySelector('#citizens-list-view .tw-user-row').classList.contains('tw-d-none')).toBe(false);
+        expect(document.querySelectorAll('#citizens-list-view .tw-user-row.tw-d-none')).toHaveLength(1);
+        expect(document.querySelector('#citizens-grid-view .tw-citizen-card').classList.contains('tw-d-none')).toBe(false);
+        expect(document.querySelectorAll('#citizens-grid-view .tw-citizen-card.tw-d-none')).toHaveLength(1);
+        expect(document.getElementById('citizens-count').textContent).toBe('1');
     });
 
     test('joins on request, enables the microphone and leaves every device on request', async () => {

@@ -1,7 +1,9 @@
 # Plan: porządkowanie architektury modularnej
 
 Data utworzenia: 2026-12-22  
-Status: w realizacji; zakończono fazy 0–2, 4.1–4.3 oraz etap 1 fazy 3
+Status: ARCHIWALNY — plan zamknięty 2026-12-22
+
+> Dokument jest zapisem planu i jego realizacji. Aktualne, nienaruszalne kontrakty architektoniczne są utrzymywane w `AGENTS.md`.
 
 ## 1. Ustalenia z użytkownikiem
 

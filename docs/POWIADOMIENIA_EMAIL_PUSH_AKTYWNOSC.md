@@ -104,7 +104,7 @@ Przy zmianie funkcjonalności uruchamiaj testy dotkniętych modułów zgodnie z 
 
 ## Zakres poza tą dokumentacją
 
-Filtry `/aktywnosc/` działające bez przeładowania strony są osobnym, nadal zapisanym zadaniem w `docs/ongoing/_TODO.md`. Nie należały do zakończonego planu digestu, katalogu PUSH ani zakresu zdarzeń aktywności opisanego powyżej.
+Filtry `/aktywnosc/` działające bez przeładowania strony pozostają osobnym zadaniem poza zakresem zakończonego planu digestu, katalogu PUSH i zakresu zdarzeń aktywności opisanego powyżej.
 
 ## Zamknięcie pierwotnego planu
 

@@ -83,6 +83,3 @@ node_modules/
 /tests/
 test_*
 *_test.py
-
-# Migrations that are already applied
-# (keep only recent ones for faster builds)

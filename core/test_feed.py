@@ -86,9 +86,9 @@ def test_recent_feed_stops_preparing_after_filling_the_requested_limit(user, mon
 def test_recent_unread_feed_skips_read_messages_before_deduplicating_rooms(user, monkeypatch):
     now = timezone.now()
     raw = [
-        {**row('room_messages', 3, 'latest-read', now), 'room_id': 1},
-        {**row('room_messages', 2, 'older-unread', now - timedelta(seconds=1)), 'room_id': 1},
-        {**row('room_messages', 1, 'other-room', now - timedelta(seconds=2)), 'room_id': 2},
+        {**row('test_room_messages', 3, 'latest-read', now), 'room_id': 1},
+        {**row('test_room_messages', 2, 'older-unread', now - timedelta(seconds=1)), 'room_id': 1},
+        {**row('test_room_messages', 1, 'other-room', now - timedelta(seconds=2)), 'room_id': 2},
     ]
 
     def prepare(items, viewer):
@@ -97,7 +97,7 @@ def test_recent_unread_feed_skips_read_messages_before_deduplicating_rooms(user,
             item['is_read'] = item['object_id'] == 3
         return items
 
-    register_feed_provider('room_messages', get_items=lambda since: [], prepare_items=prepare)
+    register_feed_provider('test_room_messages', get_items=lambda since: [], prepare_items=prepare)
     monkeypatch.setattr(feed, 'generate_feed_raw', lambda: raw)
 
     items = feed.generate_recent_feed_items(user, limit=6, unread_only=True)

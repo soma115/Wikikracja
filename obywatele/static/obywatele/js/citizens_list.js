@@ -2702,18 +2702,19 @@ window.wkOnReady(function () {
     const hasDynamicFilter = () => ['online', '7d', 'nieaktywni'].includes(getActivityFilter());
 
     const applySearch = () => {
-        const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+        const {normalizeSearchQuery, matchesSearchText} = window.wkCitizensListHelpers;
+        const q = normalizeSearchQuery(searchInput ? searchInput.value : '');
         const rows = listView ? listView.querySelectorAll('.tw-user-row') : [];
         const cards = gridView ? gridView.querySelectorAll('.tw-citizen-card') : [];
         let visible = 0;
 
         rows.forEach(row => {
-            const match = !q || row.dataset.search.toLowerCase().includes(q);
+            const match = matchesSearchText(row.dataset.search, q);
             row.classList.toggle('tw-d-none', !match);
             if (match) visible++;
         });
         cards.forEach(card => {
-            const match = !q || card.dataset.search.toLowerCase().includes(q);
+            const match = matchesSearchText(card.dataset.search, q);
             card.classList.toggle('tw-d-none', !match);
         });
 

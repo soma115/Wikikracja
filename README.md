@@ -19,7 +19,7 @@ Try the live demo: **https://demo.wikikracja.pl/**
 
 ## Tech Stack
 
-- **Backend**: Django 6.0.9, Django Channels 4.3.2 + Daphne (ASGI), Python >=3.14, JavaScript, CSS
+- **Backend**: Django 6.0.11, Django Channels 4.3.2 + Daphne (ASGI), Python >=3.14, JavaScript, CSS
 - **Frontend**: Tailwind CSS 3.4 (prefixed `tw-`), django-crispy-forms, TinyMCE
 - **Database**: SQLite in development and production (one database per deployed instance)
 - **Cache/Channels**: Redis (cache, channel layer and notification queue)

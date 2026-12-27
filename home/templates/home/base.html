@@ -408,7 +408,10 @@
 <div class="tw-modal-backdrop-custom tw-d-none" id="sidebar-overlay">
 </div>
 
-{% if user.is_authenticated %}<script id="citizens-audio-controller-script" src="{% static 'obywatele/js/citizens_list.js' %}" hx-preserve></script>{% endif %}
+{% if user.is_authenticated %}
+<script id="citizens-list-helpers-script" src="{% static 'obywatele/js/citizens_list_helpers.js' %}" hx-preserve></script>
+<script id="citizens-audio-controller-script" src="{% static 'obywatele/js/citizens_list.js' %}" hx-preserve></script>
+{% endif %}
 
 {% block extra_body %}{% endblock %}
 {% block extra_js %}{% endblock %}

@@ -1,8 +1,10 @@
 # Plan modułu Meetings
 
 Data utworzenia: 2026-12-22  
-Aktualizacja: 2026-12-23 — Fazy 0 i 1 zrealizowane (przeniesienie transkrypcji do `meetings` wraz z rejestrami realtime); plan zaktualizowany o powstałą infrastrukturę  
-Status: w trakcie realizacji; Fazy 2–6 przed nami
+Aktualizacja: 2026-12-27 — zakres planu zakończony
+Status: ARCHIWALNY — zrealizowany 2026-12-23
+
+> Plan pozostaje zapisem decyzji i wdrożenia. Bieżące kontrakty modułu opisują `AGENTS.md` i `docs/MEETINGS.md`.
 
 Dokument uzupełnia `docs/PLAN_PORZADKOWANIA_ARCHITEKTURY.md`, szczególnie Fazę 1 zakładającą moduł `meetings` dla transkrypcji i analizy spotkań. Nie zastępuje tamtego planu; doprecyzowuje zakres produktowy modułu Meetings.
 

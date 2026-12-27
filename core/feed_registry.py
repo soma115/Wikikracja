@@ -9,6 +9,9 @@ Each application that contributes items to the unified activity feed:
 
 `home` no longer needs to import models from other apps to build, mark or unmark
 feed items.
+
+Repeated identical registrations are harmless; reusing a content type for a
+different provider raises `ValueError`.
 """
 
 from dataclasses import dataclass
@@ -40,6 +43,11 @@ class FeedEntry:
 _providers: dict[str, FeedEntry] = {}
 
 
+def empty_feed_items(_since: datetime) -> list[dict]:
+    """Return no items for providers that only resolve feed entries by ID."""
+    return []
+
+
 def register_feed_provider(
     content_type: str,
     *,
@@ -51,7 +59,7 @@ def register_feed_provider(
     get_items_by_ids: Optional[ItemsByIdsHook] = None,
     count_unread_items: Optional[UnreadCountHook] = None,
 ) -> None:
-    _providers[content_type] = FeedEntry(
+    entry = FeedEntry(
         content_type=content_type,
         get_items=get_items,
         mark_as_read=mark_as_read,
@@ -61,6 +69,12 @@ def register_feed_provider(
         get_items_by_ids=get_items_by_ids,
         count_unread_items=count_unread_items,
     )
+    existing = _providers.get(content_type)
+    if existing is not None:
+        if existing == entry:
+            return
+        raise ValueError(f"Feed provider already registered for content type {content_type!r}.")
+    _providers[content_type] = entry
 
 
 def get_provider(content_type: str) -> Optional[FeedEntry]:

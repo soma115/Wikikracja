@@ -2,6 +2,7 @@ import logging
 from datetime import datetime
 from datetime import timedelta as td
 from datetime import timezone as dt_timezone
+from functools import lru_cache
 from itertools import islice
 
 from django.core.cache import cache
@@ -297,6 +298,7 @@ def mark_all_feed_items_as_read(user, feed_items=None) -> int:
     return count
 
 
+@lru_cache(maxsize=None)
 def make_read_status_markers(content_type: str):
     """Return a generic (mark_as_read, mark_as_unread) pair backed by ReadStatus.
 

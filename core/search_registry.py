@@ -6,6 +6,8 @@ Each application that contributes search results:
 2. registers it in `<app>/apps.py::ready()` with the categories it handles.
 
 `home` no longer imports models from other apps to build search results.
+Repeated identical registrations are harmless; reusing the same category set
+for a different provider raises `ValueError`.
 """
 
 from dataclasses import dataclass
@@ -24,7 +26,13 @@ _providers: list[SearchEntry] = []
 
 
 def register_search_provider(*categories: str, search: SearchProvider) -> None:
-    _providers.append(SearchEntry(categories=frozenset(categories), search=search))
+    entry = SearchEntry(categories=frozenset(categories), search=search)
+    for existing in _providers:
+        if existing.categories == entry.categories:
+            if existing == entry:
+                return
+            raise ValueError(f"Search provider already registered for categories {sorted(entry.categories)!r}.")
+    _providers.append(entry)
 
 
 def collect_search_results(query: str, active_cats: set[str], user, limit: int = 10) -> list[dict]:
