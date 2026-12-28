@@ -3250,8 +3250,9 @@ describe('citizens list presence refresh', () => {
                     };
                 }
             }
-            window.Audio = class MockAudio {
+            window.Audio = class MockAudio extends EventTarget {
                 constructor(src) {
+                    super();
                     this.src = src;
                     this.play = jest.fn().mockResolvedValue(undefined);
                     audioCues.push(this);
@@ -3269,7 +3270,7 @@ describe('citizens list presence refresh', () => {
                 <button id="global-citizens-audio-mute" data-citizens-audio-mute
                     data-token-url="/obywatele/audio/token/" data-preference-url="/obywatele/audio/preference/"
                     data-floor-url="/obywatele/audio/floor/"
-                    data-floor-blocked-cue-url="/static/obywatele/audio/floor_blocked.wav"
+                    data-floor-blocked-cue-url="/static/obywatele/audio/floor_blocked.wav?v=3"
                     data-floor-available-cue-url="/static/obywatele/audio/floor_available.wav"
                     data-label-on="Microphone on" data-label-off="Microphone off"
                     data-microphone-floor-label="You have the floor"
@@ -3477,8 +3478,12 @@ describe('citizens list presence refresh', () => {
 
             expect(setup.floorPosts).toHaveLength(0);
             expect(setup.audioCues).toHaveLength(1);
-            expect(setup.audioCues[0].src).toBe('/static/obywatele/audio/floor_blocked.wav');
+            expect(setup.audioCues[0].src).toBe('/static/obywatele/audio/floor_blocked.wav?v=3');
+            expect(setup.audioCues[0].volume).toBe(0.55);
             expect(setup.audioCues[0].play).toHaveBeenCalledTimes(1);
+            setup.audioCues[0].dispatchEvent(new Event('ended'));
+            await flushPromises();
+            expect(setup.audioCues[0].play).toHaveBeenCalledTimes(2);
 
             setup.setSpeaking(false);
             await jest.advanceTimersByTimeAsync(400);
@@ -3488,7 +3493,10 @@ describe('citizens list presence refresh', () => {
             await flushPromises();
 
             expect(setup.audioCues).toHaveLength(1);
-            expect(setup.audioCues[0].play).toHaveBeenCalledTimes(2);
+            expect(setup.audioCues[0].play).toHaveBeenCalledTimes(3);
+            setup.audioCues[0].dispatchEvent(new Event('ended'));
+            await flushPromises();
+            expect(setup.audioCues[0].play).toHaveBeenCalledTimes(4);
 
             await jest.advanceTimersByTimeAsync(3000);
             await flushPromises();

@@ -615,11 +615,30 @@ window.wkOnReady(function () {
                 if (!audio) {
                     audio = new Audio(cueUrl);
                     audio.preload = 'auto';
-                    audio.volume = 0.75;
+                    audio.volume = kind === 'blocked' ? 0.55 : 0.75;
                     floorCuePlayers.set(kind, audio);
                 }
-                if (audio.currentTime > 0) audio.currentTime = 0;
-                void audio.play().catch(() => {});
+                const playSequentially = (remaining) => {
+                    if (audio.currentTime > 0) {
+                        try { audio.currentTime = 0; } catch (_) {}
+                    }
+                    let onEnded = null;
+                    if (remaining > 1) {
+                        onEnded = () => {
+                            audio.removeEventListener('ended', onEnded);
+                            playSequentially(remaining - 1);
+                        };
+                        audio.addEventListener('ended', onEnded, {once: true});
+                    }
+                    try {
+                        void audio.play().catch(() => {
+                            if (onEnded) audio.removeEventListener('ended', onEnded);
+                        });
+                    } catch (_) {
+                        if (onEnded) audio.removeEventListener('ended', onEnded);
+                    }
+                };
+                playSequentially(kind === 'blocked' ? 2 : 1);
             } catch (_) {
             }
         };

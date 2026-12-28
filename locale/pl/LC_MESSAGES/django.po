@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 21:00+0100\n"
+"POT-Creation-Date: 2026-12-28 21:27+0100\n"
 "PO-Revision-Date: 2025-04-14 01:32+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Polish <LL@li.org>\n"
@@ -4356,7 +4356,7 @@ msgid "Incoming audio packet loss"
 msgstr "Utrata pakietów przy odbiorze audio"
 
 #: .\home\templates\home\base.html:215
-#: .\meetings\templates\meetings\index.html:128
+#: .\meetings\templates\meetings\index.html:122
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:12
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:44
 msgid "Microphone on"
@@ -4364,7 +4364,7 @@ msgstr "Mikrofon włączony"
 
 #: .\home\templates\home\base.html:216 .\home\templates\home\base.html:222
 #: .\home\templates\home\base.html:223
-#: .\meetings\templates\meetings\index.html:129
+#: .\meetings\templates\meetings\index.html:123
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:12
 #: .\obywatele\templates\obywatele\_citizens_list_content.html:44
 msgid "Microphone off"
@@ -5046,54 +5046,53 @@ msgstr "Aktualny temat"
 msgid "No activity is being discussed right now."
 msgstr "Żadne działanie nie jest teraz omawiane."
 
-#: .\meetings\templates\meetings\index.html:79
-#: .\meetings\templates\meetings\index.html:80
-#: .\meetings\templates\meetings\index.html:82
-msgid "Stop discussing this activity"
-msgstr "Zakończ omawianie tego działania"
-
-#: .\meetings\templates\meetings\index.html:85
+#: .\meetings\templates\meetings\index.html:77
 msgid "Set by"
 msgstr "Ustawił"
 
-#: .\meetings\templates\meetings\index.html:95
+#: .\meetings\templates\meetings\index.html:87
 msgid "Activities in realization"
 msgstr "Działania w realizacji"
 
-#: .\meetings\templates\meetings\index.html:107
-#: .\meetings\templates\meetings\index.html:108
+#: .\meetings\templates\meetings\index.html:98
+#: .\meetings\templates\meetings\index.html:104
+msgid "Discuss now"
+msgstr "Omów teraz"
+
+#: .\meetings\templates\meetings\index.html:99
+msgid "Stop discussing this activity"
+msgstr "Zakończ omawianie tego działania"
+
+#: .\meetings\templates\meetings\index.html:101
+#: .\meetings\templates\meetings\index.html:102
 msgid "Discuss this activity now"
 msgstr "Omów teraz to działanie"
 
 #: .\meetings\templates\meetings\index.html:110
-msgid "Discuss now"
-msgstr "Omów teraz"
-
-#: .\meetings\templates\meetings\index.html:116
 msgid "Join the group conversation to switch the discussed activity."
 msgstr "Dołącz do rozmowy grupowej, aby zmienić omawiane działanie."
 
-#: .\meetings\templates\meetings\index.html:119
+#: .\meetings\templates\meetings\index.html:113
 msgid "No activities in realization"
 msgstr "Brak działań w realizacji"
 
-#: .\meetings\templates\meetings\index.html:126
+#: .\meetings\templates\meetings\index.html:120
 msgid "you"
 msgstr "ty"
 
-#: .\meetings\templates\meetings\index.html:127
+#: .\meetings\templates\meetings\index.html:121
 msgid "has the floor"
 msgstr "ma głos"
 
-#: .\meetings\templates\meetings\index.html:130
+#: .\meetings\templates\meetings\index.html:124
 msgid "Microphone is muted because someone else has the floor"
 msgstr "Mikrofon jest wyciszony, bo ktoś inny ma głos"
 
-#: .\meetings\templates\meetings\index.html:133
+#: .\meetings\templates\meetings\index.html:127
 msgid "Voice conversation participants"
 msgstr "Uczestnicy rozmowy głosowej"
 
-#: .\meetings\templates\meetings\index.html:137
+#: .\meetings\templates\meetings\index.html:131
 msgid "Nobody is in the voice conversation yet."
 msgstr "Na razie nikt nie jest w rozmowie głosowej."
 

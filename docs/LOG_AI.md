@@ -894,4 +894,35 @@
 - **Weryfikacja:** Testy usług, widoku/API i klienta Meetings; kontrole UI oraz regression scan.
 - **Spodziewany efekt:** Uczestnicy widzą pusty stan tematu po jego wyłączeniu; rosnąca wersja chroni przed powrotem starego tematu po opóźnionym broadcastcie.
 
+## 2026-12-28: Ponowne używanie odtwarzaczy sygnałów floor
+
+- **Zmienione obszary:** `obywatele/static/obywatele/js/citizens_list.js`, testy audio i `docs/AUDIO.md`.
+- **Co się zmieniło:** Klient przechowuje po jednym odtwarzaczu na każdy z dwóch sygnałów floor i resetuje jego pozycję przed ponownym odtworzeniem, zamiast tworzyć odtwarzacz od nowa przy każdym sygnale.
+- **Uzasadnienie:** Użytkownik zgłosił, że po długim spotkaniu sygnały blokady mogą przestać być słyszalne; przy kilku otwartych oknach przeładowanie przywracało dźwięki.
+- **Weryfikacja:** Test automatycznego floor control sprawdza ponowne odtworzenie przez ten sam element audio.
+- **Spodziewany efekt:** Mniej rotacji elementów audio w długotrwałej sesji. Zmiana dotyczy wyłącznie lokalnego feedbacku — nie modyfikuje detekcji mowy ani przydziału mikrofonu.
+
+## 2026-12-28: Łagodniejszy dźwięk blokady mikrofonu
+
+- **Zmienione obszary:** `obywatele/static/obywatele/audio/floor_blocked.wav`, konfiguracja odtwarzania i test floor control.
+- **Co się zmieniło:** Zastąpiono `error_001.wav` krótkim efektem `drop_001.wav` z tej samej paczki Kenney Interface Sounds (CC0 1.0); głośność sygnału blokady obniżono do 55% i dodano wersję URL omijającą cache starego assetu.
+- **Uzasadnienie:** Użytkownik uznał poprzedni sygnał za nieprzyjemny.
+- **Weryfikacja:** Test sprawdza źródło dźwięku blokady i ustawioną głośność.
+- **Spodziewany efekt:** Łagodniejszy, krótszy sygnał blokady; sygnał dostępności pozostaje bez zmian.
+
+## 2026-12-28: Zmiana dźwięku blokady na back_002
+
+- **Zmienione obszary:** `obywatele/static/obywatele/audio/floor_blocked.wav`, wersja URL i dokumentacja źródła.
+- **Co się zmieniło:** Zgodnie z wyborem użytkownika dźwięk blokady zastąpiono `back_002.wav` z Kenney Interface Sounds (CC0 1.0); dźwięk odblokowania nadal używa `confirmation_001.wav`.
+- **Weryfikacja:** Test floor control oraz kontrola nagłówka WAV.
+- **Spodziewany efekt:** Przy blokadzie mikrofonu odtwarza się wskazany krótszy sygnał, a pozostałe zachowanie audio pozostaje bez zmian.
+
+## 2026-12-28: Dwukrotne odtworzenie sygnału blokady
+
+- **Zmienione obszary:** odtwarzanie floor cue w `citizens_list.js`, test automatycznego floor control i `docs/AUDIO.md`.
+- **Co się zmieniło:** Sygnał blokady odtwarza się ponownie dopiero po zakończeniu pierwszego odtworzenia; sygnał odblokowania nadal odtwarza się raz.
+- **Uzasadnienie:** Użytkownik poprosił o dwa kolejne odtworzenia dźwięku blokady.
+- **Weryfikacja:** Test emuluje zdarzenie `ended` i sprawdza, że drugie odtworzenie zaczyna się po pierwszym.
+- **Spodziewany efekt:** Sygnał blokady jest lepiej zauważalny, bez nakładania się dwóch kopii dźwięku.
+
 {% endraw %}
