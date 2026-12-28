@@ -30,6 +30,7 @@ Nie modyfikuj bez konsultacji obszarów krytycznych dla bezpieczeństwa, integra
 - Nie dubluj kodu, klas, funkcji ani reguł.
 - Commity wykonywane przez AI są dopuszczalne w tym projekcie, o ile obejmują wyłącznie zmiany bieżącego zadania; pushy, force-pushy ani innych zmian historii Gita nigdy nie wykonuj samodzielnie.
 - Staginguj wyłącznie zmiany bieżącego zadania, logicznie rozdzielając niezależne zakresy.
+- Po ukończeniu każdego zadania utwórz commit zawierający wyłącznie zmiany tego zadania.
 - Nie modyfikuj pliku `docs/TODO.md`; jest to osobista lista użytkownika i nie należy do kodu aplikacji.
 
 ## 3. Kontekst projektu
