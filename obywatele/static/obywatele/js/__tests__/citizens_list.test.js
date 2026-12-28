@@ -3338,7 +3338,7 @@ describe('citizens list presence refresh', () => {
                     floorPosts.push(body);
                     return Promise.resolve({
                         ok: true,
-                        json: async () => ({speaker_key: ownPresenceKey, expires_in_ms: 3000, updated_at: nextFloorUpdatedAt++, granted: true}),
+                        json: async () => ({speaker_key: ownPresenceKey, expires_in_ms: 1000, updated_at: nextFloorUpdatedAt++, granted: true}),
                     });
                 }
                 return Promise.resolve({
@@ -3419,7 +3419,7 @@ describe('citizens list presence refresh', () => {
             const postsAfterSilence = setup.floorPosts.length;
             expect(postsAfterSilence).toBeGreaterThan(postsBeforeHeartbeat);
 
-            await jest.advanceTimersByTimeAsync(3100);
+            await jest.advanceTimersByTimeAsync(2100);
             await flushPromises();
             expect(muteButton.querySelector('[data-microphone-floor]').classList.contains('tw-d-none')).toBe(true);
             expect(muteButton.getAttribute('aria-label')).toBe('Microphone on');

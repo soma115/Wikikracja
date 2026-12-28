@@ -29,7 +29,7 @@ AUDIO_OWNERSHIP_TTL_SECONDS = 90
 # The active speaker keeps the floor for this long after the last detected
 # voice heartbeat. The client sends one final heartbeat when local silence
 # starts, so this is the user-visible post-speech grace period.
-AUDIO_FLOOR_GRACE_SECONDS = 3.0
+AUDIO_FLOOR_GRACE_SECONDS = 1.0
 AUDIO_FLOOR_STATE_TTL_SECONDS = 60
 
 

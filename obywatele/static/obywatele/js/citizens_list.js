@@ -754,7 +754,7 @@ window.wkOnReady(function () {
                 if (floorBlockedForMe()) noteBlockedVoiceAttempt();
                 else void requestFloorClaim();
             } else if (floorOwnedByMe()) {
-                // This final heartbeat anchors the three-second grace period at
+                // This final heartbeat anchors the one-second grace period at
                 // the start of silence rather than at the last periodic tick.
                 void requestFloorClaim({speaking: true, force: true});
             }

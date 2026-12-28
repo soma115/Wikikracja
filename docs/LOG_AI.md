@@ -853,4 +853,12 @@
 - **Weryfikacja:** 32 testy Django widoku audio (w tym 5 nowych dla lease: first-owner-wins, heartbeat, przejęcie po wygaśnięciu, zwolnienie przy leave) oraz 38 testów Jest (w tym 3 nowe: sesja pasywna nie publikuje ani nie odtwarza, właściciel publikuje i odtwarza, utrata własności rozłącza pokój do renegocjacji) przechodzą.
 - **Spodziewany efekt:** Konto ma jeden strumień audio niezależnie od liczby otwartych zakładek; po zamknięciu zakładki właściciela inna przejmuje dźwięk automatycznie w ciągu około minuty.
 
+## 2026-12-28: Skrócenie przerwy po wypowiedzi w czacie głosowym
+
+- **Zmienione obszary:** `obywatele/services.py`, `obywatele/static/obywatele/js/citizens_list.js`, test Jest `citizens_list.test.js`.
+- **Co się zmieniło:** Okres utrzymania głosu po wykryciu ciszy skrócono z 3 do 1 sekundy; test sprawdza teraz zwolnienie głosu w tym samym czasie.
+- **Uzasadnienie:** Zgodnie z prośbą użytkownika głos ma być dostępny następnej osobie szybciej.
+- **Weryfikacja:** Test Jest dla automatycznego floor control.
+- **Spodziewany efekt:** Po zakończeniu wypowiedzi następny uczestnik może mówić po jednej sekundzie ciszy.
+
 {% endraw %}
