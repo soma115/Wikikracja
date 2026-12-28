@@ -705,8 +705,8 @@ def test_site_branding_media_is_public_except_proposed_logos(settings, tmp_path)
 
 
 @pytest.mark.django_db
-def test_view_post_detail_has_no_chat_link_next_to_title(authenticated_client):
-    """Widok szczegółów dokumentu nie pokazuje guzika czatu obok tytułu."""
+def test_view_post_detail_has_copy_link_button_next_to_title(authenticated_client):
+    """Widok szczegółów dokumentu udostępnia kopiowanie jego bezpośredniego linku."""
     client, _ = authenticated_client
     post = PostFactory(visibility='public')
 
@@ -717,6 +717,8 @@ def test_view_post_detail_has_no_chat_link_next_to_title(authenticated_client):
     assert 'tw-ec-section' in content
     assert f'data-room-id="{post.chat_room_id}"' in content
     assert 'tw-chat-link' not in content
+    assert 'data-tw-copy-link' in content
+    assert f'data-copy-url="{reverse("board:view_post", args=[post.pk])}"' in content
 
 
 @pytest.mark.django_db

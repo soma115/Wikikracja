@@ -16,7 +16,7 @@ window.wkOnReady(function () {
         const microphoneBackgroundRecoveryDelayMs = 2000;
         const voiceActivityPollMs = 100;
         const voiceActivityReleaseMs = 300;
-        const voiceActivityLevelThreshold = 0.015;
+        const voiceActivityLevelThreshold = 0.02;
         const floorHeartbeatMs = 1000;
         const floorRequestTimeoutMs = 5000;
         const defaultAudioCaptureOptions = {
@@ -605,28 +605,16 @@ window.wkOnReady(function () {
         };
 
         const playFloorCue = (kind) => {
-            const context = getVoiceActivityContext();
-            if (!context) return;
-            const startAt = context.currentTime + 0.01;
-            const notes = kind === 'blocked'
-                ? [{frequency: 220, at: 0, duration: 0.09, type: 'sawtooth', volume: 0.08}, {frequency: 196, at: 0.14, duration: 0.11, type: 'sawtooth', volume: 0.08}]
-                : [{frequency: 660, at: 0, duration: 0.13, type: 'sine', volume: 0.05}];
-            notes.forEach((note) => {
-                try {
-                    const oscillator = context.createOscillator();
-                    const gain = context.createGain();
-                    oscillator.type = note.type;
-                    oscillator.frequency.value = note.frequency;
-                    gain.gain.setValueAtTime(0.0001, startAt + note.at);
-                    gain.gain.exponentialRampToValueAtTime(note.volume, startAt + note.at + 0.015);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + note.at + note.duration);
-                    oscillator.connect(gain);
-                    gain.connect(context.destination);
-                    oscillator.start(startAt + note.at);
-                    oscillator.stop(startAt + note.at + note.duration + 0.02);
-                } catch (_) {
-                }
-            });
+            const cueUrl = kind === 'blocked'
+                ? configButton.dataset.floorBlockedCueUrl
+                : configButton.dataset.floorAvailableCueUrl;
+            if (!cueUrl) return;
+            try {
+                const audio = new Audio(cueUrl);
+                audio.volume = 0.75;
+                void audio.play().catch(() => {});
+            } catch (_) {
+            }
         };
 
         const noteBlockedVoiceAttempt = () => {

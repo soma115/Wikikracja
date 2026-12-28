@@ -861,4 +861,29 @@
 - **Weryfikacja:** Test Jest dla automatycznego floor control.
 - **Spodziewany efekt:** Po zakończeniu wypowiedzi następny uczestnik może mówić po jednej sekundzie ciszy.
 
+## 2026-12-28: Podniesienie progu detekcji głosu
+
+- **Zmienione obszary:** `obywatele/static/obywatele/js/citizens_list.js`.
+- **Co się zmieniło:** Próg RMS detekcji głosu podniesiono z `0.015` do `0.02`.
+- **Uzasadnienie:** Ograniczenie fałszywych wykryć głosu od hałasu tła, które niepotrzebnie zajmują mikrofon.
+- **Weryfikacja:** Test Jest `citizens_list.test.js`.
+- **Spodziewany efekt:** Mniej przypadkowych zajęć głosu hałasami; cicha mowa może wymagać nieco wyższego poziomu sygnału.
+
+## 2026-12-28: Kopiowanie linku dokumentu z widoku szczegółów
+
+- **Zmienione obszary:** wspólny nagłówek szczegółów, widok dokumentu Board, współdzielone akcje DOM, test `tests/test_board.py`.
+- **Co się zmieniło:** Obok tytułu dokumentu dodano przycisk kopiujący bezpośredni URL dokumentu; informacja o powodzeniu lub błędzie jest pokazywana jako toast.
+- **Uzasadnienie:** Użytkownik chce szybko udostępnić link do konkretnego dokumentu bez kopiowania adresu z paska przeglądarki.
+- **Weryfikacja:** Test widoku szczegółów Board oraz kontrole UI i regression scan.
+- **Spodziewany efekt:** Link do bieżącego dokumentu można skopiować jednym kliknięciem także wtedy, gdy aktualny URL zawiera parametry nawigacji.
+
+## 2026-12-28: Wyraźniejsze sygnały blokady mikrofonu
+
+- **Zmienione obszary:** lokalne sygnały w `obywatele/static/obywatele/audio/`, odtwarzanie w `citizens_list.js`, konfiguracja w `home/templates/home/base.html`, testy i `docs/AUDIO.md`.
+- **Co się zmieniło:** Syntetyczne tony zastąpiono krótkimi gotowymi efektami Kenney Interface Sounds: `error_001.wav` dla blokady i `confirmation_001.wav` po zwolnieniu głosu.
+- **Uzasadnienie:** Użytkownik zgłosił, że dotychczasowe sygnały są mało wyraziste, i poprosił o gotowe dźwięki z internetu.
+- **Licencja:** Kenney Interface Sounds, CC0 1.0; źródło i link do licencji zapisano w `docs/AUDIO.md`.
+- **Weryfikacja:** Test automatycznego floor control sprawdza odtworzenie właściwego lokalnego dźwięku dla obu stanów.
+- **Spodziewany efekt:** Uczestnik lepiej rozpoznaje, kiedy jego mikrofon jest blokowany i kiedy może znów zabrać głos.
+
 {% endraw %}

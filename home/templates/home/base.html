@@ -210,6 +210,8 @@
                 data-preference-url="{% url 'obywatele:citizens_audio_preference' %}"
                 data-sdk-url="https://cdn.jsdelivr.net/npm/livekit-client@2.26.2/dist/livekit-client.umd.min.js"
                 data-floor-url="{% url 'obywatele:citizens_audio_floor' %}"
+                data-floor-blocked-cue-url="{% static 'obywatele/audio/floor_blocked.wav' %}"
+                data-floor-available-cue-url="{% static 'obywatele/audio/floor_available.wav' %}"
                 data-label-on="{% trans 'Microphone on' %}"
                 data-label-off="{% trans 'Microphone off' %}"
                 data-microphone-floor-label="{% trans 'You have the floor' %}"

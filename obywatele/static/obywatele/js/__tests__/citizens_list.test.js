@@ -3221,6 +3221,7 @@ describe('citizens list presence refresh', () => {
     });
 
     describe('automatic floor control', () => {
+        const nativeAudio = window.Audio;
         const flushPromises = async (count = 12) => {
             for (let index = 0; index < count; index++) await Promise.resolve();
         };
@@ -3229,7 +3230,7 @@ describe('citizens list presence refresh', () => {
             const ownPresenceKey = 'b'.repeat(32);
             const remotePresenceKey = 'a'.repeat(32);
             let vadSampleValue = initiallySpeaking ? 255 : 128;
-            const oscillators = [];
+            const audioCues = [];
             class MockAudioContext {
                 constructor() {
                     this.state = 'running';
@@ -3248,27 +3249,14 @@ describe('citizens list presence refresh', () => {
                         getByteTimeDomainData: (buffer) => buffer.fill(vadSampleValue),
                     };
                 }
-                createOscillator() {
-                    const oscillator = {
-                        type: '',
-                        frequency: {value: 0},
-                        connect: jest.fn(),
-                        start: jest.fn(),
-                        stop: jest.fn(),
-                    };
-                    oscillators.push(oscillator);
-                    return oscillator;
-                }
-                createGain() {
-                    return {
-                        gain: {
-                            setValueAtTime: jest.fn(),
-                            exponentialRampToValueAtTime: jest.fn(),
-                        },
-                        connect: jest.fn(),
-                    };
-                }
             }
+            window.Audio = class MockAudio {
+                constructor(src) {
+                    this.src = src;
+                    this.play = jest.fn().mockResolvedValue(undefined);
+                    audioCues.push(this);
+                }
+            };
             window.AudioContext = MockAudioContext;
             document.body.innerHTML = `
                 <button id="global-citizens-audio-join" data-citizens-audio-join
@@ -3281,6 +3269,8 @@ describe('citizens list presence refresh', () => {
                 <button id="global-citizens-audio-mute" data-citizens-audio-mute
                     data-token-url="/obywatele/audio/token/" data-preference-url="/obywatele/audio/preference/"
                     data-floor-url="/obywatele/audio/floor/"
+                    data-floor-blocked-cue-url="/static/obywatele/audio/floor_blocked.wav"
+                    data-floor-available-cue-url="/static/obywatele/audio/floor_available.wav"
                     data-label-on="Microphone on" data-label-off="Microphone off"
                     data-microphone-floor-label="You have the floor"
                     data-microphone-blocked-label="Another participant is speaking; your microphone is temporarily blocked">
@@ -3380,7 +3370,7 @@ describe('citizens list presence refresh', () => {
                 room,
                 handlers,
                 floorPosts,
-                oscillators,
+                audioCues,
                 micEvents,
                 mediaTrack,
                 publication,
@@ -3392,6 +3382,7 @@ describe('citizens list presence refresh', () => {
 
         afterEach(() => {
             delete window.AudioContext;
+            window.Audio = nativeAudio;
         });
 
         test('claims the floor from local voice activity, heartbeats it and releases transcription after the grace period', async () => {
@@ -3466,7 +3457,7 @@ describe('citizens list presence refresh', () => {
             expect(setup.room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(false);
         });
 
-        test('mutes an interrupter, plays warning and availability cues only there, then lets them claim the floor', async () => {
+        test('mutes an interrupter, plays bundled warning and availability cues only there, then lets them claim the floor', async () => {
             const setup = await setupFloorRoom({initiallySpeaking: false});
             const muteButton = document.getElementById('global-citizens-audio-mute');
 
@@ -3485,14 +3476,16 @@ describe('citizens list presence refresh', () => {
             await flushPromises();
 
             expect(setup.floorPosts).toHaveLength(0);
-            expect(setup.oscillators).toHaveLength(2);
-            expect(setup.oscillators.every((oscillator) => oscillator.type === 'sawtooth')).toBe(true);
+            expect(setup.audioCues).toHaveLength(1);
+            expect(setup.audioCues[0].src).toBe('/static/obywatele/audio/floor_blocked.wav');
+            expect(setup.audioCues[0].play).toHaveBeenCalledTimes(1);
 
             await jest.advanceTimersByTimeAsync(3000);
             await flushPromises();
 
-            expect(setup.oscillators).toHaveLength(3);
-            expect(setup.oscillators[2].type).toBe('sine');
+            expect(setup.audioCues).toHaveLength(2);
+            expect(setup.audioCues[1].src).toBe('/static/obywatele/audio/floor_available.wav');
+            expect(setup.audioCues[1].play).toHaveBeenCalledTimes(1);
             expect(setup.floorPosts.some((body) => body.speaking === true)).toBe(true);
             expect(setup.room.localParticipant.setMicrophoneEnabled).toHaveBeenLastCalledWith(true);
             expect(muteButton.getAttribute('aria-label')).toBe('You have the floor');

@@ -4,6 +4,27 @@
 
 require('../dom-utils.js');
 
+describe('copy link action', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+    delete window.showToast;
+    delete navigator.clipboard;
+  });
+
+  test('copies the configured URL and reports success', async () => {
+    const writeText = jest.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    window.showToast = jest.fn();
+    document.body.innerHTML = '<button data-tw-copy-link data-copy-url="/board/42/" data-copy-success="Copied" data-copy-failure="Failed"></button>';
+
+    document.querySelector('button').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+    await new Promise(resolve => setTimeout(resolve, 0));
+
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/board/42/`);
+    expect(window.showToast).toHaveBeenCalledWith('Copied');
+  });
+});
+
 describe('wkOnReady', () => {
   afterEach(() => {
     delete document.readyState;

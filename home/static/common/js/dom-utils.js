@@ -158,6 +158,35 @@
     // ── Delegated data-tw-* actions ─────────────────────────────────────────
     document.addEventListener('click', function (e) {
         if (e.button !== 0) return;
+        const copyLinkEl = e.target.closest && e.target.closest('[data-tw-copy-link]');
+        if (copyLinkEl) {
+            e.preventDefault();
+            const url = new URL(copyLinkEl.dataset.copyUrl, window.location.origin).href;
+            const copy = async () => {
+                try {
+                    if (navigator.clipboard?.writeText) {
+                        await navigator.clipboard.writeText(url);
+                    } else {
+                        throw new Error('Clipboard API unavailable');
+                    }
+                    return true;
+                } catch (_) {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = url;
+                    textarea.className = 'tw-offscreen';
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    let success = false;
+                    try { success = document.execCommand('copy'); } catch (_) {}
+                    textarea.remove();
+                    return success;
+                }
+            };
+            void copy().then((success) => {
+                if (window.showToast) window.showToast(success ? copyLinkEl.dataset.copySuccess : copyLinkEl.dataset.copyFailure);
+            });
+            return;
+        }
         const confirmEl = e.target.closest && e.target.closest('[data-tw-native-confirm]');
         if (confirmEl && !window.confirm(confirmEl.getAttribute('data-tw-native-confirm') || '')) {
             e.preventDefault();

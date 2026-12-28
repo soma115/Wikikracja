@@ -98,14 +98,18 @@ Kontrakt techniczny:
   krótkiego fragmentu zakłócenia.
 - **Oznaczenie mówcy:** posiadacz floor ma ikonę `fa-microphone-lines`;
   zablokowani widzą `fa-microphone-lines-slash` i pomarańczowy stan.
-  Te ikony pokazują stan przydziału głosu także w trakcie 3-sekundowej
+  Te ikony pokazują stan przydziału głosu także w trakcie 1-sekundowej
   pauzy mówcy, natomiast pulsowanie `.tw-voice-speaking` nadal oznacza
   bieżący poziom mowy.
-- **Sygnały dźwiękowe:** zablokowana osoba słyszy jedno dwutonowe, ostre
-  „beep beep" na epizod próby mówienia. Gdy floor się zwolni, słyszy
-  pojedyncze, łagodne „beep" tylko wtedy, gdy wcześniej próbowała mówić.
-  Sygnały są generowane lokalnie przez Web Audio i nie trafiają do innych
-  uczestników.
+- **Sygnały dźwiękowe:** zablokowana osoba słyszy jeden krótki dźwięk
+  ostrzegawczy na epizod próby mówienia. Gdy floor się zwolni, słyszy
+  krótki dźwięk potwierdzenia tylko wtedy, gdy wcześniej próbowała mówić.
+  To lokalne pliki WAV z paczki Kenney Interface Sounds (CC0 1.0):
+  `floor_blocked.wav` (oryg. `error_001.wav`) i `floor_available.wav`
+  (oryg. `confirmation_001.wav`). Źródło:
+  <https://github.com/Calinou/kenney-interface-sounds/tree/4596a49eaf5a533948d49a47467f606bcdea70ff>;
+  licencja: `addons/kenney_interface_sounds/LICENSE.txt` (CC0 1.0). Dźwięki
+  nie trafiają do innych uczestników.
 - **Transkrypcja:** `wk:citizens-audio-mic` raportuje `active: true` tylko
   dla właściciela floor. Osoby zablokowane ani osoby bez głosu nie wysyłają
   segmentów ASR, więc ich niesłyszalne wtrącenia nie trafiają do dokumentu,
