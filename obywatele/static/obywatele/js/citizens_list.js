@@ -1588,6 +1588,97 @@ window.wkOnReady(function () {
         const createScreenShareTile = (label, isLocal) => {
             const tile = document.createElement('div');
             tile.className = 'tw-screen-share-tile';
+            const videoZoom = {scale: 1, x: 0, y: 0, pointers: new Map(), pinch: null, pan: null};
+
+            const applyVideoZoom = () => {
+                const video = tile.querySelector('.tw-screen-share-video');
+                if (!video) return;
+                const maxX = video.clientWidth * (videoZoom.scale - 1) / 2;
+                const maxY = video.clientHeight * (videoZoom.scale - 1) / 2;
+                videoZoom.x = Math.min(Math.max(videoZoom.x, -maxX), maxX);
+                videoZoom.y = Math.min(Math.max(videoZoom.y, -maxY), maxY);
+                if (videoZoom.scale <= 1) {
+                    videoZoom.scale = 1;
+                    videoZoom.x = 0;
+                    videoZoom.y = 0;
+                    video.style.transform = '';
+                    tile.classList.remove('tw-screen-share-tile--zoomed');
+                    return;
+                }
+                video.style.transform = `translate(${videoZoom.x}px, ${videoZoom.y}px) scale(${videoZoom.scale})`;
+                tile.classList.add('tw-screen-share-tile--zoomed');
+            };
+
+            const getPointerCenter = () => {
+                const points = Array.from(videoZoom.pointers.values());
+                return {
+                    x: points.reduce((sum, point) => sum + point.x, 0) / points.length,
+                    y: points.reduce((sum, point) => sum + point.y, 0) / points.length,
+                };
+            };
+            const getPointerDistance = () => {
+                const points = Array.from(videoZoom.pointers.values());
+                return Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+            };
+
+            tile.addEventListener('pointerdown', (event) => {
+                if (document.fullscreenElement !== tile || event.target.closest?.('button')) return;
+                event.preventDefault();
+                event.stopPropagation();
+                tile.setPointerCapture?.(event.pointerId);
+                videoZoom.pointers.set(event.pointerId, {x: event.clientX, y: event.clientY});
+                if (videoZoom.pointers.size >= 2) {
+                    const center = getPointerCenter();
+                    videoZoom.pinch = {
+                        distance: Math.max(1, getPointerDistance()),
+                        scale: videoZoom.scale,
+                        x: videoZoom.x,
+                        y: videoZoom.y,
+                        center,
+                    };
+                    videoZoom.pan = null;
+                } else if (videoZoom.scale > 1) {
+                    videoZoom.pan = {x: event.clientX, y: event.clientY, offsetX: videoZoom.x, offsetY: videoZoom.y};
+                }
+            });
+            tile.addEventListener('pointermove', (event) => {
+                if (!videoZoom.pointers.has(event.pointerId) || document.fullscreenElement !== tile) return;
+                videoZoom.pointers.set(event.pointerId, {x: event.clientX, y: event.clientY});
+                if (videoZoom.pointers.size >= 2 && videoZoom.pinch) {
+                    const center = getPointerCenter();
+                    videoZoom.scale = Math.min(4, Math.max(1, videoZoom.pinch.scale * getPointerDistance() / videoZoom.pinch.distance));
+                    videoZoom.x = videoZoom.pinch.x + center.x - videoZoom.pinch.center.x;
+                    videoZoom.y = videoZoom.pinch.y + center.y - videoZoom.pinch.center.y;
+                    applyVideoZoom();
+                } else if (videoZoom.pointers.size === 1 && videoZoom.pan && videoZoom.scale > 1) {
+                    videoZoom.x = videoZoom.pan.offsetX + event.clientX - videoZoom.pan.x;
+                    videoZoom.y = videoZoom.pan.offsetY + event.clientY - videoZoom.pan.y;
+                    applyVideoZoom();
+                }
+            });
+            const endVideoZoomPointer = (event) => {
+                if (!videoZoom.pointers.has(event.pointerId)) return;
+                videoZoom.pointers.delete(event.pointerId);
+                videoZoom.pinch = null;
+                videoZoom.pan = null;
+                if (videoZoom.pointers.size === 1 && videoZoom.scale > 1) {
+                    const [point] = videoZoom.pointers.values();
+                    videoZoom.pan = {x: point.x, y: point.y, offsetX: videoZoom.x, offsetY: videoZoom.y};
+                }
+            };
+            ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => {
+                tile.addEventListener(type, endVideoZoomPointer);
+            });
+            tile.resetScreenShareZoom = () => {
+                videoZoom.scale = 1;
+                videoZoom.x = 0;
+                videoZoom.y = 0;
+                videoZoom.pointers.clear();
+                videoZoom.pinch = null;
+                videoZoom.pan = null;
+                applyVideoZoom();
+            };
+
             const bar = document.createElement('div');
             bar.className = 'tw-screen-share-tile-bar';
             const name = document.createElement('span');
@@ -2656,6 +2747,7 @@ window.wkOnReady(function () {
             document.addEventListener('fullscreenchange', () => {
                 const activeElement = document.fullscreenElement;
                 screenShareTiles.forEach((entry) => {
+                    if (activeElement !== entry.root) entry.root.resetScreenShareZoom?.();
                     const button = entry.root?.querySelector?.('.tw-screen-share-fullscreen');
                     if (!button) return;
                     const active = activeElement === entry.root;

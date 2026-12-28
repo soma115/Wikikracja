@@ -957,4 +957,12 @@
 - **Weryfikacja:** Test sprawdza kotwice i skopiowane adresy dla własnego oraz cudzego zasobu.
 - **Spodziewany efekt:** Odbiorca linku trafia bezpośrednio do wskazanej karty zasobu na liście.
 
+## 2026-12-28: Pinch-to-zoom podglądu udostępnianego ekranu
+
+- **Zmienione obszary:** obsługa kafelków screen share, style pełnego ekranu i testy `citizens_list.js`.
+- **Co się zmieniło:** W pełnym ekranie gest dwoma palcami skaluje podgląd do 4×, przesunięcie jednego palca porusza powiększonym kadrem, a wyjście z pełnego ekranu resetuje zoom.
+- **Uzasadnienie:** Użytkownik poprosił o możliwość zbliżenia fragmentu udostępnianego ekranu na telefonie.
+- **Weryfikacja:** Test emuluje szczypanie, przesuwanie i reset po zamknięciu pełnego ekranu.
+- **Spodziewany efekt:** Oglądający mogą lokalnie przybliżyć treść bez zmiany strumienia prezentującego.
+
 {% endraw %}

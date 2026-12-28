@@ -105,6 +105,11 @@ i interaktywny wyłącznie na `/meetings/`; poza modułem jest ukryty
 transmisji pokazuje overlay ponownie. Szczegóły: `docs/AUDIO.md` sekcja
 „Udostępnianie ekranu".
 
+W trybie pełnoekranowym oglądający mogą powiększyć udostępniany obraz
+gestem szczypania, a następnie przesuwać kadr jednym palcem. Zoom jest
+lokalny dla kafelka oglądającego, ograniczony do 4× i resetowany po
+opuszczeniu pełnego ekranu; nie zmienia jakości ani obrazu u prezentującego.
+
 ## Granice architektoniczne
 
 `meetings` importuje z `chat` wyłącznie stabilne kontrakty (embedded

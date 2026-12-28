@@ -2924,6 +2924,48 @@ describe('citizens list presence refresh', () => {
         delete document.fullscreenElement;
     });
 
+    test('pinches and pans a fullscreen screen-share tile, then resets on exit', async () => {
+        const {handlers} = await joinScreenShareRoom();
+        handlers.trackSubscribed(
+            {kind: 'video', source: 'screen_share', attach: () => document.createElement('video')},
+            {source: 'screen_share'},
+            {identity: 'citizens-audio-aaa-bbb', name: 'Alice'},
+        );
+
+        const tile = document.querySelector('.tw-screen-share-tile');
+        const video = tile.querySelector('.tw-screen-share-video');
+        Object.defineProperties(video, {
+            clientWidth: {configurable: true, value: 500},
+            clientHeight: {configurable: true, value: 300},
+        });
+        let fullscreenElement = tile;
+        Object.defineProperty(document, 'fullscreenElement', {configurable: true, get: () => fullscreenElement});
+        const pointer = (type, pointerId, clientX, clientY) => {
+            const event = new Event(type, {bubbles: true, cancelable: true});
+            Object.defineProperties(event, {
+                pointerId: {value: pointerId},
+                clientX: {value: clientX},
+                clientY: {value: clientY},
+            });
+            tile.dispatchEvent(event);
+        };
+
+        pointer('pointerdown', 1, 100, 100);
+        pointer('pointerdown', 2, 200, 100);
+        pointer('pointermove', 2, 300, 100);
+        expect(video.style.transform).toContain('scale(2)');
+
+        pointer('pointerup', 1, 100, 100);
+        pointer('pointermove', 2, 320, 100);
+        expect(video.style.transform).toContain('translate(70px, 0px)');
+
+        fullscreenElement = null;
+        document.dispatchEvent(new Event('fullscreenchange'));
+        expect(video.style.transform).toBe('');
+        expect(tile.classList.contains('tw-screen-share-tile--zoomed')).toBe(false);
+        delete document.fullscreenElement;
+    });
+
     test('lists microphones in the device picker and persists the selection', async () => {
         document.documentElement.dataset.userId = 'devpick1';
         document.body.innerHTML = `

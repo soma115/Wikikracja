@@ -5411,7 +5411,14 @@
     flex: 1 1 auto;
     min-height: 0;
     object-fit: contain;
+    transform-origin: center;
     background: #000;
+  }
+  .tw-screen-share-tile:fullscreen {
+    touch-action: none;
+  }
+  .tw-screen-share-tile--zoomed .tw-screen-share-video {
+    will-change: transform;
   }
   .tw-screen-share-tile-bar {
     position: absolute;
