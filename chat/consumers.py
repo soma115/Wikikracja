@@ -192,7 +192,10 @@ class ChatConsumer(AsyncJsonWebsocketConsumer):
 
     async def meeting_topic_state(self, event):
         """Relay the current meeting topic without interpreting its domain payload."""
-        await self.send_json({'meeting_topic_state': {'topic': event.get('topic')}})
+        payload = {'topic': event.get('topic')}
+        if 'version' in event:
+            payload['version'] = event['version']
+        await self.send_json({'meeting_topic_state': payload})
 
     async def chat_room_unread(self, event):
         """Relay a per-room unread counter update to every user's tab."""

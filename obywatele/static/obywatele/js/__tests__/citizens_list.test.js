@@ -3480,6 +3480,16 @@ describe('citizens list presence refresh', () => {
             expect(setup.audioCues[0].src).toBe('/static/obywatele/audio/floor_blocked.wav');
             expect(setup.audioCues[0].play).toHaveBeenCalledTimes(1);
 
+            setup.setSpeaking(false);
+            await jest.advanceTimersByTimeAsync(400);
+            await flushPromises();
+            setup.setSpeaking(true);
+            await jest.advanceTimersByTimeAsync(100);
+            await flushPromises();
+
+            expect(setup.audioCues).toHaveLength(1);
+            expect(setup.audioCues[0].play).toHaveBeenCalledTimes(2);
+
             await jest.advanceTimersByTimeAsync(3000);
             await flushPromises();
 

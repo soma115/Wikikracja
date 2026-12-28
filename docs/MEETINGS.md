@@ -37,20 +37,26 @@ się w jedną kolumnę, a czat renderuje na pełnej szerokości pod kartami.
 
 - **Kandydaci:** wyłącznie aktywne działania w fazie realizacji
   (`Task.objects.in_realization()` — współdzielona reguła z zakładką
-  „W realizacji" modułu Działania).
+  „W realizacji" modułu Działania). Przycisk przy aktualnie omawianym
+  działaniu zmienia się w akcję zakończenia omawiania; to ten sam przełącznik.
 - **Stan:** cache `meeting_topic:state` z polami `task_id`, `set_by_id`,
-  `set_at` i monotonicznym `version`. Zapis jest atomowy
-  (`cache.add` na blokadzie) i last-write-wins — wyższa wersja zawsze
-  wygrywa, starsze broadcasty są ignorowane po stronie klienta.
+  `set_at` i monotonicznym `version`. Po wyczyszczeniu tematu cache przechowuje
+  tombstone z samą wersją, aby opóźniony broadcast nie przywrócił starego
+  tematu. Zapis jest atomowy (`cache.add` na blokadzie) i last-write-wins —
+  wyższa wersja zawsze wygrywa, starsze broadcasty są ignorowane po stronie
+  klienta.
 - **Uprawnienia:** odczyt dla każdego zalogowanego; zmiana wyłącznie dla
   uczestników rozmowy głosowej (gotowa, niewygasła sesja audio —
   `citizens_audio_user_is_ready` w `obywatele/services.py`, niezależnie
   od stanu mikrofonu).
-- **API:** `GET /meetings/api/topic/` zwraca `{topic, can_change}`;
-  `POST /meetings/api/topic/set/` z `{task_id}` ustawia temat.
+- **API:** `GET /meetings/api/topic/` zwraca `{topic, version, can_change}`;
+  `POST /meetings/api/topic/set/` z `{task_id}` ustawia temat, a
+  `POST /meetings/api/topic/clear/` czyści temat. Oba zapisy są dostępne
+  wyłącznie dla uczestników bieżącej rozmowy głosowej.
 - **Realtime:** zmiana jest broadcastowana przez `PRESENCE_GROUP` jako
-  `meeting_topic_state` (cienki relay w konsumencie czatu), a provider
-  initial state w `meetings/apps.py` dosyła temat nowym połączeniom.
+  `meeting_topic_state` z tematem i wersją (cienki relay w konsumencie czatu),
+  a provider initial state w `meetings/apps.py` dosyła temat i wersję nowym
+  połączeniom.
   Broadcast nie ujawnia surowych ID użytkowników poza tym, co klient
   i tak może odczytać z API.
 - **Wygasanie:** gdy omawiane działanie wychodzi z realizacji (zmiana

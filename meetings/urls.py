@@ -11,5 +11,6 @@ urlpatterns = [
     path('api/transcription/segment/', views.transcription_segment, name='transcription_segment'),
     path('api/topic/', views.topic_state, name='topic_state'),
     path('api/topic/set/', views.topic_set, name='topic_set'),
+    path('api/topic/clear/', views.topic_clear, name='topic_clear'),
     path('api/presence/', views.presence, name='presence'),
 ]

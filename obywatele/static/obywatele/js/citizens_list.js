@@ -172,6 +172,7 @@ window.wkOnReady(function () {
         let ownVoiceActivity = false;
         let floorAttemptedWhileBlocked = false;
         let floorBlockedVoiceEpisode = false;
+        const floorCuePlayers = new Map();
         let microphonePublishSequence = 0;
         const pendingAudio = new WeakSet();
         const participantQualities = new Map();
@@ -610,8 +611,14 @@ window.wkOnReady(function () {
                 : configButton.dataset.floorAvailableCueUrl;
             if (!cueUrl) return;
             try {
-                const audio = new Audio(cueUrl);
-                audio.volume = 0.75;
+                let audio = floorCuePlayers.get(kind);
+                if (!audio) {
+                    audio = new Audio(cueUrl);
+                    audio.preload = 'auto';
+                    audio.volume = 0.75;
+                    floorCuePlayers.set(kind, audio);
+                }
+                if (audio.currentTime > 0) audio.currentTime = 0;
                 void audio.play().catch(() => {});
             } catch (_) {
             }

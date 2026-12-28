@@ -54,6 +54,18 @@ class TopicServiceTests(TestCase):
         payload = topic_service.set_topic(second.pk, self.user)
         self.assertEqual(payload['version'], 2)
 
+    def test_clear_increments_version_and_next_topic_keeps_monotonic_version(self):
+        first = make_task(title='First')
+        second = make_task(title='Second')
+        topic_service.set_topic(first.pk, self.user)
+
+        cleared_version = topic_service.clear_topic(self.user)
+
+        self.assertIsNone(topic_service.current_topic())
+        self.assertEqual(cleared_version, 2)
+        self.assertEqual(topic_service.initial_state(), {'topic': None, 'version': 2})
+        self.assertEqual(topic_service.set_topic(second.pk, self.user)['version'], 3)
+
     def test_rejects_task_not_in_realization(self):
         proposal = make_task(phase=Task.Phase.PROPOSAL)
         with self.assertRaises(ValueError):
@@ -69,7 +81,7 @@ class TopicServiceTests(TestCase):
         task.phase = Task.Phase.PROPOSAL
         task.save(update_fields=['phase'])
         self.assertIsNone(topic_service.current_topic())
-        self.assertEqual(cache.get(TOPIC_CACHE_KEY), None)
+        self.assertEqual(cache.get(TOPIC_CACHE_KEY), {'version': 2})
 
     def test_participation_requires_ready_session(self):
         self.assertFalse(topic_service.user_can_change_topic(self.user))
@@ -120,6 +132,7 @@ class TopicApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         data = response.json()
         self.assertIsNone(data['topic'])
+        self.assertEqual(data['version'], 0)
         self.assertFalse(data['can_change'])
 
     def test_set_forbidden_for_non_participant(self):
@@ -134,7 +147,23 @@ class TopicApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         data = response.json()
         self.assertEqual(data['topic']['task_id'], task.pk)
+        self.assertEqual(data['version'], data['topic']['version'])
         self.assertTrue(data['can_change'])
+
+    def test_clear_success_for_participant(self):
+        task = make_task()
+        join_voice(self.user)
+        topic_service.set_topic(task.pk, self.user)
+
+        response = self.client.post(reverse('meetings:topic_clear'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {'topic': None, 'version': 2, 'can_change': True})
+        self.assertIsNone(topic_service.current_topic())
+
+    def test_clear_forbidden_for_non_participant(self):
+        response = self.client.post(reverse('meetings:topic_clear'))
+        self.assertEqual(response.status_code, 403)
 
     def test_set_rejects_invalid_payload(self):
         join_voice(self.user)

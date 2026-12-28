@@ -95,11 +95,13 @@
               <button type="button" class="tw-btn tw-btn-sm tw-btn-primary tw-flex-none"
                       data-meeting-topic-set
                       data-task-id="{{ task.pk }}"
+                      data-label-set="{% trans 'Discuss now' %}"
+                      data-label-clear="{% trans 'Stop discussing this activity' %}"
                       {% if not can_change_topic %}disabled{% endif %}
                       title="{% trans 'Discuss this activity now' %}"
                       aria-label="{% trans 'Discuss this activity now' %}">
-                <i class="fas fa-microphone-lines" aria-hidden="true"></i>
-                <span class="tw-ms-1">{% trans 'Discuss now' %}</span>
+                <i class="fas fa-microphone-lines" data-meeting-topic-button-icon aria-hidden="true"></i>
+                <span class="tw-ms-1" data-meeting-topic-button-label>{% trans 'Discuss now' %}</span>
               </button>
             </li>
             {% endfor %}
@@ -142,5 +144,6 @@
 {% block extra_js %}
 <script src="{% static 'meetings/js/meetings.js' %}" type="module"
         data-topic-state-url="{% url 'meetings:topic_state' %}"
-        data-topic-set-url="{% url 'meetings:topic_set' %}"></script>
+        data-topic-set-url="{% url 'meetings:topic_set' %}"
+        data-topic-clear-url="{% url 'meetings:topic_clear' %}"></script>
 {% endblock extra_js %}

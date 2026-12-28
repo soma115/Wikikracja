@@ -886,4 +886,12 @@
 - **Weryfikacja:** Test automatycznego floor control sprawdza odtworzenie właściwego lokalnego dźwięku dla obu stanów.
 - **Spodziewany efekt:** Uczestnik lepiej rozpoznaje, kiedy jego mikrofon jest blokowany i kiedy może znów zabrać głos.
 
+## 2026-12-28: Możliwość wyłączenia bieżącego tematu spotkania
+
+- **Zmienione obszary:** karta tematu w Meetings, endpoint czyszczenia tematu, wersjonowany stan cache/realtime, testy i dokumentacja.
+- **Co się zmieniło:** Przycisk „Omów teraz” przy wybranym działaniu przełącza się w „Zakończ omawianie tego działania”; kliknięcie go czyści temat i publikuje `topic: null`.
+- **Uzasadnienie:** Użytkownik może teraz zakończyć wskazany temat bez wybierania kolejnego.
+- **Weryfikacja:** Testy usług, widoku/API i klienta Meetings; kontrole UI oraz regression scan.
+- **Spodziewany efekt:** Uczestnicy widzą pusty stan tematu po jego wyłączeniu; rosnąca wersja chroni przed powrotem starego tematu po opóźnionym broadcastcie.
+
 {% endraw %}

@@ -140,7 +140,8 @@ def topic_state(request: HttpRequest):
     """Current meeting topic for every member; `can_change` depends on voice participation."""
     from meetings.services import topic as topic_service
 
-    return JsonResponse({'topic': topic_service.current_topic(), 'can_change': topic_service.user_can_change_topic(request.user)})
+    topic = topic_service.current_topic()
+    return JsonResponse({'topic': topic, 'version': topic_service.current_version(), 'can_change': topic_service.user_can_change_topic(request.user)})
 
 
 @login_required
@@ -173,4 +174,19 @@ def topic_set(request: HttpRequest):
         return JsonResponse({'error': 'task_not_in_realization'}, status=400)
     except TimeoutError:
         return JsonResponse({'error': 'topic_busy'}, status=503)
-    return JsonResponse({'topic': topic, 'can_change': True})
+    return JsonResponse({'topic': topic, 'version': topic['version'], 'can_change': True})
+
+
+@login_required
+@require_http_methods(['POST'])
+def topic_clear(request: HttpRequest):
+    """Clear the current topic. Restricted to participants of the voice conversation."""
+    from meetings.services import topic as topic_service
+
+    if not topic_service.user_can_change_topic(request.user):
+        return JsonResponse({'error': 'not_a_participant'}, status=403)
+    try:
+        version = topic_service.clear_topic(request.user)
+    except TimeoutError:
+        return JsonResponse({'error': 'topic_busy'}, status=503)
+    return JsonResponse({'topic': None, 'version': version, 'can_change': True})

@@ -31,6 +31,7 @@ function initializeMeetings() {
 
     const stateUrl = configScript.dataset.topicStateUrl;
     const setUrl = configScript.dataset.topicSetUrl;
+    const clearUrl = configScript.dataset.topicClearUrl;
 
     let lastVersion = 0;
     let lastTopic = null;
@@ -66,7 +67,22 @@ function initializeMeetings() {
             const isCurrent = Boolean(lastTopic) && Number(row.dataset.taskId) === lastTopic.task_id;
             row.classList.toggle('tw-meeting-topic-active', isCurrent);
             const button = row.querySelector('[data-meeting-topic-set]');
-            if (button && isCurrent) button.disabled = true;
+            if (button) {
+                const label = isCurrent ? button.dataset.labelClear : button.dataset.labelSet;
+                const labelNode = button.querySelector('[data-meeting-topic-button-label]');
+                const icon = button.querySelector('[data-meeting-topic-button-icon]');
+                if (labelNode && label) labelNode.textContent = label;
+                if (label) {
+                    button.title = label;
+                    button.setAttribute('aria-label', label);
+                }
+                button.classList.toggle('tw-btn-primary', !isCurrent);
+                button.classList.toggle('tw-btn-outline-secondary', isCurrent);
+                if (icon) {
+                    icon.classList.toggle('fa-microphone-lines', !isCurrent);
+                    icon.classList.toggle('fa-xmark', isCurrent);
+                }
+            }
         });
     };
 
@@ -74,9 +90,7 @@ function initializeMeetings() {
         const page = getPage();
         if (!page) return;
         page.querySelectorAll('[data-meeting-topic-set]').forEach((button) => {
-            const row = button.closest('[data-meeting-topic-candidate]');
-            const isCurrent = Boolean(lastTopic) && row && Number(row.dataset.taskId) === lastTopic.task_id;
-            button.disabled = !canChange || isCurrent;
+            button.disabled = !canChange;
         });
         const hint = page.querySelector('[data-meeting-topic-permission-hint]');
         if (hint) hint.classList.toggle('tw-d-none', canChange);
@@ -84,15 +98,14 @@ function initializeMeetings() {
 
     const applyState = (data) => {
         if (!data || typeof data !== 'object') return;
+        const version = Number.isInteger(data.version) ? data.version : data.topic?.version;
+        if (Number.isInteger(version)) {
+            if (version < lastVersion) return;
+            lastVersion = version;
+        }
         if (typeof data.can_change === 'boolean') canChange = data.can_change;
         if ('topic' in data) {
-            const topic = data.topic;
-            if (topic && typeof topic.version === 'number') {
-                // Stale broadcasts arrive out of order — last write wins.
-                if (topic.version < lastVersion) return;
-                lastVersion = topic.version;
-            }
-            lastTopic = topic || null;
+            lastTopic = data.topic || null;
         }
         renderTopic();
         renderPermissions();
@@ -110,6 +123,24 @@ function initializeMeetings() {
         }
     };
 
+    const postTopicUpdate = async (url, payload) => {
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken(),
+                },
+                body: JSON.stringify(payload),
+            });
+            if (response.ok) applyState(await response.json());
+            else void fetchState();
+        } catch (_) {
+            renderPermissions();
+        }
+    };
+
     document.addEventListener('click', async (event) => {
         const button = event.target.closest('[data-meeting-topic-set]');
         if (!button || button.disabled) return;
@@ -117,25 +148,8 @@ function initializeMeetings() {
         if (!Number.isInteger(taskId) || taskId <= 0) return;
         event.preventDefault();
         button.disabled = true;
-        try {
-            const response = await fetch(setUrl, {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': getCsrfToken(),
-                },
-                body: JSON.stringify({task_id: taskId}),
-            });
-            if (response.ok) {
-                applyState(await response.json());
-            } else {
-                // 403/400 — participation lost or activity left realization; resync.
-                void fetchState();
-            }
-        } catch (_) {
-            renderPermissions();
-        }
+        const isCurrent = Boolean(lastTopic) && taskId === lastTopic.task_id;
+        await postTopicUpdate(isCurrent ? clearUrl : setUrl, isCurrent ? {} : {task_id: taskId});
     });
 
     document.addEventListener('wk:citizens-audio-join-state', () => {

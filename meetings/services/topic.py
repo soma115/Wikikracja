@@ -76,8 +76,18 @@ def current_topic():
         return None
     if _task_in_realization(state['task_id']) is None:
         log.info('Meeting topic %s dropped: activity is no longer in realization', state['task_id'])
-        _write_state({})
-        broadcast_state()
+        stale_task_id = state['task_id']
+
+        def clear_stale(previous):
+            if previous.get('task_id') != stale_task_id:
+                return previous, False
+            return {'version': int(previous.get('version') or 0) + 1}, True
+
+        state, changed = _update_state(clear_stale)
+        if changed:
+            broadcast_state()
+        if state.get('task_id'):
+            return _payload(state)
         return None
     return _payload(state)
 
@@ -97,14 +107,37 @@ def user_can_change_topic(user):
 
 def initial_state():
     """Websocket initial-state fragment registered in core.realtime_state_registry."""
-    return {'topic': current_topic()}
+    topic = current_topic()
+    return {'topic': topic, 'version': current_version()}
 
 
 def _write_state(state):
-    if state:
-        cache.set(TOPIC_CACHE_KEY, state, TOPIC_CACHE_TTL_SECONDS)
-    else:
-        cache.delete(TOPIC_CACHE_KEY)
+    cache.set(TOPIC_CACHE_KEY, state, TOPIC_CACHE_TTL_SECONDS)
+
+
+def _update_state(update):
+    lock_key = f'{TOPIC_CACHE_KEY}:lock'
+    lock_token = get_random_string(32)
+    deadline = time.monotonic() + 1
+    while not cache.add(lock_key, lock_token, timeout=5):
+        if time.monotonic() >= deadline:
+            raise TimeoutError('Meeting topic state is busy.')
+        time.sleep(0.01)
+    try:
+        state, changed = update(get_state())
+        if changed:
+            _write_state(state)
+        return state, changed
+    finally:
+        try:
+            if cache.get(lock_key) == lock_token:
+                cache.delete(lock_key)
+        except Exception:
+            pass
+
+
+def current_version():
+    return int(get_state().get('version') or 0)
 
 
 def set_topic(task_id, user):
@@ -119,29 +152,31 @@ def set_topic(task_id, user):
     if task is None:
         raise ValueError('Activity is not in realization.')
 
-    lock_key = f'{TOPIC_CACHE_KEY}:lock'
-    lock_token = get_random_string(32)
-    deadline = time.monotonic() + 1
-    while not cache.add(lock_key, lock_token, timeout=5):
-        if time.monotonic() >= deadline:
-            raise TimeoutError('Meeting topic state is busy.')
-        time.sleep(0.01)
-    try:
-        previous = get_state()
-        state = {'task_id': task.pk, 'set_by_id': user.pk, 'set_at': timezone.now().isoformat(), 'version': int(previous.get('version') or 0) + 1}
-        _write_state(state)
-    finally:
-        try:
-            if cache.get(lock_key) == lock_token:
-                cache.delete(lock_key)
-        except Exception:
-            pass
+    def build_state(previous):
+        return ({'task_id': task.pk, 'set_by_id': user.pk, 'set_at': timezone.now().isoformat(), 'version': int(previous.get('version') or 0) + 1}, True)
+
+    state, _changed = _update_state(build_state)
 
     payload = _payload(state)
     log.info('Meeting topic set to activity %s by user %s (version %s)', task.pk, user.pk, state['version'])
     broadcast_state()
     maybe_write_chapter(task.pk, task.title, actor=user)
     return payload
+
+
+def clear_topic(user):
+    """Clear the current topic and advance its version for last-write-wins clients."""
+
+    def build_state(previous):
+        if not previous.get('task_id'):
+            return previous, False
+        return {'version': int(previous.get('version') or 0) + 1}, True
+
+    _state, changed = _update_state(build_state)
+    if changed:
+        log.info('Meeting topic cleared by user %s (version %s)', user.pk, current_version())
+        broadcast_state()
+    return current_version()
 
 
 def maybe_write_chapter(task_id, task_title, actor=None):
@@ -166,6 +201,7 @@ def broadcast_state():
         channel_layer = get_channel_layer()
         if channel_layer is None:
             return
-        async_to_sync(channel_layer.group_send)(PRESENCE_GROUP, {'type': 'meeting_topic.state', 'topic': current_topic()})
+        topic = current_topic()
+        async_to_sync(channel_layer.group_send)(PRESENCE_GROUP, {'type': 'meeting_topic.state', 'topic': topic, 'version': current_version()})
     except Exception:
         log.exception('Meeting topic state broadcast failed')
