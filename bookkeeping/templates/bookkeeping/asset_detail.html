@@ -3,7 +3,8 @@
 
 {% block bookkeeping %}
 <div class="tw-container tw-my-4">
-  {% include 'home/includes/detail_header.html' with title=asset.name actions_include='bookkeeping/_detail_actions.html' %}
+  {% url 'bookkeeping:asset_entity_detail' asset.pk as copy_detail_url %}
+  {% include 'home/includes/detail_header.html' with title=asset.name title_copy_url=copy_detail_url actions_include='bookkeeping/_detail_actions.html' %}
   <div class="tw-card">
     <div class="tw-card-body">
       <dl class="tw-detail-fields tw-grid tw-grid-cols-12 tw-gap-3">

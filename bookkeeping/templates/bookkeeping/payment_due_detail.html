@@ -5,7 +5,8 @@
 {% block prefs_tab %}dues{% endblock %}
 {% block bookkeeping %}
 <div class="tw-container tw-my-4">
-  {% include 'home/includes/detail_header.html' with title=payment_due.name back_url=payment_plan_url back_label=_('Back to recurring payments') actions_include='bookkeeping/_payment_due_actions.html' %}
+  {% url 'bookkeeping:payment_due_detail' payment_due.pk as copy_detail_url %}
+  {% include 'home/includes/detail_header.html' with title=payment_due.name title_copy_url=copy_detail_url back_url=payment_plan_url back_label=_('Back to recurring payments') actions_include='bookkeeping/_payment_due_actions.html' %}
   <div class="tw-card">
     <div class="tw-card-body">
       <dl class="tw-detail-fields tw-grid tw-grid-cols-12 tw-gap-3">

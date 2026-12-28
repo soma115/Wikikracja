@@ -9,7 +9,12 @@
 
 {% block citizens %}
 <div class="tw-container tw-my-4">
-  {% include 'home/includes/detail_header.html' with title=b|display_name title_class='tw-citizen-name' navigation_include='home/includes/detail_navigation.html' actions_include='obywatele/_citizen_detail_actions.html' %}
+  {% if active %}
+    {% url 'obywatele:obywatele_szczegoly' b.pk as copy_detail_url %}
+  {% else %}
+    {% url 'obywatele:poczekalnia_szczegoly' b.pk as copy_detail_url %}
+  {% endif %}
+  {% include 'home/includes/detail_header.html' with title=b|display_name title_copy_url=copy_detail_url title_class='tw-citizen-name' navigation_include='home/includes/detail_navigation.html' actions_include='obywatele/_citizen_detail_actions.html' %}
 
   <div class="tw-grid tw-grid-cols-1 lg:tw-grid-cols-3 tw-gap-4 tw-items-start">
     <div class="tw-space-y-4">

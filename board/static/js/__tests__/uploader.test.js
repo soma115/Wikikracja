@@ -15,7 +15,7 @@ class MockDataTransfer {
 
 function loadUploader() {
     const tinymce = { init: jest.fn() };
-    return new Function('tinymce', 'DataTransfer', `${source}; return initAttachmentUploader;`)(tinymce, MockDataTransfer);
+    return new Function('tinymce', 'DataTransfer', `${source}; return {initAttachmentUploader, initAll};`)(tinymce, MockDataTransfer);
 }
 
 function createUploader() {
@@ -30,7 +30,7 @@ function createUploader() {
     `;
     const input = document.querySelector('input');
     Object.defineProperty(input, 'files', { configurable: true, writable: true, value: [] });
-    loadUploader()(document.querySelector('[data-file-upload]'));
+    loadUploader().initAttachmentUploader(document.querySelector('[data-file-upload]'));
     return { input, dropzone: document.querySelector('[data-file-upload]'), list: document.querySelector('[data-file-upload-list]') };
 }
 
@@ -63,7 +63,7 @@ test('replaces the current file in single-file mode', () => {
     `;
     const input = document.querySelector('input');
     Object.defineProperty(input, 'files', { configurable: true, writable: true, value: [] });
-    loadUploader()(document.querySelector('[data-file-upload]'));
+    loadUploader().initAttachmentUploader(document.querySelector('[data-file-upload]'));
     const first = new File(['a'], 'first.png');
     const second = new File(['b'], 'second.png');
 
@@ -89,7 +89,7 @@ test('shows an immediate thumbnail for selected images', () => {
     `;
     const input = document.querySelector('input');
     Object.defineProperty(input, 'files', { configurable: true, writable: true, value: [] });
-    loadUploader()(document.querySelector('[data-file-upload]'));
+    loadUploader().initAttachmentUploader(document.querySelector('[data-file-upload]'));
     const image = new File(['image'], 'cover.avif', { type: '' });
 
     input.files = [image];
@@ -113,4 +113,41 @@ test('adds dropped files and rejects oversized files', () => {
 
     expect(list.querySelector('.tw-file-upload-name').textContent).toBe('accepted.txt');
     expect(document.querySelector('[data-file-upload-error]').hidden).toBe(false);
+});
+
+test('initializes uploaders on boosted page content and does not bind duplicate listeners', () => {
+    document.body.innerHTML = `
+        <div>
+            <label data-file-upload data-max-size-mb="1">
+                <input class="tw-file-upload-input" type="file" multiple>
+            </label>
+            <div data-file-upload-list></div>
+            <div data-file-upload-error hidden></div>
+        </div>
+    `;
+    const input = document.querySelector('input');
+    const dropzone = document.querySelector('[data-file-upload]');
+    const list = document.querySelector('[data-file-upload-list]');
+    Object.defineProperty(input, 'files', { configurable: true, writable: true, value: [] });
+
+    const originalHook = window.wkOnPageContent;
+    window.wkOnPageContent = callback => {
+        callback();
+        document.addEventListener('wk:page-content-loaded', callback);
+    };
+    try {
+        loadUploader();
+        expect(dropzone.dataset.fileUploadInitialized).toBe('true');
+
+        input.files = [new File(['a'], 'first.txt', { lastModified: 1 })];
+        input.dispatchEvent(new Event('change'));
+        document.dispatchEvent(new CustomEvent('wk:page-content-loaded'));
+
+        input.files = [new File(['b'], 'second.txt', { lastModified: 2 })];
+        input.dispatchEvent(new Event('change'));
+        expect([...list.querySelectorAll('.tw-file-upload-name')].map(node => node.textContent)).toEqual(['first.txt', 'second.txt']);
+    } finally {
+        if (originalHook) window.wkOnPageContent = originalHook;
+        else delete window.wkOnPageContent;
+    }
 });

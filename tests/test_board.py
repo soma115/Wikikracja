@@ -863,7 +863,9 @@ def test_public_blog_detail_has_no_internal_controls_or_chat(client, authenticat
     assert post.title in content
     assert post.subtitle in content
     assert 'tw-ec-section' not in content
-    assert 'tw-detail-nav' not in content
+    assert 'class="tw-detail-nav tw-flex' not in content
+    assert 'data-tw-copy-link' in content
+    assert f'data-copy-url="{reverse("board:public_view_post", args=[post.pk])}"' in content
     assert 'tw-post-content' in content
 
 

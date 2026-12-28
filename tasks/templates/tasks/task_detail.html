@@ -5,7 +5,8 @@
 
 {% block tasks %}
 <div class="tw-container tw-my-4" data-task-detail data-task-id="{{ task.pk }}" data-subtask-reorder-url="{% url 'tasks:subtask_reorder' task.pk %}">
-  {% include 'home/includes/detail_header.html' with title=task.title navigation_include='home/includes/detail_navigation.html' meta_include='tasks/_task_detail_meta.html' actions_include='tasks/_task_detail_actions.html' %}
+  {% url 'tasks:detail' task.pk as copy_detail_url %}
+  {% include 'home/includes/detail_header.html' with title=task.title title_copy_url=copy_detail_url navigation_include='home/includes/detail_navigation.html' meta_include='tasks/_task_detail_meta.html' actions_include='tasks/_task_detail_actions.html' %}
 
   <div class="tw-grid tw-grid-cols-1 lg:tw-grid-cols-2 tw-gap-4 tw-mb-4">
   <div class="tw-card">

@@ -8,7 +8,8 @@
 <div class="tw-container tw-my-4">
 
   {# ── HEADER ── #}
-  {% include 'home/includes/detail_header.html' with title=survey.title meta_include='ankiety/_survey_detail_meta.html' navigation_include='home/includes/detail_navigation.html' actions_include='ankiety/_survey_detail_actions.html' %}
+  {% url 'ankiety:detail' survey.pk as copy_detail_url %}
+  {% include 'home/includes/detail_header.html' with title=survey.title title_copy_url=copy_detail_url meta_include='ankiety/_survey_detail_meta.html' navigation_include='home/includes/detail_navigation.html' actions_include='ankiety/_survey_detail_actions.html' %}
 
   {% if survey.description %}
     <div class="tw-card tw-mb-4">

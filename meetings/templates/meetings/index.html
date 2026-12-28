@@ -72,7 +72,7 @@
             <p class="tw-text-muted tw-mb-0">{% trans 'No activity is being discussed right now.' %}</p>
           </div>
           <div data-meeting-topic-current{% if not topic %} class="tw-d-none"{% endif %}>
-            <a href="{{ topic.url|default:'#' }}" data-meeting-topic-link class="tw-text-lg tw-font-semibold tw-no-underline"><span data-meeting-topic-title>{{ topic.title }}</span></a>
+            <a href="{{ topic.url|default:'#' }}" data-meeting-topic-link class="tw-block tw-text-2xl tw-font-bold tw-leading-tight tw-text-accent tw-no-underline"><span data-meeting-topic-title>{{ topic.title }}</span></a>
             <div class="tw-text-muted tw-text-sm tw-mt-1">
               {% trans 'Set by' %} <span data-meeting-topic-set-by>{{ topic.set_by_display_name }}</span>
               · <span data-meeting-topic-set-at>{{ topic.set_at }}</span>

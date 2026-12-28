@@ -641,6 +641,9 @@ class ResourceListingViewTests(TestCase):
 
         response = self.client.get(self.list_url)
 
+        self.assertContains(response, f'id="resource-{owned.pk}"')
+        self.assertContains(response, f'data-copy-url="{self.list_url}#resource-{owned.pk}"')
+        self.assertContains(response, f'data-copy-url="{self.list_url}#resource-{other.pk}"')
         self.assertContains(response, f'href="{reverse("bookkeeping:resource_entity_update", args=[owned.pk])}"')
         self.assertContains(response, reverse('bookkeeping:resource_entity_toggle_closed', args=[owned.pk]))
         self.assertContains(response, reverse('bookkeeping:resource_entity_delete', args=[owned.pk]))

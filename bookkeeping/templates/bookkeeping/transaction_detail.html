@@ -5,11 +5,12 @@
 
 {% block bookkeeping %}
 <div class="tw-container tw-my-4">
+  {% url 'bookkeeping:transaction_detail' transaction.pk as copy_detail_url %}
   {% if transaction.status == 'planned' and transaction.payment_due %}
-    {% include 'home/includes/detail_header.html' with title=transaction.payment_due.name navigation_include='home/includes/detail_navigation.html' actions_include='bookkeeping/_detail_actions.html' %}
+    {% include 'home/includes/detail_header.html' with title=transaction.payment_due.name title_copy_url=copy_detail_url navigation_include='home/includes/detail_navigation.html' actions_include='bookkeeping/_detail_actions.html' %}
   {% else %}
     {% trans "Transaction" as transaction_title %}
-    {% include 'home/includes/detail_header.html' with title=transaction_title navigation_include='home/includes/detail_navigation.html' actions_include='bookkeeping/_detail_actions.html' %}
+    {% include 'home/includes/detail_header.html' with title=transaction_title title_copy_url=copy_detail_url navigation_include='home/includes/detail_navigation.html' actions_include='bookkeeping/_detail_actions.html' %}
   {% endif %}
   <div class="tw-card">
     <div class="tw-card-body">

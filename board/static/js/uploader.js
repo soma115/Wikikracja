@@ -74,11 +74,13 @@ function formatFileSize(bytes) {
 }
 
 function initAttachmentUploader(container) {
+  if (container.dataset.fileUploadInitialized === 'true') return;
   const input = container.querySelector('.tw-file-upload-input');
   const list = container.parentElement.querySelector('[data-file-upload-list]');
   const error = container.parentElement.querySelector('[data-file-upload-error]');
   if (!input || !list || !error) return;
 
+  container.dataset.fileUploadInitialized = 'true';
   let selectedFiles = Array.from(input.files || []);
   const maxBytes = Number(container.dataset.maxSizeMb || 0) * 1_000_000;
   const maxSizeError = container.dataset.maxSizeError || '';
@@ -184,6 +186,18 @@ function initAttachmentUploader(container) {
   renderFiles();
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('[data-file-upload]').forEach(initAttachmentUploader);
-});
+function initAll(root = document) {
+  if (root.matches?.('[data-file-upload]')) initAttachmentUploader(root);
+  root.querySelectorAll?.('[data-file-upload]').forEach(initAttachmentUploader);
+}
+
+if (typeof window.wkOnPageContent === 'function') {
+  window.wkOnPageContent(initAll);
+} else {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => initAll(), {once: true});
+  } else {
+    initAll();
+  }
+  document.addEventListener('wk:page-content-loaded', () => initAll());
+}

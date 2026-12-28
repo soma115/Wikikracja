@@ -66,7 +66,7 @@
     </div>
     <div class="tw-grid tw-grid-cols-1 md:tw-grid-cols-2 lg:tw-grid-cols-3 tw-gap-3">
       {% for listing in offer_listings %}
-      <article class="tw-card">
+      <article id="resource-{{ listing.pk }}" class="tw-card">
         <div class="tw-card-header tw-flex tw-items-start tw-justify-between tw-gap-2">
           <div class="tw-flex tw-min-w-0 tw-flex-wrap tw-items-center tw-gap-2">
             <h3 class="tw-font-semibold tw-mb-0">{{ listing.name }}</h3>
@@ -100,7 +100,7 @@
     </div>
     <div class="tw-grid tw-grid-cols-1 md:tw-grid-cols-2 lg:tw-grid-cols-3 tw-gap-3">
       {% for listing in need_listings %}
-      <article class="tw-card">
+      <article id="resource-{{ listing.pk }}" class="tw-card">
         <div class="tw-card-header tw-flex tw-items-start tw-justify-between tw-gap-2">
           <div class="tw-flex tw-min-w-0 tw-flex-wrap tw-items-center tw-gap-2">
             <h3 class="tw-font-semibold tw-mb-0">{{ listing.name }}</h3>

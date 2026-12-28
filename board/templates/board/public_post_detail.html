@@ -5,7 +5,12 @@
 {% block content %}
 <div class="tw-container tw-w-full tw-max-w-4xl tw-mx-auto">
   {% url 'board:public_start' as public_board_url %}
-  {% include 'home/includes/detail_header.html' with title=post.get_display_title back_url=public_board_url back_label=_('Back to publications') %}
+  {% if post.slug %}
+    {% url 'board:public_view_post_by_slug' post.slug as copy_document_url %}
+  {% else %}
+    {% url 'board:public_view_post' post.pk as copy_document_url %}
+  {% endif %}
+  {% include 'home/includes/detail_header.html' with title=post.get_display_title title_copy_url=copy_document_url back_url=public_board_url back_label=_('Back to publications') %}
 
   <article class="tw-card">
     <div class="tw-card-body tw-p-4 sm:tw-p-6">

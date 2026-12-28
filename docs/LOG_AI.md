@@ -925,4 +925,36 @@
 - **Weryfikacja:** Test emuluje zdarzenie `ended` i sprawdza, że drugie odtworzenie zaczyna się po pierwszym.
 - **Spodziewany efekt:** Sygnał blokady jest lepiej zauważalny, bez nakładania się dwóch kopii dźwięku.
 
+## 2026-12-28: Natychmiastowy podgląd załączników Board
+
+- **Zmienione obszary:** `board/static/js/uploader.js` i testy uploadu.
+- **Co się zmieniło:** Uploader inicjalizuje się także po nawigacji HTMX (`wk:page-content-loaded`), a znacznik na kontenerze zapobiega ponownemu dodawaniu listenerów. URL skryptu ma wersję cache-busting.
+- **Uzasadnienie:** Skrypt czekał wyłącznie na `DOMContentLoaded`, który nie występuje przy nawigacji boostowanej; przez to lista wybranych załączników mogła nie aktualizować się od razu. Dodatkowo praca w prywatnym oknie wskazuje na możliwy nieaktualny skrypt w cache profilu Firefox.
+- **Weryfikacja:** Test odtwarza inicjalizację po nawigacji HTMX i sprawdza zachowanie listy przy kolejnej selekcji.
+- **Spodziewany efekt:** Wybrany załącznik od razu pojawia się na liście formularza, co daje użytkownikowi potwierdzenie przed zapisem.
+
+## 2026-12-28: Wyróżnienie bieżącego tematu spotkania
+
+- **Zmienione obszary:** karta aktualnego tematu w `meetings/templates/meetings/index.html`.
+- **Co się zmieniło:** Tytuł tematu jest większy, pogrubiony i używa koloru akcentu.
+- **Uzasadnienie:** Użytkownik chce, by omawiane działanie przyciągało uwagę uczestników spotkania.
+- **Weryfikacja:** Build CSS, regression scan i UI guard.
+- **Spodziewany efekt:** Bieżący temat jest łatwiejszy do zauważenia i czytania.
+
+## 2026-12-28: Kopiowanie linków ze wszystkich nagłówków szczegółów
+
+- **Zmienione obszary:** wspólny nagłówek szczegółów w Board, zadaniach, ankietach, głosowaniach, wydarzeniach, profilach obywateli i rozliczeniach.
+- **Co się zmieniło:** Do każdego uzgodnionego widoku przekazywany jest kanoniczny URL obiektu; publiczne dokumenty oraz profile kandydatów zachowują odpowiednią trasę.
+- **Uzasadnienie:** Użytkownik poprosił o kopiowanie linku przy wszystkich uzgodnionych typach treści.
+- **Weryfikacja:** Testy renderowania dotkniętych widoków, UI guard i regression scan.
+- **Spodziewany efekt:** Każdy nagłówek szczegółów udostępnia kopiowanie bezpośredniego linku do danego obiektu.
+
+## 2026-12-28: Kopiowanie zasobów z listy
+
+- **Zmienione obszary:** lista zasobów i wspólne akcje karty oferty/potrzeby.
+- **Co się zmieniło:** Karty zasobów mają kotwice, a przycisk kopiuje bieżący adres listy z filtrem i kotwicą do właściwej karty.
+- **Uzasadnienie:** Zasoby nie mają osobnego widoku szczegółów; użytkownik wskazał listę `/bookkeeping/resource/` jako miejsce dla tej akcji.
+- **Weryfikacja:** Test sprawdza kotwice i skopiowane adresy dla własnego oraz cudzego zasobu.
+- **Spodziewany efekt:** Odbiorca linku trafia bezpośrednio do wskazanej karty zasobu na liście.
+
 {% endraw %}

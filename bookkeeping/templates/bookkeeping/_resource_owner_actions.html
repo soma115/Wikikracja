@@ -1,6 +1,9 @@
 {% load i18n %}
-{% if listing.can_manage %}
 <div class="tw-flex tw-shrink-0 tw-items-center tw-gap-1">
+  <button type="button" class="tw-detail-nav-btn" data-tw-copy-link data-copy-url="{{ request.get_full_path }}#resource-{{ listing.pk }}" data-copy-success="{% trans 'Link copied' %}" data-copy-failure="{% trans 'Could not copy link' %}" title="{% trans 'Copy link' %}" aria-label="{% trans 'Copy link' %}">
+    <i class="fas fa-link fa-fw" aria-hidden="true"></i>
+  </button>
+  {% if listing.can_manage %}
   <a href="{{ listing.edit_url }}" class="tw-btn tw-btn-sm tw-btn-secondary" title="{% trans 'Edit' %}" aria-label="{% trans 'Edit' %}">
     <i class="fas fa-pen fa-fw" aria-hidden="true"></i>
   </a>
@@ -17,5 +20,5 @@
       <i class="fas fa-trash fa-fw" aria-hidden="true"></i>
     </button>
   </form>
+  {% endif %}
 </div>
-{% endif %}
