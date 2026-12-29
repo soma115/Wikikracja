@@ -95,6 +95,19 @@ window.wkOnReady(function () {
         const TRACK_SOURCE_SCREEN_SHARE_AUDIO = 'screen_share_audio';
         const LOCAL_SCREEN_SHARE_TILE_KEY = 'local-screen-share';
         const SCREEN_SHARE_TAKEOVER_GRACE_MS = 1000;
+        const SCREEN_SHARE_CAPTURE_RESOLUTION = {
+            width: 2560,
+            height: 1440,
+            frameRate: 5,
+        };
+        const SCREEN_SHARE_PUBLISH_OPTIONS = {
+            screenShareEncoding: {
+                maxBitrate: 4000000,
+                maxFramerate: 5,
+                priority: 'medium',
+            },
+            degradationPreference: 'maintain-resolution',
+        };
 
         const getMuteButtons = () => Array.from(document.querySelectorAll('[data-citizens-audio-mute]'));
         const getJoinButtons = () => Array.from(document.querySelectorAll('[data-citizens-audio-join]'));
@@ -1831,7 +1844,11 @@ window.wkOnReady(function () {
             const participant = targetRoom.localParticipant;
             if (!participant || typeof participant.publishTrack !== 'function') return false;
             await withTimeout(
-                Promise.all(screenShareTracks.map((track) => participant.publishTrack(track))),
+                Promise.all(screenShareTracks.map((track) => (
+                    track?.kind === 'video'
+                        ? participant.publishTrack(track, SCREEN_SHARE_PUBLISH_OPTIONS)
+                        : participant.publishTrack(track)
+                ))),
                 'Screen share publish timed out.',
             );
             return true;
@@ -1853,12 +1870,16 @@ window.wkOnReady(function () {
             markAudioActivity();
             let createdTracks = [];
             try {
+                const browser = window.LivekitClient?.getBrowser?.();
+                const safari17ResolutionBug = browser?.name === 'Safari' && typeof browser.version === 'string' && browser.version.startsWith('17.');
+                const captureOptions = {
+                    audio: {restrictOwnAudio: true},
+                    systemAudio: 'include',
+                    contentHint: 'detail',
+                };
+                if (!safari17ResolutionBug) captureOptions.resolution = SCREEN_SHARE_CAPTURE_RESOLUTION;
                 createdTracks = await withTimeout(
-                    captureRoom.localParticipant.createScreenTracks({
-                        audio: {restrictOwnAudio: true},
-                        systemAudio: 'include',
-                        contentHint: 'detail',
-                    }),
+                    captureRoom.localParticipant.createScreenTracks(captureOptions),
                     'Screen share request timed out.',
                 );
                 if (!createdTracks.some((track) => track?.kind === 'video')) throw new Error('Screen share was not started.');

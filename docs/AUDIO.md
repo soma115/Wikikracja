@@ -302,12 +302,22 @@ Obok dźwięku użytkownicy połączeni z pokojem mogą udostępniać ekran
   dołączyć użytkownika do rozmowy; w tej ścieżce klient czeka na
   połączenie LiveKit przed rozpoczęciem publikacji. Gotowość tego
   samego konta na innym urządzeniu nie liczy się jako druga osoba.
-  `createScreenTracks({audio: {restrictOwnAudio: true},
-  systemAudio: 'include', contentHint: 'detail'})` pozwala wybrać
-  dźwięk systemowy tam, gdzie przeglądarka go oferuje;
-  `contentHint: 'detail'` prosi system o maksymalną jakość tekstu.
-  Uzyskane `LocalTrack` są publikowane jawnie przez `publishTrack`, więc
-  referencje do przechwytywania nie zależą od cyklu życia obiektu pokoju.
+  `createScreenTracks` otrzymuje `audio: {restrictOwnAudio: true}`,
+  `systemAudio: 'include'`, `contentHint: 'detail'` oraz preferowaną
+  rozdzielczość przechwytywania 2560×1440 przy 5 kl./s. To wartości
+  idealne, nie wymuszane powiększenie: przy ekranie 1080p przechwytywanie
+  pozostaje w 1080p, a przy większym ekranie nie jest już ograniczane
+  do 1080p. `contentHint: 'detail'` prosi system o maksymalną jakość
+  tekstu. Na Safari 17 ograniczenia rozdzielczości są pomijane, bo
+  zgłoszony błąd WebKitu potrafił wtedy obniżyć rozdzielczość
+  przechwytywania. Wideo jest publikowane z limitem 5 kl./s i 4 Mb/s
+  oraz `degradationPreference: 'maintain-resolution'`, więc przy
+  ograniczeniach sieci enkoder ma trzymać rozdzielczość kosztem liczby
+  klatek. Limit bitrate'u nie oznacza stałego zużycia 4 Mb/s — statyczny
+  slajd zwykle wymaga znacznie mniej, ale zapas jest dostępny dla drobnego
+  tekstu i zmian slajdów. Uzyskane `LocalTrack` są publikowane jawnie
+  przez `publishTrack`, więc referencje do przechwytywania nie zależą
+  od cyklu życia obiektu pokoju.
   Zatrzymanie: ponowny klik, przycisk stop w chooserze przeglądarki
   albo zakończenie ścieżki — `ended` na `MediaStreamTrack` jest
   nasłuchiwane i wyłącza publikację. Transjentne rozłączenie pokoju

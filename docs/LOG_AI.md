@@ -973,4 +973,12 @@
 - **Weryfikacja:** Testy sprawdzają kolejność sekcji po analizie oraz po dopisaniu kolejnej wypowiedzi.
 - **Spodziewany efekt:** Czytelnik widzi analizę i zadania przed surową transkrypcją.
 
+## 2026-12-29: Ostrzejszy obraz udostępnianego ekranu
+
+- **Zmienione obszary:** przechwytywanie i publikacja screen share w `obywatele/static/obywatele/js/citizens_list.js`, testy klienta oraz dokumentacja audio.
+- **Co się zmieniło:** Przechwytywanie preferuje 2560×1440 przy 5 kl./s, a publikacja ogranicza wideo do 5 kl./s i 4 Mb/s z `maintain-resolution`. Safari 17 pomija ograniczenie rozdzielczości ze względu na znany błąd WebKitu.
+- **Uzasadnienie:** Udostępnianie służy głównie statycznym prezentacjom z drobnymi szczegółami, więc liczba klatek może ustąpić ostrości.
+- **Weryfikacja:** Testy jsdom sprawdzają przekazane opcje capture/publish oraz wyjątek Safari 17; rzeczywista jakość obrazu wymaga próby w przeglądarce.
+- **Spodziewany efekt:** Tekst i szczegóły slajdów powinny mieć mniej artefaktów kompresji kosztem mniej płynnego ruchu.
+
 {% endraw %}

@@ -2034,6 +2034,25 @@ describe('citizens list presence refresh', () => {
         <div id="citizens-audio-tracks"></div>
     `;
 
+    const expectedScreenShareCaptureOptions = {
+        audio: {restrictOwnAudio: true},
+        systemAudio: 'include',
+        contentHint: 'detail',
+        resolution: {
+            width: 2560,
+            height: 1440,
+            frameRate: 5,
+        },
+    };
+    const expectedScreenSharePublishOptions = {
+        screenShareEncoding: {
+            maxBitrate: 4000000,
+            maxFramerate: 5,
+            priority: 'medium',
+        },
+        degradationPreference: 'maintain-resolution',
+    };
+
     const createMockScreenShareTracks = () => {
         const mediaStreamTrack = {
             readyState: 'live',
@@ -2226,12 +2245,8 @@ describe('citizens list presence refresh', () => {
 
         expect(roomRef.room).toBeDefined();
         expect(roomRef.room.connect).toHaveBeenCalled();
-        expect(roomRef.room.localParticipant.createScreenTracks).toHaveBeenCalledWith({
-            audio: {restrictOwnAudio: true},
-            systemAudio: 'include',
-            contentHint: 'detail',
-        });
-        expect(roomRef.room.localParticipant.publishTrack).toHaveBeenCalledWith(roomRef.screenShareTracks[0]);
+        expect(roomRef.room.localParticipant.createScreenTracks).toHaveBeenCalledWith(expectedScreenShareCaptureOptions);
+        expect(roomRef.room.localParticipant.publishTrack).toHaveBeenCalledWith(roomRef.screenShareTracks[0], expectedScreenSharePublishOptions);
     });
 
     test('publishes and stops screen sharing from the topbar button', async () => {
@@ -2272,12 +2287,8 @@ describe('citizens list presence refresh', () => {
         expect(shareButton.classList.contains('tw-d-none')).toBe(false);
         shareButton.click();
         for (let index = 0; index < 12; index++) await Promise.resolve();
-        expect(roomRef.room.localParticipant.createScreenTracks).toHaveBeenCalledWith({
-            audio: {restrictOwnAudio: true},
-            systemAudio: 'include',
-            contentHint: 'detail',
-        });
-        expect(roomRef.room.localParticipant.publishTrack).toHaveBeenCalledWith(roomRef.screenShareTracks[0]);
+        expect(roomRef.room.localParticipant.createScreenTracks).toHaveBeenCalledWith(expectedScreenShareCaptureOptions);
+        expect(roomRef.room.localParticipant.publishTrack).toHaveBeenCalledWith(roomRef.screenShareTracks[0], expectedScreenSharePublishOptions);
 
         const localVideoEl = document.createElement('video');
         roomRef.screenShareTracks[0].attach = () => localVideoEl;
@@ -2803,6 +2814,21 @@ describe('citizens list presence refresh', () => {
         });
         for (let index = 0; index < 4; index++) await Promise.resolve();
     };
+
+    test('leaves screen share resolution unconstrained on Safari 17', async () => {
+        Object.defineProperty(window.navigator, 'mediaDevices', {
+            configurable: true,
+            value: {getDisplayMedia: jest.fn().mockResolvedValue({})},
+        });
+        const {handlers, roomRef} = await joinScreenShareRoom();
+        window.LivekitClient.getBrowser = jest.fn(() => ({name: 'Safari', version: '17.5'}));
+
+        await startLocalScreenShare(handlers, roomRef);
+
+        const expectedCaptureOptions = {...expectedScreenShareCaptureOptions};
+        delete expectedCaptureOptions.resolution;
+        expect(roomRef.room.localParticipant.createScreenTracks).toHaveBeenCalledWith(expectedCaptureOptions);
+    });
 
     const findRoomPublishingTrack = (roomRef, track) => roomRef.rooms.find((candidate) =>
         candidate.localParticipant.publishTrack.mock.calls.some(([publishedTrack]) => publishedTrack === track));
