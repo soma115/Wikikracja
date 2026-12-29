@@ -245,6 +245,15 @@ dla klientów z innych urządzeń w LAN podać IP hosta. WebRTC media idzie
 przez UDP 7882 (fallback TCP 7881) — jeśli firewall blokuje UDP, audio
 nadal powinno działać wolniej przez TCP.
 
+Produkcja: self-hosted LiveKit w klastrze (`flux-cluster`,
+`clusters/apps/livekit`) działa **bez TURN**. Jeśli media WebRTC
+(dźwięk albo wideo) nie dochodzą mimo połączonego sygnału — np. na sieci
+komórkowej — pierwszym podejrzanym jest symetryczny NAT operatora, a
+remedium to dodanie TURN do konfiguracji LiveKita. Podejrzenie to
+odnotowano przy weryfikacji produkcyjnej udostępniania ekranu
+(2026-12-15); test na prawdziwym Androidzie przeszedł, więc problem nie
+jest potwierdzony jako faktyczny.
+
 ## Przełączniki przechwytywania dźwięku
 
 Jakość mikrofonu ustawia się przez `MediaTrackConstraints` w `getUserMedia`
@@ -336,6 +345,15 @@ Obok dźwięku użytkownicy połączeni z pokojem mogą udostępniać ekran
   `screen_share_audio` → zwykły `<audio>` w `#citizens-audio-tracks`,
   mikrofon → dotychczasowa ścieżka. Dźwięk ekranu jest **wykluczony**
   z detekcji VAD/„mówienia”, żeby scena nie zapalała ikony mówcy.
+- **Jeden nadawca naraz („ostatni wygrywa"):** równoczesne publikacje
+  rozstrzyga wyłącznie klient — każdy liczy moment startu własnej
+  transmisji oraz czas pojawienia się `sid` każdej zdalnej publikacji
+  `screen_share`; transmisja wyraźnie nowsza (ponad 1 s po starcie
+  własnej) albo zwycięstwo w oknie remisu ±1 s (porównanie `sid`,
+  deterministycznie — ustępuje dokładnie jedna strona) kończy własne
+  udostępnianie, a przejęty nadawca dostaje toast z imieniem nowego.
+  Bez data-channel — `canPublishData` pozostaje `False`, zero zmian
+  backendu; kilka kafelków może wystąpić co najwyżej przejściowo.
 - **UI:** overlay `#citizens-screen-share-overlay` (hx-preserve)
   otwiera się automatycznie przy pierwszej zdalnej transmisji;
   świadome zamknięcie tłumi auto-otwarcie do końca epizodu
@@ -350,9 +368,10 @@ Obok dźwięku użytkownicy połączeni z pokojem mogą udostępniać ekran
   obsługuje `restrictOwnAudio` (Chrome 141+, livekit/client-sdk-js#1799)
   — jest włączone przy publikacji i wyklucza własne audio nadawcy
   z przechwytywanego strumienia; nie wspierające przeglądarki ignorują
-  constraint. Głosy innych uczestników dochodzące głośnikami nadal
-  mogą być przechwycone — wtedy zalecać udostępnianie samego
-  okna/aplikacji zamiast całego ekranu z dźwiękiem.
+  constraint. `suppressLocalAudioPlayback` celowo pozostało wyłączone —
+  wyciszałoby lokalne głośniki nadawcy. Głosy innych uczestników
+  dochodzące głośnikami nadal mogą być przechwycone — wtedy zalecać
+  udostępnianie samego okna/aplikacji zamiast całego ekranu z dźwiękiem.
 - **Sesja:** udostępnianie i oglądanie liczą się jako aktywność
   (`markAudioActivity`), więc 30-minutowy idle timeout nie rozłącza
   oglądającego prezentację.

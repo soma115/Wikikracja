@@ -998,4 +998,12 @@
 - **Weryfikacja:** testy sprawdzają oba rodzaje edytora, wykluczenie pozostałych pól, pozycję przycisku, wstawianie i limit długości wiadomości.
 - **Spodziewany efekt:** dyktowanie działa w obu interfejsach czatu bez wpływu na formularze ankiet i inne pola aplikacji.
 
+## 2026-12-29: Zamknięcie planu udostępniania ekranu — konsolidacja w dokumentacji
+
+- **Zakres:** `docs/AUDIO.md` (mechanizm jednego nadawcy, `suppressLocalAudioPlayback`, notatka o braku TURN na produkcji) oraz usunięty `docs/postponed/PLAN_UDOSTEPNIANIA_EKRANU.md`. Bez zmian w kodzie.
+- **Przyczyna:** plan został w pełni zrealizowany i wdrożony na produkcję; trwała wiedza architektoniczna miała już swoje miejsce w dokumentacji stałej (`docs/AUDIO.md`, `docs/MEETINGS.md`, `docs/UI_STANDARDS.html` sekcja 21), a zrealizowany plan nie powinien dalej leżeć w katalogu planów.
+- **Co się zmieniło:** do `docs/AUDIO.md` dopisano kontrakt „ostatniego wygrywającego" (do tej pory opisany tylko w `UI_STANDARDS.html` jako zachowanie UI), świadomą rezygnację z `suppressLocalAudioPlayback` oraz notatkę operacyjną, że produkcyjny LiveKit nie ma TURN — przy niespodziewanej blokadzie mediów na sieci komórkowej pierwszym podejrzanym jest symetryczny NAT i remedium to TURN. Wyniki weryfikacji produkcyjnej odnotowane w planie: wdrożenie potwierdzone, test na prawdziwym Androidzie (oglądanie, auto-otwarcie overlayu, ukryty przycisk bez mrygnięcia) zaliczony. Otwarte pozycje wymagające ręcznego domknięcia: iPhone/Safari (oglądanie, a przy iOS ≥ 27 także `getDisplayMedia`) oraz test automatycznego przejęcia transmisji między dwoma kontami na produkcji.
+- **Weryfikacja:** zmiana wyłącznie dokumentacyjna; treść porównana z implementacją w `citizens_list.js` i konfiguracją `livekit.yaml`.
+- **Spodziewany efekt:** repozytorium nie niesie już zrealizowanego planu, a niedomknięte punkty weryfikacji produkcyjnej pozostają zapisane w dzienniku.
+
 {% endraw %}
