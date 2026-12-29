@@ -149,6 +149,11 @@ self.onmessage = async ({ data }) => {
             Boolean(config?.contains(node));
     }
 
+    function showSurveyDescriptionControl() {
+        const field = getConfig()?.querySelector('.tw-richtext-input[contenteditable="true"]');
+        if (isEditableField(field)) showControl(field);
+    }
+
     function wordsText(words) {
         return (words || []).map((word, index) =>
             `${index && !word.join ? ' ' : ''}${word.text || ''}`
@@ -212,6 +217,10 @@ self.onmessage = async ({ data }) => {
 
     function scheduleHide() {
         clearTimeout(hideTimer);
+        if (getConfig()) {
+            showSurveyDescriptionControl();
+            return;
+        }
         hideTimer = setTimeout(() => {
             if (!busy && !control.matches(':focus') && !isEditableField(document.activeElement)) {
                 control.classList.add('tw-d-none');
@@ -568,13 +577,12 @@ registerProcessor('wk-tinyasr-resampler', P);`], { type: 'text/javascript' }));
     document.addEventListener('wk:page-content-loaded', () => {
         if (busy && !getConfig()?.contains(activeField)) stopDictation();
         if (isEditableField(document.activeElement)) showControl(document.activeElement);
-        else {
-            scheduleHide();
-        }
+        else scheduleHide();
     });
     document.addEventListener('visibilitychange', () => {
         if (document.hidden && busy) stopDictation();
     });
 
+    showSurveyDescriptionControl();
     window.WikikracjaDictation = { isEditableField, wordsText, applyEvents, insertText };
 })();

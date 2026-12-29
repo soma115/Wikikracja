@@ -37,6 +37,9 @@ describe('survey description TinyASR dictation', () => {
         expect(isEditableField(text)).toBe(false);
         expect(isEditableField(textarea)).toBe(false);
         expect(isEditableField(contenteditable)).toBe(false);
+        const control = document.querySelector('.tw-dictation-control');
+        expect(control).not.toBeNull();
+        expect(control.classList.contains('tw-d-none')).toBe(false);
         expect(isEditableField(search)).toBe(false);
         expect(isEditableField(password)).toBe(false);
         expect(isEditableField(secret)).toBe(false);
