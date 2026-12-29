@@ -178,10 +178,11 @@ self.onmessage = async ({ data }) => {
         control = document.createElement('button');
         control.type = 'button';
         control.className = 'tw-btn tw-btn-secondary tw-dictation-control';
+        control.hidden = true;
         control.setAttribute('aria-label', labels.startTitle);
         control.setAttribute('aria-pressed', 'false');
         control.title = labels.startTitle;
-        control.innerHTML = '<i class="fas fa-microphone" aria-hidden="true"></i><span></span>';
+        control.innerHTML = '<i class="fas fa-microphone" aria-hidden="true"></i><span class="tw-sr-only"></span>';
         control.querySelector('span').textContent = labels.start;
         control.addEventListener('pointerdown', event => {
             if (event.pointerType === 'mouse') event.preventDefault();
@@ -194,12 +195,12 @@ self.onmessage = async ({ data }) => {
     function positionControl() {
         if (!control || !focusedField?.isConnected) return;
         const rect = focusedField.getBoundingClientRect();
-        const width = control.offsetWidth || 116;
-        const height = control.offsetHeight || 36;
-        const left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.right - width));
-        const top = rect.top > height + 8 ? rect.top - height - 6 : rect.bottom + 6;
+        const size = control.offsetWidth || 40;
+        const inset = 8;
+        const left = Math.max(8, Math.min(window.innerWidth - size - 8, rect.right - size - inset));
+        const top = Math.max(8, Math.min(window.innerHeight - size - 8, rect.top + inset));
         control.style.setProperty('--tw-dictation-left', `${left}px`);
-        control.style.setProperty('--tw-dictation-top', `${Math.max(8, Math.min(window.innerHeight - height - 8, top))}px`);
+        control.style.setProperty('--tw-dictation-top', `${top}px`);
     }
 
     function showControl(field) {
@@ -211,7 +212,7 @@ self.onmessage = async ({ data }) => {
             busy
         );
         focusedField = field;
-        control.classList.remove('tw-d-none');
+        control.hidden = false;
         positionControl();
     }
 
@@ -223,7 +224,7 @@ self.onmessage = async ({ data }) => {
         }
         hideTimer = setTimeout(() => {
             if (!busy && !control.matches(':focus') && !isEditableField(document.activeElement)) {
-                control.classList.add('tw-d-none');
+                control.hidden = true;
                 focusedField = null;
             }
         }, 180);

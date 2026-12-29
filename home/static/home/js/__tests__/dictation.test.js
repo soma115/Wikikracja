@@ -12,6 +12,9 @@ describe('survey description TinyASR dictation', () => {
         config.dataset.surveyDescriptionDictation = '';
         config.dataset.maxLength = '3000';
         config.innerHTML = '<div id="id_description" class="tw-richtext-input" contenteditable="true"></div>';
+        config.querySelector('#id_description').getBoundingClientRect = () => ({
+            left: 10, top: 20, right: 510, bottom: 120
+        });
         document.body.appendChild(config);
         new Function(fs.readFileSync(MODULE_PATH, 'utf8'))();
     });
@@ -39,7 +42,9 @@ describe('survey description TinyASR dictation', () => {
         expect(isEditableField(contenteditable)).toBe(false);
         const control = document.querySelector('.tw-dictation-control');
         expect(control).not.toBeNull();
-        expect(control.classList.contains('tw-d-none')).toBe(false);
+        expect(control.hidden).toBe(false);
+        expect(control.style.getPropertyValue('--tw-dictation-left')).toBe('462px');
+        expect(control.style.getPropertyValue('--tw-dictation-top')).toBe('28px');
         expect(isEditableField(search)).toBe(false);
         expect(isEditableField(password)).toBe(false);
         expect(isEditableField(secret)).toBe(false);

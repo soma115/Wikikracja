@@ -988,5 +988,6 @@
 - **Uzasadnienie:** użytkownik zawęził próbę do jednego pola — treści ankiety — przed ewentualnym szerszym udostępnieniem.
 - **Weryfikacja:** testy Jest, build CSS, regression scan, UI guard i testy formularza ankiety; realne rozpoznawanie wymaga HTTPS/localhost, zgody na mikrofon oraz pobrania modelu (~35 MB).
 - **Spodziewany efekt:** można sprawdzić działanie TinyASR w kontrolowanym miejscu bez dodawania dyktowania do czatu i innych pól.
+- **Doprecyzowanie UI:** kontrolka jest stale widoczna jako okrągły przycisk z ikoną mikrofonu w prawym górnym rogu pola opisu; odsunięto tekst, aby nie kolidował z przyciskiem.
 
 {% endraw %}
