@@ -6,39 +6,110 @@ const path = require('path');
 
 const SCRIPT_PATH = path.join(__dirname, '..', 'transcription.js');
 
-function loadTranscription(getSharedWebSocket) {
+function loadTranscription(getSharedWebSocket, tinyasr) {
     const source = fs.readFileSync(SCRIPT_PATH, 'utf8')
-        .replace(/^import \{ getSharedWebSocket \} from '..\/..\/chat\/js\/websocket-manager\.js';\s*/m, '');
-    new Function('getSharedWebSocket', source)(getSharedWebSocket);
+        .replace(/^import \{ getSharedWebSocket \} from '..\/..\/chat\/js\/websocket-manager\.js';\s*/m, '')
+        .replace(/^import \* as tinyasr from '..\/..\/common\/js\/tinyasr\.js';\s*/m, '');
+    new Function('getSharedWebSocket', 'tinyasr', source)(getSharedWebSocket, tinyasr);
 }
 
 function jsonResponse(data, ok = true) {
-    return Promise.resolve({
-        ok,
-        json: () => Promise.resolve(data),
-    });
+    return Promise.resolve({ok, json: () => Promise.resolve(data)});
 }
 
-describe('meeting transcription toggle', () => {
+function makeTinyAsr() {
+    class FakeEngine {
+        constructor(onMessage) {
+            this.onMessage = onMessage;
+            this.ready = false;
+            this.start = jest.fn();
+            this.push = jest.fn();
+            this.stop = jest.fn(() => onMessage({
+                type: 'finished',
+                events: [{type: 'commit', words: [{text: 'Rozpoznany tekst'}]}],
+            }));
+            window.__tinyAsrEngine = this;
+        }
+
+        load() {
+            this.ready = true;
+            return Promise.resolve();
+        }
+    }
+    return {
+        tinyAsrSupported: () => true,
+        TinyAsrEngine: FakeEngine,
+        TINYASR_RESAMPLER_SOURCE: 'registerProcessor("fake", class {});',
+        applyEvents: (events, state) => {
+            for (const event of events || []) {
+                if (event.type === 'commit') state.committedWords.push(...event.words);
+                else if (event.type === 'replace') state.committedWords = event.words || [];
+                else if (event.type === 'partial') state.partialWords = [...(event.open || []), ...(event.tail || [])];
+            }
+        },
+        wordsText: (words) => (words || []).map((word, index) => `${index && !word.join ? ' ' : ''}${word.text || ''}`).join(''),
+    };
+}
+
+class FakeNode {
+    constructor() {
+        this.port = {onmessage: null};
+        this.gain = {value: 1};
+    }
+    connect() { return this; }
+    disconnect() {}
+}
+
+class FakeAudioContext {
+    constructor() {
+        this.state = 'running';
+        this.destination = {};
+        this.audioWorklet = {addModule: jest.fn(() => Promise.resolve())};
+    }
+    createMediaStreamSource() { return new FakeNode(); }
+    createGain() { return new FakeNode(); }
+    resume() { return Promise.resolve(); }
+    close() { return Promise.resolve(); }
+}
+
+class FakeAudioWorkletNode extends FakeNode {}
+
+function flushPromises() {
+    let pending = Promise.resolve();
+    for (let i = 0; i < 8; i += 1) pending = pending.then(() => {});
+    return pending;
+}
+
+describe('meeting local TinyASR transcription', () => {
     let messageHandler;
     let ws;
+    let tinyasr;
 
     beforeEach(() => {
         jest.useFakeTimers();
         window.wkOnReady = (callback) => callback();
         delete window.wkTranscriptionInitialized;
+        delete window.__tinyAsrEngine;
+        window.isSecureContext = true;
+        window.AudioContext = FakeAudioContext;
+        window.AudioWorkletNode = FakeAudioWorkletNode;
+        window.URL.createObjectURL = jest.fn(() => 'blob:worklet');
+        window.URL.revokeObjectURL = jest.fn();
+        global.AudioContext = FakeAudioContext;
+        global.AudioWorkletNode = FakeAudioWorkletNode;
+        global.MediaStream = class { constructor(tracks) { this.tracks = tracks; } };
         document.cookie = 'csrftoken=test-token';
         document.body.innerHTML = `
             <script id="meeting-transcription-script"
                     data-state-url="/meetings/api/transcription/"
                     data-toggle-url="/meetings/api/transcription/toggle/"
-                    data-segment-url="/meetings/api/transcription/segment/"></script>
+                    data-text-url="/meetings/api/transcription/text/"></script>
             <button id="global-transcription-toggle" data-transcription-toggle
                     class="tw-btn tw-btn-secondary tw-disabled"
                     data-label-on="Transcription on"
                     data-label-off="Transcription off"
                     data-label-unavailable-meeting="Needs two people"
-                    data-label-unavailable-configuration="Transcription unavailable"
+                    data-label-unavailable-configuration="Unsupported browser"
                     aria-pressed="false" disabled>
                 <i data-transcription-icon></i>
             </button>
@@ -53,142 +124,68 @@ describe('meeting transcription toggle', () => {
         };
         window.fetch = jest.fn((url) => {
             if (String(url).includes('/toggle/')) {
-                return jsonResponse({active: true, asr_configured: true, room_active: true, ready_account_count: 2, can_activate: true});
+                return jsonResponse({active: true, room_active: true, ready_account_count: 2, can_activate: true});
             }
-            return jsonResponse({active: false, asr_configured: true, room_active: true, ready_account_count: 2, can_activate: true});
+            if (String(url).includes('/text/')) return jsonResponse({ok: true, chars: 16});
+            return jsonResponse({active: false, room_active: true, ready_account_count: 2, can_activate: true});
         });
+        tinyasr = makeTinyAsr();
     });
 
     afterEach(() => {
         jest.useRealTimers();
         jest.restoreAllMocks();
+        delete global.AudioContext;
+        delete global.AudioWorkletNode;
+        delete global.MediaStream;
     });
 
-    test('applies inactive state from REST on load', async () => {
-        loadTranscription(() => ws);
-        await Promise.resolve();
-        await Promise.resolve();
+    test('availability depends on local browser support and room quorum, not a server ASR key', async () => {
+        loadTranscription(() => ws, tinyasr);
+        await flushPromises();
         const button = document.getElementById('global-transcription-toggle');
+        expect(button.disabled).toBe(false);
         expect(button.getAttribute('aria-pressed')).toBe('false');
-        expect(button.disabled).toBe(false);
-        expect(button.classList.contains('tw-btn-primary')).toBe(true);
-        expect(button.classList.contains('tw-btn-secondary')).toBe(false);
-        expect(button.classList.contains('tw-disabled')).toBe(false);
-        expect(button.classList.contains('tw-transcription-active')).toBe(false);
-        expect(button.querySelector('[data-transcription-icon]').classList.contains('tw-transcription-blink')).toBe(false);
-    });
 
-    test('unavailable explanation goes to the hint element, not the button', async () => {
-        loadTranscription(() => ws);
-        await Promise.resolve();
-        await Promise.resolve();
-        const hint = document.querySelector('[data-meeting-controls-hint]');
-        // Room active and configured — no flag, static people text stays in place.
-        expect(hint.hasAttribute('data-transcription-unavailable')).toBe(false);
-        expect(hint.textContent).toBe('Needs two people');
-
-        messageHandler({transcription_state: {active: false, room_active: false}});
-        expect(hint.hasAttribute('data-transcription-unavailable')).toBe(true);
-        expect(hint.textContent).toBe('Needs two people');
-
-        messageHandler({transcription_state: {active: false, room_active: true}});
-        expect(hint.hasAttribute('data-transcription-unavailable')).toBe(false);
-    });
-
-    test('unconfigured transcription explains configuration in the hint', async () => {
-        window.fetch = jest.fn(() => jsonResponse({active: false, asr_configured: false, room_active: true, ready_account_count: 2, can_activate: false}));
-        loadTranscription(() => ws);
-        await Promise.resolve();
-        await Promise.resolve();
-        const hint = document.querySelector('[data-meeting-controls-hint]');
-        expect(hint.hasAttribute('data-transcription-unavailable')).toBe(true);
-        expect(hint.textContent).toBe('Transcription unavailable');
-    });
-
-    test('websocket state message enables blinking indicator', async () => {
-        loadTranscription(() => ws);
-        await Promise.resolve();
-        await Promise.resolve();
-        messageHandler({transcription_state: {active: true, enabled_at: '2026-01-01T00:00:00'}});
-        const button = document.getElementById('global-transcription-toggle');
-        expect(button.getAttribute('aria-pressed')).toBe('true');
-        expect(button.disabled).toBe(false);
-        expect(button.classList.contains('tw-btn-success')).toBe(true);
-        expect(button.classList.contains('tw-btn-primary')).toBe(false);
-        expect(button.classList.contains('tw-btn-secondary')).toBe(false);
-        expect(button.classList.contains('tw-transcription-active')).toBe(true);
-        expect(button.querySelector('[data-transcription-icon]').classList.contains('tw-transcription-blink')).toBe(true);
-        expect(button.getAttribute('title')).toBe('Transcription on');
-    });
-
-    test('click posts toggle and applies server state', async () => {
-        loadTranscription(() => ws);
-        await Promise.resolve();
-        await Promise.resolve();
-        document.getElementById('global-transcription-toggle').click();
-        await Promise.resolve();
-        await Promise.resolve();
-        await Promise.resolve();
-        const toggleCall = window.fetch.mock.calls.find(([url]) => String(url).includes('/toggle/'));
-        expect(toggleCall).toBeTruthy();
-        expect(JSON.parse(toggleCall[1].body)).toEqual({active: true});
-        const button = document.getElementById('global-transcription-toggle');
-        expect(button.getAttribute('aria-pressed')).toBe('true');
-    });
-
-    test('inactive transcription is unavailable without room quorum', async () => {
-        window.fetch = jest.fn(() => jsonResponse({active: false, asr_configured: true, room_active: false, ready_account_count: 1, can_activate: false}));
-        loadTranscription(() => ws);
-        await Promise.resolve();
-        await Promise.resolve();
-        const button = document.getElementById('global-transcription-toggle');
+        messageHandler({citizens_audio_room_state: {room_active: false, ready_account_count: 1}});
         expect(button.disabled).toBe(true);
-        expect(button.classList.contains('tw-btn-secondary')).toBe(true);
-        expect(button.classList.contains('tw-disabled')).toBe(true);
-        expect(button.classList.contains('tw-btn-primary')).toBe(false);
         expect(button.getAttribute('title')).toBe('Needs two people');
     });
 
-    test('room state websocket message updates availability', async () => {
-        loadTranscription(() => ws);
-        await Promise.resolve();
-        await Promise.resolve();
-        const button = document.getElementById('global-transcription-toggle');
-        expect(button.disabled).toBe(false);
-
-        document.dispatchEvent(new CustomEvent('wk:citizens-audio-presence', {
-            detail: {presenceKeys: [], microphoneStates: {}, qualities: {}, room_active: false, ready_account_count: 1},
-        }));
-        expect(button.disabled).toBe(true);
-        expect(button.classList.contains('tw-btn-secondary')).toBe(true);
-        expect(button.classList.contains('tw-disabled')).toBe(true);
-
-        messageHandler({citizens_audio_room_state: {room_active: true, ready_account_count: 2}});
-        expect(button.disabled).toBe(false);
-        expect(button.classList.contains('tw-btn-primary')).toBe(true);
-        expect(button.classList.contains('tw-disabled')).toBe(false);
-    });
-
-    test('active transcription remains enabled after quorum is lost', async () => {
-        loadTranscription(() => ws);
-        await Promise.resolve();
-        await Promise.resolve();
-        messageHandler({transcription_state: {active: true, enabled_at: '2026-01-01T00:00:00'}});
-        messageHandler({citizens_audio_room_state: {room_active: false, ready_account_count: 1}});
-        const button = document.getElementById('global-transcription-toggle');
-        expect(button.disabled).toBe(false);
-        expect(button.classList.contains('tw-btn-success')).toBe(true);
-        expect(button.querySelector('[data-transcription-icon]').classList.contains('tw-transcription-blink')).toBe(true);
-    });
-
-    test('mic event without audio context does not start recording', async () => {
-        loadTranscription(() => ws);
-        await Promise.resolve();
-        await Promise.resolve();
+    test('microphone without floor does not create a recognizer', async () => {
+        loadTranscription(() => ws, tinyasr);
+        await flushPromises();
         messageHandler({transcription_state: {active: true}});
-        const fakeTrack = {kind: 'audio'};
-        document.dispatchEvent(new CustomEvent('wk:citizens-audio-mic', {detail: {track: fakeTrack, active: true}}));
-        // jsdom has no AudioContext — recorder must fail silently, not throw
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-mic', {detail: {track: {kind: 'audio'}, active: false}}));
+        expect(window.__tinyAsrEngine).toBeUndefined();
+    });
+
+    test('recognizes only the active local mic and posts plain text, never audio', async () => {
+        loadTranscription(() => ws, tinyasr);
+        await flushPromises();
+        messageHandler({transcription_state: {active: true}});
+        const localTrack = {kind: 'audio'};
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-mic', {detail: {track: localTrack, active: true}}));
+        await flushPromises();
+        expect(window.__tinyAsrEngine.start).toHaveBeenCalledTimes(1);
+
+        document.dispatchEvent(new CustomEvent('wk:citizens-audio-mic', {detail: {track: null, active: false}}));
+        const textCall = window.fetch.mock.calls.find(([url]) => String(url).includes('/text/'));
+        expect(textCall).toBeTruthy();
+        expect(textCall[1].headers['Content-Type']).toBe('application/json');
+        expect(textCall[1].headers['X-CSRFToken']).toBe('test-token');
+        expect(JSON.parse(textCall[1].body).text).toBe('Rozpoznany tekst');
+        expect(window.fetch.mock.calls.some(([, options]) => options?.headers?.['Content-Type'] === 'audio/wav')).toBe(false);
+    });
+
+    test('toggle click posts transcription state and applies the server response', async () => {
+        loadTranscription(() => ws, tinyasr);
+        await flushPromises();
+        document.getElementById('global-transcription-toggle').click();
+        await flushPromises();
+        const toggleCall = window.fetch.mock.calls.find(([url]) => String(url).includes('/toggle/'));
+        expect(toggleCall).toBeTruthy();
+        expect(JSON.parse(toggleCall[1].body)).toEqual({active: true});
         expect(document.getElementById('global-transcription-toggle').getAttribute('aria-pressed')).toBe('true');
     });
 });

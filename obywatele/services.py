@@ -293,6 +293,10 @@ def update_citizens_audio_floor(room_name, session_id, user_id, presence_key, sp
                 return {**_public_audio_floor_state(state, now), 'granted': False}
             state = {'presence_key': presence_key, 'user_id': user_id, 'expires_at': now + AUDIO_FLOOR_GRACE_SECONDS, 'updated_at': now}
             cache.set(cache_key, state, timeout=AUDIO_FLOOR_STATE_TTL_SECONDS)
+            # Companion record of recent ownership: the public floor state is
+            # cleared on release, but transcription finalization trails the
+            # last heartbeat, so receivers need a short ownership memory.
+            cache.set(f'{cache_key}:last-owner', {'user_id': user_id, 'held_until': state['expires_at']}, timeout=AUDIO_FLOOR_STATE_TTL_SECONDS)
             granted = True
         elif current_key == presence_key:
             state = {'presence_key': '', 'user_id': None, 'expires_at': 0, 'updated_at': now}
@@ -305,6 +309,39 @@ def update_citizens_audio_floor(room_name, session_id, user_id, presence_key, sp
                 cache.delete(lock_key)
         except Exception:
             pass
+
+
+def citizens_audio_user_holds_floor(room_name, user_id, grace_seconds=0):
+    """True when the user holds the floor now, or held it within grace_seconds.
+
+    Recognition finalization trails the last floor heartbeat (audio keeps
+    flowing for a moment after the speaker falls silent), so callers that
+    validate trailing results pass a grace window; the default is strict
+    active ownership.
+    """
+    if not room_name:
+        return False
+    now = time.time()
+    state = cache.get(_audio_floor_key(room_name))
+    if isinstance(state, dict):
+        try:
+            expires_at = float(state.get('expires_at', 0))
+        except (TypeError, ValueError):
+            expires_at = 0
+        if state.get('user_id') == user_id and state.get('presence_key') and expires_at > now:
+            return True
+        if state.get('presence_key') and expires_at > now:
+            return False
+    if grace_seconds <= 0:
+        return False
+    last = cache.get(f'{_audio_floor_key(room_name)}:last-owner')
+    if not isinstance(last, dict):
+        return False
+    try:
+        held_until = float(last.get('held_until', 0))
+    except (TypeError, ValueError):
+        return False
+    return last.get('user_id') == user_id and held_until + grace_seconds > now
 
 
 def _audio_ownership_key(room_name, user_id):

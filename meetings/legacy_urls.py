@@ -4,4 +4,4 @@ from django.urls import path
 
 from . import views
 
-urlpatterns = [path('', views.transcription_state), path('toggle/', views.transcription_toggle), path('segment/', views.transcription_segment)]
+urlpatterns = [path('', views.transcription_state), path('toggle/', views.transcription_toggle), path('text/', views.transcription_text)]

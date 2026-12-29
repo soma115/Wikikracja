@@ -224,13 +224,12 @@ Kanoniczne adresy po przeniesieniu:
 
 - `/meetings/api/transcription/`
 - `/meetings/api/transcription/toggle/`
-- `/meetings/api/transcription/segment/`
+- `/meetings/api/transcription/text/` — JSON tekstu rozpoznanego lokalnie przez TinyASR; serwer sprawdza posiadanie floor.
 
-Przez jedno wydanie zachowujemy `/chat/api/transcription/...` jako cienkie aliasy, żeby otwarte zakładki nie zepsuły się podczas deploymentu — **zrealizowane** w `meetings/legacy_urls.py` (trasy bez namespace, do usunięcia po jednym wydaniu). Bez zmian zostają:
+Przez jedno wydanie zachowujemy `/chat/api/transcription/...` jako cienkie aliasy, żeby otwarte zakładki nie zepsuły się podczas deploymentu — **zrealizowane** w `meetings/legacy_urls.py` (trasy bez namespace; stare audio `/segment/` usunięte, został alias tekstu). Bez zmian zostają:
 
 - websocketowy komunikat `transcription_state`;
 - cache keys `meeting_transcription:*`;
-- katalog segmentów `media/transkrypcje/`;
 - nazwa command `analyze_transcription` i harmonogram schedulera.
 
 ### 5.4 Czat

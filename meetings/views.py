@@ -1,17 +1,23 @@
 import json
 import logging
+import math
 from datetime import datetime as dt_datetime
 from datetime import timezone as dt_timezone
 
 from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest, JsonResponse
 from django.shortcuts import render
+from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
 from meetings.services import transcription as transcription_service
-from obywatele.services import citizens_audio_room_name, peek_citizens_audio_state
+from obywatele.services import citizens_audio_room_name, citizens_audio_user_holds_floor, peek_citizens_audio_state
 
 log = logging.getLogger(__name__)
+
+# Speech recognition finalizes moments after the speaker releases the floor,
+# so text is accepted from whoever held the floor within this trailing window.
+FLOOR_TRANSCRIPTION_GRACE_SECONDS = 30
 
 
 def _transcription_availability():
@@ -22,7 +28,7 @@ def _transcription_availability():
         log.warning('Could not retrieve citizens audio readiness for transcription.', exc_info=True)
         room_state = {}
     room_active = bool(room_state.get('room_active'))
-    return {'room_active': room_active, 'ready_account_count': int(room_state.get('ready_account_count', 0) or 0), 'can_activate': transcription_service.asr_configured() and room_active}
+    return {'room_active': room_active, 'ready_account_count': int(room_state.get('ready_account_count', 0) or 0), 'can_activate': room_active}
 
 
 def _transcription_response_state(state=None):
@@ -33,6 +39,7 @@ def _transcription_response_state(state=None):
 @require_http_methods(['GET'])
 def transcription_state(request: HttpRequest):
     """Current meeting-transcription state for the topbar toggle."""
+    transcription_service.auto_disable_if_silent(request.user)
     return JsonResponse(_transcription_response_state())
 
 
@@ -42,7 +49,7 @@ def transcription_toggle(request: HttpRequest):
     """Global on/off switch for meeting transcription; any logged-in user may toggle."""
     try:
         payload = json.loads(request.body or b'{}')
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, UnicodeDecodeError):
         return JsonResponse({'error': 'invalid_json'}, status=400)
     active = payload.get('active')
     if not isinstance(active, bool):
@@ -57,50 +64,59 @@ def transcription_toggle(request: HttpRequest):
 
 @login_required
 @require_http_methods(['POST'])
-def transcription_segment(request: HttpRequest):
-    """Accept one WAV audio segment, transcribe it and append to the daily document."""
+def transcription_text(request: HttpRequest):
+    """Accept locally-recognized speech text and append it to the daily document.
+
+    The audio is recognized on-device (TinyASR) and never uploaded. Text is
+    only accepted while the sender holds the meeting floor — or moments after
+    losing it, because recognition finalization trails the floor heartbeat.
+    """
     if transcription_service.silence_exceeded():
         transcription_service.set_active(False, request.user, auto=True)
         return JsonResponse({'error': 'inactive'}, status=409)
-    if not transcription_service.accepts_segments():
-        log.info('Transcription segment rejected as inactive (user %s)', request.user.pk)
+    if not transcription_service.accepts_entries():
+        log.info('Transcription text rejected as inactive (user %s)', request.user.pk)
         return JsonResponse({'error': 'inactive'}, status=409)
-    if not transcription_service.asr_configured():
-        log.warning('Transcription segment rejected: ASR not configured')
-        return JsonResponse({'error': 'asr_not_configured'}, status=503)
 
     try:
         content_length = int(request.META.get('CONTENT_LENGTH') or 0)
     except ValueError:
         content_length = 0
-    if content_length <= 0 or content_length > transcription_service.MAX_SEGMENT_BYTES + 1024:
-        log.warning('Transcription segment rejected: invalid size %s', content_length)
-        return JsonResponse({'error': 'invalid_size'}, status=400)
-    if not request.body:
-        return JsonResponse({'error': 'empty'}, status=400)
+    if content_length > transcription_service.MAX_TEXT_CHARS * 4 + 512:
+        return JsonResponse({'error': 'text_too_long'}, status=400)
 
-    session_id = (request.POST.get('session_id') or request.GET.get('session_id') or '')[:64]
     try:
-        seq = int(request.POST.get('seq') or request.GET.get('seq') or 0)
-    except (TypeError, ValueError):
-        return JsonResponse({'error': 'invalid_seq'}, status=400)
-    if seq < 0 or seq > 100000:
-        return JsonResponse({'error': 'invalid_seq'}, status=400)
+        payload = json.loads(request.body or b'{}')
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({'error': 'invalid_json'}, status=400)
+    if not isinstance(payload, dict):
+        return JsonResponse({'error': 'invalid_json'}, status=400)
+    text = payload.get('text')
+    if not isinstance(text, str) or not text.strip():
+        return JsonResponse({'error': 'empty_text'}, status=400)
+    text = text.strip()
+    if len(text) > transcription_service.MAX_TEXT_CHARS:
+        return JsonResponse({'error': 'text_too_long'}, status=400)
+
+    when = None
     try:
-        recorded_at = float(request.POST.get('ts') or request.GET.get('ts') or 0) or None
+        recorded_at = float(payload.get('ts') or 0) or None
     except (TypeError, ValueError):
         recorded_at = None
-    if recorded_at is not None:
-        recorded_at = dt_datetime.fromtimestamp(recorded_at, tz=dt_timezone.utc)
+    if recorded_at is not None and math.isfinite(recorded_at):
+        # The timestamp only labels the entry; clamp nonsense instead of
+        # rejecting a legitimate utterance with a skewed client clock.
+        now = timezone.now()
+        if abs(now.timestamp() - recorded_at) <= 24 * 3600:
+            when = dt_datetime.fromtimestamp(recorded_at, tz=dt_timezone.utc)
 
-    path = transcription_service.save_segment(request.user, session_id, seq, request.body)
-    log.info('Transcription segment received: user=%s seq=%s bytes=%s', request.user.pk, seq, len(request.body))
-    try:
-        text = transcription_service.process_segment(request.user, path, recorded_at=recorded_at)
-    except Exception:
-        log.exception('Meeting transcription failed for user %s segment %s', request.user.pk, path.name)
-        return JsonResponse({'error': 'transcription_failed'}, status=502)
-    log.info('Transcription segment done: user=%s seq=%s chars=%s', request.user.pk, seq, len(text))
+    room_name = citizens_audio_room_name()
+    if not room_name or not citizens_audio_user_holds_floor(room_name, request.user.pk, grace_seconds=FLOOR_TRANSCRIPTION_GRACE_SECONDS):
+        log.info('Transcription text rejected: user %s does not hold the floor', request.user.pk)
+        return JsonResponse({'error': 'floor_required'}, status=409)
+
+    transcription_service.append_transcript_text(request.user, text, when=when)
+    log.info('Transcription text appended: user=%s chars=%s', request.user.pk, len(text))
     return JsonResponse({'ok': True, 'chars': len(text)})
 
 

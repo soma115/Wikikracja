@@ -92,7 +92,7 @@
   <script id="meeting-transcription-script" src="{% static 'meetings/js/transcription.js' %}" type="module"
           data-state-url="{% url 'meetings:transcription_state' %}"
           data-toggle-url="{% url 'meetings:transcription_toggle' %}"
-          data-segment-url="{% url 'meetings:transcription_segment' %}"></script>
+          data-text-url="{% url 'meetings:transcription_text' %}"></script>
 
   {% block extra_css %}{% endblock %}
 </head>

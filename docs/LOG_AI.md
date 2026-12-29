@@ -1006,4 +1006,12 @@
 - **Weryfikacja:** zmiana wyłącznie dokumentacyjna; treść porównana z implementacją w `citizens_list.js` i konfiguracją `livekit.yaml`.
 - **Spodziewany efekt:** repozytorium nie niesie już zrealizowanego planu, a niedomknięte punkty weryfikacji produkcyjnej pozostają zapisane w dzienniku.
 
+## 2026-12-29: Lokalna transkrypcja spotkań przez TinyASR
+
+- **Zakres:** współdzielony silnik TinyASR, dyktowanie czatu, transkrypcja spotkań, endpoint tekstowy chroniony stanem floor, testy oraz dokumentacja `MEETINGS`, `AUDIO` i UI.
+- **Co się zmienia:** audio mikrofonu jest rozpoznawane w przeglądarce uczestnika, który ma floor. Klient nie wysyła dodatkowego audio do endpointu transkrypcji (zwykła publikacja LiveKit pozostaje bez zmian), przesyła wyłącznie finalny tekst, a serwer porównuje uwierzytelnione konto ze stanem floor i nie dopisuje wypowiedzi osoby bez prawa głosu ani gdy floor przejął ktoś inny. WAV i serwerowe połączenia z ElevenLabs/NVIDIA są usuwane z przepływu transkrypcji spotkań.
+- **Uzasadnienie:** zachowanie local-first przy jednoczesnym zapisaniu transkrypcji we wspólnym dziennym dokumencie spotkania.
+- **Weryfikacja:** testy backendowe floor/text, testy Jest dla spotkań i czatu, regression scan, Django checks i architektura; pełny przepływ modelu wymaga praktycznego testu mikrofonu na HTTPS.
+- **Spodziewany efekt:** spotkanie zachowuje wspólny dokument transkrypcji, a transkrypcja nie tworzy osobnego uploadu dźwięku.
+
 {% endraw %}

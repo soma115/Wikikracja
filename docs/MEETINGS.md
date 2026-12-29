@@ -88,6 +88,30 @@ się w jedną kolumnę, a czat renderuje na pełnej szerokości pod kartami.
 - **Prezentacja:** cztery stany ikony mikrofonu i wyróżnienie mówcy —
   udokumentowane w `docs/UI_STANDARDS.html` sekcja 23.
 
+## Lokalna transkrypcja spotkania
+
+- Rozpoznawanie działa w przeglądarce przez TinyASR/WASM i polski model; przy
+  pierwszym użyciu pobierane jest około 35 MB artefaktów, potem przeglądarka
+  może używać Cache API. Wymagany jest bezpieczny kontekst (HTTPS albo
+  localhost), WebAssembly i AudioWorklet.
+- Model dostaje wyłącznie ścieżkę mikrofonu lokalnego użytkownika. Klient
+  `citizens_list.js` udostępnia ją modułowi Meetings tylko wtedy, gdy użytkownik
+  ma floor; przy utracie floor, wyciszeniu lub rozłączeniu rozpoznawanie jest
+  zatrzymywane. Zdalne ścieżki LiveKit nie są źródłem transkrypcji.
+- Audio nie jest dodatkowo wysyłane do endpointu transkrypcji ani zapisywane
+  jako segment WAV; zwykły strumień rozmowy LiveKit pozostaje bez zmian. Do
+  `POST /meetings/api/transcription/text/` trafia wyłącznie tekst. Serwer
+  sprawdza własny stan floor (konto + ważność lease) przed dopisaniem wpisu do
+  dziennego dokumentu, odrzuca wypowiedź użytkownika bez floor lub po przejęciu
+  floor przez inną osobę i pomija puste wyniki.
+- Tekst jest kończony i wysyłany przy segmentacji około 30 s oraz przy końcu
+  posiadania floor. Serwer przyjmuje spóźnione domknięcie przez krótki okres
+  po zwolnieniu floor, aby nie zgubić ostatniej wypowiedzi; aktualny floor innej
+  osoby zawsze blokuje taki wpis.
+- TinyASR i model Telegrama są przypięte do wersji upstream; użyty TinyASR jest
+  na Apache-2.0, a Silero VAD na MIT. Implementacja rozpoznawania i pobierania
+  jest współdzielona z dyktowaniem czatu (`common/js/tinyasr.js`).
+
 ## Rozdziały tematów w transkrypcji
 
 Zmiana tematu podczas aktywnej transkrypcji dopisuje do dziennego

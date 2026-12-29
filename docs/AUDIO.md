@@ -517,84 +517,49 @@ do wyboru konkretnego urządzenia wejściowego.
 
 ## Transkrypcja spotkań
 
-Globalny przełącznik transkrypcji głosu rozmowy grupowej znajduje się na
-stronie modułu Meetings (`/meetings/`, `#global-transcription-toggle`,
-ikona `fa-closed-captioning`). Każdy zalogowany użytkownik może go
-włączyć i wyłączyć — stan jest wspólny dla wszystkich i miga przyciskiem
-każdemu zalogowanemu, póki transkrypcja jest aktywna. Włączenie wymaga
-jednak skonfigurowanego ASR i aktywnego pokoju (`room_active`, czyli co
-najmniej dwóch unikalnych gotowych kont); wyłączenie jest zawsze
-możliwe. Miganie oznacza „transkrypcja jest włączona", nie „w tej chwili
-ktoś mówi". Jeżeli kworum zniknie po włączeniu, transkrypcja pozostaje
-włączona do ręcznego wyłączenia albo auto-wyłączenia po ciszy. Szary
-przycisk oznacza brak możliwości włączenia, niebieski — dostępny start,
-zielony — aktywną transkrypcję. Kontroler `transcription.js` jest
-globalny i niezależny od DOM strony: wiąże się z przyciskiem przez
-delegację kliknięć na document i synchronizuje stan przy każdej zmianie
-zawartości body, więc działa identycznie niezależnie od tego, gdzie
-przycisk jest zamontowany.
+Globalny przełącznik transkrypcji znajduje się w module Meetings
+(`/meetings/`). Każdy zalogowany użytkownik może go włączyć lub wyłączyć;
+stan jest wspólny i broadcastowany przez `/chat/stream/` jako
+`transcription_state`. Włączenie wymaga aktywnego pokoju (`room_active`, co
+najmniej dwóch unikalnych gotowych kont); wyłączenie jest zawsze możliwe.
+Aktywna transkrypcja pozostaje włączona po utracie quorum, aż do ręcznego
+wyłączenia albo automatycznego wyłączenia po 10 minutach ciszy. Klient
+odświeża stan co 30 s, więc auto-wyłączenie działa również wtedy, gdy nikt
+nie ma właśnie floor i nie wysyła rozpoznanego tekstu.
 
-- **Stan:** Redis (cache `meeting_transcription:state`), broadcast przez
-  `/chat/stream/` jako `transcription_state`; pełny stan (w tym
-  `asr_configured`, `room_active`, `ready_account_count` i
-  `can_activate`) pobierany też przez `GET /meetings/api/transcription/`.
-  Klient aktualizuje `room_active` z websocketowych komunikatów
-  `citizens_audio_room_state` oraz z pollingowego zdarzenia DOM
-  `wk:citizens-audio-presence`, żeby przycisk nie utknął w nieaktualnym
-  stanie po przerwanym połączeniu websocket.
-- **Przechwytywanie:** gdy transkrypcja jest włączona, każdy uczestnik
-  z aktywnym (niewyciszonym) mikrofonem nagrywa własny tor LiveKit
-  jako segmenty ~30 s WAV (16 kHz, mono 16-bit PCM, `AudioContext` +
-  `ScriptProcessorNode` — dźwięk nie jest odtwarzany lokalnie) i wysyła
-  je na `POST /meetings/api/transcription/segment/`. Wyciszony mikrofon,
-  wyjście z pokoju i `pagehide` zatrzymują nagrywanie.
-- **ASR:** segmenty trafiają do jednego z trzech backendów, wybieranych env
-  (pierwszeństwo jak niżej):
-  - **HTTP REST** (self-hosted NVIDIA NIM, port 9000, tryb offline
-    `NIM_TAGS_SELECTOR=mode=ofl`/`all`, wymaga GPU):
-    `POST {ASR_NIM_URL}/v1/audio/transcriptions`.
-  - **ElevenLabs Scribe** (hostowane REST, `ELEVENLABS_API_KEY`,
-    model `ELEVENLABS_STT_MODEL` domyślnie `scribe_v1`) — akceptuje
-    podpowiedź języka (`ASR_LANGUAGE` → ISO 639-1, np. `pl`), czego
-    hostowany NVIDIA nie potrafi wymusić. Gdy klucz jest ustawiony,
-    wygrywa nad gRPC NVIDII.
-  - **gRPC** (hostowany endpoint NVIDIA z build.nvidia.com, tylko
-    gRPC — `nvidia-riva-client`, `ASR_NIM_GRPC_TARGET` np.
-    `grpc.nvcf.nvidia.com:443`, `ASR_NIM_FUNCTION_ID` z zakładki
-    „Try API" modelu, `ASR_NIM_API_KEY` jako Bearer). Uwaga: model
-    Parakeet RNNT zawsze auto-wykrywa język (typ `default`; wariant
-    `prompt` nie obsługuje polskiego), więc krótkie/nieczyste fragmenty
-    mogą trafić w zły język.
-  `ASR_LANGUAGE` to kod BCP-47 (np. `pl-PL`) albo `multi` (auto-wykrywanie).
-  Bez żadnego z nich funkcja jest wyłączona.
-- **Wynik:** tekst dopisywany jest do dokumentu board z jednego dnia
-  (`visibility=group`, kategoria System, slug `transkrypcje-YYYY-MM-DD`).
-  Każda wypowiedź jest osobnym akapitem HTML `[HH:MM] Mówca: tekst`,
-  więc podział linii zachowuje się też podczas edycji w TinyMCE. Starsze
-  dokumenty czysto tekstowe są konwertowane do takiego formatu HTML
-  przy pierwszym dopisaniu albo otwarciu w edytorze. Autorami segmentów są znani
-  uczestnicy, więc etykiety mówców są dokładne. Zmiana omawianego działania
-  (bieżący temat modułu Meetings, zob. `docs/MEETINGS.md`) w trakcie aktywnej
-  transkrypcji dopisuje strukturalny nagłówek rozdziału
-  `<h2 data-transcription-topic="1" data-task-id="…">[HH:MM] Temat: …</h2>`;
-  pierwszy rozdział powstaje też przy starcie transkrypcji, gdy temat jest
-  już ustawiony. Nagłówki rozdziałów są zachowywane przez nocne wygładzanie
-  i analizę (sentinel chroni je przed przepisaniem i usunięciem).
-- **Auto-wyłączanie po ciszy:** serwer zapamiętuje czas ostatniej rozpoznanej
-  mowy (dowolnego uczestnika, baseline to moment włączenia). Gdy przy
-  kolejnym segmencie minęło ponad 10 minut bez rozpoznanego tekstu,
-  transkrypcja wyłącza się automatycznie (broadcast jak przy ręcznym
-  toggle'u) — oszczędza to koszty ASR, gdy spotkanie ucichło lub nikt nie
-  mówi. Krótkie przerwy w rozmowie nie wyłączają nagrywania, bo liczy się
-  mowa wszystkich uczestników łącznie. Po wyłączeniu segmenty są jeszcze
-  akceptowane przez 120 s (grace period na końcowy flush klientów).
-- **Retencja:** pliki audio w `MEDIA_ROOT/transkrypcje/` są usuwane po
-  udanej transkrypcji; po błędzie ASR plik zostaje do ręcznej inspekcji.
-  `ASR_KEEP_SEGMENTS=True` (tylko debug) zatrzymuje wszystkie segmenty.
-- **Ograniczenia v1:** nakładające się wypowiedzi różnych osób dają
-  osobne fragmenty scalane po czasie segmentu; brak joba domykającego
-  osierocone segmenty (scheduler to osobna decyzja); audio z
-  nieaktywnego taba może być niekompletne.
+- **Stan:** cache `meeting_transcription:state`, broadcast przez
+  `/chat/stream/`; `GET /meetings/api/transcription/` udostępnia stan oraz
+  `room_active`, `ready_account_count` i `can_activate`. Przeglądarka
+  niezależnie sprawdza obsługę WebAssembly, Worker, AudioWorklet i secure
+  context.
+- **Lokalne rozpoznawanie:** współdzielony moduł
+  `home/static/common/js/tinyasr.js` ładuje przypięty TinyASR WASM oraz model PL
+  na żądanie, po rozpoczęciu transkrypcji. Cache API jest optymalizacją, nie
+  warunkiem działania. Model (~35 MB) pobiera się przy pierwszym użyciu.
+  AudioWorklet resampluje lokalną ścieżkę mikrofonu do 16 kHz mono; jeśli model
+  dopiero się pobiera, próbki pozostają tymczasowo w pamięci przeglądarki.
+- **Floor i prywatność:** `citizens_list.js` udostępnia `wk:citizens-audio-mic`
+  wyłącznie dla lokalnej ścieżki mikrofonu posiadacza floor. Meetings nie
+  pobiera ścieżek zdalnych ani nie dotyka LiveKit bezpośrednio. Utrata floor,
+  wyciszenie, rozłączenie lub wyłączenie funkcji zatrzymują rozpoznawanie.
+  Nie ma dodatkowego uploadu audio do transkrypcji ani zapisu WAV; zwykła
+  publikacja rozmowy przez LiveKit działa jak wcześniej.
+- **Wynik:** po zakończeniu około 30-sekundowego segmentu lub lokalnej sesji
+  klient wysyła wyłącznie tekst jako JSON do
+  `POST /meetings/api/transcription/text/`. Serwer wiąże zgłoszenie z
+  uwierzytelnionym kontem, sprawdza aktywnego posiadacza floor (z krótkim
+  okresem na domknięcie końcowej wypowiedzi; jeśli inna osoba przejęła floor,
+  tekst jest odrzucany) i dopisuje zaakceptowany tekst jako
+  `[HH:MM] Mówca: tekst` do dziennego dokumentu board. Puste wyniki są pomijane.
+- **Auto-wyłączanie po ciszy:** serwer pamięta czas ostatniego rozpoznanego
+  tekstu (dowolnego posiadacza floor; baseline to moment włączenia). Gdy minie
+  ponad 10 minut bez mowy, kolejne pollingowe pobranie stanu wyłącza
+  transkrypcję i rozgłasza zmianę. Po ręcznym wyłączeniu tekst z trwającej
+  sesji jest akceptowany przez 120 s, ale nadal podlega walidacji floor.
+- **Licencje i ograniczenia:** TinyASR i model Telegrama są przypięte do
+  upstreamowych rewizji; TinyASR jest Apache-2.0, Silero VAD MIT. Wymagany
+  secure context — HTTPS w produkcji, localhost w lokalnym teście. Przeglądarki
+  bez wymaganych API nie uruchomią lokalnego rozpoznawania.
 
 ### Nocne wygładzanie i analiza transkrypcji
 

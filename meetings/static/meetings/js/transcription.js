@@ -1,91 +1,41 @@
 /**
  * @file
- * Meeting transcription: global on/off toggle (mounted in the meetings module)
- * plus per-participant microphone capture. While transcription is active, every connected client
- * records its own published LiveKit microphone track in ~30s WAV segments and
- * uploads them to the backend, which transcribes them (ElevenLabs Scribe by
- * default, NVIDIA Riva NIM as fallback) and appends the text to the daily
- * board document. The server auto-disables transcription after 10 minutes
- * without recognized speech.
- *
- * The shared on/off state arrives over the singleton chat WebSocket
- * (`transcription_state` messages) and is re-fetched over REST on load, so the
- * blinking indicator works even before the socket opens.
- *
- * citizens_list.js announces microphone availability through the
- * `wk:citizens-audio-mic` CustomEvent ({track, active}) — this module never
- * touches the LiveKit room directly.
+ * Meeting transcription: global on/off toggle plus on-device recognition.
+ * TinyASR processes only the local participant's microphone while that
+ * participant holds the floor. The server receives only finished text and
+ * verifies floor ownership before writing the daily transcript document.
+ * Normal LiveKit audio publication remains unchanged; no second audio upload
+ * is made for transcription.
  */
-
 import { getSharedWebSocket } from '../../chat/js/websocket-manager.js';
+import * as tinyasr from '../../common/js/tinyasr.js';
 
 const SEGMENT_MS = 30000;
-const MIN_SEGMENT_SECONDS = 1;
-const PREFERRED_SAMPLE_RATE = 16000;
+const MAX_TEXT_CHARS = 4000;
 
 function getCsrfToken() {
     const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
     return match ? decodeURIComponent(match[1]) : '';
 }
 
-function encodeWav(samples, sampleRate) {
-    const buffer = new ArrayBuffer(44 + samples.length * 2);
-    const view = new DataView(buffer);
-    const writeString = (offset, text) => {
-        for (let i = 0; i < text.length; i += 1) view.setUint8(offset + i, text.charCodeAt(i));
-    };
-    writeString(0, 'RIFF');
-    view.setUint32(4, 36 + samples.length * 2, true);
-    writeString(8, 'WAVE');
-    writeString(12, 'fmt ');
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, 1, true);
-    view.setUint32(24, sampleRate, true);
-    view.setUint32(28, sampleRate * 2, true);
-    view.setUint16(32, 2, true);
-    view.setUint16(34, 16, true);
-    writeString(36, 'data');
-    view.setUint32(40, samples.length * 2, true);
-    let offset = 44;
-    for (let i = 0; i < samples.length; i += 1) {
-        const clamped = Math.max(-1, Math.min(1, samples[i]));
-        view.setInt16(offset, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
-        offset += 2;
-    }
-    return buffer;
-}
-
-function concatChunks(chunks) {
-    let length = 0;
-    chunks.forEach((chunk) => { length += chunk.length; });
-    const samples = new Float32Array(length);
-    let offset = 0;
-    chunks.forEach((chunk) => {
-        samples.set(chunk, offset);
-        offset += chunk.length;
-    });
-    return samples;
-}
-
 function initializeTranscription() {
-    // Endpoint configuration lives on the hx-preserved <head> script tag: the
-    // recorder must keep working while the user is outside the meetings module,
-    // where the toggle button is not mounted at all.
     const configScript = document.getElementById('meeting-transcription-script');
     if (!configScript || window.wkTranscriptionInitialized) return;
     window.wkTranscriptionInitialized = true;
 
     const stateUrl = configScript.dataset.stateUrl;
     const toggleUrl = configScript.dataset.toggleUrl;
-    const segmentUrl = configScript.dataset.segmentUrl;
-
+    const textUrl = configScript.dataset.textUrl;
     let active = false;
-    let configured = false;
+    let configured = tinyasr.tinyAsrSupported();
     let roomActive = false;
     let micTrack = null;
     let micWanted = false;
-    let recorder = null;
+    let recognizer = null;
+    let engine = null;
+    let statePollTimer = 0;
+    const asrState = {committedWords: [], partialWords: []};
+    const pendingSegments = [];
 
     const applyButtonState = () => {
         const canActivate = configured && roomActive;
@@ -111,38 +61,28 @@ function initializeTranscription() {
             button.querySelector('[data-transcription-icon]')?.classList.toggle('tw-transcription-blink', active);
             button.disabled = unavailable;
         });
-        // The unavailable state is flagged on the shared controls hint with a
-        // dedicated attribute — never inside the fixed-height button itself.
-        // Visibility is the CSS OR of every module's flag, so independent
-        // writers never override each other. The hint text is the static shared
-        // people-requirement; only a server misconfiguration swaps it, and the
-        // configured state never changes at runtime, so the swap is race-free.
         document.querySelectorAll('[data-meeting-controls-hint]').forEach((hint) => {
             hint.toggleAttribute('data-transcription-unavailable', unavailable);
-            if (!active && !configured) {
-                hint.textContent = configurationLabel;
-            } else if (hint.dataset.textPeople) {
-                hint.textContent = hint.dataset.textPeople;
-            }
+            if (!configured) hint.textContent = configurationLabel;
+            else if (hint.dataset.textPeople) hint.textContent = hint.dataset.textPeople;
         });
     };
 
     const applyState = (data) => {
         if (!data || typeof data !== 'object') return;
-        if (typeof data.asr_configured === 'boolean') configured = data.asr_configured;
         if (typeof data.room_active === 'boolean') roomActive = data.room_active;
         if (typeof data.active === 'boolean') {
             active = data.active;
             if (active) {
-                // Ask citizens_list.js for the current microphone state — it only
-                // broadcasts `wk:citizens-audio-mic` on changes, so without this
-                // request a user already in the room would never start recording.
-                // Idempotent: safe on every state message, including WS reconnects.
                 document.dispatchEvent(new CustomEvent('wk:citizens-audio-mic-sync'));
+                if (!statePollTimer) statePollTimer = window.setInterval(fetchState, 30000);
+            } else if (statePollTimer) {
+                window.clearInterval(statePollTimer);
+                statePollTimer = 0;
             }
         }
         applyButtonState();
-        syncRecorder();
+        syncRecognizer();
     };
 
     const fetchState = async () => {
@@ -153,111 +93,169 @@ function initializeTranscription() {
                 headers: {Accept: 'application/json'},
             });
             if (response.ok) applyState(await response.json());
-        } catch (_) {
-        }
+        } catch (_) {}
     };
 
-    const uploadSegment = async (wavBuffer, sessionId, seq, recordedAt) => {
-        const params = new URLSearchParams({session_id: sessionId, seq: String(seq), ts: String(recordedAt)});
-        const response = await fetch(`${segmentUrl}?${params.toString()}`, {
+    const uploadText = (text, startedAt) => {
+        const body = {text: text.slice(0, MAX_TEXT_CHARS)};
+        if (startedAt) body.ts = startedAt / 1000;
+        fetch(textUrl, {
             method: 'POST',
             credentials: 'same-origin',
+            keepalive: true,
             headers: {
-                'Content-Type': 'audio/wav',
+                'Content-Type': 'application/json',
                 'X-CSRFToken': getCsrfToken(),
             },
-            body: wavBuffer,
-        });
-        if (!response.ok) {
-            console.warn('Transcription segment upload failed:', response.status);
-            if (response.status === 409) {
-                // Server says transcription is inactive — re-sync local state so
-                // the recorder stops instead of wasting bandwidth on rejected audio.
-                void fetchState();
+            body: JSON.stringify(body),
+        }).then((response) => {
+            if (!response.ok) {
+                console.warn('Transcription text upload failed:', response.status);
+                if (response.status === 409) void fetchState();
             }
+        }).catch(() => {});
+    };
+
+    const handleEngineMessage = (data) => {
+        if (!data || typeof data !== 'object') return;
+        if (data.type === 'events') {
+            tinyasr.applyEvents(data.events, asrState);
+        } else if (data.type === 'finished') {
+            tinyasr.applyEvents(data.events, asrState);
+            const text = tinyasr.wordsText([...asrState.committedWords, ...asrState.partialWords]).trim();
+            asrState.committedWords = [];
+            asrState.partialWords = [];
+            const segment = pendingSegments.shift();
+            if (text) uploadText(text, segment?.startedAt);
+        } else if (data.type === 'error') {
+            console.warn('Meeting transcription engine error:', data.message);
+            stopRecognizer();
         }
     };
 
-    const stopRecorder = () => {
-        if (!recorder) return;
-        // Upload the trailing partial segment — without this, speech shorter
-        // than SEGMENT_MS (or the end of a session) would never be transcribed.
-        flushSegment();
-        window.clearInterval(recorder.timer);
+    const handleEngineError = () => {
+        console.warn('Meeting transcription worker failed.');
+        stopRecognizer();
+    };
+
+    const getEngine = () => {
+        if (!engine) engine = new tinyasr.TinyAsrEngine(handleEngineMessage, handleEngineError);
+        return engine;
+    };
+
+    const postStop = (eng, startedAt) => {
+        if (!eng.ready) return;
+        pendingSegments.push({startedAt});
+        eng.stop();
+    };
+
+    const teardownAudio = (rec) => {
+        window.clearInterval(rec.timer);
         try {
-            recorder.source.disconnect();
-            recorder.processor.disconnect();
-            recorder.muteGain.disconnect();
-            recorder.context.close();
-        } catch (_) {
-        }
-        recorder = null;
+            rec.source?.disconnect();
+            rec.processor?.disconnect();
+            rec.mute?.disconnect();
+        } catch (_) {}
+        if (rec.context) rec.context.close().catch(() => {});
     };
 
-    const flushSegment = () => {
-        if (!recorder) return;
-        const chunks = recorder.chunks;
-        recorder.chunks = [];
-        const samples = concatChunks(chunks);
-        recorder.seq += 1;
-        const recordedAt = recorder.segmentStartedAt / 1000;
-        recorder.segmentStartedAt = Date.now();
-        const seconds = samples.length / recorder.sampleRate;
-        if (seconds < MIN_SEGMENT_SECONDS) return;
-        const wav = encodeWav(samples, recorder.sampleRate);
-        void uploadSegment(wav, recorder.sessionId, recorder.seq, recordedAt).catch(() => {});
+    const rotateSegment = (rec) => {
+        if (recognizer !== rec) return;
+        const eng = getEngine();
+        const startedAt = rec.segmentStartedAt;
+        rec.segmentStartedAt = Date.now();
+        // Worker messages are FIFO: finish the current utterance, then start
+        // its successor without allowing the sessions' word events to mix.
+        postStop(eng, startedAt);
+        eng.start();
+        rec.sessionStarted = true;
     };
 
-    const startRecorder = (track) => {
-        stopRecorder();
-        const sessionId = (window.crypto.randomUUID ? window.crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
-        let context;
-        try {
-            context = new AudioContext({sampleRate: PREFERRED_SAMPLE_RATE});
-        } catch (_) {
-            context = new AudioContext();
-        }
-        const source = context.createMediaStreamSource(new MediaStream([track]));
-        const processor = context.createScriptProcessor(4096, 1, 1);
-        processor.onaudioprocess = (event) => {
-            const input = event.inputBuffer.getChannelData(0);
-            recorder?.chunks.push(new Float32Array(input));
-        };
-        source.connect(processor);
-        // ScriptProcessor only fires when connected to the destination; route it
-        // through a muted gain node so the local microphone is never played back.
-        const muteGain = context.createGain();
-        muteGain.gain.value = 0;
-        processor.connect(muteGain);
-        muteGain.connect(context.destination);
-        recorder = {
-            context,
-            source,
-            processor,
-            muteGain,
+    const startRecognizer = async (track) => {
+        const eng = getEngine();
+        const rec = {
             track,
-            chunks: [],
-            seq: 0,
-            sessionId,
-            sampleRate: context.sampleRate,
+            context: null,
+            source: null,
+            processor: null,
+            mute: null,
+            timer: 0,
             segmentStartedAt: Date.now(),
-            timer: window.setInterval(flushSegment, SEGMENT_MS),
+            pendingChunks: [],
+            sessionStarted: false,
         };
-        void context.resume().catch(() => {});
-    };
-
-    const syncRecorder = () => {
-        const shouldRecord = active && micWanted && micTrack;
-        if (shouldRecord && (!recorder || recorder.track !== micTrack)) {
+        recognizer = rec;
+        try {
+            // Capture only the local floor-holder's track immediately. PCM
+            // chunks stay in memory while the model downloads, so first-use
+            // latency does not discard the start of a floor turn.
+            const context = new AudioContext();
+            const workletUrl = URL.createObjectURL(new Blob([tinyasr.TINYASR_RESAMPLER_SOURCE], {type: 'text/javascript'}));
             try {
-                startRecorder(micTrack);
-            } catch (error) {
-                console.warn('Transcription recording unavailable:', error);
+                await context.audioWorklet.addModule(workletUrl);
+            } finally {
+                URL.revokeObjectURL(workletUrl);
             }
-        } else if (!shouldRecord) {
-            stopRecorder();
+            if (recognizer !== rec) {
+                await context.close().catch(() => {});
+                return;
+            }
+            const source = context.createMediaStreamSource(new MediaStream([track]));
+            const processor = new AudioWorkletNode(context, 'wk-tinyasr-resampler');
+            const mute = context.createGain();
+            mute.gain.value = 0;
+            processor.port.onmessage = (event) => {
+                if (recognizer !== rec) return;
+                const chunk = event.data;
+                if (!chunk?.length) return;
+                if (rec.sessionStarted) eng.push(chunk);
+                else rec.pendingChunks.push(chunk);
+            };
+            source.connect(processor).connect(mute).connect(context.destination);
+            Object.assign(rec, {context, source, processor, mute});
+            if (context.state === 'suspended') await context.resume();
+            if (recognizer !== rec) {
+                teardownAudio(rec);
+                return;
+            }
+            rec.segmentStartedAt = Date.now();
+            await eng.load();
+            if (recognizer !== rec) {
+                teardownAudio(rec);
+                return;
+            }
+            eng.start();
+            rec.sessionStarted = true;
+            rec.pendingChunks.forEach((chunk) => eng.push(chunk));
+            rec.pendingChunks = [];
+            rec.timer = window.setInterval(() => rotateSegment(rec), SEGMENT_MS);
+        } catch (error) {
+            console.warn('Meeting transcription unavailable:', error);
+            teardownAudio(rec);
+            if (recognizer === rec) recognizer = null;
         }
     };
+
+    const stopRecognizer = () => {
+        const rec = recognizer;
+        if (!rec) return;
+        recognizer = null;
+        teardownAudio(rec);
+        rec.sessionStarted = false;
+        rec.pendingChunks = [];
+        // Flush trailing speech on floor loss, mute, or transcription shutdown.
+        postStop(getEngine(), rec.segmentStartedAt);
+    };
+
+    function syncRecognizer() {
+        const shouldRun = active && micWanted && micTrack && configured;
+        if (shouldRun && (!recognizer || recognizer.track !== micTrack)) {
+            stopRecognizer();
+            void startRecognizer(micTrack);
+        } else if (!shouldRun && recognizer) {
+            stopRecognizer();
+        }
+    }
 
     document.addEventListener('click', async (event) => {
         const button = event.target.closest('[data-transcription-toggle]');
@@ -273,11 +271,8 @@ function initializeTranscription() {
                 },
                 body: JSON.stringify({active: !active}),
             });
-            if (response.ok) {
-                applyState(await response.json());
-            } else {
-                applyButtonState();
-            }
+            if (response.ok) applyState(await response.json());
+            else applyButtonState();
         } catch (_) {
             applyButtonState();
         }
@@ -287,25 +282,19 @@ function initializeTranscription() {
         const detail = event.detail || {};
         micTrack = detail.active && detail.track ? detail.track : null;
         micWanted = Boolean(detail.active);
-        syncRecorder();
+        syncRecognizer();
     });
-    document.addEventListener('wk:citizens-audio-presence', (event) => {
-        applyState(event.detail);
-    });
+    document.addEventListener('wk:citizens-audio-presence', (event) => applyState(event.detail));
 
     getSharedWebSocket().subscribeMessages((data) => {
         if (data && data.transcription_state) applyState(data.transcription_state);
         if (data && data.citizens_audio_room_state) applyState(data.citizens_audio_room_state);
     });
-    document.addEventListener('wk:page-content-loaded', () => {
-        applyButtonState();
-    });
+    document.addEventListener('wk:page-content-loaded', applyButtonState);
     document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && recorder) void recorder.context.resume().catch(() => {});
+        if (!document.hidden && recognizer?.context) void recognizer.context.resume().catch(() => {});
     });
-    window.addEventListener('pagehide', () => {
-        stopRecorder();
-    });
+    window.addEventListener('pagehide', stopRecognizer);
 
     applyButtonState();
     void fetchState();

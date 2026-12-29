@@ -33,7 +33,24 @@ describe('chat TinyASR dictation', () => {
         blockedEditor = blockedChat.querySelector('#ec-input-blocked');
         document.body.appendChild(blockedChat);
 
-        new Function(fs.readFileSync(MODULE_PATH, 'utf8'))();
+        const source = fs.readFileSync(MODULE_PATH, 'utf8')
+            .replace(/^import \* as tinyasr from '..\/..\/common\/js\/tinyasr\.js';\s*/m, '');
+        const tinyasr = {
+            TINYASR_RESAMPLER_SOURCE: '',
+            TinyAsrEngine: class {},
+            tinyAsrSupported: () => true,
+            wordsText: (words) => (words || []).map((word, index) =>
+                `${index && !word.join ? ' ' : ''}${word.text || ''}`
+            ).join(''),
+            applyEvents: (events, state) => {
+                for (const event of events || []) {
+                    if (event.type === 'commit') state.committedWords.push(...event.words);
+                    else if (event.type === 'replace') state.committedWords = event.words || [];
+                    else if (event.type === 'partial') state.partialWords = [...(event.open || []), ...(event.tail || [])];
+                }
+            },
+        };
+        new Function('tinyasr', source)(tinyasr);
     });
 
     test('accepts both chat composers and excludes unrelated or read-only fields', () => {

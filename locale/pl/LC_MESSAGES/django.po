@@ -5008,6 +5008,12 @@ msgstr "Wymaga co najmniej dwóch osób w rozmowie"
 msgid "Meeting transcription is not configured"
 msgstr "Transkrypcja spotkania nie jest skonfigurowana"
 
+msgid "Local transcription requires a secure connection and a supported browser"
+msgstr "Transkrypcja lokalna wymaga bezpiecznego połączenia i obsługiwanej przeglądarki"
+
+msgid "Requires at least two people in the conversation. Audio is processed locally; TinyASR downloads on first use (~35 MB)."
+msgstr "Wymaga co najmniej dwóch osób w rozmowie. Dźwięk jest przetwarzany lokalnie; TinyASR pobierze się przy pierwszym użyciu (~35 MB)."
+
 #: .\meetings\templates\meetings\index.html:28
 msgid "Transcription"
 msgstr "Transkrypcja"
