@@ -1,5 +1,5 @@
 /**
- * On-device Polish dictation for the survey description field, powered by TinyASR.
+ * On-device Polish dictation for chat composers, powered by TinyASR.
  *
  * Audio is captured only after the user presses the microphone button and is
  * processed in a Worker. The WASM runtime and models are version-pinned and
@@ -16,9 +16,7 @@
     const MODEL_BASE = `https://huggingface.co/TelegramMessenger/TinyASR/resolve/${MODEL_REVISION}/models/`;
     const VAD_URL = `${MODEL_BASE}silero_vad.onnx.gz`;
     const MODEL_URL = `${MODEL_BASE}${MODEL_FILE}.gz`;
-    function getConfig() {
-        return document.querySelector('[data-survey-description-dictation]');
-    }
+    const root = document.documentElement;
 
     const WORKER_SOURCE = `
 let ex, memory, models, session;
@@ -121,37 +119,33 @@ self.onmessage = async ({ data }) => {
     let partialWords = [];
     let hideTimer = 0;
 
-    function getLabels(config = getConfig()) {
+    function getLabels() {
         return {
-            start: config?.dataset.dictationLabel || 'Dictate',
-            startTitle: config?.dataset.dictationStartTitle || 'Dictate in Polish on this device',
-            stop: config?.dataset.dictationStop || 'Stop',
-            stopTitle: config?.dataset.dictationStopTitle || 'Stop dictation',
-            loading: config?.dataset.dictationLoading || 'Loading',
-            downloading: config?.dataset.dictationDownloading || 'Downloading the Polish speech model (about 35 MB on first use)',
-            finishing: config?.dataset.dictationFinishing || 'Finishing',
-            starting: config?.dataset.dictationStarting || 'Allow microphone',
-            finishingTitle: config?.dataset.dictationFinishingTitle || 'Finishing speech recognition',
-            inserted: config?.dataset.dictationInserted || 'Recognized text inserted.',
-            unsupported: config?.dataset.dictationUnsupported || 'Dictation requires HTTPS and a browser that supports WebAssembly and AudioWorklet.',
-            engineError: config?.dataset.dictationEngineError || 'TinyASR could not start in this browser.',
-            decompressionError: config?.dataset.dictationDecompressionError || 'This browser cannot unpack the speech model.',
-            timeout: config?.dataset.dictationTimeout || 'Loading TinyASR took too long.'
+            start: root.dataset.dictationLabel || 'Dictate',
+            startTitle: root.dataset.dictationStartTitle || 'Dictate in Polish on this device',
+            stop: root.dataset.dictationStop || 'Stop',
+            stopTitle: root.dataset.dictationStopTitle || 'Stop dictation',
+            loading: root.dataset.dictationLoading || 'Loading',
+            downloading: root.dataset.dictationDownloading || 'Downloading the Polish speech model (about 35 MB on first use)',
+            finishing: root.dataset.dictationFinishing || 'Finishing',
+            starting: root.dataset.dictationStarting || 'Allow microphone',
+            finishingTitle: root.dataset.dictationFinishingTitle || 'Finishing speech recognition',
+            inserted: root.dataset.dictationInserted || 'Recognized text inserted.',
+            unsupported: root.dataset.dictationUnsupported || 'Dictation requires HTTPS and a browser that supports WebAssembly and AudioWorklet.',
+            engineError: root.dataset.dictationEngineError || 'TinyASR could not start in this browser.',
+            decompressionError: root.dataset.dictationDecompressionError || 'This browser cannot unpack the speech model.',
+            timeout: root.dataset.dictationTimeout || 'Loading TinyASR took too long.'
         };
     }
 
     let labels = getLabels();
 
-    function isEditableField(node) {
-        const config = getConfig();
-        return node instanceof HTMLElement &&
-            node.matches('.tw-richtext-input[contenteditable="true"]') &&
-            Boolean(config?.contains(node));
-    }
-
-    function showSurveyDescriptionControl() {
-        const field = getConfig()?.querySelector('.tw-richtext-input[contenteditable="true"]');
-        if (isEditableField(field)) showControl(field);
+    function isChatField(node) {
+        if (!(node instanceof HTMLElement) ||
+            !node.matches('.tw-message-input-rich[contenteditable="true"]')) return false;
+        if (node.id === 'message-input') return true;
+        const embeddedChat = node.closest('.tw-ec-wrapper')?.closest('.tw-embedded-chat');
+        return Boolean(embeddedChat && embeddedChat.dataset.canPost !== 'false');
     }
 
     function wordsText(words) {
@@ -218,12 +212,8 @@ self.onmessage = async ({ data }) => {
 
     function scheduleHide() {
         clearTimeout(hideTimer);
-        if (getConfig()) {
-            showSurveyDescriptionControl();
-            return;
-        }
         hideTimer = setTimeout(() => {
-            if (!busy && !control.matches(':focus') && !isEditableField(document.activeElement)) {
+            if (!busy && !control.matches(':focus') && !isChatField(document.activeElement)) {
                 control.hidden = true;
                 focusedField = null;
             }
@@ -415,7 +405,7 @@ registerProcessor('wk-tinyasr-resampler', P);`], { type: 'text/javascript' }));
             return;
         }
         activeField = focusedField;
-        if (!isEditableField(activeField)) return;
+        if (!isChatField(activeField)) return;
         busy = true;
         control.disabled = false;
         control.setAttribute('aria-busy', 'true');
@@ -488,7 +478,7 @@ registerProcessor('wk-tinyasr-resampler', P);`], { type: 'text/javascript' }));
                 Number(JSON.parse(document.getElementById('chat-message-max-length')?.textContent || '0')) ||
                 Number(JSON.parse(document.getElementById('ec-chat-message-max-length')?.textContent || '0')) ||
                 500;
-            const maxLength = configuredMax || (field.id === 'message-input' ? chatMax : Infinity);
+            const maxLength = configuredMax || (isChatField(field) ? chatMax : Infinity);
             const selectedLength = selection.toString().length;
             const allowed = Number.isFinite(maxLength)
                 ? Math.max(0, maxLength - field.textContent.length + selectedLength)
@@ -569,21 +559,20 @@ registerProcessor('wk-tinyasr-resampler', P);`], { type: 'text/javascript' }));
     }
 
     document.addEventListener('focusin', event => {
-        const field = event.target.closest?.('.tw-richtext-input[contenteditable="true"]');
-        if (isEditableField(field)) showControl(field);
+        const field = event.target.closest?.('.tw-message-input-rich[contenteditable="true"]');
+        if (isChatField(field)) showControl(field);
     });
     document.addEventListener('focusout', scheduleHide);
     window.addEventListener('resize', positionControl);
     window.addEventListener('scroll', positionControl, true);
     document.addEventListener('wk:page-content-loaded', () => {
-        if (busy && !getConfig()?.contains(activeField)) stopDictation();
-        if (isEditableField(document.activeElement)) showControl(document.activeElement);
+        if (busy && (!activeField?.isConnected || !isChatField(activeField))) stopDictation();
+        if (isChatField(document.activeElement)) showControl(document.activeElement);
         else scheduleHide();
     });
     document.addEventListener('visibilitychange', () => {
         if (document.hidden && busy) stopDictation();
     });
 
-    showSurveyDescriptionControl();
-    window.WikikracjaDictation = { isEditableField, wordsText, applyEvents, insertText };
+    window.WikikracjaDictation = { isChatField, wordsText, applyEvents, insertText };
 })();

@@ -990,4 +990,12 @@
 - **Spodziewany efekt:** można sprawdzić działanie TinyASR w kontrolowanym miejscu bez dodawania dyktowania do czatu i innych pól.
 - **Doprecyzowanie UI:** kontrolka jest stale widoczna jako okrągły przycisk z ikoną mikrofonu w prawym górnym rogu pola opisu; odsunięto tekst, aby nie kolidował z przyciskiem.
 
+## 2026-12-29: Zakres dyktowania TinyASR przeniesiony do czatu
+
+- **Zakres:** wyłącznie kompozytor zwykłego czatu i edytory zapisywalnych czatów embedded; integracja z opisem ankiety została usunięta.
+- **Co się zmieniło:** kontrolka jest ograniczona do `#message-input` i edytorów `.tw-ec-wrapper`, pozycjonuje się wewnątrz prawego górnego rogu edytora. Padding tekstu ogranicza się do kompozytorów czatu.
+- **Uzasadnienie:** użytkownik zmienił zakres próby na wiadomości czatu, zarówno pełnego, jak i osadzonego.
+- **Weryfikacja:** testy sprawdzają oba rodzaje edytora, wykluczenie pozostałych pól, pozycję przycisku, wstawianie i limit długości wiadomości.
+- **Spodziewany efekt:** dyktowanie działa w obu interfejsach czatu bez wpływu na formularze ankiet i inne pola aplikacji.
+
 {% endraw %}

@@ -1,7 +1,21 @@
+{% load i18n %}
 <!DOCTYPE html>
-<html lang="{{ request.LANGUAGE_CODE }}" data-theme="tokyo-night" data-theme-preference="{% if request.user.is_authenticated %}{{ request.user.uzytkownik.theme }}{% endif %}" data-prefs-scope="{% block prefs_scope %}{% endblock %}" data-prefs-tab="{% block prefs_tab %}{% endblock %}" data-presence-green-minutes="{{ presence_green_minutes }}" data-presence-yellow-days="{{ presence_yellow_days }}" data-user-id="{{ request.user.id|default:'anonymous' }}" data-link-titles-url="{% url 'link_titles' %}" data-toggle-bookmark-url="{% url 'toggle_bookmark' %}">
+<html lang="{{ request.LANGUAGE_CODE }}" data-theme="tokyo-night" data-theme-preference="{% if request.user.is_authenticated %}{{ request.user.uzytkownik.theme }}{% endif %}" data-prefs-scope="{% block prefs_scope %}{% endblock %}" data-prefs-tab="{% block prefs_tab %}{% endblock %}" data-presence-green-minutes="{{ presence_green_minutes }}" data-presence-yellow-days="{{ presence_yellow_days }}" data-user-id="{{ request.user.id|default:'anonymous' }}" data-link-titles-url="{% url 'link_titles' %}" data-toggle-bookmark-url="{% url 'toggle_bookmark' %}"
+      data-dictation-label="{% trans 'Dictate' %}"
+      data-dictation-start-title="{% trans 'Dictate in Polish on this device' %}"
+      data-dictation-stop="{% trans 'Stop' %}"
+      data-dictation-stop-title="{% trans 'Stop dictation' %}"
+      data-dictation-loading="{% trans 'Loading' %}"
+      data-dictation-downloading="{% trans 'Downloading TinyASR and the Polish model (about 35 MB on first use)' %}"
+      data-dictation-starting="{% trans 'Allow microphone' %}"
+      data-dictation-finishing="{% trans 'Finishing' %}"
+      data-dictation-finishing-title="{% trans 'Finishing speech recognition' %}"
+      data-dictation-inserted="{% trans 'Recognized text inserted.' %}"
+      data-dictation-unsupported="{% trans 'Dictation requires a secure connection and a browser with WebAssembly and AudioWorklet support.' %}"
+      data-dictation-engine-error="{% trans 'TinyASR could not start in this browser.' %}"
+      data-dictation-decompression-error="{% trans 'This browser cannot unpack the speech model.' %}"
+      data-dictation-timeout="{% trans 'Loading TinyASR took too long.' %}">
 <head>
-	{% load i18n %}
 	{% load static %}
 	{% load filters %}
 	{% load feed_filters %}

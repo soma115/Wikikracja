@@ -889,15 +889,15 @@
       </ul>
     </div>
 
-    <h2>24. Dyktowanie treści ankiety (próba)</h2>
+    <h2>24. Dyktowanie wiadomości na czacie</h2>
     <div class="section">
-      <p>Przycisk mikrofonu pojawia się wyłącznie przy polu opisu ankiety oznaczonym <code>data-survey-description-dictation</code>; inne pola tekstowe nie są obsługiwane.</p>
+      <p>Przycisk mikrofonu pojawia się przy aktywnym edytorze wiadomości zwykłego czatu i czatu osadzonego. Inne pola tekstowe, w tym formularze ankiet, nie są obsługiwane.</p>
       <ul class="rules">
-        <li>Okrągły przycisk z ikoną mikrofonu unosi się wewnątrz prawego górnego rogu pola opisu, nie nachodząc na tekst. Jest dostępny z klawiatury, ma zlokalizowane <code>aria-label</code> i <code>title</code>, a podczas nagrywania pokazuje ikonę zatrzymania.</li>
-        <li>Pola tytułu, opcji i wszystkie pola poza opisem ankiety nie dostają kontrolki.</li>
+        <li>Okrągły przycisk z ikoną mikrofonu unosi się wewnątrz prawego górnego rogu edytora, nie nachodząc na tekst. Jest dostępny z klawiatury, ma zlokalizowane <code>aria-label</code> i <code>title</code>, a podczas nagrywania pokazuje ikonę zatrzymania.</li>
+        <li>Kontrolka działa dla edytora <code>#message-input</code> i edytorów wewnątrz <code>.tw-ec-wrapper</code> dopuszczających pisanie; nie pojawia się w ankietach, dokumentach ani pozostałych formularzach.</li>
         <li>Model TinyASR PL (~35 MB razem z runtime i VAD) jest pobierany na żądanie z przypiętych wersji oficjalnego GitHub/Hugging Face i cache'owany w przeglądarce. Po pobraniu rozpoznawanie audio działa na urządzeniu; audio nie jest wysyłane do serwera.</li>
         <li>Mikrofon jest uruchamiany wyłącznie po kliknięciu użytkownika, wymaga HTTPS/localhost oraz obsługi WebAssembly i AudioWorklet. Odmowa uprawnień, brak sieci albo nieobsługiwana przeglądarka pokazują komunikat bez zmiany treści pola.</li>
-        <li>Rozpoznany tekst jest wstawiany jako zwykły tekst w miejscu kursora, emituje standardowe zdarzenie <code>input</code> i podlega limitowi długości opisu.</li>
+        <li>Rozpoznany tekst jest wstawiany jako zwykły tekst w miejscu kursora, emituje standardowe zdarzenie <code>input</code> i podlega limitowi długości wiadomości.</li>
       </ul>
     </div>
   </div>

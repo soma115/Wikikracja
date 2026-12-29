@@ -31,21 +31,7 @@
       {% endif %}
     </div>
 
-    <div class="tw-mb-3 tw-survey-dictation-field" data-survey-description-dictation
-         data-dictation-label="{% trans 'Dictate' %}"
-         data-dictation-start-title="{% trans 'Dictate in Polish on this device' %}"
-         data-dictation-stop="{% trans 'Stop' %}"
-         data-dictation-stop-title="{% trans 'Stop dictation' %}"
-         data-dictation-loading="{% trans 'Loading' %}"
-         data-dictation-downloading="{% trans 'Downloading TinyASR and the Polish model (about 35 MB on first use)' %}"
-         data-dictation-starting="{% trans 'Allow microphone' %}"
-         data-dictation-finishing="{% trans 'Finishing' %}"
-         data-dictation-finishing-title="{% trans 'Finishing speech recognition' %}"
-         data-dictation-inserted="{% trans 'Recognized text inserted.' %}"
-         data-dictation-unsupported="{% trans 'Dictation requires a secure connection and a browser with WebAssembly and AudioWorklet support.' %}"
-         data-dictation-engine-error="{% trans 'TinyASR could not start in this browser.' %}"
-         data-dictation-decompression-error="{% trans 'This browser cannot unpack the speech model.' %}"
-         data-dictation-timeout="{% trans 'Loading TinyASR took too long.' %}">
+    <div class="tw-mb-3">
       <label class="tw-form-label" for="{{ form.description.id_for_label }}">{% trans 'Description' %}</label>
       {{ form.description }}
       {% if form.description.errors %}

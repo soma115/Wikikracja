@@ -483,9 +483,9 @@ The full runner verifies Ruff, regression scanning, Tailwind freshness, Django c
 3. If the pattern is genuinely new, update `UI_STANDARDS.html`, the Tailwind safelist and the migration plan when applicable, then rerun the guard.
 4. Add a class to `ALLOWED_NON_TW_CLASSES` only when it is an intentional, documented legacy or third-party hook.
 
-## 12. Survey description dictation
+## 12. Chat dictation
 
-The TinyASR control may attach only to the survey rich-text description marked `data-survey-description-dictation`; other application fields must never expose it. Show the round microphone button inside that field's upper-right corner and reserve text padding beneath it. The control preserves selection when inserting plain text and dispatches a bubbling `input` event for rich-text synchronization/counter behavior. TinyASR runs in a worker, requires explicit microphone intent and a secure context, and downloads version-pinned WASM/model assets on first use; captured audio must never be uploaded. The control and its state labels are localized through `ankiety/templates/ankiety/survey_form.html`, and its CSS belongs in the shared Tailwind source.
+The TinyASR control may attach only to the ordinary chat composer (`#message-input`) or a writable embedded composer inside `.tw-ec-wrapper`; other application fields must never expose it. Show the round microphone button inside the focused composer's upper-right corner and reserve text padding beneath it. The control preserves selection when inserting plain text and dispatches a bubbling `input` event for draft/rich-text synchronization and counters. TinyASR runs in a worker, requires explicit microphone intent and a secure context, and downloads version-pinned WASM/model assets on first use; captured audio must never be uploaded. Keep its listener global and selector-gated rather than coupling it to chat mount/unmount listeners; chat and embedded-chat lifecycle remain owned by their existing modules.
 
 ## 13. Definition of done
 

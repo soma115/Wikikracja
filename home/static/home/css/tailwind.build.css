@@ -1387,7 +1387,7 @@ video {
   color: var(--text-inverse);
 }
 
-.tw-survey-dictation-field .tw-richtext-input {
+.tw-compose-box .tw-message-input-rich {
   padding-right: 3.25rem;
 }
 
