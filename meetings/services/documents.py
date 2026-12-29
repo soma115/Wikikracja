@@ -43,16 +43,18 @@ def strip_transcription_analysis_section(text):
 
 def replace_transcription_analysis_section(post_text, section_html):
     base_text = plain_text_to_tinymce_html(strip_transcription_analysis_section(post_text)).rstrip()
-    return f'{base_text}\n{section_html}' if base_text else section_html
+    return f'{section_html}\n{base_text}' if base_text else section_html
 
 
 def append_transcription_html(post_text, snippet_html):
     normalized = plain_text_to_tinymce_html(post_text)
     analysis_bounds = _transcription_analysis_section_bounds(normalized)
     if analysis_bounds:
-        analysis_start = analysis_bounds[0]
-        before_analysis = normalized[:analysis_start].rstrip()
-        return f'{before_analysis}{snippet_html}{normalized[analysis_start:]}'
+        analysis_start, analysis_end = analysis_bounds
+        analysis_section = normalized[analysis_start:analysis_end]
+        transcript_text = f'{normalized[:analysis_start]}{normalized[analysis_end:]}'.strip()
+        transcript_text = f'{transcript_text}{snippet_html}' if transcript_text else snippet_html
+        return f'{analysis_section}\n{transcript_text}'
     return f'{normalized}{snippet_html}' if normalized else snippet_html
 
 

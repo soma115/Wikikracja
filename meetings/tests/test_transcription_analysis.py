@@ -82,6 +82,7 @@ class TranscriptionAnalysisTests(TestCase):
         self.assertNotIn('wiemy, wiemy', post.text)
         self.assertNotIn('[brzęk naczyń]', post.text)
         self.assertEqual(post.text.count('<section data-transcription-analysis="1">'), 1)
+        self.assertLess(post.text.index('<section data-transcription-analysis="1">'), post.text.index('[20:00] Jan Kowalski:'))
         self.assertIn('<h2>Analiza transkrypcji</h2>', post.text)
         self.assertIn('Tekst transkrypcji został automatycznie wygładzony przez AI.', post.text)
         self.assertIn('<li>Ceny wymiany drzwi są już znane uczestnikom.</li>', post.text)

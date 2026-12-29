@@ -965,4 +965,12 @@
 - **Weryfikacja:** Test emuluje szczypanie, przesuwanie i reset po zamknięciu pełnego ekranu.
 - **Spodziewany efekt:** Oglądający mogą lokalnie przybliżyć treść bez zmiany strumienia prezentującego.
 
+## 2026-12-29: Analiza transkrypcji przed zapisem rozmowy
+
+- **Zmienione obszary:** składanie dziennego dokumentu transkrypcji i testy dokumentów Meetings.
+- **Co się zmieniło:** Sekcja analizy (wiedza merytoryczna i zadania) jest umieszczana na początku; dopisywane później wypowiedzi trafiają za nią.
+- **Uzasadnienie:** Użytkownik chce mieć najważniejsze wnioski na początku dokumentu, bez przewijania za całą transkrypcję.
+- **Weryfikacja:** Testy sprawdzają kolejność sekcji po analizie oraz po dopisaniu kolejnej wypowiedzi.
+- **Spodziewany efekt:** Czytelnik widzi analizę i zadania przed surową transkrypcją.
+
 {% endraw %}

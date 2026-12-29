@@ -47,7 +47,7 @@ class DailyTranscriptDocumentTests(TestCase):
         post.refresh_from_db()
         self.assertIn('[09:00] Jan: A<br>[09:01] Anna: B<br><p>[', post.text)
 
-    def test_entries_are_inserted_before_existing_analysis_section(self):
+    def test_entries_are_appended_after_existing_analysis_section(self):
         day = timezone.localdate()
         slug = f'{TRANSCRIPT_SLUG_PREFIX}{day.isoformat()}'
         analysis_section = '<section data-transcription-analysis="1"><h2>Analiza</h2></section>'
@@ -56,7 +56,7 @@ class DailyTranscriptDocumentTests(TestCase):
         append_transcription_entry(speaker_name='Anna', text='B', actor=self.user)
 
         post.refresh_from_db()
-        self.assertLess(post.text.index('Anna: B'), post.text.index(analysis_section))
+        self.assertLess(post.text.index(analysis_section), post.text.index('Anna: B'))
         self.assertEqual(post.text.count(analysis_section), 1)
 
     def test_entries_of_different_days_create_separate_documents(self):
