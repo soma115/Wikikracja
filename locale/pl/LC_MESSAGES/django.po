@@ -7556,3 +7556,59 @@ msgstr "Godzina"
 #: .\zzz\tests\test_richtext.py:222
 msgid "<b>Translated</b>"
 msgstr ""
+
+#: .\ankiety\templates\ankiety\survey_form.html
+msgid "Dictate"
+msgstr "Dyktuj"
+
+#: .\ankiety\templates\ankiety\survey_form.html
+msgid "Dictate in Polish on this device"
+msgstr "Dyktuj po polsku — rozpoznawanie działa na tym urządzeniu"
+
+#: .\ankiety\templates\ankiety\survey_form.html
+msgid "Stop dictation"
+msgstr "Zakończ dyktowanie"
+
+#: .\ankiety\templates\ankiety\survey_form.html
+msgid "Stop"
+msgstr "Zatrzymaj"
+
+#: .\ankiety\templates\ankiety\survey_form.html
+msgid "Loading"
+msgstr "Ładowanie"
+
+#: .\ankiety\templates\ankiety\survey_form.html
+msgid "Downloading TinyASR and the Polish model (about 35 MB on first use)"
+msgstr "Pobieranie TinyASR i polskiego modelu (około 35 MB przy pierwszym użyciu)"
+
+#: .\ankiety\templates\ankiety\survey_form.html
+msgid "Allow microphone"
+msgstr "Zezwól na mikrofon"
+
+#: .\ankiety\templates\ankiety\survey_form.html
+msgid "Finishing"
+msgstr "Kończenie"
+
+#: .\ankiety\templates\ankiety\survey_form.html
+msgid "Finishing speech recognition"
+msgstr "Kończenie rozpoznawania mowy"
+
+#: .\ankiety\templates\ankiety\survey_form.html
+msgid "Recognized text inserted."
+msgstr "Wstawiono rozpoznany tekst."
+
+#: .\ankiety\templates\ankiety\survey_form.html
+msgid "Dictation requires a secure connection and a browser with WebAssembly and AudioWorklet support."
+msgstr "Dyktowanie wymaga HTTPS i przeglądarki obsługującej WebAssembly oraz AudioWorklet."
+
+#: .\ankiety\templates\ankiety\survey_form.html
+msgid "TinyASR could not start in this browser."
+msgstr "Nie udało się uruchomić TinyASR w tej przeglądarce."
+
+#: .\ankiety\templates\ankiety\survey_form.html
+msgid "This browser cannot unpack the speech model."
+msgstr "Ta przeglądarka nie obsługuje dekompresji modelu mowy."
+
+#: .\ankiety\templates\ankiety\survey_form.html
+msgid "Loading TinyASR took too long."
+msgstr "Ładowanie TinyASR trwało zbyt długo."

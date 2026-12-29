@@ -23,6 +23,7 @@ import './theme.js';
 import './quick-links.js';
 import './activity-feed-layout.js';
 import './file-size-validation.js';
+import './dictation.js';
 
 // Argument form toggles (voting details) are handled by the shared
 // `data-tw-toggle="collapse"` component (common/js/tw-collapse.js);

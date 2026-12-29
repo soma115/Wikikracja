@@ -62,6 +62,9 @@ class SurveyViewsTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["form"].instance, survey)
         self.assertContains(response, "tw-card")
+        self.assertContains(response, 'data-survey-description-dictation')
+        self.assertContains(response, 'static/home/js/app.js')
+        self.assertEqual(response.content.count(b'data-survey-description-dictation'), 1)
 
     def test_edit_survey_updates_options(self):
         survey = self._create_survey(self.author)

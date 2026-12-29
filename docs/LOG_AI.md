@@ -981,4 +981,12 @@
 - **Weryfikacja:** Testy jsdom sprawdzają przekazane opcje capture/publish oraz wyjątek Safari 17; rzeczywista jakość obrazu wymaga próby w przeglądarce.
 - **Spodziewany efekt:** Tekst i szczegóły slajdów powinny mieć mniej artefaktów kompresji kosztem mniej płynnego ruchu.
 
+## 2026-12-29: Próba dyktowania treści ankiety przez TinyASR
+
+- **Zakres:** ograniczona kontrolka TinyASR wyłącznie przy rich-text polu opisu ankiety. Moduł jest inicjalizowany przez bootstrap ES aplikacji, ale rozpoznaje tylko edytor wewnątrz `[data-survey-description-dictation]`; konfiguracja i etykiety są tylko w formularzu ankiety.
+- **Co się zmieniło:** z przypiętych rewizji TinyASR/modelu są pobierane WASM/model/VAD, cache'owane i uruchamiane lokalnie w Workerze po kliknięciu mikrofonu. Audio jest resamplowane w AudioWorklet, nie wysyłane do serwera; wynik wchodzi w miejsce kursora i emituje `input`.
+- **Uzasadnienie:** użytkownik zawęził próbę do jednego pola — treści ankiety — przed ewentualnym szerszym udostępnieniem.
+- **Weryfikacja:** testy Jest, build CSS, regression scan, UI guard i testy formularza ankiety; realne rozpoznawanie wymaga HTTPS/localhost, zgody na mikrofon oraz pobrania modelu (~35 MB).
+- **Spodziewany efekt:** można sprawdzić działanie TinyASR w kontrolowanym miejscu bez dodawania dyktowania do czatu i innych pól.
+
 {% endraw %}
