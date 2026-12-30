@@ -111,6 +111,9 @@ się w jedną kolumnę, a czat renderuje na pełnej szerokości pod kartami.
 - TinyASR i model Telegrama są przypięte do wersji upstream; użyty TinyASR jest
   na Apache-2.0, a Silero VAD na MIT. Implementacja rozpoznawania i pobierania
   jest współdzielona z dyktowaniem czatu (`common/js/tinyasr.js`).
+- Jakość polskiej transkrypcji zależy od TinyASR i warunków nagrania. Segmenty
+  są kończone co około 30 s, więc granica segmentu może uciąć część wypowiedzi;
+  nakładanie segmentów nie jest obecnie stosowane.
 
 ## Rozdziały tematów w transkrypcji
 

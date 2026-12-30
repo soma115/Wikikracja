@@ -1020,4 +1020,10 @@
 - **Uzasadnienie:** rozpoznawanie spotkań działa lokalnie przez TinyASR; `NVIDIA_API_KEY` i ustawienia `NVIDIA_LLM_*` pozostają potrzebne do nocnej analizy tekstu.
 - **Spodziewany efekt:** konfiguracja nie sugeruje już obsługi zewnętrznego ASR ani zapisu WAV, a instalacja nie pobiera biblioteki Riva.
 
+## 2026-12-30: Zamknięcie planu transkrypcji TinyASR
+
+- **Zakres:** przeniesiono trwałe ograniczenie rozpoznawania segmentów do `docs/MEETINGS.md` i usunięto zrealizowany plan z `docs/ongoing/`.
+- **Uzasadnienie:** architektura, prywatność, floor control, API i wymagania przeglądarki są już opisane w dokumentacji spotkań i audio; checklisty oraz wyniki testów pozostają w historii zmian.
+- **Spodziewany efekt:** katalog planów nie zawiera zakończonego zadania, a ograniczenie możliwego ucięcia wypowiedzi przy granicy segmentu pozostaje udokumentowane.
+
 {% endraw %}
