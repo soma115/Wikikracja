@@ -196,7 +196,7 @@ class TopicApiTests(TestCase):
         self.assertIn(f'data-task-id="{realization.pk}"', html)
 
 
-@override_settings(LIVEKIT_INSTANCE_NUMBER='1', ASR_NIM_URL='http://nim:9000')
+@override_settings(LIVEKIT_INSTANCE_NUMBER='1')
 class TopicChapterTests(TestCase):
     def setUp(self):
         cache.clear()

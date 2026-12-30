@@ -38,7 +38,7 @@ def _transcription_response_state(state=None):
 @login_required
 @require_http_methods(['GET'])
 def transcription_state(request: HttpRequest):
-    """Current meeting-transcription state for the topbar toggle."""
+    """Current meeting-transcription state for the Meetings toggle."""
     transcription_service.auto_disable_if_silent(request.user)
     return JsonResponse(_transcription_response_state())
 

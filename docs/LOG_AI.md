@@ -1014,4 +1014,10 @@
 - **Weryfikacja:** testy backendowe floor/text, testy Jest dla spotkań i czatu, regression scan, Django checks i architektura; pełny przepływ modelu wymaga praktycznego testu mikrofonu na HTTPS.
 - **Spodziewany efekt:** spotkanie zachowuje wspólny dokument transkrypcji, a transkrypcja nie tworzy osobnego uploadu dźwięku.
 
+## 2026-12-30: Usunięcie pozostałości serwerowego ASR
+
+- **Zakres:** stare ustawienia NVIDIA Riva/ElevenLabs i retencji WAV z `zzz/settings.py` oraz `.env.example`, nieużywany `nvidia-riva-client`, testowe `ASR_NIM_URL` i nieaktualny opis lokalizacji przełącznika.
+- **Uzasadnienie:** rozpoznawanie spotkań działa lokalnie przez TinyASR; `NVIDIA_API_KEY` i ustawienia `NVIDIA_LLM_*` pozostają potrzebne do nocnej analizy tekstu.
+- **Spodziewany efekt:** konfiguracja nie sugeruje już obsługi zewnętrznego ASR ani zapisu WAV, a instalacja nie pobiera biblioteki Riva.
+
 {% endraw %}
