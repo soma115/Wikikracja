@@ -138,6 +138,7 @@ class ParametersProposalForm(forms.Form):
         has_logo_change = any(cleaned.get(f'brand_mark_{variant}') or removes_existing_logo(variant) for variant in BRAND_VARIANTS)
         current_abolitions = (self.decyzja.znosi or '') if self.decyzja else ''
         changes_abolished_decisions = (cleaned.get('znosi') or '') != current_abolitions
-        if not self.errors and not self.changed_parameters() and not has_logo_change and not changes_abolished_decisions:
+        changes_reasoning = bool(self.decyzja) and (cleaned.get('uzasadnienie') or '') != (self.decyzja.uzasadnienie or '')
+        if not self.errors and not self.changed_parameters() and not has_logo_change and not changes_abolished_decisions and not changes_reasoning:
             raise forms.ValidationError(_('You did not change any parameter.'))
         return cleaned

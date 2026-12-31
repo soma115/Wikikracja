@@ -4,6 +4,14 @@
 
 {% raw %}
 
+## 2026-12-31: Edycja samego uzasadnienia propozycji parametrów
+
+- **Zakres:** walidacja `ParametersProposalForm.clean()` w `glosowania/forms.py` oraz testy widoków.
+- **Przyczyna:** walidacja „Nie zmieniłeś żadnych parametrów" sprawdzała wyłącznie zmiany parametrów, logo i pola „znosi", więc przy edycji propozycji bez zmian parametrów liczbowych (np. propozycji samego logo albo samego „znosi") odrzucała zapis mimo zmodyfikowanego uzasadnienia.
+- **Co się zmieniło:** przy edycji istniejącej propozycji zmiana treści uzasadnienia liczy się jako zmiana umożliwiająca zapis; przy tworzeniu nowej propozycji uzasadnienie nadal nie wystarczy, bo jest polem wymaganym i walidacja straciłaby sens.
+- **Weryfikacja:** nowy test `test_edit_parameters_can_change_only_reasoning` najpierw reprodukował błąd (200 zamiast 302), po poprawce przechodzi; pełny zestaw 119 testów `glosowania` zielony, Ruff lint i format czyste.
+- **Spodziewany efekt:** autor propozycji parametrów może poprawić samo uzasadnienie bez konieczności zmiany innych wartości.
+
 ## 2026-12-27: Idempotentne rejestry providerów i pierwszy wydzielony helper listy obywateli
 
 - **Zakres:** rejestry feed/dashboard/search, inicjalizacja providerów w `tasks` i `events`, wyszukiwanie listy obywateli, testy Jest i pytest, README oraz dokumentacja porządkowania.

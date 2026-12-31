@@ -487,6 +487,28 @@ def test_edit_parameters_can_change_only_abolished_decisions(sample_users):
 
 
 @pytest.mark.django_db
+def test_edit_parameters_can_change_only_reasoning(sample_users):
+    """Sama zmiana uzasadnienia w edycji propozycji parametrów musi się zapisać."""
+    author = sample_users[0]
+    old_decision = Decyzja.objects.create(title='Old rule', tresc='Old text', author=author)
+    decision = Decyzja.objects.create(
+        title='Parameter proposal', tresc='Old parameters', uzasadnienie='Old reason', znosi=str(old_decision.pk), status=Decyzja.Status.PROPOSITION, author=author, proposed_parameters={}
+    )
+    form = ParametersProposalForm(decyzja=decision)
+    data = _parameters_proposal_data(form, 'Updated reason')
+    client = Client()
+    client.force_login(author)
+
+    response = client.post(f'/glosowania/parameters/propose/{decision.pk}/', data)
+
+    assert response.status_code == 302
+    decision.refresh_from_db()
+    assert decision.uzasadnienie == 'Updated reason'
+    version = DecyzjaWersja.objects.get(decyzja=decision, version_number=1)
+    assert version.uzasadnienie == 'Old reason'
+
+
+@pytest.mark.django_db
 def test_new_parameters_proposal_can_abolish_existing_decision(sample_users):
     author = sample_users[0]
     old_decision = Decyzja.objects.create(title='Old rule', tresc='Old text', author=author)
