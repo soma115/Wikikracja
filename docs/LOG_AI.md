@@ -1034,4 +1034,10 @@
 - **Uzasadnienie:** architektura, prywatność, floor control, API i wymagania przeglądarki są już opisane w dokumentacji spotkań i audio; checklisty oraz wyniki testów pozostają w historii zmian.
 - **Spodziewany efekt:** katalog planów nie zawiera zakończonego zadania, a ograniczenie możliwego ucięcia wypowiedzi przy granicy segmentu pozostaje udokumentowane.
 
+## 2026-12-31: Propozycja naturalnej segmentacji transkrypcji
+
+- **Zakres:** dokumentacja spotkań zyskała niewdrożoną propozycję zastąpienia sztywnej rotacji co 30 s zdarzeniami `commit` TinyASR.
+- **Uzasadnienie:** naturalne pauzy i końce wypowiedzi powinny zmniejszyć ryzyko rozcięcia słowa albo zdania, ale decyzja wymaga obserwacji praktycznego zachowania obecnego rozwiązania.
+- **Spodziewany efekt:** propozycja jest zapisana bez zmiany implementacji, a przyszła decyzja będzie oparta na obserwowanym opóźnieniu, jakości i stabilności.
+
 {% endraw %}

@@ -114,6 +114,14 @@ się w jedną kolumnę, a czat renderuje na pełnej szerokości pod kartami.
 - Jakość polskiej transkrypcji zależy od TinyASR i warunków nagrania. Segmenty
   są kończone co około 30 s, więc granica segmentu może uciąć część wypowiedzi;
   nakładanie segmentów nie jest obecnie stosowane.
+- **Propozycja do rozważenia (niewdrożona):** po obserwacjach z rzeczywistych
+  spotkań rozważyć usunięcie sztywnej rotacji co 30 s. Tekst mógłby być
+  wysyłany po zdarzeniach `commit` TinyASR, a sesja kończona dopiero przy
+  utracie floor lub wyłączeniu transkrypcji. TinyASR sam wykrywa pauzy i końce
+  wypowiedzi, więc takie podejście powinno zmniejszyć ryzyko rozcięcia słowa
+  albo zdania. Przed decyzją trzeba sprawdzić w praktyce opóźnienie, jakość
+  rozpoznawania, stabilność długich sesji i częstotliwość problemów na
+  obecnych granicach segmentów.
 
 ## Rozdziały tematów w transkrypcji
 
