@@ -4,6 +4,14 @@
 
 {% raw %}
 
+## 2026-12-31: Odporność atestacji obrazu na propagację GHCR
+
+- **Zakres:** `.github/workflows/docker-build.yml` (krok atestacji provenance).
+- **Przyczyna:** przebieg z 2026-12-31 16:29 UTC padł w kroku atestacji błędem 404 przy odczycie właśnie wypchniętego manifestu. GHCR jako rozproszony rejestr ma opóźnienie propagacji read-after-write — atestacja ruszała 0-3 s po pushu, a digest był poprawny i jest odczytywalny. Nawet najnowszy `@sigstore/oci` nie ponawia odpowiedzi 404, więc sam upgrade akcji nie usuwa wyścigu.
+- **Co się zmieniło:** przed atestacją dodano krok `Wait for image manifest propagation`, który odpytuje `docker buildx imagetools inspect` na digest obrazu (do 60 s, co 5 s) korzystając z poświadczeń zapisanych przez `docker/login-action`. Jednocześnie `actions/attest-build-provenance` zaktualizowano z v2 do v4 dla utrzymania (wrapper nad `actions/attest`, nowszy runtime Node).
+- **Weryfikacja:** YAML walidowany parserem; zgodność wejść v4 potwierdzona w dokumentacji akcji; przyczyna zweryfikowana odczytem digestu z GHCR (200) i analizą timingów kroków w API GitHub Actions.
+- **Spodziewany efekt:** atestacja startuje dopiero, gdy manifest jest widoczny w rejestrze, więc przejściowe 404 po pushu nie wysadza już budowania obrazu.
+
 ## 2026-12-31: Edycja samego uzasadnienia propozycji parametrów
 
 - **Zakres:** walidacja `ParametersProposalForm.clean()` w `glosowania/forms.py` oraz testy widoków.

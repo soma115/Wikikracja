@@ -67,9 +67,27 @@ jobs:
           no-cache: true
           platforms: linux/amd64,linux/arm64
 
+      # GHCR is eventually consistent: the pushed manifest digest can 404 for a
+      # few seconds after the push step completes, which breaks the attestation
+      # step (it HEADs the subject manifest without retrying 404s).
+      - name: Wait for image manifest propagation
+        if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.event != 'pull_request'
+        run: |
+          image="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}"
+          for i in $(seq 1 12); do
+            if docker buildx imagetools inspect "$image" > /dev/null 2>&1; then
+              echo "Manifest visible in registry (attempt $i)"
+              exit 0
+            fi
+            echo "Waiting for manifest propagation (attempt $i/12)"
+            sleep 5
+          done
+          echo "::error::Image manifest not visible in registry after 60s"
+          exit 1
+
       - name: Generate artifact attestation
         if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.event != 'pull_request'
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           subject-digest: ${{ steps.build.outputs.digest }}
