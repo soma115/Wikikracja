@@ -73,7 +73,10 @@ jobs:
       - name: Wait for image manifest propagation
         if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.event != 'pull_request'
         run: |
-          image="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}"
+          # github.repository keeps the repo's display case ("Wikikracja"), but
+          # docker references must be lowercase or imagetools rejects them outright.
+          image="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}"
+          image="${image,,}@${{ steps.build.outputs.digest }}"
           for i in $(seq 1 12); do
             if docker buildx imagetools inspect "$image" > /dev/null 2>&1; then
               echo "Manifest visible in registry (attempt $i)"
